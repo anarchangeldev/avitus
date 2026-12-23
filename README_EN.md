@@ -56,6 +56,20 @@ show you doubtful places together with the crop.
 </p>
 <p align="center"><sub>The family website made from the findings. The family in the pictures is invented.</sub></p>
 
+## What it stands on
+
+**Genealogical practice.** The data model draws on GENTECH and GEDCOM X, the evaluation of sources on Evidence Explained and
+the Genealogical Proof Standard. Three things are kept apart:
+
+1. **the record**: what the register really says,
+2. **the persona**: who is mentioned in the record,
+3. **the identification**: the conclusion that the person mentioned is your ancestor, and how certain it is.
+
+If an identification turns out to be wrong, it is taken back and the record stays as it was.
+
+**One source of truth.** Every fact is stored once, in the folder `data/`, and everything else only refers to it. The person's
+page, the tree, the map, the website and the GEDCOM export are built from the same data, so they can't drift apart.
+
 ## What you need
 
 - a computer with **macOS**. **Linux** should work but has not been tried. The application does not run directly on

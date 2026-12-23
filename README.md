@@ -49,6 +49,20 @@ Co neumí: číst bez chyb. Staré písmo je těžké a Claude se plete. Sporná
 </p>
 <p align="center"><sub>Rodinný web, který z nálezů vznikne. Rodina na obrázcích je vymyšlená.</sub></p>
 
+## Na čem stojí
+
+**Genealogické postupy.** Model dat vychází z GENTECH a GEDCOM X, hodnocení pramenů z Evidence Explained
+a Genealogical Proof Standard. Odděleně se eviduje:
+
+1. **zápis**: co v matrice opravdu stojí,
+2. **zmínka**: kdo je v zápisu uvedený,
+3. **ztotožnění**: závěr, že zmíněný člověk je tvůj předek, i s jistotou.
+
+Když se ztotožnění ukáže jako omyl, vezme se zpět a zápis zůstane, jak byl.
+
+**Jeden zdroj pravdy.** Každý údaj je uložený jednou, ve složce `data/`, a všude jinde se na něj jen odkazuje. Karta člověka,
+strom, mapa, web i export do GEDCOM se skládají ze stejných dat, takže se nemůžou rozejít.
+
 ## Co potřebuješ
 
 - počítač s **macOS**. **Linux** by měl fungovat, ale není vyzkoušený. Přímo na **Windows** aplikace zatím nefunguje;
