@@ -6,6 +6,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/anarchangeldev/matrikar/actions/workflows/testy.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/anarchangeldev/matrikar/testy.yml?branch=main&style=flat-square&label=tests"></a>
   <a href="LICENSE"><img alt="License: PolyForm Noncommercial" src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-a9321d?style=flat-square"></a>
   <a href="https://www.python.org/"><img alt="Python 3.13+" src="https://img.shields.io/badge/python-3.13%2B-3776AB?style=flat-square&logo=python&logoColor=white"></a>
   <a href="#what-you-need"><img alt="macOS" src="https://img.shields.io/badge/platform-macOS-18203a?style=flat-square&logo=apple&logoColor=white"></a>
