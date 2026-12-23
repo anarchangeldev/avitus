@@ -63,7 +63,8 @@ Oprava: `rodokmen edit`; kdo je kdo: `persona candidates`, `identify`; víc hodn
   (`archive image --out`) a zapiš `rodokmen media add`, co na nich je. Složka `pracovni/` není v gitu.
 - Související výskyt po cestě (vzácné příjmení, stejný dům) zapiš jako stopu (`lead`), ne jako doklad.
 - Co online není, zapiš jako žádost (`archive_request`): kam, co, proč, kdo smí žádat. **Nic neposílej**, o žádostech
-  rozhoduje uživatel.
+  rozhoduje uživatel. Kniha, která ještě není zveřejněná: `rodokmen watch add PORTÁL "Obec" --for zr-…`,
+  občas `rodokmen watch check`.
 - Spor, který nerozhodneš, ukaž uživateli s výřezem; do té doby `probable`.
 
 ## Šetrně k archivům

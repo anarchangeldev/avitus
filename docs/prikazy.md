@@ -35,6 +35,7 @@ Aplikace data nikdy necommituje do gitu; git jen čte a instaluje hooky.
 - `rodokmen godparents` — kmotři a svědci, kteří se vracejí nebo nesou příjmení rodiny.
 - `rodokmen rereads` — zápisy, které stojí za druhé čtení ze snímku na disku, bez archivu: napřed osoby, jejichž
   příjmení je čteno různě, pak předci a nejistá místa.
+- `rodokmen watch add|check|remove` — hlídač nově zveřejněných knih: zopakuje uložená hledání (`hlidane.json`) a řekne, co přibylo.
 - `rodokmen reading add|show|export` — přepisy a překlady snímků v `prepisy/`. `archive image` u celého přečteného
   snímku vrátí přepis místo obrázku (`--fresh` dá obrázek). Export vynechá zápisy mladší než 110 let.
 - `rodokmen brake status|stop|unblock|wait|curl|bash|run|guard` — brzda proti zablokování archivem, viz níže.

@@ -51,6 +51,8 @@ archive_app = typer.Typer(
 app.add_typer(archive_app, name="archive")
 reading_app = typer.Typer(no_args_is_help=True, help="Přepisy snímků: co už je přečtené, se nečte znovu.")
 app.add_typer(reading_app, name="reading")
+watch_app = typer.Typer(no_args_is_help=True, help="Hlídač nově zveřejněných knih: opakuje uložená hledání.")
+app.add_typer(watch_app, name="watch")
 search_app = typer.Typer(no_args_is_help=True, help="Hledání: začátek, pokrytí, konec a co už se prošlo.")
 app.add_typer(search_app, name="search")
 Author = Literal["claude", "user"]  # for `--by`
@@ -649,6 +651,38 @@ def archive_search(
     from rodokmen.commands.archive import run_archive_search
 
     run(lambda: run_archive_search(Path.cwd(), portal, " ".join(query), opt or []))
+
+
+@watch_app.command("add")
+def watch_add(
+    portal: _Portal,
+    query: Annotated[list[str], typer.Argument(metavar="DOTAZ...", help="Stejný dotaz jako u archive search.")],
+    related: Annotated[
+        list[str] | None, typer.Option("--for", metavar="ID", help="Co na knihu čeká (zr-…, st-…, os-…), i víckrát.")
+    ] = None,
+) -> None:
+    """Začne hlídat hledání: uloží, které svazky archiv nabízí teď."""
+    from rodokmen.commands.watch import run_watch_add
+
+    run(lambda: run_watch_add(Path.cwd(), portal, " ".join(query), related or []))
+
+
+@watch_app.command("check")
+def watch_check() -> None:
+    """Zopakuje hlídaná hledání a ohlásí jen svazky, které od minula přibyly. Každou novinku řekne jednou."""
+    from rodokmen.commands.watch import run_watch_check
+
+    run(lambda: run_watch_check(Path.cwd()))
+
+
+@watch_app.command("remove")
+def watch_remove(
+    portal: _Portal, query: Annotated[list[str], typer.Argument(metavar="DOTAZ...", help="Hlídaný dotaz.")]
+) -> None:
+    """Přestane hledání hlídat."""
+    from rodokmen.commands.watch import run_watch_remove
+
+    run(lambda: run_watch_remove(Path.cwd(), portal, " ".join(query)))
 
 
 @archive_app.command("volume")
