@@ -27,8 +27,8 @@ vždy `rodokmen archive list`; tady je, co aplikace neví. Weby se mění, prvn�
 - Snímek se nenačetl nebo stránka hlásí chybu? Podívej se do síťových požadavků. Při 403, 429 nebo 503 hned skonči:
   `rodokmen brake stop WEB "HTTP 403 v prohlížeči"`.
 - Připravený kód do stránky vypíše `rodokmen --text archive snippet NÁZEV` (jména ukáže `rodokmen archive snippet --help`).
-  Souřadnice nebo čísla snímků na začátku přepiš. Úryvek tvaru `async () => {…}` je pro Playwright (`browser_evaluate`);
-  v Claude in Chrome ho zavolej jako `await (KÓD)()`, jinak vrátí jen `{}`.
+  Souřadnice nebo čísla snímků na začátku přepiš. Bez přepínače je pro Playwright (`browser_evaluate`), pro Claude
+  in Chrome přidej `--chrome`, jinak vrátí jen `{}`.
 - **Claude in Chrome zahodí výstup** s adresou s parametry nebo s dlouhým hexem („BLOCKED“). Vracej jen `pathname`
   a hodnoty zvlášť, pomlčky v UUID nahraď mezerami. Výstup se ořízne asi na 1000 znaků, dlouhé seznamy vypisuj po částech.
 - Snímek obrazovky má v Claude in Chrome jiné měřítko než CSS px: souřadnice násob `innerWidth / šířka snímku`.

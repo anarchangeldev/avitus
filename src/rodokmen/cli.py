@@ -678,11 +678,14 @@ def archive_batch(
 @archive_app.command("snippet")
 def archive_snippet(
     name: Annotated[str, typer.Argument(metavar="NÁZEV", help=f"Úryvek: {', '.join(snippet_names())}.")],
+    chrome: Annotated[
+        bool, typer.Option("--chrome", help="Podoba pro Claude in Chrome (jinak pro Playwright).")
+    ] = False,
 ) -> None:
     """JavaScript do stránky portálu v prohlížeči; samotný kód vypíše rodokmen --text archive snippet NÁZEV."""
     from rodokmen.commands.archive import run_archive_snippet
 
-    run(lambda: run_archive_snippet(name))
+    run(lambda: run_archive_snippet(name, chrome=chrome))
 
 
 _CopyTo = Annotated[Path | None, typer.Option("--out", help="Kam celý snímek ještě zkopírovat.")]

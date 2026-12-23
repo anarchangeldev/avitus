@@ -835,6 +835,15 @@ def test_snippet_as_text_is_the_code_itself(cli: Cli, name: str) -> None:
     assert json.loads(cli(["archive", "snippet", name]).stdout) == {"name": name, "code": snippet(name)}
 
 
+@pytest.mark.parametrize(
+    ("name", "called"), [("soal-addresses", True), ("ebadatelna-save", True), ("zaopava-views", False)]
+)
+def test_snippet_for_chrome(cli: Cli, name: str, called: bool) -> None:
+    """Claude in Chrome evaluates the text itself: a bare function would come back as {}."""
+    code = cli(["--text", "archive", "snippet", name, "--chrome"]).stdout.strip()
+    assert code == (f"await ({snippet(name).strip()})()" if called else snippet(name).strip())
+
+
 def test_unknown_snippet_lists_the_known_ones(cli: Cli) -> None:
     data = error(cli(["archive", "snippet", "x"]))
     assert data["error"] == "unknown_snippet" and snippet_names()[0] in data["hint"]

@@ -42,7 +42,7 @@ stovkách snímků. Není-li online, zkus rejstřík, druhopis nebo křty souroz
 6. Nenajdeš: i tak `search cover` (snímky, roky, první a poslední zápis) a `search end not_found --finding "…"`.
 
 Oprava: `rodokmen edit`; kdo je kdo: `persona candidates`, `identify`; víc hodnot: `prefer`; totéž dvakrát: `fact merge`; co víme:
-`person show`, `lineage`, `show`; nové místo: `place geocode`.
+`person show`, `lineage`, `show` (u příjmení `pj-…` i kde a kdy se objevuje); nové místo: `place geocode`.
 
 ## Pravidla kvality
 - **`documented` je jen to, co jsi sám přečetl na snímku.** Shoda jména a doby je `probable` s důvodem; cizí strom vždy

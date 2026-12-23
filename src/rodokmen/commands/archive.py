@@ -357,8 +357,11 @@ def run_archive_batch(start: Path, portal: str, list_file: Path, prefix: Path | 
     )
 
 
-def run_archive_snippet(name: str) -> SnippetOutput:
-    return SnippetOutput(name=name, code=snippet(name))
+def run_archive_snippet(name: str, *, chrome: bool = False) -> SnippetOutput:
+    code = snippet(name)
+    if chrome and code.startswith(("() =>", "async () =>")):  # Playwright calls the function, Chrome does not
+        code = f"await ({code.strip()})()"
+    return SnippetOutput(name=name, code=code)
 
 
 # --- portals
