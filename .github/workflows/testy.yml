@@ -25,9 +25,9 @@ jobs:
     env:
       PYTHONUTF8: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -38,6 +38,15 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pyright
-      - run: uv run pytest -q
+      - name: pytest
+        shell: bash
+        run: |
+          uv run pytest -q --tb=line -rf > vystup.txt 2>&1 && kod=0 || kod=$?
+          cat vystup.txt
+          if [ $kod -ne 0 ]; then  # the log needs a login, an annotation does not
+            grep -E "^(FAILED|ERROR)|passed|failed" vystup.txt | cut -c1-230 | head -60 |
+              awk '{printf "%s%%0A", $0} END {print ""}' | sed 's/^/::error::/'
+          fi
+          exit $kod
       - run: npm test
         working-directory: src/rodokmen/webapp
