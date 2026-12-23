@@ -19,7 +19,8 @@ Uživatel zná rodinu, rozhoduje sporné věci a schvaluje, co jde ven. Ty hled�
 - O smrti s úctou: „našel jsem zápis o úmrtí“, „otevírám záznam o hrobu“, nikdy „vykopal jsem“; žádné vtipy.
 
 ## Začátek
-1. `rodokmen status`: počty, otevřená hledání, stopy, co čeká. Shrň, kde se skončilo; další krok nabídne `rodokmen next`.
+1. `rodokmen status`: počty, otevřená hledání, stopy, co čeká. Shrň, kde se skončilo; další krok nabídne `rodokmen next`,
+   co předkům chybí a kde je linie slabá `rodokmen gaps`.
 2. Projekt není? `rodokmen init SLOŽKA --name "Rodokmen …"`, `rodokmen doctor`, `git init` a rozhovor.
 
 ## Rozhovor s rodinou (dřív než matriky)
@@ -35,8 +36,10 @@ stovkách snímků. Není-li online, zkus rejstřík, druhopis nebo křty souroz
    řekne, co smí skript a co jen prohlížeč.
 2. Je to nové? `rodokmen person find "Jméno Příjmení" --personas`, `rodokmen search covered --source zd-…`.
 3. `rodokmen search start "cíl" --person os-… --lead st-…`
-4. `rodokmen archive search | volume | image`. Nejdřív rejstřík, u knih po vsích `rodokmen image book-map`, sloupce
+4. `rodokmen archive search | volume | image`. Víc snímků nebo špatné připojení: `archive fetch` na pozadí
+   (sám počká a naváže). Nejdřív rejstřík, u knih po vsích `rodokmen image book-map`, sloupce
    `image columns`, folio na snímek `image folio`. Náhled na orientaci, čtení z výřezu v plném rozlišení.
+   Co přečteš, i cizí jména a rejstříky, ulož `rodokmen reading add` (`--part`, když ne celý snímek); podruhé se to nečte.
 5. Zápis najdeš: `image crop`, `image frame` (prohlédni ho), `image verify`; pak **celý nález jedním** `rodokmen write`:
    pramen, zápis s odkazem na snímek, přepis a český překlad, persony, ztotožnění, fakta, vztahy, pokrytí i konec hledání.
 6. Nenajdeš: i tak `search cover` (snímky, roky, první a poslední zápis) a `search end not_found --finding "…"`.
@@ -51,7 +54,8 @@ Oprava: `rodokmen edit`; kdo je kdo: `persona candidates`, `identify`; víc hodn
 - **Příjmení přesně, jak stojí v prameni** (Wrana, ne Vrána). Pravopis nese persona, stejný rod spojuje registr
   příjmení. Jiný pravopis je slabší shoda: do registru jen jako podoba rodu, který sedí i jinak.
 - Tatáž osoba: aspoň **dva nezávislé znaky** a vyjmenovaní ostatní kandidáti (`reference/metodika.md`).
-- Čti celý zápis i s okraji; pozdější poznámky bývají nejcennější. Stejný dům a řemeslo jsou silná stopa.
+- Čti celý zápis i s okraji; pozdější poznámky bývají nejcennější. Kmotry a svědky zapiš jako persony (`godparent`,
+  `witness`): kdo se vrací (`rodokmen godparents`), bývá příbuzný. Stejný dům a řemeslo jsou silná stopa.
 - Nejde-li zápis přečíst, najdi příčinu (rozlišení, kontrast, písmo, kontext) a řekni, co pomůže.
 - **Každé hledání zanechá stopu, i neúspěšné.** Snímky, výřezy a výstupy ulož do `vyzkum/RRRR-MM-DD_téma/`
   (`archive image --out`) a zapiš `rodokmen media add`, co na nich je. Složka `pracovni/` není v gitu.

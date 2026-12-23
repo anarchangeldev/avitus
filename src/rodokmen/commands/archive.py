@@ -20,9 +20,10 @@ from rodokmen.archives.base import (
 )
 from rodokmen.archives.browser import snippet
 from rodokmen.archives.matricula import BatchFailure, BatchFrame, MatriculaAdapter, download_batch
+from rodokmen.archives.queue import parse_frames, run_queue
 from rodokmen.commands.brake import open_brake
 from rodokmen.commands.image import checked_out, refuse_kept
-from rodokmen.errors import RodokmenError
+from rodokmen.errors import ErrorPayload, RodokmenError
 from rodokmen.images.ops import Box
 from rodokmen.model.base import Frozen, evolve
 from rodokmen.model.config import Access
@@ -32,8 +33,9 @@ from rodokmen.model.kinds import EntityKind
 from rodokmen.model.sources import Record, Repository, Source
 from rodokmen.net.brake import Stopped, StoppedSite
 from rodokmen.net.client import Client
-from rodokmen.net.clock import Clock
+from rodokmen.net.clock import Clock, SystemClock
 from rodokmen.net.http import Transport
+from rodokmen.net.online import is_online
 from rodokmen.net.rules import Rules, SiteRule, split_address
 from rodokmen.output import Output
 from rodokmen.project import Project
@@ -189,6 +191,25 @@ class BatchOutput(Output):
         return "\n".join(lines)
 
 
+class FetchOutput(Output):
+    """What is on the disk stays valid when the queue ends early; the same command goes on from there."""
+
+    files: tuple[Path, ...]
+    kept: int  # of them there already
+    failure: ErrorPayload | None = None
+    stopped: bool = False
+
+    def status_code(self) -> int:
+        return 0 if self.failure is None else 3 if self.stopped else 2
+
+    def as_text(self) -> str:
+        lines = [str(path) for path in self.files]
+        lines.append(f"Hotovo: {len(self.files)} (už tu bylo: {self.kept})")
+        if self.failure is not None:
+            lines += [self.failure.as_text(), "Tentýž příkaz naváže; hotové snímky se znovu nestahují."]
+        return "\n".join(lines)
+
+
 class SnippetOutput(Output):
     name: str
     code: str
@@ -301,6 +322,46 @@ def run_archive_image(
     size = "nepatrně zmenšený" if times == "1" else f"zmenšený na 1/{times}"
     note = f"soubor je {size}; na výřez do zdroje/ stáhni {full}"
     return evolve(output, notes=(*output.notes, note))
+
+
+def run_archive_fetch(
+    start: Path, portal: str, volume: str, frames: str, *, out: str, level: int = 1, hours: float = 8
+) -> FetchOutput:
+    numbers = parse_frames(frames)
+    if out.count("{}") != 1:
+        raise RodokmenError(
+            "usage", "--out musí mít místo čísla snímku {}.", 'např. --out "vyzkum/2026-01-01_novak/krty_sn{}.jpg"'
+        )
+
+    def path(frame: int) -> Path:
+        return Path(out.replace("{}", str(frame)))
+
+    def stop_of(site: str) -> StoppedSite | None:
+        return next((s for s in open_brake(start).brake.status().stopped if s.site == site), None)
+
+    checked_out(path(numbers[0]))
+    result = run_queue(
+        numbers,
+        path=path,
+        get=lambda n: run_archive_image(start, portal, volume, n, level=level, out=path(n)),
+        stop_of=stop_of,
+        online=is_online,
+        clock=SystemClock(),
+        patience_s=hours * 3600,
+    )
+    have = {*result.done, *result.kept}
+    return FetchOutput(
+        files=tuple(path(n) for n in numbers if n in have),
+        kept=len(result.kept),
+        failure=result.failure,
+        stopped=result.stopped,
+    )
+
+
+def canonical_portal(start: Path, portal: str) -> str:
+    """One name for a portal, however it is called: of its adapter, or its site."""
+    rule, adapter = _find(portal, open_brake(start).rules)
+    return adapter.name if adapter else rule.suffix
 
 
 def run_archive_link(start: Path, portal: str, volume: str, frame: int) -> LinkOutput:

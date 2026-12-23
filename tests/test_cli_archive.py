@@ -123,6 +123,11 @@ def folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, transport: FakeTrans
     return path
 
 
+@pytest.fixture
+def online(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("rodokmen.commands.archive.is_online", lambda: True)
+
+
 def error(result: Result, code: int = 2) -> dict[str, Any]:
     assert result.exit_code == code, result.stdout
     return json.loads(result.stdout)
@@ -639,6 +644,21 @@ def test_link_that_is_not_checked_says_so(cli: Cli, folder: Path, portal: str, v
 @pytest.mark.parametrize("portal", ["digi.ceskearchivy.cz", "sample"])
 def test_link_needs_a_frame_that_exists(cli: Cli, folder: Path, sample: SampleAdapter, portal: str) -> None:
     assert error(cli(["archive", "link", portal, "12", "--", "-1"]))["error"] == "usage"
+
+
+def test_fetch_saves_the_frames_and_goes_on(cli: Cli, folder: Path, sample: SampleAdapter, online: None) -> None:
+    command = ["archive", "fetch", "sample", "v1", "3-4", "--out", "vyzkum/kniha_sn{}.jpg"]
+    first = json.loads(cli(command).output.splitlines()[-1])
+    assert first["files"] == ["vyzkum/kniha_sn3.jpg", "vyzkum/kniha_sn4.jpg"]
+    assert (folder / "vyzkum/kniha_sn3.jpg").is_file()
+    again = json.loads(cli(command).stdout)
+    assert (len(again["files"]), again["kept"], len(sample.requests)) == (2, 2, 2)
+
+
+@pytest.mark.parametrize("out", ["vyzkum/kniha.jpg", "zdroje/sn{}.jpg", "vyzkum/sn{}.png"])
+def test_fetch_checks_the_target_first(cli: Cli, folder: Path, sample: SampleAdapter, online: None, out: str) -> None:
+    assert error(cli(["archive", "fetch", "sample", "v1", "3", "--out", out]))["error"] == "usage"
+    assert sample.requests == []
 
 
 # --- batch -----------------------------------------------------------------------------------------------------------

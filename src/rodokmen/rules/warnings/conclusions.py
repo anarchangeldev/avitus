@@ -3,6 +3,7 @@
 import re
 from collections.abc import Hashable, Iterator, Set
 from datetime import MAXYEAR, MINYEAR, date, timedelta
+from itertools import combinations
 
 from rodokmen.errors import RodokmenError
 from rodokmen.labels import label
@@ -13,6 +14,7 @@ from rodokmen.model.dates import DateBounds, GenDate
 from rodokmen.model.dates_cs import format_cs
 from rodokmen.model.enums import (
     Certainty,
+    CoupleEventKind,
     DateModifier,
     DateQuality,
     FactKind,
@@ -45,6 +47,9 @@ _NOT_IN_NAMES = (MisreadingField.PLACE, MisreadingField.DATE)
 _PREGNANCY_DAYS = 300
 _CHILDHOOD_DAYS = 12 * 365
 _VAGUE_DAYS = 5 * 365
+_LONGEST_LIFE_DAYS = 111 * 365
+_LAST_CHILD_DAYS = 51 * 366
+_BETWEEN_CHILDREN_DAYS = 210
 
 _CONCLUSION_KINDS = "('fact', 'identification', 'parent_child', 'couple')"
 
@@ -476,20 +481,100 @@ def _impossible_dates(store: Store, _: Project) -> Iterator[ResearchWarning]:
         )
 
 
+def _impossible_life(store: Store, _: Project) -> Iterator[ResearchWarning]:
+    """What cannot be in one life: a baptism or a death before the birth, an age over 110, a wedding of a child
+    or of the dead. The same reserve as above."""
+    weddings: dict[PersonId, list[tuple[str, DateBounds]]] = {}
+    for couple in each(store, EntityKind.COUPLE, Couple):
+        for event in couple.events:
+            if event.kind is CoupleEventKind.MARRIAGE and (days := _days(event.date)) is not None:
+                for partner in couple.partners:
+                    weddings.setdefault(partner, []).append((couple.id, days))
+    for person in each(store, EntityKind.PERSON, Person):
+        birth, death = _event(store, person.id, FactKind.BIRTH), _event(store, person.id, FactKind.DEATH)
+        baptism = _event(store, person.id, FactKind.BAPTISM)
+        found: list[tuple[str, tuple[str, ...]]] = []
+        if birth is not None:
+            for other, what in ((baptism, "křest"), (death, "úmrtí")):
+                if other is not None and _before(other[1].latest, birth[1].earliest, timedelta(0)):
+                    found.append((f"{what} je před narozením", (other[0], birth[0])))
+            if death is not None and _before(birth[1].latest, death[1].earliest, timedelta(days=_LONGEST_LIFE_DAYS)):
+                found.append(("dožil(a) by se víc než 110 let", (birth[0], death[0])))
+        for couple, days in weddings.get(person.id, ()):
+            if birth is not None and _before(days.latest, birth[1].earliest, timedelta(days=-_CHILDHOOD_DAYS)):
+                found.append(("při svatbě by bylo méně než 12 let", (couple, birth[0])))
+            if death is not None and _before(death[1].latest, days.earliest, timedelta(0)):
+                found.append(("svatba je až po úmrtí", (couple, death[0])))
+        for what, ids in found:
+            yield ResearchWarning(
+                rule="impossible_life",
+                ids=(person.id, *ids),
+                message=f"{person.id}: {what} ({', '.join(ids)})",
+                hint="ověř data v zápisech; nejsou to dva lidé téhož jména?",
+            )
+
+
+def _impossible_births(store: Store, _: Project) -> Iterator[ResearchWarning]:
+    """Children one mother cannot have had: after she was fifty, or a few months apart (twins may be a day or two)."""
+    rows = store.conn.execute(
+        """select pc.parent, pc.child from parent_child pc join person p on p.id = pc.parent
+           where pc.kind = ? and pc.certainty != ? and p.sex = ? order by pc.parent, pc.child""",
+        (ParentKind.BIOLOGICAL.value, Certainty.DISPROVED.value, Sex.F.value),
+    )
+    children: dict[str, list[tuple[str, FactId, DateBounds]]] = {}
+    for mother, child in rows.fetchall():
+        if (born := _event(store, child, FactKind.BIRTH)) is not None:
+            children.setdefault(mother, []).append((child, *born))
+    for mother, born_to in children.items():
+        birth = _event(store, mother, FactKind.BIRTH)
+        for child, fact, days in born_to:
+            if birth is not None and _before(birth[1].latest, days.earliest, timedelta(days=_LAST_CHILD_DAYS)):
+                yield ResearchWarning(
+                    rule="impossible_births",
+                    ids=(mother, child, birth[0], fact),
+                    message=f"{mother} by při narození {child} bylo přes 51 let ({birth[0]}, {fact})",
+                    hint="není matkou jiná žena téhož jména, třeba druhá manželka?",
+                )
+        for (one, fact, days), (other, other_fact, other_days) in combinations(born_to, 2):
+            if _months_apart(days, other_days):
+                yield ResearchWarning(
+                    rule="impossible_births",
+                    ids=(mother, one, other, fact, other_fact),
+                    message=f"{one} a {other} ({fact}, {other_fact}) mají matku {mother}, ale dělí je jen pár měsíců",
+                    hint="ověř data a rodiče; nejsou to děti dvou matek téhož jména?",
+                )
+
+
+def _months_apart(one: DateBounds, other: DateBounds) -> bool:
+    """More than two days and less than seven months, however the dates are read."""
+    if one.earliest is None or one.latest is None or other.earliest is None or other.latest is None:
+        return False
+    nearest = max(other.earliest - one.latest, one.earliest - other.latest)
+    farthest = max(other.latest - one.earliest, one.latest - other.earliest)
+    return nearest > timedelta(days=2) and farthest < timedelta(days=_BETWEEN_CHILDREN_DAYS)
+
+
 def _event(store: Store, person: str, kind: FactKind) -> tuple[FactId, DateBounds] | None:
     """The preferred birth or death and its days: a day „before“ which something happened is not one of them, and
     an approximate or calculated date may be some years off."""
-    fact = preferred_fact(store, PersonId(person), kind)
-    when = fact.value.date if isinstance(fact, EventFact) else None
+    try:
+        fact = preferred_fact(store, PersonId(person), kind)
+    except RodokmenError:  # a broken file is reported by the integrity rules
+        return None
+    days = _days(fact.value.date) if isinstance(fact, EventFact) else None
+    return None if fact is None or days is None else (fact.id, days)
+
+
+def _days(when: GenDate | None) -> DateBounds | None:
     bounds = None if when is None else when.bounds()
-    if fact is None or when is None or bounds is None:
+    if when is None or bounds is None:
         return None
     slack = timedelta(days=0 if when.quality is DateQuality.STATED else _VAGUE_DAYS)
     earliest = None if bounds.earliest is None else bounds.earliest - slack
     latest = None if bounds.latest is None else bounds.latest + slack
     if when.modifier is DateModifier.BEFORE and latest is not None:
         latest -= timedelta(days=1)
-    return fact.id, DateBounds(earliest=earliest, latest=latest)
+    return DateBounds(earliest=earliest, latest=latest)
 
 
 def _before(first: date | None, second: date | None, wait: timedelta) -> bool:
@@ -529,4 +614,6 @@ CONCLUSION_RULES: tuple[tuple[str, WarningRule], ...] = (
     ("parent_sex_unknown", _parent_sex_unknown),
     ("child_order", _child_order),
     ("impossible_dates", _impossible_dates),
+    ("impossible_life", _impossible_life),
+    ("impossible_births", _impossible_births),
 )

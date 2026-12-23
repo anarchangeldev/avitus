@@ -43,6 +43,11 @@ def reset_process_state() -> None:
         _unsaved_stops.clear()
 
 
+def is_own_connection(reason: str) -> bool:
+    """Whether a stop came from connections that failed, not from an answer of the archive."""
+    return reason.endswith(_NO_CONNECTION)
+
+
 class Stopped(SystemExit):
     """The site must not be asked now. A SystemExit, so that loops with `except Exception` do not swallow it."""
 
@@ -458,7 +463,7 @@ class Brake:
         order = state.order or 1
         repeated = f", {order}. odmítnutí za 24 h" if order > 1 else ""
         # a site that did not answer has not refused us: our own connection may be down
-        refusal = "" if (state.reason or "").endswith(_NO_CONNECTION) else " Archiv dává najevo, že ho zatěžujeme."
+        refusal = "" if is_own_connection(state.reason or "") else " Archiv dává najevo, že ho zatěžujeme."
         return (
             f"slusne: {site} je zastavený do {self._time_text(state.stop or 0)} ({state.reason or ''}{repeated})."
             f"{refusal}\n"

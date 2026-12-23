@@ -63,7 +63,7 @@ from tests.factories import (
 )
 from tests.project import make_project, open_store
 
-P, WIFE, CHILD = "os-0001", "os-0002", "os-0003"
+P, WIFE, CHILD, SIBLING = "os-0001", "os-0002", "os-0003", "os-0004"
 RECORD, PERSONA = RecordId("ci-000001"), PersonaId("vy-000001")  # evidence_chain(P)
 ON_RECORD = (EvidenceRef(record=RECORD),)
 
@@ -631,6 +631,79 @@ def test_impossible_dates(tmp_path: Path, sex: Sex, born: str, died: str | None,
         parent_child("vz-000001", P, CHILD, preferred=True),
     )
     assert bool(fired(tmp_path, "impossible_dates", *es)) is fires
+
+
+# --- impossible_life ---
+
+
+@pytest.mark.parametrize(
+    ("kind", "born", "other", "fires"),
+    [
+        (FactKind.BAPTISM, "2. 5. 1900", "1. 5. 1900", True),
+        (FactKind.BAPTISM, "2. 5. 1900", "2. 5. 1900", False),
+        (FactKind.BAPTISM, "asi 1902", "1. 5. 1900", False),
+        (FactKind.DEATH, "1900", "1899", True),
+        (FactKind.DEATH, "1800", "1912", True),
+        (FactKind.DEATH, "1800", "1909", False),
+        (FactKind.DEATH, "asi 1800", "1912", False),
+    ],
+)
+def test_impossible_life(tmp_path: Path, kind: FactKind, born: str, other: str, fires: bool) -> None:
+    birth = fact(FactKind.BIRTH, "tv-000001", P, value=on(born))
+    es = (*known(P), birth, fact(kind, "tv-000002", P, value=on(other)))
+    assert bool(fired(tmp_path, "impossible_life", *es)) is fires
+
+
+@pytest.mark.parametrize(
+    ("born", "died", "wedding", "fires"),
+    [
+        ("1880", None, "1890", True),
+        ("1880", None, "1898", False),
+        ("1880", "1. 5. 1900", "2. 5. 1900", True),
+        ("1880", "1900", "2. 5. 1900", False),
+    ],
+)
+def test_impossible_wedding(tmp_path: Path, born: str, died: str | None, wedding: str, fires: bool) -> None:
+    event = CoupleEvent(
+        kind=CoupleEventKind.MARRIAGE, date=on(wedding).date, certainty=Certainty.PROBABLE, evidence=(evidence_ref(P),)
+    )
+    es = (
+        *known(P),
+        fact(FactKind.BIRTH, "tv-000001", P, value=on(born)),
+        *(() if died is None else (fact(FactKind.DEATH, "tv-000002", P, value=on(died)),)),
+        couple("vz-000002", P, events=(event,), evidence=()),
+    )
+    assert bool(fired(tmp_path, "impossible_life", *es)) is fires
+
+
+# --- impossible_births ---
+
+
+@pytest.mark.parametrize(
+    ("mother", "sex", "one", "other", "fires"),
+    [
+        ("1800", Sex.F, "1853", "1830", True),
+        ("1800", Sex.F, "1850", "1830", False),
+        ("1800", Sex.M, "1870", "1830", False),
+        ("1800", Sex.F, "1. 1. 1830", "1. 5. 1830", True),
+        ("1800", Sex.F, "1. 5. 1830", "1. 1. 1830", True),
+        ("1800", Sex.F, "1. 1. 1830", "2. 1. 1830", False),  # twins
+        ("1800", Sex.F, "1. 1. 1830", "1. 11. 1830", False),
+        ("1800", Sex.F, "1830", "1. 5. 1830", False),
+    ],
+)
+def test_impossible_births(tmp_path: Path, mother: str, sex: Sex, one: str, other: str, fires: bool) -> None:
+    es = (
+        *known(P, sex),
+        *known(CHILD),
+        *known(SIBLING),
+        fact(FactKind.BIRTH, "tv-000001", P, value=on(mother)),
+        fact(FactKind.BIRTH, "tv-000002", CHILD, value=on(one)),
+        fact(FactKind.BIRTH, "tv-000003", SIBLING, value=on(other)),
+        parent_child("vz-000001", P, CHILD, preferred=True),
+        parent_child("vz-000003", P, SIBLING, preferred=True),
+    )
+    assert bool(fired(tmp_path, "impossible_births", *es)) is fires
 
 
 # --- superseded_basis ---

@@ -5,7 +5,8 @@ from pathlib import Path
 from rodokmen.errors import RodokmenError
 from rodokmen.model.ids import PersonId
 from rodokmen.output import Output
-from rodokmen.project import load_project
+from rodokmen.project import Project, load_project
+from rodokmen.queries.gaps import GapsOutput, gaps
 from rodokmen.queries.lineage import (
     AncestorLine,
     UnknownSexParent,
@@ -56,14 +57,8 @@ def run_show(start: Path, id: str, detail: bool) -> ShowOutput:
 
 def run_lineage(start: Path, person: str | None, generations: int | None, detail: bool) -> LineageOutput:
     project = load_project(start)
-    asked = person or project.config.root_person
-    if asked is None:
-        raise RodokmenError("usage", "Projekt nemá kořenovou osobu.", _ROOT_HINT)
     with Store.open(project) as store, store.read():
-        resolved = resolve_id(store, str(asked))
-        root = resolved.id
-        if not isinstance(root, PersonId):
-            raise RodokmenError("wrong_kind", f"{root} není osoba.", 'rodokmen person find "jméno"')
+        root, redirected = _root(store, project, person)
         found = [
             (who, numbers)
             for who, numbers in numbered_ancestors(store, root)
@@ -73,7 +68,23 @@ def run_lineage(start: Path, person: str | None, generations: int | None, detail
         lines = tuple(ancestor_line(store, who, numbers) for who, numbers in shown.items)
         below = {who for who, numbers in found if generations is None or generation(numbers) < generations}
         unknown = unknown_sex_parents(store, below)
-    moved = str(resolved.redirected_from) if resolved.redirected_from else None
     return LineageOutput(
-        root=root, redirected_from=moved, ancestors=Clipped(items=lines, more=shown.more), unknown_sex=unknown
+        root=root, redirected_from=redirected, ancestors=Clipped(items=lines, more=shown.more), unknown_sex=unknown
     )
+
+
+def run_gaps(start: Path, person: str | None, detail: bool) -> GapsOutput:
+    project = load_project(start)
+    with Store.open(project) as store, store.read():
+        return gaps(store, project, _root(store, project, person)[0], None if detail else DEFAULT_LIMIT)
+
+
+def _root(store: Store, project: Project, person: str | None) -> tuple[PersonId, str | None]:
+    """The person asked for, else the root of the project, and the merged ID that was asked for."""
+    asked = person or project.config.root_person
+    if asked is None:
+        raise RodokmenError("usage", "Projekt nemá kořenovou osobu.", _ROOT_HINT)
+    resolved = resolve_id(store, str(asked))
+    if not isinstance(resolved.id, PersonId):
+        raise RodokmenError("wrong_kind", f"{resolved.id} není osoba.", 'rodokmen person find "jméno"')
+    return resolved.id, str(resolved.redirected_from) if resolved.redirected_from else None

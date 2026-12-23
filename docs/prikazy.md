@@ -27,9 +27,14 @@ Aplikace data nikdy necommituje do gitu; git jen čte a instaluje hooky.
   Rozdělané sloučení (`git_in_progress`) i už sloučený konflikt (`already_merged`) odmítne — nešlo by poznat, čí
   odkaz je čí. Deník, zveřejněná vydání webu a `rodokmen.toml` nepřepisuje.
 - `rodokmen migrate` — převede data na `data_format` této aplikace; aktuální data nechá být.
-- `rodokmen archive list|search|volume|image|link|batch|snippet` — portály archivů: hledání svazků, popis, snímky, odkazy
+- `rodokmen archive list|search|volume|image|fetch|link|batch|snippet` — portály archivů: hledání svazků, popis, snímky, odkazy
   a úryvky JavaScriptu do prohlížeče. Weby, které skripty nepovolují, odmítne (`browser_only`) bez dotazu a řekne
   postup. `image` snímek zmenší na polovinu, plné rozlišení je `--level 0`.
+- `rodokmen gaps [OSOBA]` — co na linii předků chybí: články mezi generacemi, které nejsou doložené, a kolik předků na
+  nich visí; události bez dokladu s rozmezím let, kde hledat.
+- `rodokmen godparents` — kmotři a svědci, kteří se vracejí nebo nesou příjmení rodiny.
+- `rodokmen reading add|show|export` — přepisy a překlady snímků v `prepisy/`. `archive image` u celého přečteného
+  snímku vrátí přepis místo obrázku (`--fresh` dá obrázek). Export vynechá zápisy mladší než 110 let.
 - `rodokmen brake status|stop|unblock|wait|curl|bash|run|guard` — brzda proti zablokování archivem, viz níže.
 - `rodokmen cache status|find|store|from-chrome` — mezipaměť snímků společná pro všechny projekty na počítači; uloží
   i snímek z prohlížeče, u webů bez skriptů.

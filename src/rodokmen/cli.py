@@ -49,6 +49,8 @@ archive_app = typer.Typer(
     help="Portály archivů: hledání svazků, popis, snímky a odkazy. Weby jen pro prohlížeč odmítne s postupem.",
 )
 app.add_typer(archive_app, name="archive")
+reading_app = typer.Typer(no_args_is_help=True, help="Přepisy snímků: co už je přečtené, se nečte znovu.")
+app.add_typer(reading_app, name="reading")
 search_app = typer.Typer(no_args_is_help=True, help="Hledání: začátek, pokrytí, konec a co už se prošlo.")
 app.add_typer(search_app, name="search")
 Author = Literal["claude", "user"]  # for `--by`
@@ -196,6 +198,25 @@ def next_command(
     from rodokmen.commands.next import run_next
 
     run(lambda: run_next(Path.cwd(), family, detail))
+
+
+@app.command("gaps")
+def gaps_command(
+    person: Annotated[str | None, typer.Argument(metavar="[OSOBA]", help="Jinak hlavní osoba projektu.")] = None,
+    detail: Annotated[bool, typer.Option("--detail", help="Celé seznamy.")] = False,
+) -> None:
+    """Co na linii předků chybí: slabé články mezi generacemi a nedoložené události s rozmezím let."""
+    from rodokmen.commands.show import run_gaps
+
+    run(lambda: run_gaps(Path.cwd(), person, detail))
+
+
+@app.command("godparents")
+def godparents_command(detail: Annotated[bool, typer.Option("--detail", help="Celé seznamy.")] = False) -> None:
+    """Kmotři a svědci, kteří se vracejí nebo nesou příjmení rodiny: stopa k příbuzným, ne důkaz."""
+    from rodokmen.commands.ideas import run_godparents
+
+    run(lambda: run_godparents(Path.cwd(), detail))
 
 
 @app.command("ideas")
@@ -642,11 +663,82 @@ def archive_image(
     ] = None,
     overview: Annotated[bool, typer.Option("--overview", help="Malý přehled celého snímku.")] = False,
     out: Annotated[Path | None, typer.Option("--out", help="Kam uložit; jinak pracovni/archiv/ v projektu.")] = None,
+    fresh: Annotated[bool, typer.Option("--fresh", help="Obrázek, i když už je celý přečtený.")] = False,
 ) -> None:
-    """Stáhne snímek (podruhé z mezipaměti). Bez --level 0 je zmenšený na polovinu."""
-    from rodokmen.commands.archive import run_archive_image
+    """Stáhne snímek (podruhé z mezipaměti). Bez --level 0 je zmenšený na polovinu.
 
-    run(lambda: run_archive_image(Path.cwd(), portal, volume, frame, level=level, box=box, overview=overview, out=out))
+    Je-li snímek už celý přečtený, vrátí místo něj uložený přepis.
+    """
+    from rodokmen.commands.reading import run_archive_look
+
+    run(
+        lambda: run_archive_look(
+            Path.cwd(), portal, volume, frame, fresh=fresh, level=level, box=box, overview=overview, out=out
+        )
+    )
+
+
+@reading_app.command("add")
+def reading_add(
+    portal: _Portal,
+    volume: _Volume,
+    frame: _Frame,
+    source: Annotated[str, typer.Argument(metavar="[SOUBOR|-]", help="JSON: original, czech, note.")] = "-",
+    *,
+    year: Annotated[int, typer.Option("--year", help="Rok nejmladšího zápisu na snímku.")],
+    part: Annotated[str | None, typer.Option("--part", help="Jen část, např. „s. 12“; jinak celý snímek.")] = None,
+    replace: Annotated[bool, typer.Option("--replace", help="Nahradí dřívější přepis téže části.")] = False,
+    by: Annotated[Author, typer.Option("--by", help="Kdo četl.")] = "claude",
+) -> None:
+    """Uloží přepis a překlad snímku do prepisy/."""
+    from rodokmen.commands.edit import read_input
+    from rodokmen.commands.reading import run_reading_add
+
+    run(
+        lambda: run_reading_add(
+            Path.cwd(), portal, volume, frame, read_input(source), year=year, part=part, replace=replace, by=by
+        )
+    )
+
+
+@reading_app.command("show")
+def reading_show(
+    portal: _Portal,
+    volume: _Volume,
+    frame: Annotated[int | None, typer.Argument(metavar="[SNÍMEK]", help="Bez něj celý svazek.")] = None,
+) -> None:
+    """Co už je ze snímku nebo svazku přečtené, u snímku i přepisy zápisů."""
+    from rodokmen.commands.reading import run_reading_show
+
+    run(lambda: run_reading_show(Path.cwd(), portal, volume, frame))
+
+
+@reading_app.command("export")
+def reading_export(
+    out: Annotated[Path | None, typer.Option("--out", help="Soubor; jinak pracovni/prepisy.json.")] = None,
+) -> None:
+    """Všechny přepisy do jednoho JSON, bez zápisů mladších než 110 let a bez roku."""
+    from rodokmen.commands.reading import run_reading_export
+
+    run(lambda: run_reading_export(Path.cwd(), out))
+
+
+@archive_app.command("fetch")
+def archive_fetch(
+    portal: _Portal,
+    volume: _Volume,
+    frames: Annotated[str, typer.Argument(metavar="SNÍMKY", help="Např. 20-23,30; nejvýš 40.")],
+    out: Annotated[str, typer.Option("--out", metavar="VZOR", help="Kam uložit; {} je číslo snímku.")],
+    level: Annotated[int, typer.Option("--level", help="Zmenšení jako u image.")] = 1,
+    hours: Annotated[float, typer.Option("--hours", min=0, help="Jak dlouho nejvýš čekat.")] = 8,
+) -> None:
+    """Fronta snímků na pozadí: počká na lepší připojení i na konec stopky po výpadcích a naváže, kde skončila.
+
+    Když archiv sám odmítne, skončí s kódem 3. Hotové snímky se znovu nestahují.
+    """
+    from rodokmen.commands.archive import run_archive_fetch
+
+    run(lambda: run_archive_fetch(Path.cwd(), portal, volume, frames, out=out, level=level, hours=hours))
 
 
 @archive_app.command("link")
