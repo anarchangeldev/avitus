@@ -35,6 +35,10 @@ Aplikace data nikdy necommituje do gitu; git jen čte a instaluje hooky.
 - `rodokmen godparents` — kmotři a svědci, kteří se vracejí nebo nesou příjmení rodiny.
 - `rodokmen rereads` — zápisy, které stojí za druhé čtení ze snímku na disku, bez archivu: napřed osoby, jejichž
   příjmení je čteno různě, pak předci a nejistá místa.
+- `rodokmen coverage [OBEC] [--surname RODU]` — mapa knih po obcích, zvlášť narození, sňatky a úmrtí: které roky kryjí
+  matriky v databázi, co je přečtené, co jen zběžně a co ještě ne. Kniha potřebuje `places`, `covers` a `contains`.
+- `rodokmen families [SOUBOR|-]` — děti vypsané z rejstříku křtů (`date`, `given`, podle možnosti `father`, `mother`, `house`,
+  `note`) rozdělí do pravděpodobných rodin a řekne, co ověřit. Je to příprava, ne doklad: nic nezapisuje.
 - `rodokmen watch add|check|remove` — hlídač nově zveřejněných knih: zopakuje uložená hledání (`hlidane.json`) a řekne, co přibylo.
 - `rodokmen reading add|show|export` — přepisy a překlady snímků v `prepisy/`. `archive image` u celého přečteného
   snímku vrátí přepis místo obrázku (`--fresh` dá obrázek). Export vynechá zápisy mladší než 110 let.

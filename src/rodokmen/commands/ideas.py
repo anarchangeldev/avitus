@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from rodokmen.project import load_project
+from rodokmen.queries.book_map import BookMapOutput, book_map
 from rodokmen.queries.godparents import GodparentsOutput, godparents
 from rodokmen.queries.ideas import IdeasOutput, ideas
 from rodokmen.queries.rereads import RereadsOutput, rereads
@@ -25,3 +26,8 @@ def run_rereads(start: Path, detail: bool) -> RereadsOutput:
     project = load_project(start)
     with Store.open(project) as store, store.read():
         return rereads(store, project, None if detail else DEFAULT_LIMIT)
+
+
+def run_book_map(start: Path, place: str | None, surname: str | None, detail: bool) -> BookMapOutput:
+    with Store.open(load_project(start)) as store, store.read():
+        return book_map(store, place, None if detail else DEFAULT_LIMIT, surname=surname)

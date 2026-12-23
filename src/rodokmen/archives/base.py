@@ -30,7 +30,7 @@ from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal, NoReturn, Protocol, Self
+from typing import Final, Literal, NoReturn, Protocol, Self
 
 from PIL import Image
 from pydantic import Field, model_validator
@@ -40,7 +40,7 @@ from rodokmen.images import ops
 from rodokmen.images.ops import MAX_PIXELS, Box
 from rodokmen.model.base import Frozen
 from rodokmen.model.dates import Period
-from rodokmen.model.enums import SourceKind
+from rodokmen.model.enums import RecordKind, SourceKind
 from rodokmen.model.values import Region
 from rodokmen.net.cache import is_complete, is_complete_file
 from rodokmen.net.http import Fetcher, Headers
@@ -498,4 +498,23 @@ def _tile_missing(url: str, reason: str) -> RodokmenError:
         "tile_missing",
         f"Dlaždice {url} chybí ({reason}), snímek nejde složit.",
         "Zkus to později, nebo jiné zmenšení (--level).",
+    )
+
+
+_EVENT_STEMS: Final = (
+    (RecordKind.BIRTH, re.compile(r"naroz|n[aá]rod|pokřt|křt", re.I), re.compile(r"\*|N")),
+    (RecordKind.MARRIAGE, re.compile(r"oddan|sňat|snub", re.I), re.compile(r"oo|O")),
+    (RecordKind.DEATH, re.compile(r"zemř|úmrt", re.I), re.compile(r"\+|Z")),
+)
+_EVENT_SIGNS: Final = re.compile(r"(?:\*|\+|oo|[NOZi])+")
+
+
+def events_in(kinds: str | None) -> tuple[RecordKind, ...]:
+    """What a register holds, from the words ("matrika NAROZENÝCH, ODDANÝCH") or signs ("* N, oo O") of a portal."""
+    words = [word for word in re.split(r"[\s,;()]+", kinds or "") if word]
+    signs = [word for word in words if _EVENT_SIGNS.fullmatch(word)]
+    return tuple(
+        event
+        for event, stem, sign in _EVENT_STEMS
+        if any(stem.search(word) for word in words) or any(sign.search(word) for word in signs)
     )

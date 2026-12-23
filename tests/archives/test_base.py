@@ -22,6 +22,7 @@ from rodokmen.archives.base import (
     VolumeHit,
     check_options,
     deliver,
+    events_in,
     fetch_tiles,
     not_supported,
     safe_name,
@@ -780,3 +781,19 @@ def test_fake_fetcher_answers_in_turn_and_records() -> None:
     assert fake.sent[1].json == {"offset": 1}
     with pytest.raises(AssertionError, match="unexpected request: GET"):
         fake.get(SITE)
+
+
+@pytest.mark.parametrize(
+    ("kinds", "events"),
+    [
+        ("římskokatolická matrika NAROZENÝCH, ODDANÝCH", ("birth", "marriage")),
+        ("římskokatolický index ZEMŘELÝCH", ("death",)),
+        ("(* N, oo O, + Z)", ("birth", "marriage", "death")),
+        ("*i", ("birth",)),
+        ("*oo+", ("birth", "marriage", "death")),
+        ("Nová kniha", ()),
+        (None, ()),
+    ],
+)
+def test_events_in_the_words_of_a_portal(kinds: str | None, events: tuple[str, ...]) -> None:
+    assert events_in(kinds) == events

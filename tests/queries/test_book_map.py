@@ -1,0 +1,98 @@
+from pathlib import Path
+
+import pytest
+
+from rodokmen.errors import RodokmenError
+from rodokmen.model.base import evolve
+from rodokmen.model.dates import GenDate, PartialDate, Period, YearRange
+from rodokmen.model.enums import RecordKind, SourceKind, Thoroughness
+from rodokmen.model.ids import PlaceId, SourceId
+from rodokmen.model.research import Coverage, SearchTarget
+from rodokmen.model.sources import Source
+from rodokmen.queries.book_map import book_map
+from rodokmen.storage.store import Store
+from tests.factories import place, search, source
+from tests.project import make_project
+
+BIRTH, MARRIAGE = RecordKind.BIRTH, RecordKind.MARRIAGE
+
+
+def year(n: int) -> GenDate:
+    return GenDate(original=str(n), start=PartialDate(year=n))
+
+
+def book(id: str, first: int | None, last: int, *contains: RecordKind, kind: SourceKind | None = None) -> Source:
+    return evolve(
+        source(id),
+        kind=kind or SourceKind.PARISH_REGISTER,
+        places=(PlaceId("mi-0001"),),
+        contains=contains,
+        covers=None if first is None else Period(start=year(first), end=year(last)),
+    )
+
+
+def read(source: str, first: int, last: int, how: Thoroughness, *surnames: str) -> Coverage:
+    return Coverage(
+        source=SourceId(source),
+        years=YearRange(start=first, end=last),
+        thoroughness=how,
+        target=SearchTarget(surnames=surnames) if surnames else None,
+    )
+
+
+def spans(ranges: tuple[YearRange, ...]) -> list[tuple[int, int]]:
+    return [(r.start, r.end) for r in ranges]
+
+
+@pytest.fixture
+def store(tmp_path: Path):
+    project = make_project(
+        tmp_path,
+        place("mi-0001", "Dolany"),
+        place("mi-0002", "Lhota"),
+        book("zd-0001", 1700, 1749, BIRTH, MARRIAGE),
+        book("zd-0002", 1760, 1800, BIRTH),
+        book("zd-0003", 1740, 1770, BIRTH, kind=SourceKind.INDEX),
+        book("zd-0004", None, 0, BIRTH),
+        book("zd-0005", 1900, 1910),  # nobody said what it contains
+        evolve(
+            search("hl-0001"),
+            coverage=(
+                read("zd-0001", 1700, 1710, Thoroughness.WITH_EVIDENCE, "Vrána"),
+                read("zd-0001", 1705, 1720, Thoroughness.ORIENTATION, "Vrána"),
+                read("zd-0002", 1790, 1850, Thoroughness.INDEX_ONLY),
+            ),
+        ),
+    )
+    with Store.open(project) as opened, opened.read():
+        yield opened
+
+
+def test_years_without_a_book_and_years_nobody_read(store: Store) -> None:
+    output = book_map(store, "dolany", None)
+    births, marriages = output.maps.items
+    assert (births.kind, marriages.kind) == (BIRTH, MARRIAGE)
+    assert [b.source for b in births.books] == ["zd-0001", "zd-0003", "zd-0002"]
+    assert spans(births.no_book) == [(1750, 1759)]  # an index is not a book
+    assert spans(births.read) == [(1700, 1710), (1790, 1800)]  # never past the end of the book
+    assert spans(births.glanced) == [(1711, 1720)]
+    assert spans(births.unread) == [(1721, 1749), (1760, 1789)]
+    assert marriages.no_book == ()
+    assert output.unclear == ("zd-0004", "zd-0005")
+    text = output.as_text()
+    assert "Dolany, narození 1700–1800" in text
+    assert "bez knihy v databázi: 1750–1759" in text
+
+
+def test_a_search_for_another_family_does_not_count(store: Store) -> None:
+    births = book_map(store, "mi-0001", None, surname="Hrnčíř").maps.items[0]
+    assert births.read == ()
+    assert spans(births.glanced) == [(1790, 1800)]  # it does not say whom it looked for
+    vrana = book_map(store, "mi-0001", None, surname="Vrána").maps.items[0]
+    assert spans(vrana.read) == [(1700, 1710)]
+
+
+def test_unknown_place(store: Store) -> None:
+    with pytest.raises(RodokmenError):
+        book_map(store, "Horany", None)
+    assert book_map(store, "Lhota", None).maps.items == ()

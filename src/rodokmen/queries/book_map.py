@@ -1,0 +1,175 @@
+"""Which years of a village the known books hold, and which of them somebody has read.
+
+It speaks only of the books in the database: a year without a book there may still have one in an archive.
+"""
+
+from collections import defaultdict
+from collections.abc import Iterable
+from typing import Final
+
+from rodokmen.errors import RodokmenError
+from rodokmen.labels import label
+from rodokmen.model.base import Frozen
+from rodokmen.model.common import Place
+from rodokmen.model.dates import Period, YearRange
+from rodokmen.model.enums import RecordKind, SourceKind, Thoroughness
+from rodokmen.model.ids import PlaceId, SourceId
+from rodokmen.model.kinds import EntityKind
+from rodokmen.model.sources import Source
+from rodokmen.output import Output
+from rodokmen.queries.coverage import covered
+from rodokmen.queries.views import Clipped, clip
+from rodokmen.rules.integrity import id_key
+from rodokmen.rules.warnings.base import each
+from rodokmen.storage.store import Store
+from rodokmen.text_norm import normalize
+
+_BOOKS: Final = (SourceKind.PARISH_REGISTER, SourceKind.PARISH_REGISTER_DUPLICATE)
+_EVENTS: Final = (RecordKind.BIRTH, RecordKind.MARRIAGE, RecordKind.DEATH)
+
+
+class MappedBook(Frozen):
+    source: SourceId
+    title: str
+    years: YearRange
+    index: bool
+
+
+class BookMap(Frozen):
+    place: PlaceId
+    name: str
+    kind: RecordKind
+    books: tuple[MappedBook, ...]  # by the first year
+    no_book: tuple[YearRange, ...]  # between the first and the last year of the books; an index is not a book
+    read: tuple[YearRange, ...]
+    glanced: tuple[YearRange, ...]  # only looked over, or nobody wrote down which family was looked for
+    unread: tuple[YearRange, ...]
+
+    def as_text(self) -> str:
+        first, last = min(b.years.start for b in self.books), max(b.years.end for b in self.books)
+        lines = [f"{self.name}, {label(self.kind)} {_span(first, last)}"]
+        lines += [
+            f"  {b.source} {_span(b.years.start, b.years.end)}{' (rejstřík)' if b.index else ''}: {b.title}"
+            for b in self.books
+        ]
+        for title, ranges in (
+            ("bez knihy v databázi", self.no_book),
+            ("přečteno", self.read),
+            ("jen zběžně nebo bez jména rodu", self.glanced),
+            ("nečteno", self.unread),
+        ):
+            if ranges:
+                lines.append(f"  {title}: {', '.join(_span(r.start, r.end) for r in ranges)}")
+        return "\n".join(lines)
+
+
+class BookMapOutput(Output):
+    maps: Clipped[BookMap]
+    unclear: tuple[SourceId, ...]  # books that do not say their years or what they contain
+    surname: str | None = None  # whose searches count as reading; None = anybody's
+
+    def as_text(self) -> str:
+        blocks = [m.as_text() for m in self.maps.items]
+        if self.maps.more:
+            blocks.append(f"… a další: {self.maps.more} (--detail)")
+        if self.surname is None and any(m.read for m in self.maps.items):
+            blocks.append("Přečteno znamená aspoň pro jeden rod. Pro určitý rod: --surname PŘÍJMENÍ")
+        if self.unclear:
+            ids = ", ".join(self.unclear)
+            blocks.append(f"Chybí roky (covers) nebo obsah (contains), v mapě proto nejsou: {ids}")
+        return "\n\n".join(blocks) or "Pro tuhle obec není v databázi žádná matrika ani rejstřík."
+
+
+def book_map(store: Store, place: str | None, limit: int | None, *, surname: str | None = None) -> BookMapOutput:
+    """The maps of one place (its ID or name), or of all, each event apart. With `surname` only a search for that
+    family counts as reading."""
+    places = {p.id: p.current_name for p in each(store, EntityKind.PLACE, Place)}
+    wanted = set(places) if place is None else _named(store, place)
+    found: dict[tuple[PlaceId, RecordKind], list[tuple[Source, YearRange]]] = defaultdict(list)
+    unclear: set[SourceId] = set()
+    for source in each(store, EntityKind.SOURCE, Source):
+        here = [p for p in source.places if p in wanted]
+        if not here or source.kind not in (*_BOOKS, SourceKind.INDEX):
+            continue
+        for p in here:
+            period = next((x.period for x in source.place_periods if x.place == p), source.covers)
+            years = _years(period)
+            events = [kind for kind in _EVENTS if kind in source.contains]
+            if years is None or not events:
+                unclear.add(source.id)
+                continue
+            for kind in events:
+                found[p, kind].append((source, years))
+    order = sorted(found, key=lambda k: (normalize(places[k[0]]), id_key(k[0]), _EVENTS.index(k[1])))
+    maps = [_map(store, p, places[p], kind, found[p, kind], surname) for p, kind in order]
+    return BookMapOutput(maps=clip(maps, limit), unclear=tuple(sorted(unclear, key=id_key)), surname=surname)
+
+
+def _map(
+    store: Store,
+    place: PlaceId,
+    name: str,
+    kind: RecordKind,
+    books: list[tuple[Source, YearRange]],
+    surname: str | None,
+) -> BookMap:
+    held: set[int] = set()
+    indexed: set[int] = set()
+    read: set[int] = set()
+    glanced: set[int] = set()
+    for source, years in books:
+        inside = set(range(years.start, years.end + 1))
+        (held if source.kind in _BOOKS else indexed).update(inside)
+        for hit in covered(store, source.id, years, surname, kind):
+            if hit.years is None:
+                continue
+            seen = inside & set(range(hit.years.start, hit.years.end + 1))
+            named = surname is None or (hit.target is not None and bool(hit.target.surnames))
+            sure = named and hit.thoroughness is not Thoroughness.ORIENTATION
+            (read if sure else glanced).update(seen)
+    known = held | indexed
+    return BookMap(
+        place=place,
+        name=name,
+        kind=kind,
+        books=tuple(
+            MappedBook(source=s.id, title=s.title, years=years, index=s.kind is SourceKind.INDEX)
+            for s, years in sorted(books, key=lambda b: (b[1].start, b[1].end, id_key(b[0].id)))
+        ),
+        no_book=_ranges(set(range(min(known), max(known) + 1)) - held),
+        read=_ranges(read),
+        glanced=_ranges(glanced - read),
+        unread=_ranges(held - read - glanced),
+    )
+
+
+def _named(store: Store, text: str) -> set[PlaceId]:
+    found = {
+        p.id
+        for p in each(store, EntityKind.PLACE, Place)
+        if p.id == text or any(normalize(n.text) == normalize(text) for n in p.names)
+    }
+    if not found:
+        raise RodokmenError("not_found", f"Obec „{text}“ v databázi není.", "Bez obce vypíše příkaz všechny.")
+    return found
+
+
+def _years(period: Period | None) -> YearRange | None:
+    if period is None or period.start is None or period.end is None:
+        return None
+    first, last = period.start.start, period.end.start
+    return None if first is None or last is None else YearRange(start=first.year, end=last.year)
+
+
+def _ranges(years: Iterable[int]) -> tuple[YearRange, ...]:
+    ranges: list[YearRange] = []
+    for year in sorted(years):
+        if ranges and ranges[-1].end == year - 1:
+            ranges[-1] = YearRange(start=ranges[-1].start, end=year)
+        else:
+            ranges.append(YearRange(start=year, end=year))
+    return tuple(ranges)
+
+
+def _span(first: int, last: int) -> str:
+    return str(first) if first == last else f"{first}–{last}"

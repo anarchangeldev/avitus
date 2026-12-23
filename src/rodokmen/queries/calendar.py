@@ -21,6 +21,7 @@ def _e(start: int, title: str, end: int | None = None) -> HistoricEvent:
 
 CALENDAR: Final = (
     _e(1618, "Třicetiletá válka", 1648),
+    _e(1620, "Bitva na Bílé hoře: porážka českých stavů, po ní nucený návrat ke katolictví"),
     _e(1627, "Obnovené zřízení zemské: v Čechách povoleno jen katolictví (Morava 1628)"),
     _e(1651, "Soupis poddaných podle víry v Čechách"),
     _e(1679, "Mor v Čechách a na Moravě", 1680),

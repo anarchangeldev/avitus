@@ -229,6 +229,29 @@ def rereads_command(detail: Annotated[bool, typer.Option("--detail", help="Celé
     run(lambda: run_rereads(Path.cwd(), detail))
 
 
+@app.command("coverage")
+def coverage_command(
+    place: Annotated[str | None, typer.Argument(metavar="[OBEC]", help="Název nebo mi-…; jinak všechny obce.")] = None,
+    surname: Annotated[str | None, typer.Option("--surname", help="Přečtené jen pro tenhle rod.")] = None,
+    detail: Annotated[bool, typer.Option("--detail", help="Celé seznamy.")] = False,
+) -> None:
+    """Mapa knih obce: které roky známé matriky kryjí, co je přečtené a co ještě ne."""
+    from rodokmen.commands.ideas import run_book_map
+
+    run(lambda: run_book_map(Path.cwd(), place, surname, detail))
+
+
+@app.command("families")
+def families_command(
+    source: Annotated[str, typer.Argument(metavar="[SOUBOR|-]", help="Děti v JSON; bez souboru stdin.")] = "-",
+) -> None:
+    """Rozdělí děti z rejstříku křtů do pravděpodobných rodin. Návrh, nic nezapisuje."""
+    from rodokmen.commands.edit import read_input
+    from rodokmen.queries.families import propose, read_children
+
+    run(lambda: propose(read_children(read_input(source))))
+
+
 @app.command("ideas")
 def ideas_command(detail: Annotated[bool, typer.Option("--detail", help="Celé seznamy.")] = False) -> None:
     """Náměty na zajímavosti z dat (svatby, dožité roky, domy, řemesla, …); jen čte, každý je k ověření."""

@@ -77,6 +77,7 @@ class Source(Frozen):
     covers: Period | None = None
     places: IdSet[PlaceId] = ()
     place_periods: tuple[SourcePlace, ...] = ()
+    contains: tuple[RecordKind, ...] = ()  # what a register or its index holds; () = nobody said
     quality: SourceQuality
     author: str | None = None
     informant: PersonId | None = None

@@ -35,7 +35,10 @@ stovkách snímků. Není-li online, zkus rejstřík, druhopis nebo křty souroz
 1. Obec → farnost → archiv (`reference/matriky.md`). Přečti `reference/archivy/` pro ten web; `rodokmen archive list`
    řekne, co smí skript a co jen prohlížeč.
 2. Je to nové? `rodokmen person find "Jméno Příjmení" --personas`, `rodokmen search covered --source zd-…`.
+   Které roky obce známe a které nikdo nečetl: `rodokmen coverage OBEC --surname RODU`.
 3. `rodokmen search start "cíl" --person os-… --lead st-…`
+   Víc dětí jednoho příjmení v rejstříku: vypiš je a `rodokmen families` navrhne rodiny.
+   Je to jen vodítko, který křest číst dřív, ne doklad.
 4. `rodokmen archive search | volume | image`. Víc snímků nebo špatné připojení: `archive fetch` na pozadí
    (sám počká a naváže). Nejdřív rejstřík, u knih po vsích `rodokmen image book-map`, sloupce
    `image columns`, folio na snímek `image folio`. Náhled na orientaci, čtení z výřezu v plném rozlišení.

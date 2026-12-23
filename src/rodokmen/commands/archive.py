@@ -17,6 +17,7 @@ from rodokmen.archives.base import (
     ImageResult,
     VolumeDescription,
     VolumeHit,
+    events_in,
 )
 from rodokmen.archives.browser import snippet
 from rodokmen.archives.matricula import BatchFailure, BatchFrame, MatriculaAdapter, download_batch
@@ -574,6 +575,11 @@ def _is_on_portal(repository: Repository, archive: _Archive) -> bool:
 def _draft(archive: str, volume: VolumeDescription, repository: RepositoryId | None) -> Finding:
     described = volume.model_dump(mode="json", include={"title", "shelfmark", "url", "covers"}, exclude_none=True)
     quality = SourceQuality.DERIVATIVE if volume.source_kind in _COPIES else SourceQuality.ORIGINAL
+    extra: dict[str, JsonValue] = {}
+    if events := events_in(volume.kinds):
+        extra["contains"] = [event.value for event in events]
+    if note := _source_note(volume):
+        extra["note"] = note
     source = Draft(
         kind=EntityKind.SOURCE,
         key="@source",
@@ -582,7 +588,7 @@ def _draft(archive: str, volume: VolumeDescription, repository: RepositoryId | N
             **described,
             "repository": repository or "@repository",
             "quality": quality.value,
-            **({"note": note} if (note := _source_note(volume)) else {}),
+            **extra,
         },
     )
     if repository is not None:
