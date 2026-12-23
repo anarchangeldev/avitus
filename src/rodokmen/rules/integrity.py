@@ -111,6 +111,9 @@ def _rule_surname_stem(conn: sqlite3.Connection) -> Iterator[Violation]:
             "surname_stem",
             (persona, surname_id),
             f"{persona}: příjmení „{surname}“ (kmen {stem}) nepatří k {surname_id}, jeho kmeny ho nemají (K1)",
+            hint=f'je-li to jiný pravopis téhož rodu, přidej do "updates": '
+            f'{{"id": "{surname_id}", "append": {{"stems": ["{stem}"]}}}} '
+            "(u příjmení zakládaného stejným vstupem kmen dopiš rovnou do jeho stems); jinak je to jiné příjmení",
         )
 
 
@@ -384,8 +387,8 @@ RULES: tuple[Rule, ...] = (
 )
 
 
-def _v(rule: str, ids: Iterable[str], message: str, stem: str | None = None) -> Violation:
-    return Violation(rule=rule, ids=tuple(ids), message=message, hint=HINT, stem=stem)
+def _v(rule: str, ids: Iterable[str], message: str, stem: str | None = None, hint: str = HINT) -> Violation:
+    return Violation(rule=rule, ids=tuple(ids), message=message, hint=hint, stem=stem)
 
 
 def _split(concat: str) -> list[str]:

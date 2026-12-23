@@ -15,12 +15,16 @@ from pathlib import Path
 from rodokmen.commands.image_draft import finish, prepare
 from rodokmen.errors import RodokmenError
 from rodokmen.images.bookmap import frame_labels, montage, parse_columns, strips
-from rodokmen.images.folio import folio_estimate, folio_missing, folio_order, folio_pairs
+from rodokmen.images.folio import folio_estimate, folio_missing, folio_order, folio_pairs, is_folio
 from rodokmen.images.ops import Box, ImageInfo, crop, draw_frame, halves, overview
 from rodokmen.model.base import Frozen, evolve
-from rodokmen.model.enums import MediaKind
+from rodokmen.model.enums import MediaKind, RecordKind
+from rodokmen.model.ids import SourceId
+from rodokmen.model.kinds import EntityKind
+from rodokmen.model.sources import Record
 from rodokmen.output import Output
 from rodokmen.project import find_config, load_project
+from rodokmen.storage.store import Store
 from rodokmen.write.finding import Finding
 
 WEB_SIDE = 1800
@@ -199,7 +203,18 @@ def run_columns(start: Path, scan: Path, columns: int | str, box: str | None) ->
     return ImagesOutput(files=files, note=COLUMNS_NOTE)
 
 
-def run_folio(items: list[str], pagina: bool) -> FolioOutput:
+def run_folio(
+    items: list[str],
+    pagina: bool,
+    *,
+    source: str | None = None,
+    kind: RecordKind | None = None,
+    start: Path | None = None,
+) -> FolioOutput:
+    """`source`: the pairs come (also) from the records the project has of that book."""
+    if source is not None:
+        known, paged = _known_pairs(start or Path.cwd(), source, kind)
+        items, pagina = [*known, *items], pagina or paged
     targets = [item.strip() for item in items if "=" not in item]
     pairs, warnings = folio_pairs([item for item in items if "=" in item], pagina=pagina)
     orders = [(target, folio_order(target, pagina=pagina)) for target in targets]
@@ -213,6 +228,32 @@ def run_folio(items: list[str], pagina: bool) -> FolioOutput:
         notes = "; ".join(n for n in (between, note) if n)
         estimates.append(FolioEstimate(target=target, frame=frame, note=notes or None))
     return FolioOutput(estimates=tuple(estimates), warnings=warnings, pagina=pagina)
+
+
+def _known_pairs(start: Path, source: str, kind: RecordKind | None) -> tuple[list[str], bool]:
+    """`frame=page` of the records of a source, and whether they are page numbers (else folios)."""
+    with Store.open(load_project(_root(start))) as store, store.read():
+        store.get(SourceId(source))  # an unknown one is an error of its own
+        records = [r for r in store.iter(EntityKind.RECORD) if isinstance(r, Record) and r.source == source]
+    located = [(r.kind, r.locator) for r in records if (r.locator.frame or "").isdecimal()]
+    pages = [(k, f"{at.frame}={at.page}") for k, at in located if (at.page or "").isdecimal()]
+    folios = [(k, f"{at.frame}={at.folio}") for k, at in located if at.folio and is_folio(at.folio)]
+    found = pages or folios
+    kinds = sorted({k.value for k, _ in found})
+    if kind is None and len(kinds) > 1:  # parts of a register are often numbered each from 1
+        raise RodokmenError(
+            "usage",
+            f"{source} má zápisy z víc oddílů, ty bývají číslované zvlášť.",
+            f"Přidej --kind {' | '.join(kinds)}.",
+        )
+    pairs = sorted({pair for k, pair in found if kind in (None, k)})
+    if not pairs:
+        raise RodokmenError(
+            "no_pairs",
+            f"U zápisů z {source} není číslo snímku spolu se stranou nebo foliem.",
+            "Otevři v knize pár snímků a zadej dvojice snímek=folio sám.",
+        )
+    return pairs, bool(pages)
 
 
 def _aid_name(scan: Path, variant: str = "") -> str:

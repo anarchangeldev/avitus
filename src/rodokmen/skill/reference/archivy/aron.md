@@ -3,6 +3,7 @@
 - **Svazky podle obce:** `rodokmen archive search aron "Obec"`. Popis obsahuje druh knihy a všechny obce farnosti.
   Víc slov odděl čárkou, v popisu musí být všechna (`"Vinice,Hořice"`): tak se rozliší stejnojmenné obce.
 - **Jiné fondy** (sčítání lidu, některé gruntovní knihy, kroniky): `--opt fond="název fondu"`, delší seznam `--opt max=200`.
+- **Podle signatury:** `rodokmen archive search aron 2069 --opt by=sign`. Druh knihy přidej jako slovo: `"Obec,index"`.
 - **Svazek a snímek:** `rodokmen archive volume aron ID` (popis, počet snímků a koncept pramene),
   `rodokmen archive image aron ID 57` na orientaci, `--level 0` na čtení, `--box` jen část stránky.
   Celý snímek se stáhne jednou, další výřezy téže stránky už archiv nic nestojí.

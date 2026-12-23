@@ -29,7 +29,7 @@ from rodokmen.model.config import Access
 from rodokmen.model.enums import RepositoryKind, SourceKind, SourceQuality
 from rodokmen.model.ids import RepositoryId, SourceId
 from rodokmen.model.kinds import EntityKind
-from rodokmen.model.sources import Repository, Source
+from rodokmen.model.sources import Record, Repository, Source
 from rodokmen.net.brake import Stopped, StoppedSite
 from rodokmen.net.client import Client
 from rodokmen.net.clock import Clock
@@ -430,18 +430,31 @@ def _in_project(archive: _Archive, project: Project, volume: VolumeDescription) 
     with Store.open(project) as store, store.read():
         sources = [entity for entity in store.iter(EntityKind.SOURCE) if isinstance(entity, Source)]
         repositories = [entity for entity in store.iter(EntityKind.REPOSITORY) if isinstance(entity, Repository)]
+        records = [entity for entity in store.iter(EntityKind.RECORD) if isinstance(entity, Record)]
     for source in sources:
         if source.url is not None and address is not None and _same_address(source.url) == address:
             return {"existing": source.id}
+    linked = {record.source for record in records if record.url and _is_inside(record.url, address)}
+    if len(linked) == 1:
+        [known] = linked
+        return {
+            "existing": known,
+            "notes": (f"Pramen {known} nemá adresu svazku, poznal jsem ho podle odkazů zápisů.",),
+        }
     name = volume.archive or archive.rule.name
     on_portal = [item for item in repositories if _is_on_portal(item, archive)]
     named = [item for item in on_portal if _same_name(item.name) == _same_name(name)]
     repository = named[0].id if len(named) == 1 else None
     possible = PossibleMatches(
         sources=tuple(
-            PossibleMatch(id=source.id, name=source.title, reason="stejná signatura", repository=source.repository)
+            PossibleMatch(
+                id=source.id,
+                name=source.title,
+                reason="vedou sem odkazy jeho zápisů" if source.id in linked else "stejná signatura",
+                repository=source.repository,
+            )
             for source in sources
-            if shelfmark and _same_shelfmark(source.shelfmark) == shelfmark
+            if source.id in linked or (shelfmark and _same_shelfmark(source.shelfmark) == shelfmark)
         ),
         repositories=tuple(
             PossibleMatch(id=item.id, name=item.name, reason="stejný portál" if item.portal else "je bez portálu")
@@ -466,6 +479,14 @@ def _same_address(url: str) -> tuple[str, str, str] | None:
     except ValueError:
         return None
     return parts.netloc.lower().removeprefix("www."), parts.path.rstrip("/"), parts.query
+
+
+def _is_inside(url: str, volume: tuple[str, str, str] | None) -> bool:
+    """Whether the address of a record is the volume or a frame below it."""
+    address = _same_address(url)
+    if address is None or volume is None or address[0] != volume[0]:
+        return False
+    return f"{address[1]}/".startswith(f"{volume[1]}/") and (not volume[2] or address[2] == volume[2])
 
 
 def _same_shelfmark(shelfmark: str | None) -> str:

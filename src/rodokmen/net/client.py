@@ -3,6 +3,7 @@
 import json
 import ssl
 import string
+import sys
 from collections.abc import Mapping
 from pathlib import Path
 from urllib.parse import quote, urldefrag, urlencode, urljoin
@@ -69,16 +70,19 @@ class Client:
         headers = self._checked(url, headers)
         return self._follow(Request(method="GET", url=url, headers=headers, timeout_s=timeout_s), image, retries)
 
-    def post_json(self, url: str, body: JsonValue, *, retries: int = 0) -> Response:
-        return self._post(url, "application/json", json.dumps(body).encode(), (), retries)
+    def post_json(self, url: str, body: JsonValue, *, retries: int = 0, timeout_s: float = 90) -> Response:
+        return self._post(url, "application/json", json.dumps(body).encode(), (), retries, timeout_s)
 
     def post_form(self, url: str, fields: Mapping[str, str], *, headers: Headers = (), retries: int = 0) -> Response:
         """POST `fields` as application/x-www-form-urlencoded (UTF-8), braked and logged like any query."""
         return self._post(url, "application/x-www-form-urlencoded", urlencode(fields).encode(), headers, retries)
 
-    def _post(self, url: str, content_type: str, body: bytes, headers: Headers, retries: int) -> Response:
+    def _post(
+        self, url: str, content_type: str, body: bytes, headers: Headers, retries: int, timeout_s: float = 90
+    ) -> Response:
         headers = self._checked(url, (("Content-Type", content_type), *headers))
-        return self._follow(Request(method="POST", url=url, headers=headers, body=body), None, retries)
+        request = Request(method="POST", url=url, headers=headers, body=body, timeout_s=timeout_s)
+        return self._follow(request, None, retries)
 
     def _checked(self, url: str, headers: Headers) -> Headers:
         """The headers with the default User-Agent. Checked with the address before anything else is done, even before
@@ -150,6 +154,8 @@ class Client:
                 ) from exc
             except ssl.SSLError as exc:
                 raise RodokmenError("network", f"S {host} se nejde zabezpečeně spojit ({exc}).") from exc
+            # stdout belongs to the result; without this a silent portal looks like a frozen command
+            print(f"{host} neodpovídá, zkouším znovu (pokus {attempt + 1} ze {retries + 1}).", file=sys.stderr)
             self._clock.sleep(_RETRY_PAUSE_S * attempt)
 
     def _from_cache(self, host: str, url: str) -> Response | None:

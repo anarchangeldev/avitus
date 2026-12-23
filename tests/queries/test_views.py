@@ -180,6 +180,7 @@ def test_attribute_forms(tmp_path: Path, value: AttributeValue, text: str) -> No
         (EventValue(), "b" * 121, False, "b" * 119 + "…"),
         (EventValue(date=year("1801")), "podle vyprávění", False, "1801"),
         (EventValue(), "podle vyprávění", True, "nenastalo: podle vyprávění"),
+        (EventValue(date=parse_cs("vypočteno 1855")), None, False, "vypočteno 1855 (z věku, hledej ±2 roky)"),
     ],
 )
 def test_event_without_data(

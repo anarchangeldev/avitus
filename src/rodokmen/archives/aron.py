@@ -43,6 +43,7 @@ _REGISTERS = "Sbírka matrik Východočeského kraje"
 _PAGE = 100
 _MAX_HITS = 500
 _RETRIES = 2  # ARON sometimes does not answer; every attempt goes through the brake
+_SEARCH_TIMEOUT_S = 45  # an answer takes seconds; a silent portal would hold every attempt for 90
 _JPEG = b"\xff\xd8\xff"
 _FROM_TILES = "Celý sken nejde stáhnout – složeno z dlaždic (pomalejší)."
 
@@ -129,8 +130,12 @@ class AronAdapter:
     site = _SITE
 
     def search(self, ctx: ArchiveContext, query: str, options: Mapping[str, str]) -> SearchResult:
-        """Volumes whose description contains every comma separated word, ordered by parish / first village."""
-        check_options(options, ("fond", "max"))
+        """Volumes whose description contains every comma separated word, ordered by parish / first village; with
+        `by=sign` the words are looked for in the name, which holds the shelfmark."""
+        check_options(options, ("fond", "max", "by"))
+        if options.get("by", "sign") != "sign":
+            raise RodokmenError("usage", f"--opt by={options['by']} neznám.", "Podle signatury: --opt by=sign.")
+        field = "name" if "by" in options else "description"
         words = [word.strip() for word in query.split(",") if word.strip()]
         if not words:
             raise RodokmenError("usage", "Prázdný dotaz.", "Zadej např. obec, víc slov odděl čárkou.")
@@ -138,7 +143,7 @@ class AronAdapter:
         filters: list[JsonValue] = [
             {"field": "type", "operation": "EQ", "value": "ARCH_DESC"},
             {"operation": "FTXF", "field": "name", "value": options.get("fond") or _REGISTERS},
-            *({"operation": "FTXF", "field": "description", "value": word} for word in words),
+            *({"operation": "FTXF", "field": field, "value": word} for word in words),
         ]
         found = _collect(ctx, filters, maximum)
         items = sorted(found.items, key=lambda item: (_place(item.description), item.name))
@@ -290,7 +295,9 @@ def _maximum(text: str | None) -> int:
 def _search_page(ctx: ArchiveContext, filters: list[JsonValue], offset: int) -> _Page:
     body: JsonValue = {"filters": filters, "sort": [], "offset": offset, "size": _PAGE, "aggregations": []}
     with _outages():
-        response = ctx.fetcher.post_json(f"{_API}/apu/listview?listType=SEARCH", body, retries=_RETRIES)
+        response = ctx.fetcher.post_json(
+            f"{_API}/apu/listview?listType=SEARCH", body, retries=_RETRIES, timeout_s=_SEARCH_TIMEOUT_S
+        )
     if response.status != 200:
         _http_failure(response.status)
     try:

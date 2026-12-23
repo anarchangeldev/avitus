@@ -21,6 +21,7 @@ class Sent:
     image: bool | None = None
     retries: int = 0
     form: dict[str, str] | None = None
+    timeout_s: float = 90
 
 
 @dataclass
@@ -62,8 +63,8 @@ class FakeFetcher:
     ) -> Response:
         return self._answer(Sent("GET", url, headers=headers, image=image, retries=retries))
 
-    def post_json(self, url: str, body: JsonValue, *, retries: int = 0) -> Response:
-        return self._answer(Sent("POST", url, json=body, retries=retries))
+    def post_json(self, url: str, body: JsonValue, *, retries: int = 0, timeout_s: float = 90) -> Response:
+        return self._answer(Sent("POST", url, json=body, retries=retries, timeout_s=timeout_s))
 
     def post_form(self, url: str, fields: Mapping[str, str], *, headers: Headers = (), retries: int = 0) -> Response:
         return self._answer(Sent("POST", url, headers=headers, form=dict(fields), retries=retries))

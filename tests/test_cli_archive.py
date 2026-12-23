@@ -36,7 +36,7 @@ from rodokmen.net.http import Request, Response
 from rodokmen.output import Output
 from rodokmen.write.finding import Finding
 from rodokmen.write.resolve import build_entities, resolve_keys
-from tests.factories import attr, source
+from tests.factories import attr, record, source
 from tests.net.fakes import FakeTransport
 from tests.project import make_project
 
@@ -388,6 +388,31 @@ def test_the_same_address_may_be_written_differently(
 ) -> None:
     data = volume_in(tmp_path / "p", cli, monkeypatch, evolve(source("zd-0001"), url=url))
     assert data["existing"] == ("zd-0001" if same else None)
+
+
+def test_volume_is_known_by_the_links_of_its_records(
+    cli: Cli, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, transport: FakeTransport, sample: SampleAdapter
+) -> None:
+    """Older data: the source has no address, its records link to frames of the volume."""
+    entry = evolve(record("ci-000001", "zd-0002"), url=f"{BOOK}/dao/x/file/y")
+    other = evolve(record("ci-000002", "zd-0001"), url=f"{BOOK}0/dao/x/file/y")  # an address that only begins alike
+    data = volume_in(tmp_path / "p", cli, monkeypatch, source("zd-0001"), source("zd-0002"), entry, other)
+
+    assert (data["existing"], data["draft"]) == ("zd-0002", None)
+    assert "odkaz" in data["notes"][0]
+
+
+def test_volume_linked_from_two_sources_is_not_decided(
+    cli: Cli, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, transport: FakeTransport, sample: SampleAdapter
+) -> None:
+    links = [evolve(record(f"ci-00000{n}", f"zd-000{n}"), url=f"{BOOK}/file/{n}") for n in (1, 2)]
+    data = volume_in(tmp_path / "p", cli, monkeypatch, source("zd-0001"), source("zd-0002"), *links)
+
+    assert data["existing"] is None and data["draft"] is not None
+    assert [(m["id"], m["reason"]) for m in data["possible"]["sources"]] == [
+        ("zd-0001", "vedou sem odkazy jeho zápisů"),
+        ("zd-0002", "vedou sem odkazy jeho zápisů"),
+    ]
 
 
 def test_draft_keeps_what_was_read(cli: Cli, folder: Path, sample: SampleAdapter) -> None:

@@ -186,6 +186,20 @@ def test_retries(client: Client, fake: FakeTransport, project: Path, clock: Fake
     assert logged(project) == [QUERY] * 3
 
 
+def test_a_retry_is_told_at_once(client: Client, fake: FakeTransport, capsys: pytest.CaptureFixture[str]) -> None:
+    fake.answers[QUERY] = [TimeoutError("slow"), ok(QUERY)]
+    client.get(QUERY, retries=2)
+    out, err = capsys.readouterr()
+    assert out == ""  # belongs to the JSON of the command
+    assert "archive.example neodpovídá" in err and "pokus 2 ze 3" in err
+
+
+def test_post_json_passes_the_timeout(client: Client, fake: FakeTransport) -> None:
+    fake.answers[QUERY] = ok(QUERY, b"[1]")
+    client.post_json(QUERY, {}, timeout_s=7)
+    assert fake.sent[0].timeout_s == 7
+
+
 def test_exhausted_retries(client: Client, fake: FakeTransport) -> None:
     fake.answers[QUERY] = TimeoutError("slow")
     with pytest.raises(RodokmenError) as caught:

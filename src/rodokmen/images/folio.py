@@ -20,6 +20,10 @@ def folio_order(text: str, *, pagina: bool) -> int:
     return number if pagina else 2 * number + (match.group(2).lower() == "v")
 
 
+def is_folio(text: str) -> bool:
+    return _FOLIO.fullmatch(text.strip()) is not None
+
+
 def folio_pairs(items: list[str], *, pagina: bool) -> tuple[list[Pair], list[str]]:
     """Parse `frame=folio` items into pairs sorted by page order, plus warnings to show the user."""
     known: list[tuple[int, int, str]] = []
@@ -53,6 +57,8 @@ def folio_estimate(pairs: list[Pair], target: int) -> tuple[float, str]:
             raise _two_frames("jedno folio", s0, s1)
     if len(known) == 1:  # a single point: two pages per frame (the usual double-page book scan)
         order, frame = known[0]
+        if order >= 20 and abs(frame - order) <= order / 10:  # frames keep up with the pages, so one page per frame
+            return frame + target - order, ("jen jedna dvojice – podle ní počítám s 1 stranou na snímek; přidej druhou")
         return frame + (target - order) / 2, (
             "jen jedna dvojice – počítám se 2 stránkami na snímek (dvoustrana); přidej druhou"
         )

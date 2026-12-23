@@ -268,6 +268,7 @@ def test_surname_stem_not_in_register(tmp_path: Path) -> None:
     [v] = _check(tmp_path, *es)
     assert (v.rule, v.ids) == ("surname_stem", ("pj-0001", "vy-000001"))
     assert "novak" in v.message
+    assert v.hint is not None and '{"id": "pj-0001", "append": {"stems": ["novak"]}}' in v.hint
 
 
 def test_surname_stem_in_register_passes(tmp_path: Path) -> None:

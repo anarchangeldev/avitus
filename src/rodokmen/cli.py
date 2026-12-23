@@ -925,14 +925,19 @@ def image_columns(
 def image_folio(
     items: Annotated[list[str], typer.Argument(metavar="PÁRY... CÍLE...", help="snímek=folio a hledaná folia.")],
     pagina: Annotated[bool, typer.Option("--pagina", help="Čísla jsou stránky (paginace), ne folia.")] = False,
+    source: Annotated[
+        str | None, typer.Option("--source", metavar="ZD", help="Dvojice vezmi ze zápisů, které z knihy už máme.")
+    ] = None,
+    kind: Annotated[RecordKind | None, typer.Option("--kind", help="Se --source: jen tenhle oddíl knihy.")] = None,
 ) -> None:
     """Odhad čísla snímku pro folio nebo stranu z dvojic, které jsi už v knize viděl.
 
     Folio: 12 nebo 12r = líc listu 12, 12v = rub. Příklad: rodokmen image folio 14=5r 31=13v 52=24r 9v 20r.
-    Otevři 2–3 snímky v různých částech knihy; dvojice z oddílů s vlastním číslováním nemíchej."""
+    Otevři 2–3 snímky v různých částech knihy; dvojice z oddílů s vlastním číslováním nemíchej.
+    Z knihy, kterou už známe: rodokmen image folio 200 --source zd-0042 --kind marriage."""
     from rodokmen.commands.image import run_folio
 
-    run(lambda: run_folio(items, pagina))
+    run(lambda: run_folio(items, pagina, source=source, kind=kind))
 
 
 @image_app.command("overview")

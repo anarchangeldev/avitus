@@ -55,7 +55,7 @@ from rodokmen.model.kinds import (
 )
 from rodokmen.model.lists import IdRedirect, OldUrl
 from rodokmen.project import Project
-from rodokmen.rules.integrity import Violation, check_integrity
+from rodokmen.rules.integrity import HINT, Violation, check_integrity
 from rodokmen.storage.busy import busy_as_locked
 from rodokmen.storage.ids import IdAllocator, id_state_dir, index_floor, numbered
 from rodokmen.storage.index import (
@@ -495,11 +495,17 @@ def _gate(before: tuple[Violation, ...], after: tuple[Violation, ...]) -> None:
     known = {v.identity for v in before}
     added = [v for v in after if v.identity not in known]
     if added:
-        raise RodokmenError("integrity", "Zápis by porušil integritu: " + _messages(added), hint=_FIX_WRITE)
+        raise RodokmenError("integrity", "Zápis by porušil integritu: " + _messages(added), hint=_fix_write(added))
     if before and {v.identity for v in after} == known:
         raise RodokmenError(
             "integrity", "Databáze má porušenou integritu a zápis ji neopravuje: " + _messages(before), _FIX_FIRST
         )
+
+
+def _fix_write(added: list[Violation]) -> str:
+    """The advice of the rules that have one of their own, each once."""
+    own = dict.fromkeys(v.hint for v in added if v.hint and v.hint != HINT)
+    return "; ".join([_FIX_WRITE, *own])
 
 
 def _unfinished(exc: Exception) -> RodokmenError:

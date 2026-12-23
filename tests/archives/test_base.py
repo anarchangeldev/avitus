@@ -742,7 +742,7 @@ class MissingThenStopped:
             return Response(status=404, url=url)
         raise StoppedForTest(3)
 
-    def post_json(self, url: str, body: object, *, retries: int = 0) -> Response:
+    def post_json(self, url: str, body: object, *, retries: int = 0, timeout_s: float = 90) -> Response:
         raise AssertionError
 
     def post_form(self, url: str, fields: Mapping[str, str], *, headers: Headers = (), retries: int = 0) -> Response:

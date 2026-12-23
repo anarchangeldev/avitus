@@ -25,8 +25,11 @@ from rodokmen.commands.image import (
 )
 from rodokmen.errors import RodokmenError
 from rodokmen.images.ops import ImageInfo
-from rodokmen.model.values import Region
+from rodokmen.model.base import evolve
+from rodokmen.model.enums import RecordKind
+from rodokmen.model.values import Region, SourceLocator
 from rodokmen.output import Output
+from tests.factories import record, source
 from tests.project import make_project
 
 
@@ -409,6 +412,52 @@ def test_folio_between_frames_and_outside() -> None:
         (10, "mezi 10 a 11"),
         (18, "mezi 17 a 18; mimo známé body (o 26 stran) – přidej dvojici blíž"),
     ]
+
+
+def book(tmp_path: Path, *entries: tuple[str, str | None, RecordKind]) -> Path:
+    """A project with one source and its records: (frame, page, kind)."""
+    records = [
+        evolve(record(f"ci-{n:06d}", "zd-0001", kind), locator=SourceLocator(frame=frame, page=page))
+        for n, (frame, page, kind) in enumerate(entries, 1)
+    ]
+    make_project(tmp_path / "book", source("zd-0001"), *records)
+    return tmp_path / "book"
+
+
+def test_folio_from_the_records_of_a_source(tmp_path: Path) -> None:
+    start = book(
+        tmp_path,
+        ("106", "101", RecordKind.MARRIAGE),
+        ("285", "280", RecordKind.MARRIAGE),
+        ("12", None, RecordKind.MARRIAGE),
+        ("40-41", "36", RecordKind.MARRIAGE),
+    )
+    out = run_folio(["200"], False, source="zd-0001", start=start)
+    assert out.pagina
+    assert [(e.target, e.frame) for e in out.estimates] == [("200", 205)]
+
+
+def test_folio_does_not_mix_parts_of_a_source(tmp_path: Path) -> None:
+    start = book(
+        tmp_path, ("43", "10", RecordKind.BIRTH), ("84", "51", RecordKind.BIRTH), ("279", "8", RecordKind.DEATH)
+    )
+    with pytest.raises(RodokmenError) as caught:
+        run_folio(["20"], False, source="zd-0001", start=start)
+    assert "birth" in (caught.value.hint or "") and "death" in (caught.value.hint or "")
+    out = run_folio(["20"], False, source="zd-0001", kind=RecordKind.BIRTH, start=start)
+    assert out.estimates[0].frame == 53
+
+
+def test_folio_of_a_source_without_pages(tmp_path: Path) -> None:
+    start = book(tmp_path, ("12", None, RecordKind.BIRTH))
+    with pytest.raises(RodokmenError, match="zd-0001"):
+        run_folio(["20"], False, source="zd-0001", start=start)
+
+
+def test_folio_single_pair_of_a_book_scanned_page_by_page() -> None:
+    out = run_folio(["257=254", "300"], True)
+    assert out.estimates[0].frame == 303
+    assert "1 stranou na snímek" in (out.estimates[0].note or "")
 
 
 def test_folio_bad_pair(capsys: pytest.CaptureFixture[str]) -> None:

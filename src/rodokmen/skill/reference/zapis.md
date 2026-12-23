@@ -58,6 +58,8 @@ a klíče výřezů dej do `media` zápisu. Výřez má `"publish": false`; má-
 `true`.
 
 Příjmení persony (`surname`) piš přesně jako v `original`, i s koncovkou; rod určuje `surname_id`.
+Jiný pravopis téhož rodu potřebuje kmen v registru, rovnou ve stejném vstupu:
+`"updates": [{"id": "pj-0001", "append": {"stems": ["wran"]}}]` (chyba K1 ho napíše přesně).
 
 ```json
 {
@@ -92,6 +94,7 @@ Má-li osoba údaj už od rodiny, nový fakt zapiš bez `preferred` a pak `rodok
 
 ## Datum
 `original` doslova a rozklad: `{"original": "asi 1921", "quality": "about", "start": {"year": 1921}}`.
+Datum narození **vypočtené z věku** má skutečnou rezervu ±2 roky i u věku na měsíce: nezužuj podle něj hledání.
 `quality`: `stated`, `about`, `calculated` (z věku), `estimated`. `modifier`: `exact`, `before`, `after`, `between`, `from_to`
 (poslední dva mají i `end`). Nejisté čtení: `"uncertain_reading": true`. Nerozluštěné datum má jen `original`.
 

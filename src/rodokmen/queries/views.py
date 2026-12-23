@@ -12,6 +12,7 @@ from rodokmen.model.dates import GenDate, Period
 from rodokmen.model.dates_cs import format_cs
 from rodokmen.model.enums import (
     Certainty,
+    DateQuality,
     FactKind,
     IdentificationState,
     LeadState,
@@ -188,7 +189,7 @@ def _fact_text(store: Store, fact: AnyFact) -> str:
 def _value_text(store: Store, value: EventValue | AttributeValue) -> str:
     if isinstance(value, EventValue):
         parts = (
-            _date(value.date),
+            _date(value.date) + _reserve(value.date),
             _place(store, value.place),
             f"věk {value.age.original}" if value.age else "",
             f"příčina: {value.cause}" if value.cause else "",
@@ -201,6 +202,11 @@ def _value_text(store: Store, value: EventValue | AttributeValue) -> str:
 
 def _date(date: GenDate | None) -> str:
     return format_cs(date) if date else ""
+
+
+def _reserve(date: GenDate | None) -> str:
+    """An age in a register is rounded or wrong by years, however exact the date counted from it looks."""
+    return " (z věku, hledej ±2 roky)" if date and date.quality is DateQuality.CALCULATED else ""
 
 
 def _period(period: Period | None) -> str:

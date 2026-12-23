@@ -614,3 +614,20 @@ def test_search_keeps_the_highest_count_announced() -> None:
 
     assert (len(found.hits), found.total, found.complete) == (100, 300, False)
     assert "jen 100" in found.notes[0]
+
+
+def test_search_by_shelfmark_looks_into_the_name() -> None:
+    fetcher = FakeFetcher()
+    fetcher.on(SEARCH, page(1, 1))
+    ARON.search(context(fetcher, None), "2069", {"by": "sign"})
+
+    sent = fetcher.sent[0]
+    assert isinstance(sent.json, dict) and isinstance(sent.json["filters"], list)
+    assert sent.json["filters"][-1] == {"operation": "FTXF", "field": "name", "value": "2069"}
+
+
+def test_search_does_not_wait_long_for_a_silent_portal() -> None:
+    fetcher = FakeFetcher()
+    fetcher.on(SEARCH, page(1, 1))
+    ARON.search(context(fetcher, None), "Mlýnky", {})
+    assert fetcher.sent[0].timeout_s <= 45
