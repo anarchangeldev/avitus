@@ -355,8 +355,9 @@ def test_replacement_is_kept_and_not_doubled(tmp_path: Path) -> None:
     assert sorted(p.name for p in shell.iterdir()) == ["curl", "env.sh", "python", "python3", "wget"]
 
 
-def test_bash_without_a_real_curl(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("PATH", "/bin")
+def test_bash_without_a_real_curl(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    (tmp_path / "bash").symlink_to("/bin/bash")  # not /bin itself: Linux has curl there too
+    monkeypatch.setenv("PATH", str(tmp_path))
     done = brake("bash", "-c", f"curl {URL}")
     assert done.returncode == 1 and "slusne: curl nejde spustit" in done.stderr
 

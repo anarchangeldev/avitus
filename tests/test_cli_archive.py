@@ -1,5 +1,6 @@
 import io
 import json
+import re
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
@@ -571,7 +572,8 @@ def test_bad_image_request_is_a_usage_error(
 
 
 def test_help_says_which_level_is_the_full_resolution(cli: Cli) -> None:
-    out = " ".join(cli(["archive", "image", "--help"]).stdout.replace("│", " ").split())
+    plain = re.sub(r"\x1b\[[0-9;]*m", "", cli(["archive", "image", "--help"]).stdout)  # typer colours it on GitHub
+    out = " ".join(plain.replace("│", " ").split())
     assert "0 = plné rozlišení" in out and "1 = poloviční (výchozí)" in out
 
 
