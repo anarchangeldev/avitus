@@ -4,7 +4,7 @@ Kvůli tomuhle rodina web čte. Tabulka jmen a dat nikoho nechytí, „narozen 2
 domě“ ano. Nečekej s tím na konec výzkumu.
 
 ## Zajímavosti: sbírej průběžně
-Neobvyklou věc ze zápisu řekni hned uživateli jako příběh. Po každém kole pusť `rodokmen ideas`; námět vždy ověř v zápisu,
+Neobvyklou věc ze zápisu řekni hned uživateli jako příběh. Po každém kole pusť `rodokmen ideas`, dobu předka ukáže `rodokmen person era OS` (obecné dějiny, ne doklad); námět vždy ověř v zápisu,
 než ho napíšeš.
 
 | Typ | Jak to napsat |

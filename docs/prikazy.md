@@ -63,6 +63,7 @@ integrita.
 - `rodokmen check [--rule PRAVIDLO]` — integrita a upozornění k výzkumu; upozornění návratový kód nemění.
 - `rodokmen person find "jméno příjmení" [--personas]` — osoby (a persony) podle jména, i přes varianty příjmení. Najde i podle části víceslovného příjmení.
 - `rodokmen person show OS` — karta osoby: jména, fakta, rozpory, rodina (u dětí druh vztahu), persony, stopy, poznámky, úvahy.
+- `rodokmen person era OS` — války, epidemie, hladomory a reformy v letech života osoby i s věkem, z vestavěného kalendáře.
 - `rodokmen persona candidates VY [--propose]` — kdo by persona mohla být a jaká ztotožnění už má; `--propose` zapíše
   silné kandidáty, nebo řekne, proč nic nenavrhl (`not_proposed`).
 - `rodokmen lineage [OS] [--generations N]` — předci s Kekulého čísly (bez `OS` kořen z `rodokmen.toml`).

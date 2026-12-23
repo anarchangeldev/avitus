@@ -446,6 +446,14 @@ def person_show(
     run(lambda: run_person_show(Path.cwd(), id, detail))
 
 
+@person_app.command("era")
+def person_era(id: Annotated[str, typer.Argument(metavar="ID", help="ID osoby (os-0001).")]) -> None:
+    """Doba, ve které osoba žila: války, epidemie, hladomory a reformy podle let života, i s věkem."""
+    from rodokmen.commands.person import run_person_era
+
+    run(lambda: run_person_era(Path.cwd(), id))
+
+
 @person_app.command("find")
 def person_find(
     text: Annotated[str, typer.Argument(help="Jméno: poslední slovo je příjmení, ostatní křestní.")],
