@@ -22,7 +22,7 @@ from rodokmen.write.finding import Draft, Finding
 from rodokmen.write.media_file import MediaFacts, check_media_path, media_facts, same_file
 from rodokmen.write.problems import note_failure, note_unfinished
 from rodokmen.write.resolve import build_entities
-from rodokmen.write.search import running_search
+from rodokmen.write.search import named_search, running_search
 
 _GB: Final = 1000**3
 _DONE: Final = "Soubor je zapsaný, znovu ho nepřidávej."
@@ -92,8 +92,10 @@ def store_media(
     publish: bool,
     by: Agent,
     now: AwareDatetime,
+    search_id: SearchId | None = None,
 ) -> AddedMedia:
-    """Store the file as a new `MediaFile`; a running current search gets it and a line in the log.
+    """Store the file as a new `MediaFile`; the search `search_id` (also an ended one), or else the running current
+    search, gets it and a line in the log.
 
     An unfinished write or a failed log is a `note`, not an error: the file is stored and adding it again
     would be refused."""
@@ -108,7 +110,7 @@ def store_media(
         assert isinstance(media, MediaFile)
         check_new_media(store, (media,))
         tx.put(media)
-        search = running_search(tx, store.root)
+        search = running_search(tx, store.root) if search_id is None else named_search(tx, search_id)
         if search is not None:
             attribution = evolve(search.attribution, changed=now)
             tx.put(evolve(search, media=(*search.media, id), attribution=attribution))

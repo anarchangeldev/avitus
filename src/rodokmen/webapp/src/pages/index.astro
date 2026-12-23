@@ -124,7 +124,7 @@ const stats = [
 </style>
 
 <script>
-  import { greeting } from '../lib/home.ts';
+  import { greeting, longestWord } from '../lib/home.ts';
   import { getViewer } from '../lib/viewer.ts';
 
   async function greet(): Promise<void> {
@@ -132,7 +132,9 @@ const stats = [
     const home = document.querySelector<HTMLElement>('.home')!;
     const hello = greeting(viewer);
     if (!hello) return;
-    home.querySelector('[data-greeting]')!.textContent = hello.title;
+    const title = home.querySelector<HTMLElement>('[data-greeting]')!;
+    title.textContent = hello.title;
+    title.style.setProperty('--word', String(longestWord(hello.title)));
     const note = home.querySelector<HTMLElement>('[data-greeting-note]')!;
     note.textContent = hello.note;
     note.hidden = !hello.note;

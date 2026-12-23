@@ -360,20 +360,20 @@ def test_memory_locked_between_threads() -> None:
 
 
 def test_state_dir_from_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("SLUSNE_STAV", str(tmp_path / "x/state"))
+    monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(tmp_path / "x/state"))
     assert state_dir() == tmp_path / "x/state"
     assert list((tmp_path / "x/state").iterdir()) == []  # the write probe is gone
 
 
 def test_state_dir_default(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("SLUSNE_STAV", "")  # empty = not set, as in slusne.py
+    monkeypatch.setenv("RODOKMEN_BRAKE_STATE", "")  # empty = not set, as in slusne.py
     assert state_dir() == Path(os.environ["HOME"]) / ".cache/rodokmen_slusne"
 
 
 def test_state_dir_decided_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("SLUSNE_STAV", str(tmp_path / "first"))
+    monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(tmp_path / "first"))
     assert state_dir() == tmp_path / "first"
-    monkeypatch.setenv("SLUSNE_STAV", str(tmp_path / "second"))
+    monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(tmp_path / "second"))
     assert state_dir() == tmp_path / "first"
     reset_process_state()
     assert state_dir() == tmp_path / "second"
@@ -388,7 +388,7 @@ def _not_a_folder(tmp_path: Path) -> Path:
 def test_fallback_to_temp_folder(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setenv("SLUSNE_STAV", str(_not_a_folder(tmp_path)))
+    monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(_not_a_folder(tmp_path)))
     fallback = Path(tempfile.gettempdir()) / "rodokmen_slusne"
     assert _in_threads(8, state_dir) == [fallback] * 8
     assert capsys.readouterr().err == (
@@ -403,7 +403,7 @@ def read_only(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[Path
     folder = tmp_path / "shared"
     folder.mkdir()
     (folder / "a.cz.json").write_text('{"stop": 5000.0, "duvod": "HTTP 429"}', encoding="utf-8")
-    monkeypatch.setenv("SLUSNE_STAV", str(folder))
+    monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(folder))
     folder.chmod(0o500)
     yield folder
     folder.chmod(0o700)
@@ -423,7 +423,7 @@ def test_shared_state_is_read_from_the_preferred_folder(
 
 
 def test_no_other_state_with_a_writable_preferred_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("SLUSNE_STAV", str(tmp_path / "state"))
+    monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(tmp_path / "state"))
     store = StateStore.default()
     with store.locked("a.cz") as h:
         h.save(BrakeState(stop=5000.0))
@@ -440,7 +440,7 @@ def test_fallback_to_memory(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     blocked = _not_a_folder(tmp_path)
-    monkeypatch.setenv("SLUSNE_STAV", str(blocked))
+    monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(blocked))
     monkeypatch.setattr(tempfile, "tempdir", str(blocked))
     assert _in_threads(8, state_dir) == [None] * 8
     assert capsys.readouterr().err == (
@@ -453,6 +453,6 @@ def test_fallback_to_memory_without_any_temp_folder(tmp_path: Path, monkeypatch:
     def no_temp() -> str:
         raise FileNotFoundError("no usable temporary directory")
 
-    monkeypatch.setenv("SLUSNE_STAV", str(_not_a_folder(tmp_path)))
+    monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(_not_a_folder(tmp_path)))
     monkeypatch.setattr(tempfile, "gettempdir", no_temp)
     assert state_dir() is None

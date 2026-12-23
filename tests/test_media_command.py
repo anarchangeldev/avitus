@@ -7,10 +7,14 @@ from pathlib import Path
 import pytest
 from typer.testing import Result
 
+from rodokmen.model.enums import SearchResult
 from rodokmen.model.ids import SearchId
 from rodokmen.model.log import LogEntry
+from rodokmen.model.research import Search
+from rodokmen.project import load_project
 from rodokmen.research.current import SEARCH_ENV, set_current_search
 from rodokmen.storage.log import read_log
+from rodokmen.storage.store import Store
 from tests.factories import search, source
 from tests.project import make_project
 
@@ -38,6 +42,29 @@ def test_add(cli: Callable[[list[str]], Result], root: Path) -> None:
     second = cli(["--text", "media", "add", *args])
     assert second.exit_code == 0, second.stdout
     assert "vyzkum/x/2.jpg" in second.stdout and "hl-0001" in second.stdout
+
+
+def test_add_to_a_named_search(cli: Callable[[list[str]], Result], root: Path) -> None:
+    """Also to an ended one, and not to the one that is running."""
+    with Store.open(load_project(root)) as store, store.transaction() as tx:
+        tx.put(search("hl-0002", SearchResult.NOT_FOUND))
+    set_current_search(root, SearchId("hl-0001"))
+
+    r = cli(["media", "add", "x/1.jpg", "--kind", "scan", "--search", "hl-0002"])
+
+    assert r.exit_code == 0, r.stdout
+    out = json.loads(r.stdout)
+    assert out["search"] == "hl-0002"
+    with Store.open(load_project(root)) as store, store.read():
+        named, running = store.get(SearchId("hl-0002")), store.get(SearchId("hl-0001"))
+    assert isinstance(named, Search) and isinstance(running, Search)
+    assert (named.media, running.media) == ((out["media"],), ())
+
+
+def test_add_to_a_search_that_is_not_there(cli: Callable[[list[str]], Result], root: Path) -> None:
+    r = cli(["media", "add", "x/1.jpg", "--kind", "scan", "--search", "hl-0009"])
+    assert (r.exit_code, json.loads(r.stdout)["error"]) == (2, "not_found")
+    assert not list((root / "data" / "media").glob("*.json"))
 
 
 def test_a_failed_log_is_a_note_not_an_error(

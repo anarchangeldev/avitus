@@ -102,3 +102,4 @@ Datum narození **vypočtené z věku** má skutečnou rezervu ±2 roky i u věk
 - `thoroughness`: `with_evidence` (každý snímek přečtený, první a poslední zápis známe), `orientation`, `index_only`.
 - `result`: `found`, `not_found`, `partial`, `unavailable` (online není; přidej `archive_request`).
 - `rodokmen media add` zapisuje soubory jeden po druhém. Ukládej je mimo `pracovni/`, ta se do gitu nedostane.
+  Soubor ke staršímu hledání: `--search hl-…`.

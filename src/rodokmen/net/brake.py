@@ -19,6 +19,7 @@ from rodokmen.net.rules import Access, Rules, SiteGroup, SiteRule
 from rodokmen.net.state import BrakeState, StateHandle, StateStore
 
 _STATUS_COMMAND = "rodokmen brake status"
+_NO_CONNECTION = "– vázne naše připojení, archiv neodpovídá, nebo nás zablokoval"
 _FAILURES_TO_STOP = 3
 _FAILURES_EXPIRE_S = 1800  # only on the disk
 _LONG_WAIT_S = 60  # a longer one is reported, so that it does not look like a hang
@@ -239,7 +240,7 @@ class Brake:
         if failures >= _FAILURES_TO_STOP:
             self.stop(
                 host,
-                f"3 nepovedená spojení za sebou ({type(exc).__name__}) – archiv neodpovídá nebo nás zablokoval",
+                f"3 nepovedená spojení za sebou ({type(exc).__name__}) {_NO_CONNECTION}",
             )
 
     def _forget_failures(self, key: str | None) -> None:
@@ -456,9 +457,11 @@ class Brake:
     def _stop_message(self, site: str, state: BrakeState) -> str:
         order = state.order or 1
         repeated = f", {order}. odmítnutí za 24 h" if order > 1 else ""
+        # a site that did not answer has not refused us: our own connection may be down
+        refusal = "" if (state.reason or "").endswith(_NO_CONNECTION) else " Archiv dává najevo, že ho zatěžujeme."
         return (
-            f"slusne: {site} je zastavený do {self._time_text(state.stop or 0)} ({state.reason or ''}{repeated}). "
-            "Archiv dává najevo, že ho zatěžujeme.\n"
+            f"slusne: {site} je zastavený do {self._time_text(state.stop or 0)} ({state.reason or ''}{repeated})."
+            f"{refusal}\n"
             "Nezkoušej to znovu dřív a nic neobcházej (jiný nástroj, prohlížeč, jiný postup). "
             "Do té doby dělej jinou práci.\n"
             f"Uživateli řekni, co se stalo. Stav: {_STATUS_COMMAND}"

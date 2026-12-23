@@ -1,5 +1,6 @@
 ---
 import { site } from '../../lib/data.ts';
+import { longestWord } from '../../lib/home.ts';
 ---
-<h1 data-greeting>{site.site.title}</h1>
+<h1 data-greeting style={`--word: ${longestWord(site.site.title)}`}>{site.site.title}</h1>
 <p class="muted" data-greeting-note hidden></p>

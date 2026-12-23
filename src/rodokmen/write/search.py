@@ -198,6 +198,11 @@ def running_search(tx: Transaction, root: Path) -> Search | None:
     return search if search is not None and search.result is None else None
 
 
+def named_search(tx: Transaction, id: SearchId) -> Search:
+    """The search the user asked for, running or ended; not_found when there is none."""
+    return _find(tx, id) or _get(tx, id)
+
+
 def _find(tx: Transaction, id: SearchId) -> Search | None:
     """Also under the ID it had before a merge."""
     search = follow(tx, id)

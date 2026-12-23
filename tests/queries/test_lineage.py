@@ -282,7 +282,7 @@ def test_cli_lineage_without_root(
 
     payload = json.loads(result.stdout)
     assert (result.exit_code, payload["error"]) == (2, "usage")
-    assert "root_person" in payload["hint"]
+    assert "rodokmen setup --root" in payload["hint"]
 
 
 def test_cli_lineage_names_a_parent_it_cannot_number(

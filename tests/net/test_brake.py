@@ -562,11 +562,13 @@ def test_three_connection_failures(brake: Brake, store: StateStore) -> None:
     brake.connection_failed("www.mza.cz", TimeoutError())
     brake.connection_failed("mza.cz", ConnectionResetError())
     brake.connection_failed("neznamy.example.org", TimeoutError())  # another site has its own counter
-    with pytest.raises(Stopped):
+    with pytest.raises(Stopped) as caught:
         brake.connection_failed("www.mza.cz", TimeoutError())
     assert stored(store, "mza.cz").reason == (
-        "3 nepovedená spojení za sebou (TimeoutError) – archiv neodpovídá nebo nás zablokoval"
+        "3 nepovedená spojení za sebou (TimeoutError) – vázne naše připojení, archiv neodpovídá, nebo nás zablokoval"
     )
+    assert "zatěžujeme" not in caught.value.message  # nobody refused us, the connection may be ours
+    assert "Nezkoušej to znovu dřív" in caught.value.message
 
 
 def test_failures_counted_across_brakes_of_the_process(rules: Rules, store: StateStore, clock: FakeClock) -> None:

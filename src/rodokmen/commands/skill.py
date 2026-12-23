@@ -42,9 +42,10 @@ def install_skill(root: Path, *, replace: bool = False) -> SkillOutput:
     before = _ours(folder)
     if before is None:
         if not replace:
+            leads = f" (odkaz na {folder.resolve()})" if folder.is_symlink() else ""
             raise RodokmenError(
                 "skill_exists",
-                f"{folder} už existuje a nezaložil ji tenhle příkaz; nic jsem nezměnil.",
+                f"{folder}{leads} už existuje a nezaložil ji tenhle příkaz; nic jsem nezměnil.",
                 "zkontroluj, že v ní není nic tvého, a pusť `rodokmen skill install --replace`: celou ji nahradí",
             )
         _remove(folder)

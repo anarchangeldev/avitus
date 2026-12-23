@@ -45,7 +45,9 @@ const known = site.persons.map((person) => person.id);
 
 <style>
   .hero { display: grid; gap: 2.5rem 4rem; align-items: center; }
-  .hero :global(h1) { max-width: 12ch; font-size: clamp(3rem, 8vw, 6.5rem); }
+  .hero-text { container-type: inline-size; }
+  /* 0.56em = šířka písmene s rezervou; nejdelší slovo se tak vejde na řádek */
+  .hero :global(h1) { max-width: max(12ch, var(--word, 1) * 0.56em); font-size: min(clamp(3rem, 8vw, 6.5rem), 100cqi / (var(--word, 1) * 0.56)); }
   .hero .lead { margin: 0 0 1.2rem; }
   .hero-ladder { --grow: 1.35rem; min-width: 0; }
   .hero-ladder :global(.ladder) { margin: 0; padding: 0; list-style: none; }

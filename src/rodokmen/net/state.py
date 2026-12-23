@@ -81,7 +81,7 @@ def state_dir() -> Path | None:
 
 
 def preferred_dir() -> Path:
-    return Path(os.environ.get("SLUSNE_STAV") or Path.home() / ".cache" / _FOLDER)
+    return Path(os.environ.get("RODOKMEN_BRAKE_STATE") or Path.home() / ".cache" / _FOLDER)
 
 
 def peek_state_dir() -> Path | None:

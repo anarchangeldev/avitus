@@ -111,7 +111,9 @@ class SiteContext:
     def root(self) -> PersonId:
         root = self.config.root_person
         if root is None or root not in self.persons:
-            raise RodokmenError("no_root_person", "Web potřebuje hlavní osobu.", "nastav root_person v rodokmen.toml")
+            raise RodokmenError(
+                "no_root_person", "Web potřebuje hlavní osobu.", "nastav ji: rodokmen setup --root os-0001"
+            )
         return root
 
     @cached_property

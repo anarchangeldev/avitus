@@ -217,14 +217,10 @@ Strom odjinud načte `rodokmen import gedcom dokumenty/strom.ged`. Slouží jako
 
 ## Rodinný web
 
-Do `rodokmen.toml` doplň, od koho se počítají předci, a jak se web jmenuje. Řádek `root_person` patří nahoru, nad první
-řádek v hranatých závorkách:
+Nastav, od koho se počítají předci a jak se web jmenuje:
 
-```toml
-root_person = "os-0001"
-
-[site]
-title = "Rodokmen Vránových"
+```bash
+rodokmen setup --root os-0001 --title "Rodokmen Vránových"
 ```
 
 Pak web sestav a podívej se na něj. Poprvé se stahují součásti a trvá to déle:

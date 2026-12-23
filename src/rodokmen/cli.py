@@ -113,6 +113,17 @@ def init(
 
 
 @app.command()
+def setup(
+    root: Annotated[str | None, typer.Option("--root", metavar="OS", help="Od koho se počítají předci.")] = None,
+    title: Annotated[str | None, typer.Option("--title", help="Název webu.")] = None,
+) -> None:
+    """Nastaví hlavní osobu a název webu v rodokmen.toml."""
+    from rodokmen.commands.setup import run_setup
+
+    run(lambda: run_setup(Path.cwd(), root, title))
+
+
+@app.command()
 def doctor() -> None:
     """Co chybí, aby aplikace fungovala."""
     from rodokmen.commands.doctor import run_doctor
@@ -961,13 +972,20 @@ def media_add(
     kind: Annotated[MediaKind, typer.Option("--kind", help="Druh souboru.")],
     found: Annotated[str | None, typer.Option("--found", help="Co se v souboru našlo.")] = None,
     derived_from: Annotated[str | None, typer.Option("--derived-from", help="Z čeho vznikl (so-…).")] = None,
+    search: Annotated[
+        str | None, typer.Option("--search", help="Ke kterému hledání (hl-…), i skončenému; jinak k běžícímu.")
+    ] = None,
     publish: Annotated[bool, typer.Option("--publish", help="Smí na web.")] = False,
     by: Annotated[Author, typer.Option("--by", help="Kdo zapisuje.")] = "claude",
 ) -> None:
-    """Zapíše soubor a přidá ho k běžícímu hledání."""
+    """Zapíše soubor a přidá ho k hledání."""
     from rodokmen.commands.media import run_media_add
 
-    run(lambda: run_media_add(Path.cwd(), path, kind, found=found, derived_from=derived_from, publish=publish, by=by))
+    run(
+        lambda: run_media_add(
+            Path.cwd(), path, kind, found=found, derived_from=derived_from, publish=publish, search=search, by=by
+        )
+    )
 
 
 _TreeSource = Annotated[

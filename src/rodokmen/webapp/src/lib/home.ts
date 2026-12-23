@@ -37,3 +37,8 @@ export function pickQuestion<Question extends { id: string }>(
   }
   return null;
 }
+
+/** Písmena nejdelšího slova; podle nich se nadpis zmenší, aby se slovo nelámalo. */
+export function longestWord(text: string): number {
+  return Math.max(1, ...text.split(/[\s-]+/).map((word) => word.length));
+}

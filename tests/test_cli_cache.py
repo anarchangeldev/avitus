@@ -31,7 +31,7 @@ def images(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 @pytest.fixture
 def store(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> StateStore:
     (tmp_path / "state").mkdir()
-    monkeypatch.setenv("SLUSNE_STAV", str(tmp_path / "state"))
+    monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(tmp_path / "state"))
     return StateStore(tmp_path / "state")
 
 

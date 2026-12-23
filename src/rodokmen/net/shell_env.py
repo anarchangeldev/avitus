@@ -11,7 +11,7 @@ from rodokmen.errors import RodokmenError
 from rodokmen.net.state import state_dir
 from rodokmen.net.wrap import BRAKE_COMMAND, WGET_REFUSED
 
-REAL_CURL = "SLUSNE_CURL"  # shared with slusne.py: the curl on PATH inside a braked shell script is ours
+REAL_CURL = "RODOKMEN_REAL_CURL"  # the curl on PATH inside a braked shell script is ours
 _SHELL_FOLDER = "shell-"
 
 
@@ -27,8 +27,8 @@ def braked_environment(env: Mapping[str | bytes, str | bytes]) -> dict[str, str]
     """The environment a script gives its subprocess, with the replacements on its PATH again and with the state of
     the brake of this process, so that the stops hold there too."""
     own = {os.fsdecode(name): os.fsdecode(value) for name, value in env.items()}
-    if shared := os.environ.get("SLUSNE_STAV"):
-        own.setdefault("SLUSNE_STAV", shared)
+    if shared := os.environ.get("RODOKMEN_BRAKE_STATE"):
+        own.setdefault("RODOKMEN_BRAKE_STATE", shared)
     return {**own, **shell_environment(own.get("PATH", os.defpath))}
 
 

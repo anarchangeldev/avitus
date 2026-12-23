@@ -20,7 +20,7 @@ def check(start: Path, name: str) -> Check:
 def state(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     folder = tmp_path / "state"
     folder.mkdir()
-    monkeypatch.setenv("SLUSNE_STAV", str(folder))
+    monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(folder))
     return folder
 
 
@@ -100,7 +100,7 @@ def test_doctor_curl(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, found: str
 
 
 def test_doctor_creates_nothing(tmp_path: Path, state: Path, images: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("SLUSNE_STAV", str(state / "new" / "deeper"))
+    monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(state / "new" / "deeper"))
     before = files_under(tmp_path)
     rep = run_doctor(tmp_path)
     assert files_under(tmp_path) == before
@@ -156,7 +156,7 @@ def test_doctor_brake_folder_not_writable(
 ) -> None:
     blocker = tmp_path / "file"
     blocker.write_text("")
-    monkeypatch.setenv("SLUSNE_STAV", str(blocker / "state"))
+    monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(blocker / "state"))
     if memory_only:
         monkeypatch.setattr(tempfile, "tempdir", str(blocker))
     brake = check(tmp_path, "brake")
@@ -207,7 +207,7 @@ def test_doctor_brake_dangling_state_file(tmp_path: Path, state: Path) -> None:
 def test_doctor_brake_dangling_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, below: str) -> None:
     link = tmp_path / "link"
     link.symlink_to(tmp_path / "gone" / "far")
-    monkeypatch.setenv("SLUSNE_STAV", str(link / below))
+    monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(link / below))
     brake = check(tmp_path, "brake")
     assert brake.status == CheckStatus.WARN
     assert str(link / below) in brake.detail
@@ -234,7 +234,7 @@ def test_doctor_brake_nonsense_stop_time(tmp_path: Path, state: Path) -> None:
 def test_doctor_brake_shows_stop_in_fallback_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     blocker = tmp_path / "file"
     blocker.write_text("")
-    monkeypatch.setenv("SLUSNE_STAV", str(blocker / "state"))
+    monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(blocker / "state"))
     fallback = Path(tempfile.gettempdir()) / "rodokmen_slusne"
     fallback.mkdir()
     (fallback / "archives.cz.json").write_text(json.dumps({"stop": time.time() + 3600, "duvod": "HTTP 429"}))

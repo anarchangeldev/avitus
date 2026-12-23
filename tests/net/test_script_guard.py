@@ -304,9 +304,11 @@ def test_subprocesses_go_through_the_brake() -> None:
 def test_subprocess_with_its_own_environment_gets_the_braked_curl(
     env: dict[str, str] | dict[bytes, bytes], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("SLUSNE_STAV", str(tmp_path / "shared"))
+    monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(tmp_path / "shared"))
     reset_process_state()
-    found = subprocess.check_output('command -v curl; printf "%s" "$SLUSNE_STAV"', shell=True, text=True, env=env)
+    found = subprocess.check_output(
+        'command -v curl; printf "%s" "$RODOKMEN_BRAKE_STATE"', shell=True, text=True, env=env
+    )
     curl, stav = found.split("\n")
     assert Path(curl).parent.parent == tmp_path / "shared" and Path(curl).parent.name.startswith("shell-")
     assert stav == str(tmp_path / "shared")

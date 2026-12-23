@@ -4,6 +4,7 @@ import json
 import os
 import tempfile
 import tomllib
+from collections.abc import Mapping
 from datetime import date
 from pathlib import Path
 from typing import Final, cast
@@ -14,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 from rodokmen.durable import full_sync
 from rodokmen.errors import RodokmenError
 from rodokmen.model.config import ProjectConfig, SiteConfig
+from rodokmen.model.ids import PersonId
 from rodokmen.output import Output
 
 CONFIG_FILE = "rodokmen.toml"
@@ -180,6 +182,50 @@ def ensure_uid_namespace(project: Project) -> tuple[Project, bool]:
     return load_project(current.root), True
 
 
+def set_root_person(root: Path, person: PersonId) -> None:
+    path, line = root / CONFIG_FILE, f"root_person = {_q(person)}"
+    if load_project(root).config.root_person is None:
+        _add_top_level_line(path, line)
+    else:
+        _replace_line(path, None, "root_person", line)
+
+
+def set_site_title(root: Path, title: str) -> None:
+    path, line = root / CONFIG_FILE, f"title = {_q(title)}"
+    if load_project(root).config.site is not None:
+        _replace_line(path, "site", "title", line)
+        return
+    path = path.resolve()
+    old = path.read_bytes().decode("utf-8")
+    _write_checked(path, f"{old.rstrip()}\n\n[site]\n{line}\n", tomllib.loads(old) | {"site": {"title": title}}, line)
+
+
+def _replace_line(path: Path, table: str | None, key: str, line: str) -> None:
+    """Change the one line of `key` in the table (None = above all tables), keeping every other byte."""
+    path = path.resolve()
+    old = path.read_bytes().decode("utf-8")
+    lines, current = old.split("\n"), None
+    for number, text in enumerate(lines):
+        if text.lstrip().startswith("["):
+            current = text.split("#")[0].strip().strip("[]").strip()
+        elif current == table and text.partition("=")[0].strip() == key:
+            lines[number] = line + ("\r" if text.endswith("\r") else "")
+            break
+    expected = tomllib.loads(old)
+    (expected if table is None else expected[table]).update(tomllib.loads(line))
+    _write_checked(path, "\n".join(lines), expected, line)
+
+
+def _write_checked(path: Path, new: str, expected: Mapping[str, object], line: str) -> None:
+    try:
+        right = tomllib.loads(new) == expected
+    except tomllib.TOMLDecodeError:
+        right = False
+    if not right:
+        raise RodokmenError("config_invalid", f"{path} neumím upravit; nic jsem nezměnil.", f"zapiš do něj {line}")
+    _replace_file(path, new.encode("utf-8"))
+
+
 def _add_top_level_line(path: Path, line: str) -> None:
     """Insert `line` above the first key or table of a TOML file, keeping every other byte of it.
 
@@ -191,9 +237,7 @@ def _add_top_level_line(path: Path, line: str) -> None:
     lines = old.split("\n")
     at = next(i for i, text in enumerate(lines) if text.strip() and not text.lstrip().startswith("#"))
     new = "\n".join([*lines[:at], line + cr, *lines[at:]])
-    if tomllib.loads(new) != tomllib.loads(old) | tomllib.loads(line):
-        raise RodokmenError("config_invalid", f"Do {path} neumím doplnit řádek; nic jsem nezměnil.", f"přidej {line}")
-    _replace_file(path, new.encode("utf-8"))
+    _write_checked(path, new, tomllib.loads(old) | tomllib.loads(line), line)
 
 
 def _replace_file(path: Path, data: bytes) -> None:

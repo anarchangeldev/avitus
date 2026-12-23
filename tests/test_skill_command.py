@@ -82,8 +82,9 @@ def test_symlinks_are_replaced_not_followed(packaged: Path, project: Path, tmp_p
     put(outside, {"SKILL.md": "cizí", "matriky.md": "cizí"})
     (project / TARGET).parent.mkdir(parents=True)
     (project / TARGET).symlink_to(outside)
-    with pytest.raises(RodokmenError):
+    with pytest.raises(RodokmenError) as caught:
         install_skill(project)
+    assert str(outside) in caught.value.message  # where the link leads, or nobody finds out whose files these are
     install_skill(project, replace=True)
     (project / TARGET / "SKILL.md").unlink()
     (project / TARGET / "SKILL.md").symlink_to(outside / "SKILL.md")

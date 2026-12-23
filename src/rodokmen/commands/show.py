@@ -19,7 +19,7 @@ from rodokmen.queries.show import ShowOutput, listed, show
 from rodokmen.queries.views import DEFAULT_LIMIT, Clipped, clip
 from rodokmen.storage.store import Store
 
-_ROOT_HINT = "doplň root_person do rodokmen.toml, nebo zadej osobu: rodokmen lineage os-0001"
+_ROOT_HINT = "nastav ji: rodokmen setup --root os-0001, nebo zadej osobu: rodokmen lineage os-0001"
 
 
 class LineageOutput(Output):

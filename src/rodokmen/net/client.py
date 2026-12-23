@@ -145,7 +145,7 @@ class Client:
                     raise RodokmenError(
                         "network",
                         f"{host} neodpovídá ({type(exc).__name__}).",
-                        "zkus to později; stav webů: rodokmen brake status",
+                        "zkontroluj vlastní připojení a zkus to později; stav webů: rodokmen brake status",
                     ) from exc
             except ssl.SSLCertVerificationError as exc:
                 raise RodokmenError(

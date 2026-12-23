@@ -2,7 +2,7 @@
 
 Web se skládá z dat, ručně se nepíše. Má dvě vydání: `prehled` (bez žijících, výzkumu a obrázků) a `vse`.
 
-1. V `rodokmen.toml` je `root_person` (nad první tabulkou) a `[site]` s `title`.
+1. Hlavní osobu a název webu nastaví `rodokmen setup --root os-… --title "Rodokmen …"`.
 2. `rodokmen web data` složí data a vypíše, co brání vydání. Nevyžaduje Node.
 3. `rodokmen web build` sestaví a zkontroluje obě vydání (Node 22.18 nebo novější, napoprvé internet).
 4. `rodokmen web preview --level vse --as os-…` ukáže web jen na tomhle počítači. Pusť ho na pozadí, dej uživateli vypsanou

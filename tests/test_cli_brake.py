@@ -122,7 +122,7 @@ def test_commands_obey_a_stop_they_can_only_read(
     cli: Callable[[list[str]], Result], outside: Path, folder: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     (folder / "ndk.cz.json").write_text(json.dumps({"stop": time.time() + 60, "duvod": "HTTP 429"}), encoding="utf-8")
-    monkeypatch.setenv("SLUSNE_STAV", str(folder))
+    monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(folder))
     folder.chmod(0o500)
     try:
         waited = cli(["brake", "wait", "ndk.cz"])

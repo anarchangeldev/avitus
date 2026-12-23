@@ -205,6 +205,7 @@ def test_exhausted_retries(client: Client, fake: FakeTransport) -> None:
     with pytest.raises(RodokmenError) as caught:
         client.get(QUERY, retries=1)
     assert (caught.value.code, len(fake.sent)) == ("network", 2)
+    assert "vlastní připojení" in (caught.value.hint or "")
 
 
 def test_retries_count_towards_three_failures(client: Client, fake: FakeTransport) -> None:

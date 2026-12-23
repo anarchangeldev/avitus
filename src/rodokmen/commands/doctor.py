@@ -104,7 +104,7 @@ def _brake(start: Path) -> Check:
     if folder != preferred:
         instead = f"stav jde do {folder}" if folder else "stav je jen v paměti procesu"
         problems.append(f"do {preferred} nejde zapisovat, {instead}")
-        hints.append("zkontroluj práva složky nebo proměnnou SLUSNE_STAV")
+        hints.append("zkontroluj práva složky nebo proměnnou RODOKMEN_BRAKE_STATE")
     if damaged:
         problems.append(f"poškozené soubory stavu (mohly držet stopku): {', '.join(damaged)}")
         hints.append(f"zkontroluj je ve složce {folder}")

@@ -31,6 +31,7 @@ def run_media_add(
     found: str | None = None,
     derived_from: str | None = None,
     publish: bool = False,
+    search: str | None = None,
     by: str = "claude",
 ) -> MediaAddOutput:
     """A relative `path` is relative to `start`, not to the root of the project."""
@@ -46,8 +47,16 @@ def run_media_add(
             publish=publish,
             by=Agent(by),
             now=clock.now(),
+            search_id=None if search is None else _search_id(search),
         )
     return MediaAddOutput(media=added.media, path=added.path, search=added.search, note=added.note)
+
+
+def _search_id(text: str) -> SearchId:
+    try:
+        return SearchId(text)
+    except ValueError as exc:
+        raise RodokmenError("bad_id", str(exc), hint=id_hint(SearchId)) from exc
 
 
 def _media_id(text: str) -> MediaId:

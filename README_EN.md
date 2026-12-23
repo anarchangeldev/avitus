@@ -202,14 +202,10 @@ evidence.
 
 ## Family website
 
-Add to `rodokmen.toml` whose ancestors are counted and what the website is called. The `root_person` line belongs at the
-top, above the first line in square brackets:
+Set whose ancestors are counted and what the website is called:
 
-```toml
-root_person = "os-0001"
-
-[site]
-title = "Rodokmen Vránových"
+```bash
+rodokmen setup --root os-0001 --title "Rodokmen Vránových"
 ```
 
 Then build the website and look at it. The first time takes longer, because parts are being downloaded:

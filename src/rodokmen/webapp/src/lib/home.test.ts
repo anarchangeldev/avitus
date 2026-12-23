@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { greeting, newsSince, pickQuestion, waitingText, whoState } from './home.ts';
+import { greeting, longestWord, newsSince, pickQuestion, waitingText, whoState } from './home.ts';
 import type { Personal, Viewer } from './viewer.ts';
 import { matching } from './who-list.ts';
 
@@ -56,4 +56,11 @@ test('a person is found by name or relation without diacritics', () => {
   assert.deepEqual(matching(people, 'novak'), [people[0]]);
   assert.deepEqual(matching(people, 'deda'), [people[1]]);
   assert.deepEqual(matching(people, ''), people);
+});
+
+test('nejdelší slovo určuje, jak velký smí být nadpis', () => {
+  assert.equal(longestWord('Rodokmen Nejedlých a Schwarzenbergových'), 18);
+  assert.equal(longestWord('Ahoj!'), 5);
+  assert.equal(longestWord('Vrána-Nováková  Eva'), 8);
+  assert.equal(longestWord(''), 1);
 });
