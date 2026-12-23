@@ -56,6 +56,8 @@ Oprava: `rodokmen edit`; kdo je kdo: `persona candidates`, `identify`; víc hodn
 - Tatáž osoba: aspoň **dva nezávislé znaky** a vyjmenovaní ostatní kandidáti (`reference/metodika.md`).
 - Čti celý zápis i s okraji; pozdější poznámky bývají nejcennější. Kmotry a svědky zapiš jako persony (`godparent`,
   `witness`): kdo se vrací (`rodokmen godparents`), bývá příbuzný. Stejný dům a řemeslo jsou silná stopa.
+- Když archiv nejde nebo přibyl nový doklad, projdi `rodokmen rereads`: čti znovu z výřezu, **bez pohledu na starý
+  přepis**, a příjmení porovnej ve všech zápisech rodiny. Jedno špatné písmeno se jinak opisuje dál.
 - Nejde-li zápis přečíst, najdi příčinu (rozlišení, kontrast, písmo, kontext) a řekni, co pomůže.
 - **Každé hledání zanechá stopu, i neúspěšné.** Snímky, výřezy a výstupy ulož do `vyzkum/RRRR-MM-DD_téma/`
   (`archive image --out`) a zapiš `rodokmen media add`, co na nich je. Složka `pracovni/` není v gitu.

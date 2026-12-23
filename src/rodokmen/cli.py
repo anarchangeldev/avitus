@@ -219,6 +219,14 @@ def godparents_command(detail: Annotated[bool, typer.Option("--detail", help="Ce
     run(lambda: run_godparents(Path.cwd(), detail))
 
 
+@app.command("rereads")
+def rereads_command(detail: Annotated[bool, typer.Option("--detail", help="Celé seznamy.")] = False) -> None:
+    """Zápisy, které stojí za druhé čtení ze snímku na disku: různá čtení příjmení a nejistá místa."""
+    from rodokmen.commands.ideas import run_rereads
+
+    run(lambda: run_rereads(Path.cwd(), detail))
+
+
 @app.command("ideas")
 def ideas_command(detail: Annotated[bool, typer.Option("--detail", help="Celé seznamy.")] = False) -> None:
     """Náměty na zajímavosti z dat (svatby, dožité roky, domy, řemesla, …); jen čte, každý je k ověření."""

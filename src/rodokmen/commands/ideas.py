@@ -5,6 +5,7 @@ from pathlib import Path
 from rodokmen.project import load_project
 from rodokmen.queries.godparents import GodparentsOutput, godparents
 from rodokmen.queries.ideas import IdeasOutput, ideas
+from rodokmen.queries.rereads import RereadsOutput, rereads
 from rodokmen.queries.views import DEFAULT_LIMIT
 from rodokmen.storage.store import Store
 
@@ -18,3 +19,9 @@ def run_ideas(start: Path, detail: bool) -> IdeasOutput:
 def run_godparents(start: Path, detail: bool) -> GodparentsOutput:
     with Store.open(load_project(start)) as store, store.read():
         return godparents(store, None if detail else DEFAULT_LIMIT)
+
+
+def run_rereads(start: Path, detail: bool) -> RereadsOutput:
+    project = load_project(start)
+    with Store.open(project) as store, store.read():
+        return rereads(store, project, None if detail else DEFAULT_LIMIT)
