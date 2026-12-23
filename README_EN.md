@@ -242,5 +242,24 @@ commercially, for example in paid genealogy research? Get in touch, my contact i
 ## Origin
 
 The idea of guiding a person through a family tree with Claude, and a large part of the instructions, come from the skill by
-Jindřich Šaršon: <https://github.com/sarsonj/rodokmen-skill>. The parts taken from it are under the MIT license, its text is
-in [src/rodokmen/skill/LICENSE](src/rodokmen/skill/LICENSE). Thank you.
+Jindřich Šaršon: <https://github.com/sarsonj/rodokmen-skill>. Matrikář would not exist without it. Thank you!
+
+Matrikář builds on it and goes its own way. What we added, and why:
+
+- **A model based on genealogical standards** (GENTECH, GEDCOM X, Evidence Explained, Genealogical Proof Standard). The
+  record, the persona and the conclusion are kept apart, so you can always see what the register says and what is our
+  judgement. A mistake can be taken back.
+- **One source of truth.** Correct a fact in one place and it changes everywhere: on the person's page, in the tree, on the
+  map and in the export.
+- **The application guards the data, not human attention.** Everything is written by a command that refuses an incomplete
+  finding or a reference to somebody who doesn't exist. A check points out missing evidence and contradictions.
+- **A memory for searches.** Each one records which images and years were covered, and how thoroughly. Nothing is searched
+  twice.
+- **Shorter instructions for Claude.** Whatever can be computed or verified is done by a command, which leaves Claude more
+  room for reading and reasoning.
+- **A new family website** with a tree, a river of time and a 3D map.
+
+If you want the simplest start, or use Windows, have a look at the original skill too.
+
+The parts taken from it are under the MIT license, its text is in
+[src/rodokmen/skill/LICENSE](src/rodokmen/skill/LICENSE).

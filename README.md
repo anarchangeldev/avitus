@@ -257,5 +257,19 @@ při placeném hledání předků? Ozvi se mi, kontakt je na <https://www.anarch
 ## Původ
 
 Nápad vést člověka rodokmenem s pomocí Clauda a velká část návodů pochází ze skillu Jindřicha Šaršona:
-<https://github.com/sarsonj/rodokmen-skill>. Převzaté části jsou pod licencí MIT, její text je v
-[src/rodokmen/skill/LICENSE](src/rodokmen/skill/LICENSE). Děkujeme.
+<https://github.com/sarsonj/rodokmen-skill>. Bez něj by Matrikář nevznikl. Děkujeme!
+
+Matrikář na něm staví a jde vlastní cestou. Co jsme přidali a proč:
+
+- **Model podle genealogických standardů** (GENTECH, GEDCOM X, Evidence Explained, Genealogical Proof Standard). Zápis,
+  zmínka a závěr jsou zvlášť, takže je vždy vidět, co stojí v matrice a co je náš úsudek. Omyl jde vzít zpět.
+- **Jeden zdroj pravdy.** Údaj se opraví na jednom místě a změní se všude: na kartě, ve stromu, na mapě i v exportu.
+- **Data hlídá aplikace, ne pozornost člověka.** Zapisuje se jen příkazem, který odmítne neúplný nález nebo odkaz na někoho,
+  kdo neexistuje. Kontrola upozorní na chybějící doklady a na místa, která si odporují.
+- **Paměť na hledání.** U každého je zapsané, které snímky a roky jsou prošlé a jak důkladně. Totéž se nehledá dvakrát.
+- **Kratší návod pro Clauda.** Co jde spočítat nebo ověřit, dělá příkaz, a Claudovi zbývá víc místa na čtení a úvahu.
+- **Nový rodinný web** se stromem, řekou času a 3D mapou.
+
+Chceš-li začít co nejjednodušeji nebo máš Windows, podívej se i na původní skill.
+
+Převzaté části jsou pod licencí MIT, její text je v [src/rodokmen/skill/LICENSE](src/rodokmen/skill/LICENSE).
