@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="#instalace-na-macos"><b>Instalace</b></a> · <a href="#první-osoba">První osoba</a> · <a href="#ohled-na-archivy">Archivy</a> · <a href="#rodinný-web">Rodinný web</a> · <a href="#soukromí">Soukromí</a> · <a href="docs/prikazy.md">Příkazy</a>
+  <a href="#instalace-na-macos"><b>Instalace</b></a> · <a href="#první-osoba">První osoba</a> · <a href="#ohled-na-archivy">Archivy</a> · <a href="#rodinný-web">Rodinný web</a> · <a href="#soukromí">Soukromí</a> · <a href="docs/prikazy.md">Příkazy</a> · <a href="README_EN.md">English</a>
 </p>
 
 **Matrikář** pomáhá lidem, kteří hledají své předky v českých matrikách a chtějí mít v nálezech pořádek. Pracuje s ním
@@ -245,9 +245,3 @@ při placeném hledání předků? Ozvi se mi, kontakt je na <https://www.anarch
 Nápad vést člověka rodokmenem s pomocí Clauda a velká část návodů pochází ze skillu Jindřicha Šaršona:
 <https://github.com/sarsonj/rodokmen-skill>. Převzaté části jsou pod licencí MIT, její text je v
 [src/rodokmen/skill/LICENSE](src/rodokmen/skill/LICENSE). Děkujeme.
-
----
-
-<sub>**In English:** Matrikář is a genealogy tool for Czech parish registers, driven by Claude. It searches archives politely,
-keeps evidence for every fact and builds a private family website. The interface and guides are in Czech. Free for
-noncommercial use.</sub>

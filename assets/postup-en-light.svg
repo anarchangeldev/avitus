@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="210" viewBox="0 0 1280 210" role="img" aria-label="From memories through registers to a documented tree and a family website">
+  <rect x="6" y="22" width="290" height="166" rx="14" fill="#fbfcf9" stroke="#d3dad4" stroke-width="1.5"/>
+  <text x="32" y="78" font-family="Literata, Georgia, 'Times New Roman', serif" font-size="28" fill="#18203a" >At home</text>
+  <text x="32" y="118" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#525b70" >memories, papers,</text>
+  <text x="32" y="146" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#525b70" >death notices, photos</text>
+  <path d="M304 105h20m-8-8l8 8l-8 8" fill="none" stroke="#a9321d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="332" y="22" width="290" height="166" rx="14" fill="#fbfcf9" stroke="#d3dad4" stroke-width="1.5"/>
+  <text x="358" y="78" font-family="Literata, Georgia, 'Times New Roman', serif" font-size="28" fill="#18203a" >In the archives</text>
+  <text x="358" y="118" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#525b70" >Claude reads registers</text>
+  <text x="358" y="146" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#525b70" >one page at a time</text>
+  <path d="M630 105h20m-8-8l8 8l-8 8" fill="none" stroke="#a9321d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="658" y="22" width="290" height="166" rx="14" fill="#fbfcf9" stroke="#d3dad4" stroke-width="1.5"/>
+  <text x="684" y="78" font-family="Literata, Georgia, 'Times New Roman', serif" font-size="28" fill="#18203a" >In your tree</text>
+  <text x="684" y="118" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#525b70" >every fact</text>
+  <text x="684" y="146" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#525b70" >has its evidence</text>
+  <path d="M956 105h20m-8-8l8 8l-8 8" fill="none" stroke="#a9321d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="984" y="22" width="290" height="166" rx="14" fill="#fbfcf9" stroke="#d3dad4" stroke-width="1.5"/>
+  <text x="1010" y="78" font-family="Literata, Georgia, 'Times New Roman', serif" font-size="28" fill="#18203a" >For the family</text>
+  <text x="1010" y="118" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#525b70" >website with charts,</text>
+  <text x="1010" y="146" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#525b70" >map, stories; GEDCOM</text>
+</svg>
