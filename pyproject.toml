@@ -1,5 +1,5 @@
 [project]
-name = "rodokmen"
+name = "avitus"
 version = "0.1.0"
 description = "Genealogy research API for Claude: typed evidence/conclusion model, archive tools, family website export."
 readme = "README.md"
@@ -14,7 +14,8 @@ dependencies = [
 ]
 
 [project.scripts]
-rodokmen = "rodokmen.__main__:main"
+avitus = "rodokmen.__main__:main"
+rodokmen = "rodokmen.__main__:main"  # the older name: the skill, the hooks and existing projects call it
 
 [dependency-groups]
 dev = ["pytest>=8", "pyright>=1.1.390", "ruff>=0.8"]
@@ -25,6 +26,7 @@ build-backend = "uv_build"
 
 # Šablona webu jde do balíčku bez nainstalovaných závislostí a výstupů sestavení.
 [tool.uv.build-backend]
+module-name = "rodokmen"
 source-exclude = ["**/webapp/node_modules", "**/webapp/dist", "**/webapp/.astro"]
 wheel-exclude = ["**/webapp/node_modules", "**/webapp/dist", "**/webapp/.astro"]
 

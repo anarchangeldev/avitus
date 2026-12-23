@@ -344,3 +344,9 @@ def test_serve_allows_when_sites_fail() -> None:
     event = {"tool_name": "Bash", "tool_input": {"command": f"curl {ARON}"}}
     serve(io.BytesIO(json.dumps(event).encode()), out, broken)
     assert out.getvalue() == ""
+
+
+@pytest.mark.parametrize("name", ["rodokmen", "avitus"])
+def test_both_names_of_the_command_brake(name: str) -> None:
+    assert reason(f"{name} brake curl {ARON}") is None
+    assert reason(f"{name} brake curl {ARON}; curl {ARON}") is not None

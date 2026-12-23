@@ -106,7 +106,7 @@ def _format_mismatch(path: Path, found: int) -> RodokmenError:
     return RodokmenError(
         "data_format_mismatch",
         f"{path} má formát dat {found}, tahle aplikace umí {DATA_FORMAT}.",
-        "rodokmen migrate" if older else "aktualizuj aplikaci: uv tool upgrade rodokmen",
+        "rodokmen migrate" if older else "aktualizuj aplikaci: uv tool upgrade avitus",
     )
 
 

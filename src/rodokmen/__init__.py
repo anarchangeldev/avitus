@@ -8,4 +8,4 @@ def __getattr__(name: str) -> str:
         raise AttributeError(name)
     from importlib.metadata import version
 
-    return version("rodokmen")
+    return version("avitus")

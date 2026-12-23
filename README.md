@@ -1,12 +1,12 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-    <img alt="Matrikář: hledá předky v českých matrikách a u každého údaje drží doklad" src="assets/banner-light.svg" width="100%">
+    <img alt="Avitus: hledá předky v českých matrikách a u každého údaje drží doklad" src="assets/banner-light.svg" width="100%">
   </picture>
 </p>
 
 <p align="center">
-  <a href="https://github.com/anarchangeldev/matrikar/actions/workflows/testy.yml"><img alt="Testy" src="https://img.shields.io/github/actions/workflow/status/anarchangeldev/matrikar/testy.yml?branch=main&style=flat-square&label=testy"></a>
+  <a href="https://github.com/anarchangeldev/avitus/actions/workflows/testy.yml"><img alt="Testy" src="https://img.shields.io/github/actions/workflow/status/anarchangeldev/avitus/testy.yml?branch=main&style=flat-square&label=testy"></a>
   <a href="LICENSE"><img alt="Licence: PolyForm Noncommercial" src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial-a9321d?style=flat-square"></a>
   <a href="https://www.python.org/"><img alt="Python 3.13+" src="https://img.shields.io/badge/python-3.13%2B-3776AB?style=flat-square&logo=python&logoColor=white"></a>
   <a href="#co-potřebuješ"><img alt="macOS" src="https://img.shields.io/badge/platforma-macOS-18203a?style=flat-square&logo=apple&logoColor=white"></a>
@@ -18,12 +18,9 @@
   <a href="#instalace-na-macos"><b>Instalace</b></a> · <a href="#první-osoba">První osoba</a> · <a href="#ohled-na-archivy">Archivy</a> · <a href="#rodinný-web">Rodinný web</a> · <a href="#soukromí">Soukromí</a> · <a href="docs/prikazy.md">Příkazy</a> · <a href="README_EN.md">English</a>
 </p>
 
-> **Nejsme matrikar.cz.** Tenhle projekt nemá nic společného s webovou službou matrikar.cz. Neprovozujeme ji,
-> nespolupracujeme s ní a neodpovídáme za ni. Shoda jména je náhodná a název projektu se časem změní.
-
-**Matrikář** pomáhá lidem, kteří hledají své předky v českých matrikách a chtějí mít v nálezech pořádek. Pracuje s ním
-Claude: ty vyprávíš, co víš o rodině, on hledá, čte staré zápisy, zapisuje je i s prameny a nakonec z nich složí rodinný
-web. Programovat umět nemusíš.
+**Avitus** (latinsky „po předcích, zděděný“, dřív Matrikář) pomáhá lidem, kteří hledají své předky v českých matrikách a
+chtějí mít v nálezech pořádek. Pracuje s ním Claude: ty vyprávíš, co víš o rodině, on hledá, čte staré zápisy, zapisuje
+je i s prameny a nakonec z nich složí rodinný web. Programovat umět nemusíš.
 
 <p align="center">
   <picture>
@@ -32,8 +29,8 @@ web. Programovat umět nemusíš.
   </picture>
 </p>
 
-> Matrikář je mladý. Vyzkoušený je na macOS a na jednom skutečném rodokmenu. Počítej s tím, že se ještě mění.
-> Příkaz v Terminálu se jmenuje `rodokmen`.
+> Avitus je mladý. Vyzkoušený je na macOS a na jednom skutečném rodokmenu. Počítej s tím, že se ještě mění.
+> Příkaz v Terminálu se jmenuje `avitus`. V návodech a hláškách uvidíš i `rodokmen`, dělá totéž.
 
 ## Co umí
 
@@ -92,10 +89,10 @@ Otevři aplikaci Terminál. Každý řádek vlož zvlášť a potvrď klávesou 
    curl -LsSf https://astral.sh/uv/install.sh | sh
    ```
 
-3. Matrikář:
+3. Avitus:
 
    ```sh
-   uv tool install git+https://github.com/anarchangeldev/matrikar
+   uv tool install git+https://github.com/anarchangeldev/avitus
    ```
 
    Napíše-li uv, že složka s programy není v PATH, spusť `uv tool update-shell` a Terminál znovu otevři.
@@ -103,13 +100,13 @@ Otevři aplikaci Terminál. Každý řádek vlož zvlášť a potvrď klávesou 
 4. Kontrola, jestli něco nechybí:
 
    ```sh
-   rodokmen --text doctor
+   avitus --text doctor
    ```
 
    Každý řádek začíná `ok`, `warn`, nebo `error`. Řádek o projektu teď hlásí, že žádný není. To je v pořádku, založíš ho
    za chvíli.
 
-Novou verzi nainstaluje `uv tool upgrade rodokmen`. Pak ve složce projektu pusť `rodokmen skill install`, ať má nové
+Novou verzi nainstaluje `uv tool upgrade avitus`. Pak ve složce projektu pusť `avitus skill install`, ať má nové
 návody i Claude.
 
 ## Založení projektu
@@ -117,7 +114,7 @@ návody i Claude.
 Projekt je obyčejná složka, ve které je celý rodokmen.
 
 ```sh
-rodokmen --text init ~/Rodokmen --name "Rodokmen Vránových"
+avitus --text init ~/Rodokmen --name "Rodokmen Vránových"
 cd ~/Rodokmen
 git init
 git add .
@@ -145,9 +142,9 @@ Claude se má doptat na rodiče, prarodiče a doklady, které máte doma, a vše
 můžeš podívat, co už rodokmen ví:
 
 ```sh
-rodokmen --text status
-rodokmen --text person find "Karel Vrána"
-rodokmen --text person show os-0001
+avitus --text status
+avitus --text person find "Karel Vrána"
+avitus --text person show os-0001
 ```
 
 Čísla jako `os-0001` přiděluje aplikace.
@@ -173,8 +170,8 @@ Vytvoř ve složce projektu soubor `prvni.json`:
 a zapiš ho:
 
 ```sh
-rodokmen --text write prvni.json
-rodokmen --text person show os-0001
+avitus --text write prvni.json
+avitus --text person show os-0001
 ```
 
 </details>
@@ -187,11 +184,11 @@ rodokmen --text person show os-0001
   vydat matriční úřad. Claude takové věci sbírá do seznamu žádostí a sám nic neposílá.
 - **Rozhoduješ ty:** sporná čtení, souhlas s podmínkami archivů, co půjde ven. Přihlášení, platby a obrázkové kontroly
   (CAPTCHA) děláš vždycky ty.
-- **Na konci kola** Claude pustí kontrolu (`rodokmen check`) a změny uloží do gitu. Příště stačí napsat „pokračuj
+- **Na konci kola** Claude pustí kontrolu (`avitus check`) a změny uloží do gitu. Příště stačí napsat „pokračuj
   v rodokmenu“.
 - Práce s Claudem spotřebovává limit tvého účtu. Velká hledání si nech nejdřív popsat.
 
-Přehled všech příkazů je v [docs/prikazy.md](docs/prikazy.md) a v `rodokmen --help`.
+Přehled všech příkazů je v [docs/prikazy.md](docs/prikazy.md) a v `avitus --help`.
 
 ## Ohled na archivy
 
@@ -202,41 +199,41 @@ i s celou domácností.
 - Stahuj jen stránky, které opravdu čteš, nikdy celé knihy.
 - **Podmínky archivu platí i pro tebe.** Některé archivy stahování programem nebo použití umělé inteligence omezují. Ty se
   čtou jen v prohlížeči a jen když se tak rozhodneš. Co aplikace o kterém webu ví, vypíše
-  `rodokmen --text archive list`. Podmínky se mění, přečti si je na webu archivu; aplikace ti žádné svolení nedává.
+  `avitus --text archive list`. Podmínky se mění, přečti si je na webu archivu; aplikace ti žádné svolení nedává.
 
 ## Jiné programy (GEDCOM)
 
 ```sh
-rodokmen --text export gedcom
+avitus --text export gedcom
 ```
 
 vytvoří `pracovni/rodokmen.zip`, který načte třeba Gramps. O žijících a nedávno zemřelých v něm je jen „Žijící osoba“ nebo
 „Chráněná osoba“. Na MyHeritage se obrázky dostanou jen přes program Family Tree Builder:
 
 ```sh
-rodokmen --text export gedcom --target ftb
+avitus --text export gedcom --target ftb
 ```
 
-Strom odjinud načte `rodokmen import gedcom dokumenty/strom.ged`. Slouží jako vodítko, za doklad se nepovažuje.
+Strom odjinud načte `avitus import gedcom dokumenty/strom.ged`. Slouží jako vodítko, za doklad se nepovažuje.
 
 ## Rodinný web
 
 Nastav, od koho se počítají předci a jak se web jmenuje:
 
 ```bash
-rodokmen setup --root os-0001 --title "Rodokmen Vránových"
+avitus setup --root os-0001 --title "Rodokmen Vránových"
 ```
 
 Pak web sestav a podívej se na něj. Poprvé se stahují součásti a trvá to déle:
 
 ```sh
-rodokmen --text web build
-rodokmen --text web preview --level vse
+avitus --text web build
+avitus --text web preview --level vse
 ```
 
 Otevři adresu, kterou příkaz vypíše. Web vidíš jen ty, na svém počítači. Ukončíš ho klávesami Ctrl+C.
 
-Zveřejnění na internetu (`rodokmen web deploy`) zatím není pro každého: potřebuje vlastní server s přihlašovací službou
+Zveřejnění na internetu (`avitus web deploy`) zatím není pro každého: potřebuje vlastní server s přihlašovací službou
 a ta součástí aplikace není.
 
 ## Soukromí
@@ -257,9 +254,9 @@ při placeném hledání předků? Ozvi se mi, kontakt je na <https://www.anarch
 ## Původ
 
 Nápad vést člověka rodokmenem s pomocí Clauda a velká část návodů pochází ze skillu Jindřicha Šaršona:
-<https://github.com/sarsonj/rodokmen-skill>. Bez něj by Matrikář nevznikl. Děkujeme!
+<https://github.com/sarsonj/rodokmen-skill>. Bez něj by Avitus nevznikl. Děkujeme!
 
-Matrikář na něm staví a jde vlastní cestou. Co jsme přidali a proč:
+Avitus na něm staví a jde vlastní cestou. Co jsme přidali a proč:
 
 - **Model podle genealogických standardů** (GENTECH, GEDCOM X, Evidence Explained, Genealogical Proof Standard). Zápis,
   zmínka a závěr jsou zvlášť, takže je vždy vidět, co stojí v matrice a co je náš úsudek. Omyl jde vzít zpět.

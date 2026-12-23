@@ -1,12 +1,12 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/banner-en-dark.svg">
-    <img alt="Matrikář: finds ancestors in Czech parish registers and keeps evidence for every fact" src="assets/banner-en-light.svg" width="100%">
+    <img alt="Avitus: finds ancestors in Czech parish registers and keeps evidence for every fact" src="assets/banner-en-light.svg" width="100%">
   </picture>
 </p>
 
 <p align="center">
-  <a href="https://github.com/anarchangeldev/matrikar/actions/workflows/testy.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/anarchangeldev/matrikar/testy.yml?branch=main&style=flat-square&label=tests"></a>
+  <a href="https://github.com/anarchangeldev/avitus/actions/workflows/testy.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/anarchangeldev/avitus/testy.yml?branch=main&style=flat-square&label=tests"></a>
   <a href="LICENSE"><img alt="License: PolyForm Noncommercial" src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-a9321d?style=flat-square"></a>
   <a href="https://www.python.org/"><img alt="Python 3.13+" src="https://img.shields.io/badge/python-3.13%2B-3776AB?style=flat-square&logo=python&logoColor=white"></a>
   <a href="#what-you-need"><img alt="macOS" src="https://img.shields.io/badge/platform-macOS-18203a?style=flat-square&logo=apple&logoColor=white"></a>
@@ -18,13 +18,10 @@
   <a href="#install-on-macos"><b>Install</b></a> · <a href="#your-first-person">First person</a> · <a href="#respect-for-the-archives">Archives</a> · <a href="#family-website">Family website</a> · <a href="#privacy">Privacy</a> · <a href="docs/prikazy.md">Commands (Czech)</a> · <a href="README.md">Česky</a>
 </p>
 
-> **We are not matrikar.cz.** This project has nothing to do with the web service matrikar.cz. We do not run it,
-> work with it or answer for it. The shared name is a coincidence, and this project will be renamed in time.
-
-**Matrikář** (Czech for *registrar*, the person who kept the registers of births, marriages and deaths) helps people who
-search for their ancestors in Czech parish registers and want to keep their findings in order. You tell Claude what your
-family knows. It searches, reads the old entries, records them with their sources and finally builds a family website.
-You don't need to know how to program.
+**Avitus** (Latin for *of one's ancestors, inherited*; formerly Matrikář) helps people who search for their ancestors in
+Czech parish registers and want to keep their findings in order. You tell Claude what your family knows. It searches,
+reads the old entries, records them with their sources and finally builds a family website. You don't need to know how
+to program.
 
 <p align="center">
   <picture>
@@ -36,8 +33,8 @@ You don't need to know how to program.
 > **The application speaks Czech.** Its messages, Claude's instructions and the finished website are in Czech; this page is
 > a translation of the main [Czech README](README.md).
 >
-> Matrikář is young. It has been tried on macOS and on one real family tree, and it is still changing. The command in the
-> terminal is called `rodokmen` (*family tree*).
+> Avitus is young. It has been tried on macOS and on one real family tree, and it is still changing. The command in the
+> terminal is `avitus`. Messages and guides also say `rodokmen` (*family tree*), which does the same.
 
 ## What it does
 
@@ -99,10 +96,10 @@ Open the Terminal application. Paste each line separately and confirm it with En
    curl -LsSf https://astral.sh/uv/install.sh | sh
    ```
 
-3. Matrikář:
+3. Avitus:
 
    ```sh
-   uv tool install git+https://github.com/anarchangeldev/matrikar
+   uv tool install git+https://github.com/anarchangeldev/avitus
    ```
 
    If uv says that the folder with programs is not on your PATH, run `uv tool update-shell` and open Terminal again.
@@ -110,13 +107,13 @@ Open the Terminal application. Paste each line separately and confirm it with En
 4. Check that nothing is missing:
 
    ```sh
-   rodokmen --text doctor
+   avitus --text doctor
    ```
 
    Each line starts with `ok`, `warn` or `error`. The line about the project says there is none yet. That is fine, you will
    create it in a moment.
 
-`uv tool upgrade rodokmen` installs a new version. Then run `rodokmen skill install` in the project folder, so that Claude
+`uv tool upgrade avitus` installs a new version. Then run `avitus skill install` in the project folder, so that Claude
 gets the new instructions too.
 
 ## Create a project
@@ -124,7 +121,7 @@ gets the new instructions too.
 A project is an ordinary folder that holds the whole family tree.
 
 ```sh
-rodokmen --text init ~/Rodokmen --name "Rodokmen Vránových"
+avitus --text init ~/Rodokmen --name "Rodokmen Vránových"
 cd ~/Rodokmen
 git init
 git add .
@@ -152,9 +149,9 @@ Claude should ask about parents, grandparents and the papers you have at home, a
 can look at what the tree knows at any time:
 
 ```sh
-rodokmen --text status
-rodokmen --text person find "Karel Vrána"
-rodokmen --text person show os-0001
+avitus --text status
+avitus --text person find "Karel Vrána"
+avitus --text person show os-0001
 ```
 
 The application assigns numbers such as `os-0001`. How to do the same by hand, without Claude, is in the
@@ -168,11 +165,11 @@ The application assigns numbers such as `os-0001`. How to do the same by hand, w
   registry office may issue them to you. Claude collects such cases in a list of requests and never sends anything itself.
 - **You decide** doubtful readings, consent to an archive's terms and what may go out. Logging in, paying and picture
   checks (CAPTCHA) are always yours to do.
-- **At the end of a round** Claude runs a check (`rodokmen check`) and saves the changes to git. Next time just write
+- **At the end of a round** Claude runs a check (`avitus check`) and saves the changes to git. Next time just write
   "continue with the family tree".
 - Working with Claude uses up the limit of your account. Have large searches described to you first.
 
-All commands are described in [docs/prikazy.md](docs/prikazy.md) (Czech) and in `rodokmen --help`.
+All commands are described in [docs/prikazy.md](docs/prikazy.md) (Czech) and in `avitus --help`.
 
 ## Respect for the archives
 
@@ -183,14 +180,14 @@ sometimes with the whole household.
   network.
 - Download only the pages you really read, never whole books.
 - **An archive's terms apply to you too.** Some archives restrict downloads by programs or the use of artificial
-  intelligence. Those are read only in a browser and only if you decide so. `rodokmen --text archive list` prints what the
+  intelligence. Those are read only in a browser and only if you decide so. `avitus --text archive list` prints what the
   application knows about each site. Terms change, so read them on the archive's website; the application gives you no
   permission.
 
 ## Other programs (GEDCOM)
 
 ```sh
-rodokmen --text export gedcom
+avitus --text export gedcom
 ```
 
 creates `pracovni/rodokmen.zip`, which Gramps, for example, can open. Living and recently deceased people appear in it only
@@ -198,10 +195,10 @@ as "Žijící osoba" (living person) or "Chráněná osoba" (protected person). 
 Tree Builder program:
 
 ```sh
-rodokmen --text export gedcom --target ftb
+avitus --text export gedcom --target ftb
 ```
 
-`rodokmen import gedcom dokumenty/strom.ged` loads a tree from elsewhere. It serves as a lead and does not count as
+`avitus import gedcom dokumenty/strom.ged` loads a tree from elsewhere. It serves as a lead and does not count as
 evidence.
 
 ## Family website
@@ -209,19 +206,19 @@ evidence.
 Set whose ancestors are counted and what the website is called:
 
 ```bash
-rodokmen setup --root os-0001 --title "Rodokmen Vránových"
+avitus setup --root os-0001 --title "Rodokmen Vránových"
 ```
 
 Then build the website and look at it. The first time takes longer, because parts are being downloaded:
 
 ```sh
-rodokmen --text web build
-rodokmen --text web preview --level vse
+avitus --text web build
+avitus --text web preview --level vse
 ```
 
 Open the address the command prints. Only you can see the website, on your own computer. Press Ctrl+C to stop it.
 
-Publishing on the internet (`rodokmen web deploy`) is not for everyone yet: it needs your own server with a login service,
+Publishing on the internet (`avitus web deploy`) is not for everyone yet: it needs your own server with a login service,
 which is not part of the application.
 
 ## Privacy
@@ -242,9 +239,9 @@ commercially, for example in paid genealogy research? Get in touch, my contact i
 ## Origin
 
 The idea of guiding a person through a family tree with Claude, and a large part of the instructions, come from the skill by
-Jindřich Šaršon: <https://github.com/sarsonj/rodokmen-skill>. Matrikář would not exist without it. Thank you!
+Jindřich Šaršon: <https://github.com/sarsonj/rodokmen-skill>. Avitus would not exist without it. Thank you!
 
-Matrikář builds on it and goes its own way. What we added, and why:
+Avitus builds on it and goes its own way. What we added, and why:
 
 - **A model based on genealogical standards** (GENTECH, GEDCOM X, Evidence Explained, Genealogical Proof Standard). The
   record, the persona and the conclusion are kept apart, so you can always see what the register says and what is our

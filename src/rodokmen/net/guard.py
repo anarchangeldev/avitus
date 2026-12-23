@@ -71,8 +71,9 @@ _PY_START = (
     r"(?<![^\s\"';&|()`])(?:[^\s\"';&|()`]*/)?python[\d.]*"
     r"(?:[ \t]+-[IuBEsSOqvbdx]+|[ \t]+-X[ \t]+\S+|[ \t]+-W[ \t]+\S+)*[ \t]+"
 )
+_NAMES = "(?:rodokmen|avitus)"  # the command has two names
 _BRAKED = re.compile(
-    rf"(?:{_PY_START}-m[ \t]+rodokmen|\"[^\"\n]*rodokmen\"|'[^'\n]*rodokmen'|(?<![\w.-])rodokmen)"
+    rf"(?:{_PY_START}-m[ \t]+rodokmen|\"[^\"\n]*{_NAMES}\"|'[^'\n]*{_NAMES}'|(?<![\w.-]){_NAMES})"
     r"(?:[ \t]+--text)?[ \t]+brake[ \t]+(?:curl|bash|run)(?=\s|$)"
     rf"|{_PY_START}(?:\"[^\"\n]*slusne\.py\"|'[^'\n]*slusne\.py'|[^\s\"';&|()`]*slusne\.py)(?=[\s\"';&|)]|$)"
 )

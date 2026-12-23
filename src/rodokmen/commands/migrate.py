@@ -65,7 +65,7 @@ def run_migrate(
             raise RodokmenError(
                 "data_format_mismatch",
                 f"{root / CONFIG_FILE} má formát dat {source}, tahle aplikace umí {target}.",
-                "aktualizuj aplikaci: uv tool upgrade rodokmen",
+                "aktualizuj aplikaci: uv tool upgrade avitus",
             )
         if source == target:
             return MigrateOutput(from_format=source, to_format=target, files_changed=0)
@@ -85,7 +85,7 @@ def _chain(migrations: tuple[Migration, ...], source: int, target: int) -> tuple
         raise RodokmenError(
             "migration_missing",
             f"Chybí migrace z formátu {', '.join(map(str, missing))} (potřeba {source} → {target}).",
-            "aktualizuj aplikaci: uv tool upgrade rodokmen",
+            "aktualizuj aplikaci: uv tool upgrade avitus",
         )
     return tuple(by_source[n] for n in range(source, target))
 
