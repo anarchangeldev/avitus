@@ -18,6 +18,9 @@
   <a href="#install-on-macos"><b>Install</b></a> · <a href="#your-first-person">First person</a> · <a href="#respect-for-the-archives">Archives</a> · <a href="#family-website">Family website</a> · <a href="#privacy">Privacy</a> · <a href="docs/prikazy.md">Commands (Czech)</a> · <a href="README.md">Česky</a>
 </p>
 
+> **We are not matrikar.cz.** This project has nothing to do with the web service matrikar.cz. We do not run it,
+> work with it or answer for it. The shared name is a coincidence, and this project will be renamed in time.
+
 **Matrikář** (Czech for *registrar*, the person who kept the registers of births, marriages and deaths) helps people who
 search for their ancestors in Czech parish registers and want to keep their findings in order. You tell Claude what your
 family knows. It searches, reads the old entries, records them with their sources and finally builds a family website.

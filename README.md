@@ -18,6 +18,9 @@
   <a href="#instalace-na-macos"><b>Instalace</b></a> · <a href="#první-osoba">První osoba</a> · <a href="#ohled-na-archivy">Archivy</a> · <a href="#rodinný-web">Rodinný web</a> · <a href="#soukromí">Soukromí</a> · <a href="docs/prikazy.md">Příkazy</a> · <a href="README_EN.md">English</a>
 </p>
 
+> **Nejsme matrikar.cz.** Tenhle projekt nemá nic společného s webovou službou matrikar.cz. Neprovozujeme ji,
+> nespolupracujeme s ní a neodpovídáme za ni. Shoda jména je náhodná a název projektu se časem změní.
+
 **Matrikář** pomáhá lidem, kteří hledají své předky v českých matrikách a chtějí mít v nálezech pořádek. Pracuje s ním
 Claude: ty vyprávíš, co víš o rodině, on hledá, čte staré zápisy, zapisuje je i s prameny a nakonec z nich složí rodinný
 web. Programovat umět nemusíš.
