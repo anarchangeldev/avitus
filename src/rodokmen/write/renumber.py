@@ -44,6 +44,15 @@ def renumber(store: Store, tx: Transaction, old: EntityId) -> Renumbered:
     _check_git(store.root, old)
     entity = _existing(tx, old)
     new = _new_id(store, tx, old)
+    references = repoint(store, tx, old, new)
+    tx.delete(old)
+    tx.put(_swapped(entity, old, new))
+    tx.add_redirect(IdRedirect.model_validate({"old": old, "new": (new,), "note": _NOTE}))
+    return Renumbered(old=old, new=new, references=references)
+
+
+def repoint(store: Store, tx: Transaction, old: EntityId, new: EntityId) -> tuple[str, ...]:
+    """Make everything that names `old` name `new`; whose references changed."""
     changed: list[str] = []
     for key in _referring(store, old):
         if key == old or (other := _load(store, tx, key)) is None:
@@ -51,11 +60,8 @@ def renumber(store: Store, tx: Transaction, old: EntityId) -> Renumbered:
         if (updated := _swapped(other, old, new)) != other:
             tx.put(updated)
             changed.append(key)
-    tx.delete(old)
-    tx.put(_swapped(entity, old, new))
     changed += _swap_lists(store, tx, old, new)
-    tx.add_redirect(IdRedirect.model_validate({"old": old, "new": (new,), "note": _NOTE}))
-    return Renumbered(old=old, new=new, references=tuple(sorted(changed, key=id_key)))
+    return tuple(sorted(changed, key=id_key))
 
 
 def _existing(tx: Transaction, old: EntityId) -> Entity:
@@ -168,7 +174,9 @@ def _swapped_item[I: (IdRedirect, OldUrl)](
 def _set_references(
     data: dict[str, JsonValue], refs: tuple[tuple[str, str], ...], old: EntityId, new: EntityId
 ) -> None:
-    """Set the fields that `rows` found to refer to `old` (dotted paths, marks have none)."""
+    """Set the fields that `rows` found to refer to `old` (dotted paths, marks have none). A list of IDs that has
+    `new` already names it once."""
+    lists: list[list[object]] = []
     for target, path in refs:
         if target != old or path == MARK:
             continue
@@ -178,8 +186,12 @@ def _set_references(
             at = cast(list[object], at)[int(step)] if isinstance(at, list) else cast(dict[str, object], at)[step]
         if isinstance(at, list):
             cast(list[object], at)[int(last)] = str(new)
+            lists.append(cast(list[object], at))
         else:
             cast(dict[str, object], at)[last] = str(new)
+    for ids in lists:  # only now: the paths above are positions
+        first = ids.index(str(new))
+        ids[:] = [item for i, item in enumerate(ids) if i == first or item != str(new)]
 
 
 def _marks_swapped(data: dict[str, JsonValue], old: EntityId, new: EntityId) -> str:

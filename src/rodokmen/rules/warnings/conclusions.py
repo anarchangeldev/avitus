@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Hashable, Iterator, Set
-from datetime import MAXYEAR, MINYEAR, date
+from datetime import MAXYEAR, MINYEAR, date, timedelta
 
 from rodokmen.errors import RodokmenError
 from rodokmen.labels import label
@@ -13,6 +13,8 @@ from rodokmen.model.dates import DateBounds, GenDate
 from rodokmen.model.dates_cs import format_cs
 from rodokmen.model.enums import (
     Certainty,
+    DateModifier,
+    DateQuality,
     FactKind,
     IdentificationState,
     InformationQuality,
@@ -23,14 +25,14 @@ from rodokmen.model.enums import (
     RecordKind,
     Sex,
 )
-from rodokmen.model.ids import EntityId, PersonaId, PersonId, RecordId
+from rodokmen.model.ids import EntityId, FactId, PersonaId, PersonId, RecordId
 from rodokmen.model.kinds import EntityKind
 from rodokmen.model.refs import EvidenceRef
 from rodokmen.model.research import Reasoning
 from rodokmen.model.sources import Persona, Record
 from rodokmen.model.values import DateDetail, PlaceDetail, PlaceRef
 from rodokmen.project import Project
-from rodokmen.queries.facts import AnyFact, Conflict, conflicts, value_key
+from rodokmen.queries.facts import AnyFact, Conflict, conflicts, preferred_fact, surest_fact, value_key
 from rodokmen.queries.resolve import resolve_id
 from rodokmen.rules.warnings.base import ResearchWarning, WarningRule, column, each, find, find_fact
 from rodokmen.storage.rows import MARK
@@ -39,6 +41,10 @@ from rodokmen.storage.store import Store
 type _Conclusion = AnyFact | Identification | ParentChild | Couple
 
 _NOT_IN_NAMES = (MisreadingField.PLACE, MisreadingField.DATE)
+
+_PREGNANCY_DAYS = 300
+_CHILDHOOD_DAYS = 12 * 365
+_VAGUE_DAYS = 5 * 365
 
 _CONCLUSION_KINDS = "('fact', 'identification', 'parent_child', 'couple')"
 
@@ -224,11 +230,12 @@ def _k17(store: Store, _: Project) -> Iterator[ResearchWarning]:
             if len(group) < 2:
                 continue
             ids = tuple(f.id for f in group)
+            keep = surest_fact(group).id
             yield ResearchWarning(
                 rule="K17",
                 ids=ids,
                 message=f"{group[0].person} má tentýž údaj ({label(group[0].kind)}) víckrát: {', '.join(ids)}",
-                hint="nech jedno tvrzení se všemi doklady",
+                hint=f"rodokmen fact merge {keep} {next(i for i in ids if i != keep)}",
             )
 
 
@@ -440,6 +447,56 @@ def _parent_sex_unknown(store: Store, _: Project) -> Iterator[ResearchWarning]:
         )
 
 
+def _impossible_dates(store: Store, _: Project) -> Iterator[ResearchWarning]:
+    """A parent dead before the birth of the child, or a child themself then. Only what no reading of the dates
+    allows; usually two people of one name taken for one, or a cross that belongs to somebody else."""
+    rows = store.conn.execute(
+        """select pc.parent, pc.child, p.sex from parent_child pc join person p on p.id = pc.parent
+           where pc.kind = ? and pc.certainty != ?""",
+        (ParentKind.BIOLOGICAL.value, Certainty.DISPROVED.value),
+    )
+    for parent, child, sex in rows.fetchall():
+        child_birth = _event(store, child, FactKind.BIRTH)
+        if child_birth is None:
+            continue
+        born = child_birth[1]
+        death, birth = _event(store, parent, FactKind.DEATH), _event(store, parent, FactKind.BIRTH)
+        wait = timedelta(days=0 if sex == Sex.F.value else _PREGNANCY_DAYS)
+        if death is not None and _before(death[1].latest, born.earliest, wait):
+            what, fact = "zemřel(a) před jeho narozením", death[0]
+        elif birth is not None and _before(born.latest, birth[1].earliest, timedelta(days=-_CHILDHOOD_DAYS)):
+            what, fact = "měl(a) při jeho narození méně než 12 let", birth[0]
+        else:
+            continue
+        yield ResearchWarning(
+            rule="impossible_dates",
+            ids=(parent, child, fact, child_birth[0]),
+            message=f"{parent} je rodič {child}, ale {what} ({fact}, {child_birth[0]})",
+            hint="ověř data v zápisech; nejsou to dva lidé téhož jména?",
+        )
+
+
+def _event(store: Store, person: str, kind: FactKind) -> tuple[FactId, DateBounds] | None:
+    """The preferred birth or death and its days: a day „before“ which something happened is not one of them, and
+    an approximate or calculated date may be some years off."""
+    fact = preferred_fact(store, PersonId(person), kind)
+    when = fact.value.date if isinstance(fact, EventFact) else None
+    bounds = None if when is None else when.bounds()
+    if fact is None or when is None or bounds is None:
+        return None
+    slack = timedelta(days=0 if when.quality is DateQuality.STATED else _VAGUE_DAYS)
+    earliest = None if bounds.earliest is None else bounds.earliest - slack
+    latest = None if bounds.latest is None else bounds.latest + slack
+    if when.modifier is DateModifier.BEFORE and latest is not None:
+        latest -= timedelta(days=1)
+    return fact.id, DateBounds(earliest=earliest, latest=latest)
+
+
+def _before(first: date | None, second: date | None, wait: timedelta) -> bool:
+    """`first` came more than `wait` before `second` (a negative wait: less than that after it)."""
+    return first is not None and second is not None and second - first > wait
+
+
 def _child_order(store: Store, _: Project) -> Iterator[ResearchWarning]:
     """Somebody among the ordered children of a couple who is not a child of both (of the one known) partners."""
     rows = store.conn.execute(
@@ -471,4 +528,5 @@ CONCLUSION_RULES: tuple[tuple[str, WarningRule], ...] = (
     ("redirected_mark", _redirected_mark),
     ("parent_sex_unknown", _parent_sex_unknown),
     ("child_order", _child_order),
+    ("impossible_dates", _impossible_dates),
 )

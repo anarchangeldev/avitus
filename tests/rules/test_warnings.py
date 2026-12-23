@@ -603,6 +603,36 @@ def test_k17_fires_when_one_fact_leaves_the_house_out(tmp_path: Path) -> None:
     assert fired(tmp_path, "K17", *known(), *homes) == [("tv-000001", "tv-000002")]
 
 
+# --- impossible_dates ---
+
+
+@pytest.mark.parametrize(
+    ("sex", "born", "died", "child_born", "fires"),
+    [
+        (Sex.F, "1870", "1. 5. 1900", "2. 5. 1900", True),
+        (Sex.F, "1870", "2. 5. 1900", "2. 5. 1900", False),  # died in childbirth
+        (Sex.F, "1870", "před 2. 5. 1900", "2. 5. 1900", True),
+        (Sex.F, "1870", "1900", "2. 5. 1900", False),
+        (Sex.M, "1870", "1. 5. 1900", "2. 1. 1901", False),  # a posthumous child
+        (Sex.M, "1809", "15. 8. 1809", "3. 8. 1834", True),
+        (Sex.M, "1870", None, "1880", True),
+        (Sex.M, "1870", None, "1883", False),
+        (Sex.F, "asi 1870", "po 1890", "1880", False),
+        (Sex.F, "asi 1870", None, "1860", True),
+    ],
+)
+def test_impossible_dates(tmp_path: Path, sex: Sex, born: str, died: str | None, child_born: str, fires: bool) -> None:
+    es = (
+        *known(P, sex),
+        *known(CHILD),
+        fact(FactKind.BIRTH, "tv-000001", P, value=on(born)),
+        *(() if died is None else (fact(FactKind.DEATH, "tv-000002", P, value=on(died)),)),
+        fact(FactKind.BIRTH, "tv-000003", CHILD, value=on(child_born)),
+        parent_child("vz-000001", P, CHILD, preferred=True),
+    )
+    assert bool(fired(tmp_path, "impossible_dates", *es)) is fires
+
+
 # --- superseded_basis ---
 
 

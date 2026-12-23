@@ -32,6 +32,8 @@ export_app = typer.Typer(no_args_is_help=True, help="Export pro jiné programy a
 app.add_typer(export_app, name="export")
 persona_app = typer.Typer(no_args_is_help=True, help="Persony: lidé, jak je jmenují zápisy.")
 app.add_typer(persona_app, name="persona")
+fact_app = typer.Typer(no_args_is_help=True, help="Tvrzení o osobách.")
+app.add_typer(fact_app, name="fact")
 person_app = typer.Typer(no_args_is_help=True, help="Osoby rodokmenu.")
 app.add_typer(person_app, name="person")
 brake_app = typer.Typer(
@@ -263,6 +265,17 @@ def identify(
     }
     states = [state for state, chosen in flags.items() if chosen]
     run(lambda: run_identify(Path.cwd(), first, person, states, certainty, reason, by))
+
+
+@fact_app.command("merge")
+def fact_merge(
+    keep: Annotated[str, typer.Argument(metavar="PONECHAT", help="Tvrzení, které zůstane (tv-…).")],
+    drop: Annotated[str, typer.Argument(metavar="ODSTRANIT", help="Totéž tvrzení, které do něj splyne (tv-…).")],
+) -> None:
+    """Spojí dvě tvrzení, která říkají totéž, i s doklady; co se liší, vypíše."""
+    from rodokmen.commands.fact import run_fact_merge
+
+    run(lambda: run_fact_merge(Path.cwd(), keep, drop))
 
 
 @app.command()

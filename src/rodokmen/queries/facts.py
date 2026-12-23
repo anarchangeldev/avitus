@@ -136,6 +136,11 @@ def _candidates(store: Store, person: PersonId, kind: FactKind, name_kind: NameK
     return tuple(f for f in kept if f.certainty is not Certainty.DISPROVED)
 
 
+def surest_fact(facts: Sequence[AnyFact]) -> AnyFact:
+    """The most certain of `facts`, the preferred one among equals: the one to keep when they say the same."""
+    return min(facts, key=lambda f: (_CERTAINTY_RANK[f.certainty], not f.preferred))
+
+
 def best_fact(store: Store, facts: Sequence[AnyFact]) -> AnyFact | None:
     """The first of `facts` (in ID order) by `preferred`, certainty and source quality. Sources are read only
     when the first two do not decide."""

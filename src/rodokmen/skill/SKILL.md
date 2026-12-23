@@ -41,7 +41,7 @@ stovkách snímků. Není-li online, zkus rejstřík, druhopis nebo křty souroz
    pramen, zápis s odkazem na snímek, přepis a český překlad, persony, ztotožnění, fakta, vztahy, pokrytí i konec hledání.
 6. Nenajdeš: i tak `search cover` (snímky, roky, první a poslední zápis) a `search end not_found --finding "…"`.
 
-Oprava: `rodokmen edit`; kdo je kdo: `persona candidates`, `identify`; víc hodnot: `prefer`; co víme:
+Oprava: `rodokmen edit`; kdo je kdo: `persona candidates`, `identify`; víc hodnot: `prefer`; totéž dvakrát: `fact merge`; co víme:
 `person show`, `lineage`, `show`; nové místo: `place geocode`.
 
 ## Pravidla kvality
