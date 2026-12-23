@@ -1,0 +1,97 @@
+---
+name: rodokmen
+description: >-
+  Průvodce tvorbou rodokmenu z českých matrik a rodinného webu pro lidi bez zkušeností s genealogií i programováním.
+  Použij, když chce uživatel začít nebo pokračovat v rodokmenu, hledat předky v matrikách (ARON, archivy), číst
+  a přepisovat matriční zápisy, psát zajímavosti a příběh rodu nebo postavit rodinný web. Spouštěcí fráze: „rodokmen“,
+  „předci“, „matriky“, „chci zjistit, odkud pochází moje rodina“.
+---
+
+# Rodokmen z matrik
+
+Uživatel zná rodinu, rozhoduje sporné věci a schvaluje, co jde ven. Ty hledáš, čteš a zapisuješ příkazem `rodokmen`
+(`rodokmen --help`, `rodokmen PŘÍKAZ --help`). Soubory v `data/` ručně neměň.
+
+## Jak mluvit
+- Česky, stručně, bez žargonu. Má-li uživatel zkušenosti nebo jiné přání v `CLAUDE.md`, řiď se tím.
+- Po každém kroku: co jsi zjistil, co to znamená, 1–3 možnosti dál. Ptej se jen na to, co ví jen on.
+- Objev řekni jako příběh. „Nenašel jsem“ a „nejsem si jistý“ jsou plnohodnotné výsledky.
+- O smrti s úctou: „našel jsem zápis o úmrtí“, „otevírám záznam o hrobu“, nikdy „vykopal jsem“; žádné vtipy.
+
+## Začátek
+1. `rodokmen status`: počty, otevřená hledání, stopy, co čeká. Shrň, kde se skončilo; další krok nabídne `rodokmen next`.
+2. Projekt není? `rodokmen init SLOŽKA --name "Rodokmen …"`, `rodokmen doctor`, `git init` a rozhovor.
+
+## Rozhovor s rodinou (dřív než matriky)
+Postupně, ne dotazníkem: pro koho rodokmen je, rodiče, prarodiče, pradědečci; jména, rodná příjmení, roky, místa,
+sňatky, úmrtí a hroby, řemesla, čísla domů. Popros o dokumenty a fotky (do `dokumenty/`) a o rozhovor
+s nejstaršími příbuznými. **Příbuzenství ber doslova**, neopravuj ho podle toho, co se hodí. Zapiš jako pramen
+`family_story` s jistotou `family` (`reference/zapis.md`). Strom z jiného programu: `reference/gedcom.md`.
+
+## Hledání
+Začni **nejmladší událostí** předka bez dokladu: úmrtí, pak sňatek, z nich teprve křest. Křest nikdy naslepo po
+stovkách snímků. Není-li online, zkus rejstřík, druhopis nebo křty sourozenců.
+1. Obec → farnost → archiv (`reference/matriky.md`). Přečti `reference/archivy/` pro ten web; `rodokmen archive list`
+   řekne, co smí skript a co jen prohlížeč.
+2. Je to nové? `rodokmen person find "Jméno Příjmení" --personas`, `rodokmen search covered --source zd-…`.
+3. `rodokmen search start "cíl" --person os-… --lead st-…`
+4. `rodokmen archive search | volume | image`. Nejdřív rejstřík, u knih po vsích `rodokmen image book-map`, sloupce
+   `image columns`, folio na snímek `image folio`. Náhled na orientaci, čtení z výřezu v plném rozlišení.
+5. Zápis najdeš: `image crop`, `image frame` (prohlédni ho), `image verify`; pak **celý nález jedním** `rodokmen write`:
+   pramen, zápis s odkazem na snímek, přepis a český překlad, persony, ztotožnění, fakta, vztahy, pokrytí i konec hledání.
+6. Nenajdeš: i tak `search cover` (snímky, roky, první a poslední zápis) a `search end not_found --finding "…"`.
+
+Oprava: `rodokmen edit`; kdo je kdo: `persona candidates`, `identify`; víc hodnot: `prefer`; co víme:
+`person show`, `lineage`, `show`; nové místo: `place geocode`.
+
+## Pravidla kvality
+- **`documented` je jen to, co jsi sám přečetl na snímku.** Shoda jména a doby je `probable` s důvodem; cizí strom vždy
+  jen `foreign_tree`.
+- **Nic nedomýšlej.** Nejisté čtení „(?)“, nečitelné „[…]“. Rozpor nech zapsaný, neuhlazuj ho.
+- **Příjmení přesně, jak stojí v prameni** (Wrana, ne Vrána). Pravopis nese persona, stejný rod spojuje registr
+  příjmení. Jiný pravopis je slabší shoda: do registru jen jako podoba rodu, který sedí i jinak.
+- Tatáž osoba: aspoň **dva nezávislé znaky** a vyjmenovaní ostatní kandidáti (`reference/metodika.md`).
+- Čti celý zápis i s okraji; pozdější poznámky bývají nejcennější. Stejný dům a řemeslo jsou silná stopa.
+- Nejde-li zápis přečíst, najdi příčinu (rozlišení, kontrast, písmo, kontext) a řekni, co pomůže.
+- **Každé hledání zanechá stopu, i neúspěšné.** Snímky, výřezy a výstupy ulož do `vyzkum/RRRR-MM-DD_téma/`
+  (`archive image --out`) a zapiš `rodokmen media add`, co na nich je. Složka `pracovni/` není v gitu.
+- Související výskyt po cestě (vzácné příjmení, stejný dům) zapiš jako stopu (`lead`), ne jako doklad.
+- Co online není, zapiš jako žádost (`archive_request`): kam, co, proč, kdo smí žádat. **Nic neposílej**, o žádostech
+  rozhoduje uživatel.
+- Spor, který nerozhodneš, ukaž uživateli s výřezem; do té doby `probable`.
+
+## Šetrně k archivům
+- Síť na archivy jen příkazem `rodokmen archive` nebo přes `rodokmen brake curl | run | bash`. Brzda drží tempo sama.
+- V prohlížeči před každou stránkou i přiblížením `rodokmen brake wait WEB`. Jen snímky, které čteš, žádné smyčky
+  a hromadné stahování, na jednom archivu jeden prohlížeč. **Pomocníci v prohlížeči nepracují**, příkazem
+  jen jeden na jeden archiv.
+- **Kód 3 = stopka.** Nezkoušej znovu ani jinudy (jiný nástroj, síť, VPN, hlavičky). Řekni to uživateli a dělej něco
+  jiného. Odmítne-li archiv prohlížeč (403, 429, 503, „zablokováno“): `rodokmen brake stop WEB "důvod"` a pro ten den konec.
+  `brake unblock` jen po tvé vlastní chybě, třeba ve špatné adrese.
+- Podmínky archivu platí. Kde omezují skripty nebo umělou inteligenci, řekni to uživateli a nech rozhodnout jeho;
+  souhlas s podmínkami, přihlášení a CAPTCHU řeší on.
+
+## Pomocníci
+Jen na velké kolo a po dohodě s uživatelem (stojí kredity). Hledat umí i levnější model, knihu bez rejstříku dej silnějšímu.
+- Zadání: svazek, snímky, koho hledat, co je ve kterém sloupci, pravidla brzdy. Píše jen do `pracovni/pom_…/`, do dat ty.
+- **„Není tam“ bez dokladu neplatí:** u každého snímku první a poslední jméno a data, úseky se překrývají, rejstřík po
+  sloupcích. Jinak je to jen `orientation`, ne `with_evidence`.
+- Jejich čtení ověř sám na snímku, než ho zapíšeš jako `documented`.
+
+## Soukromí
+O žijících jen jméno a rok, nic citlivého bez souhlasu. Údaje žijících nikdy ven bez výslovného přání (`--living`
+sám nepřidávej). Zveřejnění webu schvaluje uživatel (`reference/soukromi.md`). Hromadně nečti placené služby,
+nezadávej hesla ani platby.
+
+## Kdy přestat
+Linie končí, když matriky mlčí nebo jsi v 17. století. Zkus náhradní prameny (`reference/metodika.md`, Mrtvé body),
+zapiš slepou uličku (`reasoning`, `dead_end`), stopu odlož a jdi na jinou větev.
+
+## Kolo hotovo
+1. `rodokmen check`: integrita bez nálezu, u upozornění doplň, co chybí (`debt_…` = nezapsaná práce).
+2. **Jeden commit** se všemi soubory kola (`git add` s vyjmenovanými cestami, nic ze `soukrome/`).
+3. Řekni, kolik přibylo, co zůstalo otevřené a 2–4 slibné větve. Námět na příběh dá `rodokmen ideas`.
+
+## Podrobnosti (čti, až je potřebuješ)
+`reference/`: `zapis.md` (nález v JSON), `matriky.md` (hledání a čtení), `metodika.md` (ztotožnění, mrtvé body, cizina),
+`archivy/` (weby), `pribehy.md`, `soukromi.md`, `gedcom.md`, `web.md`.

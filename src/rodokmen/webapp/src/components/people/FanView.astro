@@ -1,0 +1,39 @@
+---
+// Vějíř přes celou šířku s ovládáním. Sestavení nakreslí předané předky; prohlížeč ho umí překreslit:
+// `fanView(root).show(slots)` z lib/fan-view.ts, kde `root` je `.fan-view`.
+import type { LinePage, Slot } from '../../generated/site-data';
+import { fanSvg } from '../../lib/fan.ts';
+import { fanNames } from '../../lib/fan-view.ts';
+import StavLegenda from '../StavLegenda.astro';
+
+interface Props {
+  slots: Slot[];
+  lines: LinePage[];
+}
+
+const { slots, lines } = Astro.props;
+const colors = lines.map(({ id, color, label }) => ({ id, color, label }));
+---
+<div class="fan-view" data-lines={JSON.stringify(colors)}>
+  <div class="fan-bar">
+    <strong>Vějíř předků</strong>
+    <form class="fan-search" autocomplete="off">
+      <input list="fan-names" placeholder="Najít předka…" aria-label="Najít předka" />
+      <datalist id="fan-names">{fanNames(slots).map((name) => <option value={name} />)}</datalist>
+      <button type="submit">Najít</button>
+    </form>
+    <span class="fan-btns">
+      <button type="button" data-z="1.5" aria-label="Přiblížit">+</button>
+      <button type="button" data-z="0.667" aria-label="Oddálit">−</button>
+      <button type="button" data-z="0">Celý</button>
+    </span>
+    <span class="small muted fan-hint">Kolečkem myši přibližuj, tažením posouvej, klepnutím na jméno otevřeš stránku.</span>
+  </div>
+  <StavLegenda fan />
+  <div class="fan-stage" set:html={fanSvg(slots, colors, { link: true, compact: false })} />
+</div>
+<script>
+  import { fanView } from '../../lib/fan-view.ts';
+
+  document.querySelectorAll<HTMLElement>('.fan-view').forEach(fanView);
+</script>

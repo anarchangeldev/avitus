@@ -1,0 +1,17 @@
+{
+ "id": "zr-0001",
+ "label": "ZA-01",
+ "title": "Žádost o kopii",
+ "state": "collected",
+ "targets": [
+  "ar-0001",
+  "ar-0002"
+ ],
+ "related": [
+  "st-0001",
+  "uv-0001"
+ ],
+ "attribution": {
+  "by": "claude"
+ }
+}

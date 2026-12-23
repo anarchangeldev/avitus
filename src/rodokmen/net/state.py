@@ -1,0 +1,362 @@
+"""State of the brake, shared with the old `tools/slusne.py`: same folder, file names, JSON keys and locks.
+
+Both brakes run over the same files at once, so nothing here may change on its own: a slot or a stop written by one
+of them has to hold for the other."""
+
+import contextlib
+import fcntl
+import json
+import os
+import re
+import sys
+import tempfile
+import threading
+from collections.abc import Callable, Generator
+from pathlib import Path
+
+from pydantic import ConfigDict, JsonValue, ValidationError
+
+from rodokmen.model.base import Frozen
+
+_FOLDER = "rodokmen_slusne"
+_FAILURES = ".failures"
+
+
+# Keys in the file. A table and not Field(alias=...): with that pyright wants the Czech names in the constructor.
+_KEYS = {
+    "next_request": "dalsi_dotaz",
+    "next_image": "dalsi_obrazek",
+    "stop": "stop",
+    "reason": "duvod",
+    "when": "kdy",
+    "refusals": "odmitnuti",
+    "order": "poradi",
+    "from_cache": "z_mezipameti",
+    "saved_mb": "usetreno_mb",
+    "downloaded": "stazeno",
+    "downloaded_mb": "stazeno_mb",
+    "counted_since": "pocitano_od",
+}
+_FILE_KEYS = frozenset(_KEYS.values())
+
+
+class BrakeState(Frozen):
+    """State of one site group. Aliases are the keys in the file."""
+
+    # populate_by_name: evolve() validates a dump by field names
+    model_config = ConfigDict(populate_by_name=True, alias_generator=_KEYS.__getitem__, allow_inf_nan=False)
+
+    next_request: float = 0
+    next_image: float = 0
+    stop: float | None = None
+    reason: str | None = None
+    when: str | None = None
+    refusals: tuple[float, ...] = ()
+    order: int | None = None
+    from_cache: int = 0
+    saved_mb: float = 0
+    downloaded: int = 0
+    downloaded_mb: float = 0
+    counted_since: str | None = None
+
+    def dump(self) -> dict[str, object]:
+        """Content of the file; a missing value is left out, because slusne.py reads by `st.get(key, default)`."""
+        return self.model_dump(mode="json", by_alias=True, exclude_none=True)
+
+
+# Shared by the whole process, as in slusne.py: the chosen folder (empty = not decided yet), the state used when there
+# is no folder, and the lock between threads (flock works between open files; one lock also covers the memory).
+_folder_lock = threading.Lock()
+_folder: list[Path | None] = []
+_memory: dict[str, BrakeState] = {}
+_threads = threading.Lock()
+
+
+def state_dir() -> Path | None:
+    """Folder of the state, decided once per process; None = no folder is writable, the state stays in memory."""
+    with _folder_lock:
+        if not _folder:
+            _folder.append(_choose_folder())
+        return _folder[0]
+
+
+def preferred_dir() -> Path:
+    return Path(os.environ.get("SLUSNE_STAV") or Path.home() / ".cache" / _FOLDER)
+
+
+def peek_state_dir() -> Path | None:
+    """The folder state_dir() would choose, found without creating it (to only look)."""
+    return _first_folder(_could_write)
+
+
+def reset_process_state() -> None:
+    """For tests: forget the chosen folder and the state kept in memory."""
+    with _folder_lock:
+        _folder.clear()
+    with _threads:
+        _memory.clear()
+
+
+def _choose_folder() -> Path | None:
+    folder, preferred = _first_folder(_writable), preferred_dir()
+    if folder == preferred:
+        return folder
+    if folder is not None:
+        print(
+            f"slusne: do {preferred} nejde zapisovat, stav brzdy je v {folder} – limity nejsou společné s ostatními "
+            "procesy, platí jen jejich stopky. Spouštěj proto stahování po jednom.",
+            file=sys.stderr,
+        )
+        return folder
+    print(
+        f"slusne: do {preferred} ani do dočasné složky nejde zapisovat – brzda platí jen pro tento proces, "
+        "ne pro ostatní. Spouštěj proto stahování po jednom.",
+        file=sys.stderr,
+    )
+    return None
+
+
+def _first_folder(usable: Callable[[Path], bool]) -> Path | None:
+    """The preferred folder, else the one in the temp folder, else None."""
+    preferred = preferred_dir()
+    if usable(preferred):
+        return preferred
+    with contextlib.suppress(OSError):  # gettempdir() itself fails when no temp folder is usable
+        fallback = Path(tempfile.gettempdir()) / _FOLDER
+        if usable(fallback):
+            return fallback
+    return None
+
+
+def _writable(folder: Path) -> bool:
+    """Try a real write: a sandbox may refuse it even where the permissions look fine."""
+    probe = folder / f".zkouska_{os.getpid()}_{threading.get_ident()}"
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        probe.touch()
+        probe.unlink()
+    except OSError:
+        return False
+    return True
+
+
+def _could_write(folder: Path) -> bool:
+    """_writable() for an existing folder; for a missing one, whether it could be created."""
+    try:
+        if folder.exists():
+            return folder.is_dir() and _writable(folder)
+        # a dangling symlink counts as present: nothing can be created at or below it
+        parent = next(p for p in (folder, *folder.parents) if p.exists() or p.is_symlink())
+        return parent.is_dir() and os.access(parent, os.W_OK | os.X_OK)
+    except OSError:
+        return False
+
+
+class StateHandle:
+    """State of one key while its lock is held; `save` after the end of the block raises."""
+
+    def __init__(self, state: BrakeState, write: Callable[[BrakeState], None]) -> None:
+        self._state = state
+        self._write = write
+        self._open = True
+
+    @property
+    def state(self) -> BrakeState:
+        return self._state
+
+    def save(self, state: BrakeState) -> None:
+        if not self._open:
+            raise RuntimeError("StateHandle.save() outside its locked() block")
+        self._write(state)
+        self._state = state
+
+    def close(self) -> None:
+        self._open = False
+
+
+class StateStore:
+    """One JSON file per key in `folder`; without a folder the memory of the process.
+
+    `shared`: the folder of the other processes, when this one cannot write there. It is only read, for their stops."""
+
+    def __init__(self, folder: Path | None, shared: Path | None = None) -> None:
+        self.folder = folder
+        self.shared = shared if shared != folder else None
+
+    @classmethod
+    def default(cls) -> "StateStore":
+        """The state all processes on this computer share, as far as this one may write it."""
+        return cls(state_dir(), preferred_dir())
+
+    @contextlib.contextmanager
+    def locked(self, key: str) -> Generator[StateHandle]:
+        """Hold the lock of `key` against other threads and processes, the old brake included.
+
+        Do not wait or nest another `locked` inside: one lock serves all threads of the process."""
+        name = _file_name(key)
+        if self.folder is None:
+            with (
+                _threads,
+                _handle(_memory.get(name, BrakeState()), lambda state: _memory.update({name: state})) as handle,
+            ):
+                yield handle
+            return
+        path = self.folder / f"{name}.json"
+        with _file_lock(self.folder, name), _handle(_load(path), lambda state: _store(path, state)) as handle:
+            yield handle
+
+    # Failed connections in a row, counted across processes: many make one request and end. Not in the state, whose
+    # format slusne.py shares, and under a name that neither brake lists as a state.
+
+    def add_failure(self, key: str, now: float, expires_s: float) -> int:
+        """Count one more failure and return how many there are, without those older than `expires_s`."""
+        if self.folder is None:
+            return 1
+        name = _file_name(key)
+        path = self.folder / f"{name}{_FAILURES}"
+        with _file_lock(self.folder, name):
+            count, last = _load_failures(path)
+            count = count + 1 if abs(now - last) < expires_s else 1
+            _replace_file(path, {"count": count, "last": now})
+        return count
+
+    def forget_failures(self, key: str | None) -> None:
+        """Start the count of `key` (None = of all) again."""
+        if self.folder is None:
+            return
+        names = (
+            [_file_name(key)] if key else [p.name.removesuffix(_FAILURES) for p in self.folder.glob(f"*{_FAILURES}")]
+        )
+        for name in names:
+            path = self.folder / f"{name}{_FAILURES}"
+            if path.exists():  # mostly there is none: no need for the lock
+                with _file_lock(self.folder, name):
+                    path.unlink(missing_ok=True)
+
+    def read(self, key: str) -> BrakeState:
+        """State without the lock, only to show it: a file is always whole, because both brakes replace it at once."""
+        name = _file_name(key)
+        if self.folder is None:
+            with _threads:
+                return _memory.get(name, BrakeState())
+        return _load(self.folder / f"{name}.json")
+
+    def read_shared(self, key: str) -> BrakeState:
+        """State of the processes that write to `shared`. Empty when it cannot be read: a sandbox may forbid that too,
+        and nobody could work in it."""
+        if self.shared is None:
+            return BrakeState()
+        try:
+            return _load(self.shared / f"{_file_name(key)}.json")
+        except OSError:
+            return BrakeState()
+
+    def check_shared(self, key: str) -> None:
+        """Raise the OSError that read_shared() swallows: the state may hold a stop which we cannot see."""
+        if self.shared is not None:
+            _load(self.shared / f"{_file_name(key)}.json")
+
+    def shared_keys(self) -> list[str]:
+        """Like keys(), of `shared`."""
+        return _keys_in(self.shared) if self.shared else []
+
+    def damaged(self) -> list[str]:
+        """Sorted names of state files without a JSON object or with a field of another type: read as empty, wholly or
+        in part, though it may have held a stop.
+        Raises OSError for a folder that cannot be listed, which keys() shows as empty."""
+        if self.folder is None:
+            return []
+        try:
+            names = os.listdir(self.folder)
+        except FileNotFoundError:
+            return []
+        return sorted(name for name in names if name.endswith(".json") and not _is_usable(self.folder / name))
+
+    def keys(self) -> list[str]:
+        """Sorted keys with a saved state, in the form used in file names."""
+        if self.folder is None:
+            with _threads:
+                return sorted(_memory)
+        return _keys_in(self.folder)
+
+
+def _keys_in(folder: Path) -> list[str]:
+    return sorted(p.name.removesuffix(".json") for p in folder.glob("*.json"))
+
+
+@contextlib.contextmanager
+def _file_lock(folder: Path, name: str) -> Generator[None]:
+    with _threads, (folder / f"{name}.json.lock").open("ab") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)  # released by closing the file
+        yield
+
+
+def _load_failures(path: Path) -> tuple[int, float]:
+    """The count and the time of the last failure; a damaged file is no failure."""
+    try:
+        data: JsonValue = json.loads(path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError, RecursionError):
+        return 0, 0
+    count, last = (data.get("count"), data.get("last")) if isinstance(data, dict) else (None, None)
+    return (count, last) if isinstance(count, int) and isinstance(last, int | float) else (0, 0)
+
+
+def _file_name(key: str) -> str:
+    return re.sub(r"[^a-z0-9.-]", "_", key)
+
+
+@contextlib.contextmanager
+def _handle(state: BrakeState, write: Callable[[BrakeState], None]) -> Generator[StateHandle]:
+    handle = StateHandle(state, write)
+    try:
+        yield handle
+    finally:
+        handle.close()
+
+
+def _is_usable(path: Path) -> bool:
+    """Whether _load() takes the whole file."""
+    try:
+        data: JsonValue = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            return False
+        BrakeState.model_validate({key: value for key, value in data.items() if key in _FILE_KEYS})
+        return True
+    except FileNotFoundError:
+        return not path.is_symlink()  # removed meanwhile is fine, a dangling link is not
+    except OSError:
+        return True  # not damaged, only unreadable: Brake.status() reports that
+    except (ValueError, RecursionError):
+        return False
+
+
+def _load(path: Path) -> BrakeState:
+    """Unknown keys and invalid fields are dropped one by one, so that a running stop survives them. A file that is
+    not JSON is an empty state, as in slusne.py; one that cannot be read raises OSError, for it may hold a stop."""
+    try:
+        data: JsonValue = json.loads(path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError, RecursionError):  # ValueError: bad UTF-8 or bad JSON
+        return BrakeState()
+    if not isinstance(data, dict):
+        return BrakeState()
+    data = {key: value for key, value in data.items() if key in _FILE_KEYS}
+    try:
+        return BrakeState.model_validate(data)
+    except ValidationError as exc:
+        invalid = {error["loc"][0] for error in exc.errors()}
+        return BrakeState.model_validate({key: value for key, value in data.items() if key not in invalid})
+
+
+def _store(path: Path, state: BrakeState) -> None:
+    _replace_file(path, state.dump())
+
+
+def _replace_file(path: Path, content: dict[str, object]) -> None:
+    """Atomic: slusne.py also reads without the lock (`stav`) and must never see half a file."""
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+    try:
+        tmp.write_text(json.dumps(content), encoding="utf-8")
+        os.replace(tmp, path)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise

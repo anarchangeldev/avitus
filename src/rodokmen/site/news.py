@@ -1,0 +1,94 @@
+"""News on the home page, from the ledger of releases (plan 6, decision 10): what is in the database and was not on the
+website before has the day of this release."""
+
+from collections.abc import Iterable, Iterator
+from datetime import date, timedelta
+from typing import Final, NamedTuple
+
+from rodokmen.model.conclusions import Couple
+from rodokmen.model.enums import Certainty, FactKind
+from rodokmen.model.ids import ArticleId, PersonId
+from rodokmen.model.lists import Ledger
+from rodokmen.queries.person import marriage_of
+from rodokmen.site.context import SiteContext
+from rodokmen.site.families import is_living_couple
+from rodokmen.site.model import NewsItem, NewsKind
+from rodokmen.site.texts import plain
+
+_FRESH: Final = timedelta(days=365)
+_TEXTS: Final = {
+    NewsKind.PERSON: "Přibyla nová osoba",
+    NewsKind.BIRTH: "Doložené narození",
+    NewsKind.MARRIAGE: "Doložená svatba",
+    NewsKind.DEATH: "Doložené úmrtí",
+}
+_ORDER: Final = {kind: n for n, kind in enumerate(NewsKind)}
+
+
+class _Event(NamedTuple):
+    key: str  # in the ledger
+    kind: NewsKind
+    person: PersonId | None = None
+    article: ArticleId | None = None
+    private: bool = False  # a detail of a living person
+
+
+def release_keys(ctx: SiteContext) -> tuple[str, ...]:
+    """What `advance` writes down after the release: of both editions and of the living too, so that nothing old
+    becomes news when somebody dies."""
+    return tuple(event.key for event in _events(ctx))
+
+
+def news(ctx: SiteContext, ledger: Ledger) -> tuple[NewsItem, ...]:
+    """The latest first; none at the first release."""
+    if ledger.baseline is None:
+        return ()
+    found: list[tuple[date, _Event]] = []
+    for event in _events(ctx):
+        day = ledger.seen.get(event.key, ctx.today)
+        if day <= ledger.baseline or ctx.today - day >= _FRESH or not _may_be_said(ctx, event):
+            continue
+        found.append((day, event))
+    arrived = {(day, e.person) for day, e in found if e.kind is NewsKind.PERSON}
+    kept = [(day, e) for day, e in found if e.kind is not NewsKind.BIRTH or (day, e.person) not in arrived]
+    kept.sort(key=lambda t: (-t[0].toordinal(), _ORDER[t[1].kind]))  # stable: then by ID
+    return tuple(_item(ctx, day, e) for day, e in kept)
+
+
+def advance(ledger: Ledger, keys: Iterable[str], day: date) -> Ledger:
+    """The ledger after a release of `day` with `keys`. What was in it keeps its day, even when it is gone now."""
+    new = {key: day for key in keys if key not in ledger.seen}
+    return Ledger(baseline=ledger.baseline or day, seen=dict(sorted((ledger.seen | new).items())))
+
+
+def _events(ctx: SiteContext) -> Iterator[_Event]:
+    for id in ctx.persons:
+        yield _Event(str(id), NewsKind.PERSON, person=id)
+    for id in ctx.persons:
+        for kind, what in ((FactKind.BIRTH, NewsKind.BIRTH), (FactKind.DEATH, NewsKind.DEATH)):
+            fact = ctx.fact(id, kind)
+            if fact is not None and fact.certainty is Certainty.DOCUMENTED:
+                yield _Event(str(fact.id), what, person=id, private=ctx.is_living(id))
+    for couple in ctx.couples:
+        if _is_documented(couple):
+            private = is_living_couple(ctx, couple)
+            yield _Event(f"{couple.id}#marriage", NewsKind.MARRIAGE, person=couple.partners[0], private=private)
+    for article in ctx.articles.values():
+        yield _Event(str(article.id), NewsKind.ARTICLE, article=article.id)
+
+
+def _is_documented(couple: Couple) -> bool:
+    wedding = marriage_of(couple)
+    return wedding is not None and wedding.certainty is Certainty.DOCUMENTED
+
+
+def _may_be_said(ctx: SiteContext, event: _Event) -> bool:
+    return not event.private and (event.person is None or ctx.has_card(event.person))
+
+
+def _item(ctx: SiteContext, day: date, event: _Event) -> NewsItem:
+    if event.article is not None:
+        title = plain(ctx, ctx.articles[event.article].title, entity=event.article, field="title")
+        return NewsItem(date=day, kind=event.kind, text=f"Nový příběh: {title}", person=None, article=event.article)
+    person = ctx.link(event.person) if event.person is not None else None
+    return NewsItem(date=day, kind=event.kind, text=_TEXTS[event.kind], person=person, article=None)

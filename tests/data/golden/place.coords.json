@@ -1,0 +1,40 @@
+{
+ "id": "mi-0002",
+ "kind": "village",
+ "names": [
+  {
+   "text": "Testov"
+  },
+  {
+   "text": "Testau",
+   "lang": "de",
+   "period": {
+    "end": {
+     "original": "3. 5. 1850",
+     "start": {
+      "year": 1850,
+      "month": 5,
+      "day": 3
+     }
+    }
+   }
+  }
+ ],
+ "parents": [
+  {
+   "place": "mi-0001",
+   "hierarchy": "civil"
+  }
+ ],
+ "coords": {
+  "lat": 49.123457,
+  "lon": 17.5,
+  "source": "manual",
+  "label": "náves"
+ },
+ "attribution": {
+  "by": "claude",
+  "at": "2026-01-02T10:00:00Z",
+  "changed": "2026-01-03"
+ }
+}

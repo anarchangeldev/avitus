@@ -1,0 +1,41 @@
+---
+// Všichni známí předci: hlavní osoby, propojenému divákovi jeho vlastní.
+import { site } from '../../lib/data.ts';
+import { fanSvg } from '../../lib/fan.ts';
+import { urlFor } from '../../lib/people.ts';
+import StavLegenda from '../StavLegenda.astro';
+
+const lines = site.lines.map(({ id, color, label }) => ({ id, color, label }));
+const known = site.persons.map((person) => person.id);
+---
+<section class="home-ancestors" data-lines={JSON.stringify(lines)} data-known={JSON.stringify(known)}>
+  <h2>Naši předci</h2>
+  <div class="home-fan" set:html={fanSvg(site.ancestors, lines, { link: true, compact: true, generations: 10 })} />
+  <StavLegenda fan />
+  <p class="home-fan-more"><a class="btn" href={urlFor('vejir', null)}>Zvětšit vějíř</a> <a class="btn quiet" href={urlFor('strom', null)}>Strom</a></p>
+</section>
+
+<script>
+  import { fanSvg } from '../../lib/fan.ts';
+  import { ownAncestors } from '../../lib/personal.ts';
+  import { getPersonal, getViewer } from '../../lib/viewer.ts';
+
+  async function start(root: HTMLElement): Promise<void> {
+    const [viewer, personal] = await Promise.all([getViewer(), getPersonal()]);
+    // Účet bez osoby dostává v souboru předky hlavní osoby, ty už na stránce jsou.
+    if (!viewer?.has_person) return;
+    const own = ownAncestors(personal, new Set(JSON.parse(root.dataset.known!)));
+    if (!own) return;
+    root.querySelector('h2')!.textContent = 'Tvoji předci';
+    root.querySelector('.home-fan')!.innerHTML = fanSvg(own, JSON.parse(root.dataset.lines!), { link: true, compact: true, generations: 10 });
+  }
+
+  document.querySelectorAll<HTMLElement>('.home-ancestors').forEach((root) => void start(root));
+</script>
+
+<style>
+  .home-fan { max-width: 62rem; margin: 0 auto; }
+  .home-fan :global(svg) { display: block; width: 100%; height: auto; }
+  .home-fan-more { text-align: center; }
+  .home-fan-more .btn { margin: 0.4rem; }
+</style>

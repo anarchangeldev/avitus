@@ -1,0 +1,52 @@
+---
+// Každá zmínka příjmení v pramenech, i u lidí, které ještě neumíme zařadit – „putování rodů“.
+import Heading from '../../components/research/Heading.astro';
+import type { MentionView } from '../../generated/site-data';
+import Base from '../../layouts/Base.astro';
+import { byDate } from '../../lib/card.ts';
+import { site } from '../../lib/data.ts';
+import { href } from '../../lib/format.ts';
+
+const groups = new Map<string, MentionView[]>();
+for (const mention of site.research!.mentions) {
+  const key = mention.surname ?? '';
+  groups.set(key, [...(groups.get(key) ?? []), mention]);
+}
+/** Rod má své jméno, jiné příjmení to z rejstříku příjmení. */
+const label = (key: string, mentions: MentionView[]) => site.lines.find((line) => line.id === key)?.label
+  ?? (mentions[0]!.surname_name || 'bez příjmení');
+const sorted = [...groups].sort((a, b) => b[1].length - a[1].length)
+  .map(([key, mentions]) => ({
+    anchor: key || 'bez', title: label(key, mentions),
+    places: [...new Set(mentions.map((mention) => mention.place).filter(Boolean))].join(', '),
+    mentions: [...mentions].sort((a, b) => byDate(a.date, b.date)),
+  }));
+---
+<Base title="Zmínky v pramenech" wide>
+  <Heading title="Zmínky v pramenech">
+    Každá zmínka našich příjmení, na kterou jsme v pramenech narazili. Jméno je zapsané přesně tak, jak stojí v prameni.
+  </Heading>
+  <p class="small">{sorted.map((group, i) => <Fragment>{i > 0 && ' · '}<a href={`#${group.anchor}`}>{group.title}</a> ({group.mentions.length})</Fragment>)}</p>
+  {sorted.map((group) => (
+    <section id={group.anchor}>
+      <h2>{group.title} <span class="muted small">{group.places}</span></h2>
+      <div class="table-wrap">
+        <table class="vz-tabulka">
+          <thead><tr><th>Datum</th><th>Jméno</th><th>Role</th><th>Místo</th><th>Zápis</th></tr></thead>
+          <tbody>
+            {group.mentions.map((mention) => (
+              <tr>
+                <td>{mention.date || '—'}</td>
+                <td>{mention.person?.id ? <a href={href.person(mention.person.id)}>{mention.name}</a> : mention.name}</td>
+                <td>{mention.role}</td>
+                <td>{mention.place}</td>
+                <td><a href={href.record(mention.record)}>zápis</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ))}
+  {sorted.length === 0 && <p class="muted">Zatím žádné zmínky.</p>}
+</Base>

@@ -1,0 +1,30 @@
+{
+ "id": "tv-000010",
+ "kind": "name",
+ "person": "os-0001",
+ "certainty": "probable",
+ "evidence": [
+  {
+   "record": "ci-000001",
+   "persona": "vy-000001"
+  }
+ ],
+ "attribution": {
+  "by": "claude"
+ },
+ "value": {
+  "name": {
+   "kind": "married",
+   "given": "Anna",
+   "surname": "Testovská",
+   "surname_id": "pj-0001",
+   "forms": [
+    {
+     "lang": "de",
+     "given": "Anna",
+     "surname": "Testowsky"
+    }
+   ]
+  }
+ }
+}

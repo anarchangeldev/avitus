@@ -1,0 +1,30 @@
+{
+  "snippetPages": [
+    {
+      "page": 3,
+      "pageLabel": "3",
+      "openURL": "https://anno.onb.ac.at/cgi-content/anno?aid=xyz&datum=19010203&seite=3",
+      "snippets": [
+        {
+          "text": "Herr <em>Johann</em> <em>Vymyslil</em> aus\n   Lhota &amp; Umgebung",
+          "imageURL": "https://anno.onb.ac.at/cgi-content/annoshow?call=x&iiif=/xyz/19010203/300,2000,900,100/1000,/0/default.jpg",
+          "imageWidth": 3000,
+          "imageHeight": 4000
+        }
+      ]
+    },
+    {
+      "page": 5,
+      "pageLabel": "III",
+      "openURL": "https://anno.onb.ac.at/cgi-content/anno?aid=xyz&datum=19010203&seite=5",
+      "snippets": [
+        {
+          "text": "<em>Vymyslil</em>",
+          "imageURL": "https://anno.onb.ac.at/cgi-content/annoshow?call=x&iiif=/xyz/19010203/2900,100,80,60/1000,/0/default.jpg",
+          "imageWidth": 3000,
+          "imageHeight": 4000
+        }
+      ]
+    }
+  ]
+}

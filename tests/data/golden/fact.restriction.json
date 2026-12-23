@@ -1,0 +1,17 @@
+{
+ "id": "tv-000097",
+ "kind": "death",
+ "person": "os-0001",
+ "certainty": "probable",
+ "evidence": [
+  {
+   "record": "ci-000001",
+   "persona": "vy-000001"
+  }
+ ],
+ "restriction": "privacy",
+ "attribution": {
+  "by": "claude"
+ },
+ "value": {}
+}

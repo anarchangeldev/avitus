@@ -1,0 +1,18 @@
+"""Entry point of `rodokmen` and `python -m rodokmen`."""
+
+import sys
+
+
+def main() -> None:
+    if sys.argv[1:] == ["brake", "guard"]:  # runs before every command of Claude: without loading the application
+        from rodokmen.net import guard
+
+        guard.main()
+        return
+    from rodokmen.cli import main as cli
+
+    cli()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,72 @@
+---
+// Ve výzkumu: stopy, rozpory, hledání, úvahy a otázky, které se osoby týkají. Jen ve „vše“.
+import type { PersonPage } from '../../generated/site-data';
+import { unlinked } from '../../lib/card.ts';
+import { site } from '../../lib/data.ts';
+import { LEAD_STATE, REASONING_KIND, SEARCH_RESULT } from '../../lib/labels.ts';
+
+interface Props {
+  page: PersonPage;
+}
+
+const { page } = Astro.props;
+const research = site.research;
+const pick = <T extends { id: string }>(items: T[] | undefined, ids: string[] | undefined) =>
+  (items ?? []).filter((item) => ids?.includes(item.id));
+const leads = pick(research?.leads, page.research?.leads);
+const searches = pick(research?.searches, page.research?.searches);
+const reasonings = pick(research?.reasonings, page.research?.reasonings);
+const conflicts = (research?.conflicts ?? []).filter((conflict) => conflict.person.id === page.id);
+const questions = site.questions.filter((question) => question.persons.some((about) => about.id === page.id));
+---
+{research && !page.living && leads.length + searches.length + reasonings.length + conflicts.length + questions.length > 0 && (
+  <section class="part vz-osoba">
+    <h2>Ve výzkumu</h2>
+    <div>
+    {questions.length > 0 && (
+      <Fragment>
+        <h3>Otázky pro rodinu</h3>
+        <ul>{questions.map((question) => <li><a href={`/pomozte/#${question.id}`} set:html={unlinked(question.text)} /></li>)}</ul>
+      </Fragment>
+    )}
+    {leads.length > 0 && (
+      <Fragment>
+        <h3>Stopy a otázky</h3>
+        <ul>{leads.map((lead) => <li><a href={`/vyzkum/stopy/#${lead.id}`} set:html={unlinked(lead.title)} /> <span class="small muted">({LEAD_STATE[lead.state]})</span></li>)}</ul>
+      </Fragment>
+    )}
+    {conflicts.length > 0 && (
+      <Fragment>
+        <h3>Rozpory v pramenech</h3>
+        <ul>{conflicts.map((conflict) => <li><a href="/vyzkum/rozpory/">{conflict.label}</a>: {conflict.values.join(' × ')}</li>)}</ul>
+      </Fragment>
+    )}
+    {searches.length > 0 && (
+      <Fragment>
+        <h3>Hledání</h3>
+        <ul>{searches.map((search) => (
+          <li><a href={`/vyzkum/denik/#${search.id}`} set:html={unlinked(search.goal) || search.id} />
+            {search.result && <span class="small muted"> ({SEARCH_RESULT[search.result]})</span>}</li>
+        ))}</ul>
+      </Fragment>
+    )}
+    {reasonings.length > 0 && (
+      <Fragment>
+        <h3>Úvahy</h3>
+        {/* Text jen celý: povolenou výjimku pozná kontrola vydání podle celého znění, z výňatku ne. */}
+        {reasonings.map((reasoning) => (
+          <details>
+            <summary>{REASONING_KIND[reasoning.kind]}</summary>
+            <div set:html={reasoning.text} />
+            <p class="small"><a href={`/vyzkum/uvahy/#${reasoning.id}`}>Úvaha ve Výzkumu →</a></p>
+          </details>
+        ))}
+      </Fragment>
+    )}
+    </div>
+  </section>
+)}
+
+<style>
+  .vz-osoba a :global(p) { display: inline; margin: 0; }
+</style>

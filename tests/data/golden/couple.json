@@ -1,0 +1,17 @@
+{
+ "id": "vz-000002",
+ "partners": [
+  "os-0001",
+  "os-0003"
+ ],
+ "certainty": "probable",
+ "evidence": [
+  {
+   "record": "ci-000001",
+   "persona": "vy-000001"
+  }
+ ],
+ "attribution": {
+  "by": "claude"
+ }
+}

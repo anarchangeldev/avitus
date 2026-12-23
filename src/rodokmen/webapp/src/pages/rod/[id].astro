@@ -1,0 +1,65 @@
+---
+// Rod: od koho začíná, jak se psal a kdo do něj po generacích patří.
+import PersonLink from '../../components/PersonLink.astro';
+import type { LinePage, Slot } from '../../generated/site-data';
+import Base from '../../layouts/Base.astro';
+import { generationName, lineGenerations } from '../../lib/card.ts';
+import { person, site } from '../../lib/data.ts';
+import { branches } from '../../lib/journey.ts';
+import { stops } from '../../lib/journey-data.ts';
+import { certaintyClass, certaintyLabel, href } from '../../lib/format.ts';
+
+export function getStaticPaths() {
+  return site.lines.map((line) => ({ params: { id: line.id }, props: { line } }));
+}
+
+const { line } = Astro.props as { line: LinePage };
+const founder = line.founder.id ? person(line.founder.id) : undefined;
+/** Manžel zakladatele, který začíná sousední rod. */
+const neighbour = site.lines.find((other) => other.id !== line.id && other.founder.id !== null
+  && founder?.couples.some((couple) => couple.partner?.id === other.founder.id));
+const branch = branches(site.ancestors, stops).find((candidate) => candidate.line === line.id);
+const oldest = line.members.find((slot) => slot.number === branch?.number)?.person.id ?? undefined;
+const facts = (slot: Slot) => (slot.person.id ? person(slot.person.id)?.facts ?? [] : [])
+  .filter((fact) => (fact.kind === 'birth' || fact.kind === 'death') && (fact.date || fact.place))
+  .map((fact) => `${fact.kind === 'birth' ? '*' : '†'} ${[fact.date, fact.place].filter(Boolean).join(' ')}`)
+  .join(' · ');
+---
+<Base title={`Rod ${line.label}`}>
+  <header style={`--c:${line.color}`}>
+    <p class="crumbs">Rod</p>
+    <h1>{line.label}</h1>
+    {line.text && <div class="lead" set:html={line.text} />}
+    <p>Rod začíná u <PersonLink person={line.founder} />.{neighbour && <Fragment>{' '}{founder!.sex === 'F' ? 'Její manžel' : 'Jeho manželka'}{' '}<PersonLink person={neighbour.founder} />{' '}začíná sousední rod <a href={href.line(neighbour.id)}>{neighbour.label}</a>.</Fragment>}</p>
+    {line.spellings.length > 0 && <p class="muted">Příjmení: {line.spellings.join(', ')}</p>}
+    {oldest !== undefined && <p><a class="btn" href={href.journey(oldest)}>Cesta časem po tomhle rodu</a></p>}
+  </header>
+
+  {lineGenerations(line.members).map((group) => (
+    <section class="part">
+      <h2>{generationName(group.generation)}</h2>
+      <ul class="members">
+        {group.members.map((slot) => (
+          <li>
+            <span class="name"><PersonLink person={slot.person} /></span>
+            <span class={`chip st-${certaintyClass(slot.certainty)}`}>{certaintyLabel(slot.certainty)}</span>
+            {facts(slot) && <span class="muted">{facts(slot)}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  <p class="muted split">Rodokmen je rozdělený do rodů podle pradědečků a prababiček, každý manželský pár proto patří do dvou sousedních rodů.</p>
+</Base>
+
+<style>
+  header { padding-left: clamp(1.2rem, 3vw, 2.4rem); border-left: 6px solid var(--c); }
+  .part > h2 { font-size: 1.3rem; hyphens: auto; }
+  .part > h2::first-letter { text-transform: uppercase; }
+  .members { margin: 0; padding: 0; list-style: none; }
+  .members li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 1.5rem; align-items: baseline; padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
+  .members li:first-child { padding-top: 0; }
+  .members .muted { grid-column: 1 / -1; }
+  .name { font: 1.45rem/1.3 var(--serif); }
+  .split { max-width: 40rem; margin-top: 4rem; }
+</style>

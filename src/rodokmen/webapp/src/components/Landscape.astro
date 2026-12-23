@@ -1,0 +1,184 @@
+---
+// Mapa rodu jako krajina: přelety k obcím a film o tom, kdo se kde narodil a zemřel (three.js, základ v src/relief/, okolí obcí ze složky krajina/ projektu).
+// Bez WebGL nebo bez dat ustoupí obyčejné mapě: `<html>` dostane třídu, podle které ji stránka ukáže.
+import { site } from '../lib/data.ts';
+import { plural } from '../lib/labels.ts';
+import { mapUrl } from '../lib/map-data.ts';
+import { legend } from '../lib/map.ts';
+import { SOURCES } from '../lib/relief.ts';
+
+const lines = legend(site.places, site.lines).filter((entry) => entry.key);
+const years = site.events.map((event) => event.year).filter((year) => year !== null);
+const facts = [
+  plural(site.places.length, ['obec', 'obce', 'obcí']),
+  plural(lines.length, ['rod', 'rody', 'rodů']),
+  ...(years.length ? [`roky ${Math.min(...years)}–${Math.max(...years)}`] : []),
+];
+---
+<section class="ls" data-landscape data-src={mapUrl} data-state="loading" data-shows="intro" aria-label="Krajina předků">
+  <div class="ls-stage" data-ls="stage" tabindex="0" role="application"
+    aria-label="Mapa krajiny. Šipky posouvají, plus a minus přibližují, Shift a šipky otáčejí, Home ukáže všechno. Obce jsou i v seznamu pod mapou.">
+    <canvas></canvas>
+  </div>
+  <div class="ls-labels" data-ls="labels"></div>
+  <p class="ls-loading" role="status">Skládám krajinu…</p>
+  <p class="ls-busy" data-ls="busy" role="status" hidden>Dokresluju okolí…</p>
+
+  <div class="ls-tools">
+    <button type="button" data-ls-act="in" aria-label="Přiblížit">+</button>
+    <button type="button" data-ls-act="out" aria-label="Oddálit">−</button>
+    <button type="button" data-ls-act="north" data-ls="compass" class="ls-compass" aria-label="Otočit na sever"><span aria-hidden="true"></span></button>
+  </div>
+
+  <div class="ls-dock" data-ls="dock">
+    <div class="ls-panel ls-intro" data-ls="intro">
+      <h1>Kde žili naši předci</h1>
+      <p>{facts.join(' · ')}</p>
+      <div class="ls-row">
+        <button type="button" class="ls-main" data-ls-act="film">▶ Přehrát příběh rodu</button>
+        <button type="button" class="ls-second" data-ls-act="look">Prohlížet mapu</button>
+      </div>
+    </div>
+
+    <div class="ls-panel" data-ls="card" hidden>
+      <button type="button" class="ls-close" data-ls-act="close" aria-label="Zavřít">×</button>
+      <div class="ls-body" data-ls="card-body"></div>
+      <p class="ls-note">Dnešní krajina. Domy stojí, kde jsou dnes, jejich vzhled je jen ilustrace.</p>
+    </div>
+
+    <div class="ls-panel ls-film" data-ls="film" hidden>
+      <button type="button" class="ls-close" data-ls-act="close" aria-label="Ukončit příběh">×</button>
+      <div aria-live="polite">
+        <p class="ls-name" data-ls="film-name"></p>
+        <div class="ls-when"><p class="ls-year" data-ls="year"></p><h2 data-ls="where"></h2></div>
+        <ul data-ls="events"></ul>
+      </div>
+      <input type="range" min="0" max="0" value="0" step="1" data-ls="range" aria-label="Zastávka příběhu" />
+      <div class="ls-row ls-player">
+        <button type="button" data-ls-act="back" aria-label="Předchozí zastávka">‹</button>
+        <button type="button" class="ls-main" data-ls-act="play" data-ls="play" data-on="false" aria-label="Přehrát"></button>
+        <button type="button" data-ls-act="next" aria-label="Další zastávka">›</button>
+      </div>
+      <div class="ls-stories" data-ls="stories"></div>
+    </div>
+
+    <div class="ls-row ls-bar" data-ls="bar" hidden>
+      <button type="button" class="ls-main" data-ls-act="film">▶ Příběh rodu</button>
+      <button type="button" class="ls-second" data-ls-act="all">Celá mapa</button>
+    </div>
+  </div>
+
+  <details class="ls-sources">
+    <summary>© OpenStreetMap, ČÚZK, Copernicus, ESA</summary>
+    <ul>
+      {SOURCES.map((source) => <li><a href={source.url} rel="noreferrer">{source.name}</a>: {source.note}</li>)}
+    </ul>
+    <p>Barevné čáry spojují dvě místa jednoho života, cestu neukazují. Hory jsou převýšené; políčka, stromy a vzhled domů jsou ilustrace.</p>
+  </details>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-landscape]');
+  if (root) {
+    import('../lib/landscape/screen.ts').then(({ startLandscape }) => startLandscape(root)).catch((error) => {
+      console.warn('Krajina se neotevřela, stačí obyčejná mapa.', error);
+      document.dispatchEvent(new CustomEvent('landscape-failed'));
+    });
+  }
+</script>
+
+<style is:global>
+  .ls { --glass: var(--paper); position: relative; height: calc(100vh - var(--header) - 1px); height: calc(100dvh - var(--header) - 1px); min-height: 26rem;
+    overflow: hidden; background: linear-gradient(#cfdfe4 0%, #efe3cb 38%, #efe3cb 100%); }
+  .ls[data-shows='intro'] { user-select: none; }
+  .ls-stage { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+  .ls-stage:active { cursor: grabbing; }
+  .ls-stage:focus-visible { outline: 3px solid #e0952f; outline-offset: -3px; }
+  .ls-stage canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.9s; }
+  .ls[data-state='ready'] .ls-stage canvas { opacity: 1; }
+  .ls-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font: 1.2rem var(--serif); color: var(--muted); pointer-events: none; }
+  .ls[data-state='ready'] .ls-loading { display: none; }
+  .ls [hidden] { display: none !important; }
+  .ls button { font: inherit; cursor: pointer; }
+  .ls button:focus-visible, .ls a:focus-visible, .ls summary:focus-visible, .ls input:focus-visible { outline: 3px solid #e0952f; outline-offset: 2px; }
+
+  .ls-busy { position: absolute; left: 50%; top: 0.9rem; translate: -50% 0; margin: 0; padding: 0.35rem 0.9rem; border-radius: 99px; background: var(--glass); color: var(--ink); font-size: 0.85rem; pointer-events: none; }
+  .ls-busy[hidden] { display: none; }
+  @media (max-width: 40rem) { .ls-busy { top: 2.9rem; } } /* pod zdroji mapy */
+  .ls-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .ls-pin, .ls-city { position: absolute; left: 0; top: 0; visibility: hidden; opacity: 0; transition: opacity 0.25s; white-space: nowrap; will-change: transform; }
+  .ls-pin.on, .ls-city.on { visibility: visible; opacity: 1; }
+  .ls-pin { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2rem; margin-top: -1.15rem; padding: 0.2rem 0.7rem; pointer-events: auto;
+    background: var(--glass); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 2px 8px rgba(59, 46, 34, 0.28);
+    font-family: var(--serif) !important; font-size: 1rem !important; }
+  .ls-pin::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 1.15rem; margin-left: -1px; background: var(--button); }
+  .ls-pin:hover, .ls-pin.chosen { background: var(--button); color: var(--on-button); }
+  .ls-city.open.on { pointer-events: auto; cursor: pointer; }
+  .ls-city { font-size: 0.8rem; color: #4b4033; letter-spacing: 0.02em; text-shadow: 0 0 4px #f6ecd8, 0 0 4px #f6ecd8, 0 0 2px #f6ecd8; }
+  .ls-dots { display: inline-flex; gap: 2px; }
+  .ls-dot { flex: none; display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; border: 1px solid rgba(59, 46, 34, 0.7); }
+
+  .ls-tools { position: absolute; top: 0.8rem; right: 0.8rem; display: grid; gap: 0.4rem; }
+  .ls-tools button { width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid var(--line); background: var(--glass); color: var(--ink); font-size: 1.4rem;
+    line-height: 1; box-shadow: 0 2px 8px rgba(59, 46, 34, 0.2); display: grid; place-items: center; padding: 0; }
+  .ls-compass span { width: 0; height: 0; position: relative; transform: rotate(var(--turn, 0)); }
+  .ls-compass span::before, .ls-compass span::after { content: ''; position: absolute; left: -0.3rem; border: 0.3rem solid transparent; }
+  .ls-compass span::before { bottom: 0; border-top: 0; border-bottom: 0.75rem solid #b4452f; }
+  .ls-compass span::after { top: 0; border-bottom: 0; border-top: 0.75rem solid #8a7660; }
+
+  .ls-dock { position: absolute; left: 1.2rem; bottom: 1.2rem; width: min(25rem, calc(100% - 2.4rem)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+  .ls-panel { position: relative; background: var(--glass); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.15rem; box-shadow: 0 8px 28px rgba(59, 46, 34, 0.25); }
+  .ls-panel h1 { font-size: 1.7rem; margin: 0 0 0.2rem; }
+  .ls-panel h2 { font-size: 1.35rem; border: 0; margin: 0; padding: 0; outline: none; }
+  .ls-panel h3 { display: flex; align-items: center; gap: 0.45rem; font-size: 1rem; margin: 0.7rem 0 0.2rem; }
+  .ls-panel p { margin: 0.2rem 0 0.7rem; color: var(--muted); }
+  .ls-panel ul { list-style: none; margin: 0; padding: 0; }
+  .ls-panel li { padding: 0.18rem 0; }
+  .ls-soft { color: var(--muted); font-size: 0.9em; }
+  .ls-body { max-height: 38vh; overflow: auto; overscroll-behavior: contain; padding-right: 1.6rem; }
+  .ls-panel .ls-years { margin: 0; }
+  .ls-panel .ls-note { margin: 0.7rem 0 0; font-size: 0.82rem; }
+  .ls-close { position: absolute; z-index: 1; top: 0.4rem; right: 0.4rem; width: 2.75rem; height: 2.75rem; border: 0; background: none; color: var(--muted); font-size: 1.6rem !important; line-height: 1; }
+  .ls-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .ls-main, .ls-second { min-height: 2.75rem; padding: 0.45rem 1.1rem; border-radius: 999px; font-weight: 600 !important; border: 1px solid var(--button); }
+  .ls-main { background: var(--button); color: var(--on-button); }
+  .ls-main:hover { opacity: 0.88; }
+  .ls-second { background: var(--glass); color: var(--ink); }
+
+  .ls-panel .ls-name { margin: 0; font-size: 0.85rem; padding-right: 2.4rem; }
+  .ls-panel .ls-year { margin: 0; font: 2.5rem/1.05 var(--serif); color: var(--accent); font-variant-numeric: tabular-nums; }
+  .ls-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.7rem; padding-right: 1.6rem; }
+  .ls-film ul { margin: 0.4rem 0 0 !important; min-height: 4.6rem; animation: ls-in 0.5s; }
+  .ls-film li { line-height: 1.35; }
+  .ls-film li .ls-dot { margin-right: 0.4rem; }
+  .ls-film input { width: 100%; height: 1.8rem; margin: 0.3rem 0; accent-color: var(--accent); }
+  .ls-player { justify-content: center; }
+  .ls-player button { width: 3rem; height: 3rem; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: 1.5rem; line-height: 1; }
+  .ls-player .ls-main { width: 3.5rem; height: 3.5rem; background: var(--button); color: var(--on-button); font-size: 1.2rem; }
+  .ls-player .ls-main::before { content: '▶'; }
+  .ls-player .ls-main[data-on='true']::before { content: '❚❚'; font-size: 0.95rem; }
+  .ls-stories { display: flex; gap: 0.4rem; overflow-x: auto; margin: 0.7rem -0.3rem 0; padding: 0.2rem 0.3rem; }
+  .ls-chip { flex: none; display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.4rem; padding: 0.2rem 0.8rem; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+  .ls-chip.on { background: var(--accent-soft); border-color: var(--accent); font-weight: 600 !important; }
+  @keyframes ls-in { from { opacity: 0; transform: translateY(0.5rem); } }
+
+  .ls-sources { position: absolute; right: 0.6rem; bottom: 0.4rem; max-width: min(30rem, calc(100% - 1.2rem)); font-size: 0.75rem; color: #4b4033; }
+  .ls-sources summary { cursor: pointer; text-align: right; background: var(--glass); color: var(--ink); border-radius: 6px; padding: 0.1rem 0.4rem; width: fit-content; margin-left: auto; }
+  .ls-sources[open] { background: var(--glass); color: var(--ink); border-radius: 10px; padding: 0.6rem 0.8rem; z-index: 3; }
+  .ls-sources ul { margin: 0.4rem 0; padding-left: 1rem; }
+
+  @media (max-width: 760px) {
+    .ls { height: calc(100vh - var(--header) - 1px); height: calc(100dvh - var(--header) - 1px); }
+    .ls-dock { left: 0; bottom: 0; width: 100%; gap: 0; }
+    .ls-panel { border-radius: 16px 16px 0 0; border-width: 1px 0 0; padding: 0.8rem 1rem 1rem; }
+    .ls-body { max-height: 26vh; }
+    .ls-bar { justify-content: center; padding: 0.6rem 0.6rem 1.9rem; }
+    .ls-panel .ls-year { font-size: 2rem; }
+    .ls-film h2 { font-size: 1.25rem; }
+    .ls-stories { margin-top: 0.4rem; }
+    .ls-intro .ls-row > * { flex: 1 1 auto; }
+    .ls-sources { bottom: auto; top: 0.3rem; right: auto; left: 0.3rem; max-width: calc(100% - 4.6rem); }
+    .ls-sources summary { margin: 0; text-align: left; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ls *, .ls *::before { animation: none !important; transition: none !important; } }
+</style>

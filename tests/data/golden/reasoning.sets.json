@@ -1,0 +1,13 @@
+{
+ "id": "uv-0001",
+ "kind": "conclusion",
+ "state": "valid",
+ "text": "Šťastná shoda jména a místa.",
+ "about": [
+  "os-0001",
+  "zd-0001"
+ ],
+ "attribution": {
+  "by": "claude"
+ }
+}

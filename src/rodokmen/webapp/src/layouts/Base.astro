@@ -1,0 +1,110 @@
+---
+import '../styles/global.css';
+import { isFull, site } from '../lib/data.ts';
+import { THEMES } from '../lib/theme.ts';
+
+interface Props {
+  title: string;
+  wide?: boolean;
+  full?: boolean;
+  /** Stránka jako film v noci, ve světlém i tmavém režimu. */
+  night?: boolean;
+}
+
+const { title, wide = false, full = false, night = false } = Astro.props;
+const { title: siteName, description, footer } = site.site;
+const path = Astro.url.pathname;
+const groups = [
+  [['/', 'Úvod'], ['/cesta/', 'Cesta časem'], ['/lide/', 'Lidé'], ['/pribehy/', 'Příběhy'], ['/mapa/', 'Mapa']],
+  isFull ? [['/pomozte/', 'Pomozte nám'], ['/vyzkum/', 'Výzkum']] : [],
+] as [string, string][][];
+const current = (url: string) => ((url === '/' ? path === '/' : path.startsWith(url)) ? 'page' : undefined);
+---
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content={description || siteName} />
+    <script is:inline src="/vzhled.js"></script>
+    <title>{title ? `${title} · ${siteName}` : siteName}</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%2318203a'/><path d='M16 26V17M16 17c0-5-6-4-6-10M16 17c0-5 6-4 6-10M16 17V6' stroke='%23fbfcf9' stroke-width='2.4' stroke-linecap='round' fill='none'/></svg>" />
+  </head>
+  <body data-edition={site.edition} class:list={[night && 'night']}>
+    <header class="site-header">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+          <path d="M16 29V17M16 17C16 11 7 12 7 4M16 17c0-6 9-5 9-13M16 17V4" />
+        </svg>
+        <span>{siteName}</span>
+      </a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav id="site-nav">
+        {groups.map((group, i) => group.length > 0 && (
+          <div class={`nav-group nav-group-${i + 1}`}>
+            {group.map(([url, label]) => <a href={url} aria-current={current(url)}>{label}</a>)}
+          </div>
+        ))}
+        <div class="nav-group nav-group-3">
+          <a class="nav-search" href="/hledat/" aria-current={current('/hledat/')}>Hledat</a>
+          <a href="/ucet/">Můj účet</a>
+          <a href="/sprava/" data-admin hidden>Správa <span class="nav-badge" hidden></span></a>
+          <label class="theme">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" /></svg>
+            <span>Vzhled</span>
+            <select aria-label="Vzhled webu">{THEMES.map(([key, label]) => <option value={key}>{label}</option>)}</select>
+          </label>
+        </div>
+      </nav>
+    </header>
+    <main class={full ? 'full' : wide ? 'wide' : ''} data-pagefind-body>
+      <slot />
+    </main>
+    {!full && (
+      <footer class="site-footer">
+        <div set:html={footer || 'Dohledáno v digitalizovaných matrikách'} />
+        <p>rodinný web, neveřejný</p>
+      </footer>
+    )}
+    <script>
+      import { adminPending, fillRelations, getPersonal, getViewer } from '../lib/viewer.ts';
+
+      const button = document.querySelector<HTMLButtonElement>('.menu-btn');
+      const menu = (open: boolean) => {
+        document.body.classList.toggle('nav-open', open);
+        button!.setAttribute('aria-expanded', String(open));
+        button!.textContent = open ? 'Zavřít' : 'Menu';
+      };
+      button?.addEventListener('click', () => menu(!document.body.classList.contains('nav-open')));
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !document.body.classList.contains('nav-open')) return;
+        menu(false);
+        button?.focus();
+      });
+
+      const theme = document.querySelector<HTMLSelectElement>('.theme select');
+      const { vzhled } = window as unknown as { vzhled?: (next?: string) => string };
+      if (theme && vzhled) {
+        theme.value = vzhled();
+        theme.addEventListener('change', () => vzhled(theme.value));
+      }
+
+      // Dotaz na diváka posílá každá stránka: prodlužuje přihlášení zařízení.
+      async function personalize(): Promise<void> {
+        const viewer = await getViewer();
+        const pending = adminPending(viewer);
+        const link = document.querySelector<HTMLAnchorElement>('[data-admin]');
+        if (link && pending !== null) {
+          link.hidden = false;
+          const badge = link.querySelector<HTMLElement>('.nav-badge')!;
+          badge.textContent = String(pending);
+          badge.hidden = pending === 0;
+        }
+        const relations = document.querySelectorAll<HTMLElement>('[data-relation]');
+        if (relations.length) fillRelations(relations, await getPersonal(), viewer?.person ?? null);
+      }
+      void personalize();
+    </script>
+  </body>
+</html>

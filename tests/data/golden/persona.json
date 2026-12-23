@@ -1,0 +1,16 @@
+{
+ "id": "vy-000001",
+ "record": "ci-000001",
+ "role": "principal",
+ "names": [
+  {
+   "original": "Jan Testovský",
+   "given": "Jan",
+   "surname": "Testovský",
+   "surname_id": "pj-0001"
+  }
+ ],
+ "attribution": {
+  "by": "claude"
+ }
+}

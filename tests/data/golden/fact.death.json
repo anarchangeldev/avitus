@@ -1,0 +1,39 @@
+{
+ "id": "tv-000013",
+ "kind": "death",
+ "person": "os-0001",
+ "certainty": "probable",
+ "evidence": [
+  {
+   "record": "ci-000001",
+   "persona": "vy-000001"
+  }
+ ],
+ "attribution": {
+  "by": "claude"
+ },
+ "value": {
+  "date": {
+   "original": "1850–1852",
+   "modifier": "between",
+   "start": {
+    "year": 1850
+   },
+   "end": {
+    "year": 1852
+   }
+  },
+  "place": {
+   "place": "mi-0001",
+   "original": "Testow",
+   "house_number": "12",
+   "uncertain": true
+  },
+  "age": {
+   "original": "asi 60 let",
+   "years": 60,
+   "qualifier": "about"
+  },
+  "cause": "horečka"
+ }
+}

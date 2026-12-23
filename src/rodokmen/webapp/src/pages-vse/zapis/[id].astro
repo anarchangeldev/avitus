@@ -1,0 +1,50 @@
+---
+// Jeden zápis: snímek, přepis, překlad, osoby a odkaz do archivu.
+import Picture from '../../components/Picture.astro';
+import Persons from '../../components/research/Persons.astro';
+import type { RecordView } from '../../generated/site-data';
+import Base from '../../layouts/Base.astro';
+import { mediaGroups } from '../../lib/card.ts';
+import { site } from '../../lib/data.ts';
+import { RECORD_KIND } from '../../lib/labels.ts';
+
+export function getStaticPaths() {
+  return site.research!.records.map((record) => ({ params: { id: record.id }, props: { record } }));
+}
+
+const { record } = Astro.props as { record: RecordView };
+const source = site.research!.sources.find((found) => found.id === record.source);
+const media = mediaGroups(record.media, site.media);
+const annotated = site.research!.records.find((found) => found.id === record.annotates);
+---
+<Base title={record.title} wide>
+  <p class="crumbs"><a href="/vyzkum/">Výzkum</a> › <a href="/vyzkum/zapisy/">Zápisy</a> › <span class="kind">{RECORD_KIND[record.kind]}</span></p>
+  <h1>{record.title}</h1>
+  {record.summary && <div class="lead" set:html={record.summary} />}
+  <div class="table-box"><table>
+    <tbody>
+      {record.date && <tr><th>Datum</th><td>{record.date}</td></tr>}
+      {source && <tr><th>Pramen</th><td><a href={`/vyzkum/zdroje/#${source.id}`}>{source.title}</a>{source.archive && ` · ${source.archive}`}</td></tr>}
+      {annotated && <tr><th>Přípis k zápisu</th><td><a href={`/vyzkum/zapis/${annotated.id}/`}>{annotated.title}</a></td></tr>}
+      {record.where && <tr><th>Místo v prameni</th><td>{record.where}</td></tr>}
+      {record.url && <tr><th>Snímek</th><td><a href={record.url} target="_blank" rel="noopener">otevřít na portálu archivu</a></td></tr>}
+      {record.persons.length > 0 && <tr><th>Týká se</th><td><Persons persons={record.persons} /></td></tr>}
+    </tbody>
+  </table></div>
+  {media.length > 0 && <div class="docs scans">{media.map((group) => <Picture media={group} />)}</div>}
+  {(record.original || record.czech) && (
+    <Fragment>
+      <div class="tr-grid">
+        <div><h2>Přepis originálu</h2><p class="tr-orig">{record.original}</p></div>
+        <div><h2>Překlad</h2><p class="tr-cs">{record.czech}</p></div>
+      </div>
+      <p class="small muted">Nejistá čtení jsou označená (?), nečitelná místa […].</p>
+    </Fragment>
+  )}
+</Base>
+
+<style>
+  .scans { margin-top: 1rem; }
+  .scans { grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); }
+  .scans :global(.pair) { grid-column: auto; }
+</style>

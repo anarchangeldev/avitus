@@ -1,0 +1,49 @@
+---
+import Filter from '../../components/research/Filter.astro';
+import Heading from '../../components/research/Heading.astro';
+import Persons from '../../components/research/Persons.astro';
+import Base from '../../layouts/Base.astro';
+import { byDate } from '../../lib/card.ts';
+import { site } from '../../lib/data.ts';
+import { href } from '../../lib/format.ts';
+import { plural, RECORD_KIND } from '../../lib/labels.ts';
+
+const sources = new Map(site.research!.sources.map((source) => [source.id, source.title]));
+const records = [...site.research!.records].sort((a, b) => byDate(a.date, b.date));
+---
+<Base title="Zápisy" wide>
+  <Heading title="Zápisy">
+    {plural(records.length, ['zápis', 'zápisy', 'zápisů'])}, na kterých rodokmen stojí – chronologicky. Kde ho máme,
+    je u zápisu i přepis a překlad.
+  </Heading>
+  <Filter options={Object.entries(RECORD_KIND)} values={records.map((record) => record.kind)} />
+  <div class="table-box"><table>
+    <thead><tr><th>Datum</th><th>Druh</th><th>Zápis</th><th>Týká se</th></tr></thead>
+    <tbody>
+      {records.map((record) => (
+        <tr data-filter={record.kind}>
+          <td class="small date">{record.date || '—'}</td>
+          <td class="small">{RECORD_KIND[record.kind]}</td>
+          <td>
+            <a href={href.record(record.id)}>{record.title}</a>
+            <div class="small muted">{[sources.get(record.source), record.where].filter(Boolean).join(' · ')}</div>
+            {(record.original || record.czech) && (
+              <details class="transcript">
+                <summary>Text z pramene a překlad</summary>
+                <div class="tr-grid">
+                  <div><h4>Přepis originálu</h4><p class="tr-orig">{record.original}</p></div>
+                  <div><h4>Překlad</h4><p class="tr-cs">{record.czech}</p></div>
+                </div>
+              </details>
+            )}
+          </td>
+          <td class="small"><Persons persons={record.persons} /></td>
+        </tr>
+      ))}
+    </tbody>
+  </table></div>
+</Base>
+
+<style>
+  .date { white-space: nowrap; }
+</style>

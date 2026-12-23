@@ -1,0 +1,121 @@
+/* Písma a barvy webu. Papír matriky, duběnkový inkoust a rubrika: červená, kterou písaři psali začátky.
+   Jména proměnných používá i strom, vějíř a mapa, proto se nemění. Písma: SIL OFL 1.1, licence ve složce fonts. */
+@font-face { font-family: 'Literata'; font-style: normal; font-weight: 300 700; font-display: swap;
+  src: url('../fonts/literata-latin-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212; }
+@font-face { font-family: 'Literata'; font-style: normal; font-weight: 300 700; font-display: swap;
+  src: url('../fonts/literata-latin-ext-normal.woff2') format('woff2'); unicode-range: U+0100-017F, U+0192, U+02BD-02DC; }
+@font-face { font-family: 'Literata'; font-style: italic; font-weight: 300 700; font-display: swap;
+  src: url('../fonts/literata-latin-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212; }
+@font-face { font-family: 'Literata'; font-style: italic; font-weight: 300 700; font-display: swap;
+  src: url('../fonts/literata-latin-ext-italic.woff2') format('woff2'); unicode-range: U+0100-017F, U+0192, U+02BD-02DC; }
+@font-face { font-family: 'Source Sans 3'; font-style: normal; font-weight: 200 900; font-display: swap;
+  src: url('../fonts/source-sans-3-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212; }
+@font-face { font-family: 'Source Sans 3'; font-style: normal; font-weight: 200 900; font-display: swap;
+  src: url('../fonts/source-sans-3-latin-ext.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA; }
+
+:root {
+  color-scheme: light;
+  --bg: #f1f4f0;
+  --paper: #fbfcf9;
+  --ink: #18203a;
+  --muted: #525b70;
+  --line: #d3dad4;
+  --accent: #27468a;
+  --accent-soft: #e2e8f0;
+  --rubric: #a9321d;
+  --doc: #26663f;
+  --prob: #855300;
+  --fam: #335d8a;
+  --unk: #5f6573;
+  --warn: #b3261e;
+  --note: #f8f0dc;
+  --empty: #e4e9e3;
+  --button: #18203a;
+  --on-button: #fbfcf9;
+  --shadow: 0 1.2rem 3rem -1.4rem rgb(24 32 58 / 0.35);
+  --radius: 14px;
+  --serif: 'Literata', Georgia, 'Times New Roman', serif;
+  --sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --header: 4rem;
+  --gutter: clamp(1.15rem, 4vw, 3rem);
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+/* Vzhled nastaví na <html> /vzhled.js (lib/theme.ts), „podle zařízení“ rozhodne taky on. */
+:root[data-theme='tmavy'] {
+  color-scheme: dark;
+  --bg: #111726;
+  --paper: #1a2236;
+  --ink: #e8ece7;
+  --muted: #abb4c6;
+  --line: #303a55;
+  --accent: #abc3f7;
+  --accent-soft: #263150;
+  --rubric: #f3917d;
+  --doc: #8ed0a4;
+  --prob: #e9bd6c;
+  --fam: #9cc3ec;
+  --unk: #b0b6c2;
+  --warn: #ff9f94;
+  --note: #2c2a26;
+  --button: #e8ece7;
+  --on-button: #111726;
+  --shadow: 0 1.2rem 3rem -1.4rem rgb(0 0 0 / 0.8);
+  --empty: #222b42;
+}
+
+/* Původní vzhled webu: papír, hnědá lišta a Georgia. */
+:root[data-theme='knizni'] {
+  color-scheme: light;
+  --bg: #fbf8f2;
+  --paper: #ffffff;
+  --ink: #2b2620;
+  --muted: #6e6153;
+  --line: #e4ddd1;
+  --accent: #8a5a2b;
+  --accent-soft: #f3e6d4;
+  --rubric: #8f4a1d;
+  --doc: #356b3f;
+  --prob: #8a5c0f;
+  --fam: #3e6488;
+  --unk: #6e675e;
+  --note: #fff3d9;
+  --empty: #ece8e0;
+  --button: #3b2e22;
+  --on-button: #fbf3e6;
+  --shadow: 0 1.2rem 3rem -1.4rem rgb(59 46 34 / 0.4);
+  --radius: 10px;
+  --serif: Georgia, 'Times New Roman', serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+:root[data-theme='knizni'] .site-header {
+  --bg: #3b2e22;
+  --ink: #fbf3e6;
+  --muted: #e8dccb;
+  --line: #5a4632;
+  --accent-soft: #54432f;
+  --rubric: #efb45f;
+}
+
+/* Cesta časem je vždycky noc, ať je zařízení nastavené jakkoli. */
+:root:has(> body.night) {
+  color-scheme: dark;
+  --bg: #0c111d;
+  --paper: #161e31;
+  --ink: #edf0ea;
+  --muted: #b2bbcc;
+  --line: #2d3752;
+  --accent: #abc3f7;
+  --accent-soft: #232e4b;
+  --rubric: #f3917d;
+  --doc: #8ed0a4;
+  --prob: #e9bd6c;
+  --fam: #9cc3ec;
+  --unk: #b0b6c2;
+  --note: #2a2824;
+  --button: #edf0ea;
+  --on-button: #0c111d;
+}

@@ -1,0 +1,44 @@
+---
+// Zdroje podle druhu, s počtem zápisů a osobami.
+import Heading from '../../components/research/Heading.astro';
+import Persons from '../../components/research/Persons.astro';
+import type { PersonLink, SourceView } from '../../generated/site-data';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../lib/data.ts';
+import { plural, SOURCE_KIND } from '../../lib/labels.ts';
+
+const { sources, records } = site.research!;
+const kinds = [...new Set(sources.map((source) => source.kind))];
+const about = (source: SourceView) => {
+  const found = records.filter((record) => record.source === source.id);
+  const persons = new Map<string, PersonLink>();
+  for (const person of found.flatMap((record) => record.persons)) persons.set(person.id ?? person.name, person);
+  return { count: found.length, persons: [...persons.values()] };
+};
+---
+<Base title="Zdroje" wide>
+  <Heading title="Zdroje">
+    Odkud údaje pocházejí. Matrika je doklad; rodinný strom a vyprávění jsou cenné, ale bez dokladu.
+  </Heading>
+  {kinds.map((kind) => (
+    <Fragment>
+      <h2>{SOURCE_KIND[kind]}</h2>
+      <div class="vz-karty">
+        {sources.filter((source) => source.kind === kind).map((source) => {
+          const { count, persons } = about(source);
+          return (
+            <article class="vz-karta" id={source.id}>
+              {count > 0 && <p class="vz-stitky"><span class="vz-stitek">{plural(count, ['zápis', 'zápisy', 'zápisů'])}</span></p>}
+              <h3>{source.url ? <a href={source.url} rel="noopener" target="_blank">{source.title}</a> : source.title}</h3>
+              {(source.archive || source.years) && <p class="small">{[source.archive, source.years].filter(Boolean).join(' · ')}</p>}
+              {source.coverage.length > 0 && <p class="small muted">Prošli jsme: {source.coverage.join('; ')}</p>}
+              {persons.length > 12
+                ? <details class="small"><summary>Údaje o {persons.length} osobách</summary><Persons persons={persons} /></details>
+                : persons.length > 0 && <p class="small muted">Údaje o: <Persons persons={persons} /></p>}
+            </article>
+          );
+        })}
+      </div>
+    </Fragment>
+  ))}
+</Base>

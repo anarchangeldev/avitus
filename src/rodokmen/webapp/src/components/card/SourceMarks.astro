@@ -1,0 +1,22 @@
+---
+// Pramen a jistota u řádku faktu.
+import type { SourceLabel } from '../../generated/site-data';
+import { certaintyClass, certaintyLabel, href } from '../../lib/format.ts';
+
+interface Props {
+  sources: SourceLabel[];
+}
+
+const { sources } = Astro.props;
+const MARK: Record<string, string> = { doc: '●', prob: '◐', mh: '◐', unk: '◐', fam: '○' };
+---
+{sources.map((source, i) => (
+  <Fragment>
+    {i > 0 && ' · '}
+    <span title={[certaintyLabel(source.certainty), source.detail].filter(Boolean).join(' – ')}>
+      <span class={`tecka-${certaintyClass(source.certainty)}`}>{MARK[certaintyClass(source.certainty)]}</span>{' '}
+      {source.record ? <a href={href.record(source.record)}>{source.label}</a>
+        : source.url ? <a href={source.url} rel="noopener" target="_blank">{source.label}</a> : source.label}
+    </span>
+  </Fragment>
+))}

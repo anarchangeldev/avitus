@@ -1,0 +1,32 @@
+---
+// Snímek, fotka nebo dokument; klik otevře plnou velikost. Rub se ukazuje hned vedle líce.
+import type { MediaView } from '../generated/site-data';
+
+interface Props {
+  media: MediaView[];
+}
+
+const { media } = Astro.props;
+const SIDE = { front: 'líc', back: 'rub' };
+---
+<figure class:list={['picture', media.length > 1 && 'pair']}>
+  {media.map((medium) => (
+    <div>
+      <a href={medium.url} target="_blank" rel="noopener">
+        {medium.thumb
+          ? <img src={medium.thumb} alt={medium.caption} width={medium.width} height={medium.height} loading="lazy" />
+          : <span class="file">Otevřít dokument</span>}
+      </a>
+      <figcaption>{media.length > 1 && medium.side && <strong>{SIDE[medium.side]}: </strong>}{medium.caption}</figcaption>
+    </div>
+  ))}
+</figure>
+
+<style>
+  .picture { display: grid; gap: 0.6rem; margin: 0;  align-content: start; }
+  .pair { grid-template-columns: 1fr 1fr; grid-column: span 2; }
+  figcaption { font-size: 1rem; line-height: 1.4; color: var(--muted); margin-top: 0.6rem; }
+  img { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+  .file { display: block; padding: 1.5rem 0.5rem; text-align: center; background: var(--accent-soft); border-radius: 8px; }
+  @media (max-width: 520px) { .pair { grid-column: auto; } }
+</style>

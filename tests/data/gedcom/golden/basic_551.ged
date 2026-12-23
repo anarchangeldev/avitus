@@ -1,0 +1,404 @@
+0 HEAD
+1 SOUR rodokmen
+2 NAME Rodokmen
+1 DATE 20 DEC 2026
+1 SUBM @U1@
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 LANG Czech
+0 @U1@ SUBM
+1 NAME Rodokmen
+0 @I1@ INDI
+1 NAME Jan /Vzorný/
+2 GIVN Jan
+2 SURN Vzorný
+2 SOUR @S1@
+3 PAGE snímek 12, strana 34 – Křest Jana Vzorného
+3 DATA
+4 DATE 2 MAY 1840
+4 TEXT Křest: Jan Vzorný syn mlynáře, sestřička Žijící osoba.
+5 CONT
+5 CONT Přepis:
+5 CONT Johann
+5 CONT ehelich
+5 CONT
+5 CONT Překlad:
+5 CONT Jan
+5 CONT manželský
+3 OBJE
+4 FILE media/so-000001.jpg
+5 FORM jpg
+4 TITL Zápis o křtu
+3 NOTE Odkaz na snímek: https://archiv.example/12/12
+3 NOTE Přípis faráře.
+3 QUAY 3
+1 SEX M
+1 BIRT
+2 DATE 1 MAY 1840
+2 PLAC Mehlhut, okres Vzorov
+3 MAP
+4 LATI N49.5000
+4 LONG E15.2500
+2 ADDR čp. 12
+2 SOUR @S1@
+3 PAGE snímek 12, strana 34 – Křest Jana Vzorného
+3 DATA
+4 DATE 2 MAY 1840
+4 TEXT Křest: Jan Vzorný syn mlynáře, sestřička Žijící osoba.
+5 CONT
+5 CONT Přepis:
+5 CONT Johann
+5 CONT ehelich
+5 CONT
+5 CONT Překlad:
+5 CONT Jan
+5 CONT manželský
+3 OBJE
+4 FILE media/so-000001.jpg
+5 FORM jpg
+4 TITL Zápis o křtu
+3 NOTE Odkaz na snímek: https://archiv.example/12/12
+3 NOTE Přípis faráře.
+3 QUAY 3
+1 BIRT
+2 DATE 1841
+2 SOUR @S2@
+3 QUAY 1
+1 OCCU mlynář
+2 DATE 1865
+2 SOUR @S1@
+3 PAGE snímek 12, strana 34 – Křest Jana Vzorného
+3 DATA
+4 DATE 2 MAY 1840
+4 TEXT Křest: Jan Vzorný syn mlynáře, sestřička Žijící osoba.
+5 CONT
+5 CONT Přepis:
+5 CONT Johann
+5 CONT ehelich
+5 CONT
+5 CONT Překlad:
+5 CONT Jan
+5 CONT manželský
+3 OBJE
+4 FILE media/so-000001.jpg
+5 FORM jpg
+4 TITL Zápis o křtu
+3 NOTE Odkaz na snímek: https://archiv.example/12/12
+3 NOTE Přípis faráře.
+3 QUAY 3
+1 FACT @@chalupník@@ 
+2 TYPE společenské postavení
+2 DATE (kolem žní)
+2 SOUR @S1@
+3 PAGE snímek 12, strana 34 – Křest Jana Vzorného
+3 DATA
+4 DATE 2 MAY 1840
+4 TEXT Křest: Jan Vzorný syn mlynáře, sestřička Žijící osoba.
+5 CONT
+5 CONT Přepis:
+5 CONT Johann
+5 CONT ehelich
+5 CONT
+5 CONT Překlad:
+5 CONT Jan
+5 CONT manželský
+3 OBJE
+4 FILE media/so-000001.jpg
+5 FORM jpg
+4 TITL Zápis o křtu
+3 NOTE Odkaz na snímek: https://archiv.example/12/12
+3 NOTE Přípis faráře.
+3 QUAY 3
+1 RESI
+2 NOTE na mlýně
+2 DATE FROM 1865 TO 1870
+2 PLAC Lhota, okres Vzorov
+3 MAP
+4 LATI N49.5000
+4 LONG E15.2500
+2 SOUR @S1@
+3 PAGE snímek 12, strana 34 – Křest Jana Vzorného
+3 DATA
+4 DATE 2 MAY 1840
+4 TEXT Křest: Jan Vzorný syn mlynáře, sestřička Žijící osoba.
+5 CONT
+5 CONT Přepis:
+5 CONT Johann
+5 CONT ehelich
+5 CONT
+5 CONT Překlad:
+5 CONT Jan
+5 CONT manželský
+3 OBJE
+4 FILE media/so-000001.jpg
+5 FORM jpg
+4 TITL Zápis o křtu
+3 NOTE Odkaz na snímek: https://archiv.example/12/12
+3 NOTE Přípis faráře.
+3 QUAY 3
+1 DEAT
+2 DATE 1901
+2 PLAC Brod, okres Vzorov, Česko
+3 MAP
+4 LATI S1.0000
+4 LONG W2.0000
+2 AGE 60y 14d
+2 CAUS zápal plic
+2 NOTE místo čteno nejistě
+2 NOTE Pohřbil ho Josef Vzorný.
+2 SOUR @S2@
+3 QUAY 3
+1 NOTE Vyloučeno: vystěhování, mezi 1870 a 1880, Amerika
+1 NOTE Mlel Anna Horská i synovi († 1899), vnučce Žijící osoba ne.
+2 CONT
+2 CONT Lhota
+1 NOTE Podle soukromý pramen a soukromý pramen, uloženo: soukromá sbírka, přiřazení osoby.
+1 OBJE
+2 FILE media/so-000005.jpg
+3 FORM jpg
+2 TITL Jan ve mlýně
+1 REFN 77
+2 TYPE https://geni.example/
+1 _UID e3eb44ac-8377-56c8-8478-76b79f248e35
+1 FAMS @F1@
+0 @I2@ INDI
+1 NAME Anna /Horská/
+2 GIVN Anna
+2 SURN Horská
+2 _MARNM Vzorná
+2 SOUR @S1@
+3 PAGE snímek 12, strana 34 – Křest Jana Vzorného
+3 DATA
+4 DATE 2 MAY 1840
+4 TEXT Křest: Jan Vzorný syn mlynáře, sestřička Žijící osoba.
+5 CONT
+5 CONT Přepis:
+5 CONT Johann
+5 CONT ehelich
+5 CONT
+5 CONT Překlad:
+5 CONT Jan
+5 CONT manželský
+3 OBJE
+4 FILE media/so-000001.jpg
+5 FORM jpg
+4 TITL Zápis o křtu
+3 NOTE Odkaz na snímek: https://archiv.example/12/12
+3 NOTE Přípis faráře.
+3 QUAY 3
+1 NAME Anna /Vzorná/
+2 TYPE married
+2 GIVN Anna
+2 SURN Vzorná
+2 SOUR @S1@
+3 PAGE snímek 12, strana 34 – Křest Jana Vzorného
+3 DATA
+4 DATE 2 MAY 1840
+4 TEXT Křest: Jan Vzorný syn mlynáře, sestřička Žijící osoba.
+5 CONT
+5 CONT Přepis:
+5 CONT Johann
+5 CONT ehelich
+5 CONT
+5 CONT Překlad:
+5 CONT Jan
+5 CONT manželský
+3 OBJE
+4 FILE media/so-000001.jpg
+5 FORM jpg
+4 TITL Zápis o křtu
+3 NOTE Odkaz na snímek: https://archiv.example/12/12
+3 NOTE Přípis faráře.
+3 QUAY 3
+1 SEX F
+1 DEAT
+2 DATE DEC 1899
+2 SOUR @S1@
+3 PAGE snímek 12, strana 34 – Křest Jana Vzorného
+3 DATA
+4 DATE 2 MAY 1840
+4 TEXT Křest: Jan Vzorný syn mlynáře, sestřička Žijící osoba.
+5 CONT
+5 CONT Přepis:
+5 CONT Johann
+5 CONT ehelich
+5 CONT
+5 CONT Překlad:
+5 CONT Jan
+5 CONT manželský
+3 OBJE
+4 FILE media/so-000001.jpg
+5 FORM jpg
+4 TITL Zápis o křtu
+3 NOTE Odkaz na snímek: https://archiv.example/12/12
+3 NOTE Přípis faráře.
+3 QUAY 3
+1 _UID 5c73b8bd-fa1d-581d-9a45-ebb42a5cd409
+1 FAMS @F1@
+1 FAMS @F3@
+0 @I3@ INDI
+1 NAME Josef /Vzorný/
+2 GIVN Josef
+2 SURN Vzorný
+2 SOUR @S1@
+3 PAGE snímek 90 – Úmrtí Josefa Vzorného
+3 DATA
+4 DATE 9 JAN 1960
+3 QUAY 3
+1 SEX M
+1 BIRT
+2 DATE 4 MAR 1880
+2 SOUR @S1@
+3 PAGE snímek 90 – Úmrtí Josefa Vzorného
+3 DATA
+4 DATE 9 JAN 1960
+3 QUAY 3
+1 EDUC vyučen
+2 SOUR @S6@
+3 QUAY 3
+1 OCCU tesař
+2 SOUR @S3@
+3 PAGE snímek 7
+3 QUAY 2
+1 DEAT
+2 DATE 8 JAN 1960
+2 SOUR @S1@
+3 PAGE snímek 90 – Úmrtí Josefa Vzorného
+3 DATA
+4 DATE 9 JAN 1960
+3 QUAY 3
+2 SOUR @S1@
+3 PAGE Matrika zemřelých
+3 QUAY 3
+1 BURI
+2 DATE 12 JAN 1960
+2 SOUR @S5@
+3 PAGE Zpráva o pohřbu
+3 QUAY 3
+1 SOUR @S5@
+2 PAGE Parte
+2 QUAY 3
+1 SOUR @S5@
+2 PAGE Černá kronika
+2 QUAY 3
+1 _UID 0275a9d4-216d-5218-9637-8cbdb87c9f57
+1 FAMC @F1@
+2 PEDI birth
+1 FAMS @F2@
+1 FAMS @F4@
+0 @I4@ INDI
+1 NAME Žijící osoba
+1 SEX F
+1 RESN privacy
+1 _UID f2840328-40d9-5037-926b-8a4562dafbce
+1 FAMC @F4@
+0 @I5@ INDI
+1 NAME Žijící osoba
+1 SEX M
+1 RESN privacy
+1 _UID d2df7b90-d913-5c25-a1b1-4016cbb58d08
+1 FAMC @F4@
+0 @I6@ INDI
+1 NAME Chráněná osoba
+1 SEX M
+1 RESN privacy
+1 _UID f2cc9caa-5832-54cd-97b3-15b1bf8f3009
+1 FAMS @F3@
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 CHIL @I3@
+1 ENGA
+2 SOUR @S1@
+3 PAGE snímek 12, strana 34 – Křest Jana Vzorného
+3 DATA
+4 DATE 2 MAY 1840
+4 TEXT Křest: Jan Vzorný syn mlynáře, sestřička Žijící osoba.
+5 CONT
+5 CONT Přepis:
+5 CONT Johann
+5 CONT ehelich
+5 CONT
+5 CONT Překlad:
+5 CONT Jan
+5 CONT manželský
+3 OBJE
+4 FILE media/so-000001.jpg
+5 FORM jpg
+4 TITL Zápis o křtu
+3 NOTE Odkaz na snímek: https://archiv.example/12/12
+3 NOTE Přípis faráře.
+3 QUAY 1
+1 MARR
+2 DATE 17 NOV 1863
+2 PLAC Lhota, okres Vzorov
+3 MAP
+4 LATI N49.5000
+4 LONG E15.2500
+2 NOTE Šla i Žijící osoba.
+2 SOUR @S1@
+3 PAGE snímek 12, strana 34 – Křest Jana Vzorného
+3 DATA
+4 DATE 2 MAY 1840
+4 TEXT Křest: Jan Vzorný syn mlynáře, sestřička Žijící osoba.
+5 CONT
+5 CONT Přepis:
+5 CONT Johann
+5 CONT ehelich
+5 CONT
+5 CONT Překlad:
+5 CONT Jan
+5 CONT manželský
+3 OBJE
+4 FILE media/so-000001.jpg
+5 FORM jpg
+4 TITL Zápis o křtu
+3 NOTE Odkaz na snímek: https://archiv.example/12/12
+3 NOTE Přípis faráře.
+3 QUAY 3
+1 _UID 193cd89d-0b4e-5707-8ee0-e3237c796195
+0 @F2@ FAM
+1 HUSB @I3@
+1 MARR
+2 DATE 1935
+2 SOUR @S2@
+3 QUAY 3
+1 _UID 1993a036-fef4-5428-b05a-85a1fa8664ee
+0 @F3@ FAM
+1 HUSB @I6@
+1 WIFE @I2@
+1 _UID 50d6f5ae-cf35-5499-b784-0e9bdddd5f09
+0 @F4@ FAM
+1 HUSB @I3@
+1 CHIL @I4@
+1 CHIL @I5@
+0 @S1@ SOUR
+1 TITL Matrika Lhota 1800–1900
+1 REPO @R1@
+2 CALN sign. 12
+1 NOTE období 1800–1900; NAD 7; odkaz: https://archiv.example/12
+1 _UID 66826879-b14d-543a-98c1-b944d1caf68d
+0 @S2@ SOUR
+1 TITL Rodinné vyprávění
+1 REPO @R2@
+1 _UID 0af93838-6ce5-534e-bee9-3afcee94654d
+0 @S3@ SOUR
+1 TITL Soukromý pramen
+1 _UID 017af967-3de3-59c9-8918-eeb24272173f
+0 @S5@ SOUR
+1 TITL Vzorovské noviny
+1 REPO @R1@
+1 _UID 46eaf537-7e0b-50bd-906d-24a83171cef2
+0 @S6@ SOUR
+1 TITL Soukromý pramen
+1 _UID ca791b7f-c1d3-57ca-8bdb-96925f066ea7
+0 @R1@ REPO
+1 NAME Archiv Vzorov
+1 NOTE portál https://archiv.example/
+1 _UID f7cdc55a-1558-5f0e-bc78-3e97608c7194
+0 @R2@ REPO
+1 NAME Soukromá sbírka
+1 _UID 7db07d3a-7404-5d10-96d3-d6c66462a296
+0 TRLR

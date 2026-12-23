@@ -1,0 +1,49 @@
+[project]
+name = "rodokmen"
+version = "0.1.0"
+description = "Genealogy research API for Claude: typed evidence/conclusion model, archive tools, family website export."
+readme = "README.md"
+# The application itself; the taken parts (MIT) and the fonts (OFL) are listed in NOTICE.md.
+license = "PolyForm-Noncommercial-1.0.0 AND MIT AND OFL-1.1 AND Apache-2.0"
+license-files = ["LICENSE", "LICENSES/*.txt", "NOTICE.md", "src/rodokmen/webapp/src/fonts/LICENSE-*.txt"]
+requires-python = ">=3.13"
+dependencies = [
+    "pillow>=11",
+    "pydantic>=2.9",
+    "typer>=0.12",
+]
+
+[project.scripts]
+rodokmen = "rodokmen.__main__:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "pyright>=1.1.390", "ruff>=0.8"]
+
+[build-system]
+requires = ["uv_build>=0.13.0,<0.14.0"]
+build-backend = "uv_build"
+
+# Šablona webu jde do balíčku bez nainstalovaných závislostí a výstupů sestavení.
+[tool.uv.build-backend]
+source-exclude = ["**/webapp/node_modules", "**/webapp/dist", "**/webapp/.astro"]
+wheel-exclude = ["**/webapp/node_modules", "**/webapp/dist", "**/webapp/.astro"]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+pythonVersion = "3.13"
+include = ["src", "tests"]
+venvPath = "."
+venv = ".venv"
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # Czech typography (en dash) in messages and comments
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["web: builds the website, needs Node and webapp/node_modules"]

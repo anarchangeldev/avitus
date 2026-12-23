@@ -1,0 +1,109 @@
+/* Cesta časem. Obsah je obyčejný tok stránky; pohyb je jen navíc a při omezeném pohybu zmizí. */
+.journey { --thread: clamp(1.6rem, 6vw, 4rem); padding-bottom: 7rem; }
+.j-none { padding: 6rem var(--gutter); }
+.j-start { display: flex; flex-direction: column; justify-content: center; min-height: calc(100svh - var(--header)); max-width: 86rem; margin: 0 auto; padding: 3rem var(--gutter) 5rem; }
+.j-start h1 { font-size: clamp(3.4rem, 13vw, 10rem); line-height: 0.94; margin: 0 0 0.25em; font-weight: 300; letter-spacing: -0.04em; }
+.j-start h2 { margin: 3rem 0 0.8rem; font-size: 1.35rem; letter-spacing: 0; }
+.j-reach { margin: 0; font: 300 clamp(1.5rem, 4vw, 2.6rem)/1.2 var(--serif); }
+.j-how { max-width: 34rem; margin: 1rem 0 1.2rem; color: var(--muted); }
+
+.j-branches { display: flex; flex-wrap: wrap; gap: 0.7rem; margin: 0; padding: 0; list-style: none; }
+.j-branches a { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding: 0.3rem 1.2rem; border-radius: 999px; color: var(--ink); text-decoration: none;
+  box-shadow: inset 0 0 0 1.5px var(--line); }
+.j-branches a:hover { box-shadow: inset 0 0 0 1.5px var(--c); }
+.j-branches a[aria-current] { box-shadow: inset 0 0 0 2px var(--c); }
+.j-branches .dot { background: var(--c); }
+.j-branches strong { font-weight: 600; }
+.j-branches span:last-child { color: var(--muted); }
+
+.j-film { position: relative; max-width: 86rem; margin: 0 auto; }
+.j-path { margin: 0; padding: 0; list-style: none; }
+.j-year, .j-clock { margin: 0; font: 300 clamp(5rem, 25vw, 8rem)/0.95 var(--serif); letter-spacing: -0.05em; font-variant-numeric: lining-nums tabular-nums; color: var(--c, var(--ink)); }
+.j-year small, .j-clock small { display: block; font-size: 1.5rem; line-height: 1.2; letter-spacing: 0; font-style: italic; }
+.j-year.is-unknown { font-size: 2rem; letter-spacing: 0; }
+.j-clock { display: none; }
+.j-scene { position: relative; padding: 2rem var(--gutter) 3rem calc(var(--gutter) + var(--thread)); scroll-margin-top: calc(var(--header) + 1rem); }
+.j-gap { position: relative; display: flex; align-items: center; min-height: 46svh; padding: 2rem var(--gutter) 2rem calc(var(--gutter) + var(--thread)); }
+
+/* Nit: spojuje generace, u nejistého spojení je přetržená. */
+.j-scene::before, .j-gap::before { content: ''; position: absolute; top: 0; bottom: 0; left: var(--gutter); width: 3px; background: var(--c, var(--line)); }
+.j-gap::before { background: linear-gradient(var(--line), var(--muted), var(--line)); }
+.j-scene.is-uncertain::before { background: repeating-linear-gradient(var(--c) 0 10px, transparent 10px 20px); }
+.j-scene::after { content: ''; position: absolute; top: 2.6rem; left: calc(var(--gutter) + 1.5px); width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--c); translate: -50% 0; box-shadow: 0 0 0 6px var(--bg); }
+
+.j-gap ul { margin: 0; padding: 0; list-style: none; color: var(--muted); font: italic 1.25rem/1.5 var(--serif); }
+.j-gap li { padding: 0.5rem 0; }
+.j-gap b { display: inline-block; min-width: 4.2rem; font-style: normal; font-weight: 400; font-variant-numeric: lining-nums; }
+
+.j-body { max-width: 44rem; }
+.j-body h2 { margin: 0.1em 0 0.15em; font-size: clamp(2.3rem, 7.4vw, 4.6rem); line-height: 1.02; letter-spacing: -0.03em; }
+.j-body h2:focus { outline: none; }
+.j-kin { margin: 0.8rem 0 0; font-size: 1.25rem; color: var(--c); }
+.j-kin::first-letter { text-transform: uppercase; }
+.j-trade { margin: 0; font: italic 300 clamp(1.4rem, 3.6vw, 2rem)/1.3 var(--serif); }
+.j-silent, .j-doubt { max-width: 34rem; margin: 1.4rem 0; color: var(--muted); }
+.j-doubt { color: var(--prob); }
+.j-living { margin: 1.2rem 0; padding: 0; list-style: none; font: 1.35rem/1.6 var(--serif); }
+.j-life { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1.2rem 2rem; margin: 1.8rem 0 2.2rem; }
+.j-life dt { color: var(--muted); font-size: 1rem; }
+.j-life dd { margin: 0.1rem 0 0; font-size: 1.2rem; line-height: 1.4; }
+
+/* Řádek z matriky: sloupce zápisu dělí červené linky, jako v knize. */
+.j-quote { margin: 2.4rem 0; }
+.j-quote blockquote { margin: 0; font: italic 300 clamp(1.45rem, 3.8vw, 2.1rem)/1.45 var(--serif); }
+.j-quote blockquote span:not(:last-child) { margin-right: 0.35em; padding-right: 0.4em; border-right: 2px solid var(--rubric); }
+.j-quote mark { color: inherit; background: linear-gradient(transparent 62%, color-mix(in srgb, var(--c) 42%, transparent) 62%); }
+.j-czech { max-width: 38rem; margin: 1rem 0 0; font-size: 1.2rem; }
+.j-quote figcaption, .j-picture figcaption { margin-top: 0.8rem; font-size: 1rem; color: var(--muted); }
+.j-picture { margin: 2.4rem 0; }
+.j-picture a { display: block; overflow: hidden; border-radius: 10px; }
+.j-picture img { display: block; width: 100%; }
+.j-picture.is-photo { max-width: 24rem; }
+.j-more { margin: 1.8rem 0; }
+.j-more a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.j-other { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1.5rem; margin: 0; padding-top: 1.3rem; border-top: 1px solid var(--line); }
+.j-other strong { font: 1.3rem var(--serif); }
+.j-other .btn { margin: 0; }
+.j-years { color: var(--muted); }
+
+.j-end { padding: 5rem var(--gutter) 4rem calc(var(--gutter) + var(--thread)); scroll-margin-top: var(--header); }
+.j-end h2 { margin-top: 0; font-size: clamp(2.3rem, 7.4vw, 4.6rem); line-height: 1.02; }
+.j-end h2:focus { outline: none; }
+.j-end p { max-width: 38rem; font-size: 1.25rem; }
+.j-ends { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 2.5rem; }
+
+.j-bar { display: none; position: fixed; inset: auto 0 0; z-index: 1000; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.7rem 0.8rem calc(0.7rem + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--line); }
+.j-bar button { min-height: 3.2rem; padding: 0 clamp(0.9rem, 4vw, 1.5rem); white-space: nowrap; font: 600 1.1rem var(--sans); border: 0; border-radius: 999px; background: transparent; color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--muted); cursor: pointer; }
+.j-bar button:last-child { background: var(--button); color: var(--on-button); box-shadow: none; }
+.j-bar button:disabled { opacity: 0.45; cursor: default; }
+.j-where { min-width: 6rem; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* S běžícím skriptem drží rok na místě a letí zpátky mezi scénami. Pro čtečky zůstává rok u každé scény. */
+.is-live .j-bar { display: flex; }
+.is-live .j-scene .j-year { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.is-live .j-clock { display: block; position: sticky; top: var(--header); z-index: 2; padding: 0.7rem var(--gutter) 0.5rem calc(var(--gutter) + var(--thread)); background: var(--bg); transition: color 0.5s; }
+.is-live .j-clock small { display: inline; margin-right: 0.35em; }
+.is-live .j-scene, .is-live .j-end { scroll-margin-top: calc(var(--header) + clamp(5rem, 25vw, 8rem) + 1rem); }
+
+@media (min-width: 62rem) {
+  .journey { --thread: 5rem; }
+  .is-live .j-film { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .is-live .j-clock { align-self: start; display: flex; flex-direction: column; justify-content: center; height: calc(100svh - var(--header) - 5rem); padding: 0 0 0 var(--gutter); font-size: clamp(8rem, 15.5vw, 15rem); }
+  .is-live .j-clock small { display: block; font-size: 2.2rem; }
+  .is-live .j-scene, .is-live .j-end { scroll-margin-top: calc(var(--header) + 6vh); }
+  .is-live .j-scene { min-height: 74svh; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .j-body > *, .j-gap ul { animation: j-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    .j-picture img { animation: j-near linear both; animation-timeline: view(); animation-range: entry 20% cover 55%; }
+    .j-gap::before { transform-origin: top; animation: j-draw linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; }
+  }
+}
+@keyframes j-rise { from { opacity: 0.15; translate: 0 2.2rem; } }
+@keyframes j-near { from { scale: 1.22; } }
+@keyframes j-draw { from { scale: 1 0; } }
+@media (max-width: 22rem) { .j-where { display: none; } }

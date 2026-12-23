@@ -1,0 +1,39 @@
+---
+// Deník hledání, nejnovější nahoře.
+import Filter from '../../components/research/Filter.astro';
+import Heading from '../../components/research/Heading.astro';
+import Persons from '../../components/research/Persons.astro';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../lib/data.ts';
+import { czechDate, SEARCH_RESULT, STATE_CLASS } from '../../lib/labels.ts';
+
+const { searches, sources } = site.research!;
+const newest = [...searches].sort((a, b) => b.started.localeCompare(a.started) || b.id.localeCompare(a.id));
+const titles = (ids: string[]) => sources.filter((source) => ids.includes(source.id)).map((source) => source.title).join(', ');
+---
+<Base title="Deník hledání" wide>
+  <Heading title="Deník hledání">
+    Každé hledání v archivech a na webu – i to neúspěšné. Říká, kde už hledat nemusíme.
+  </Heading>
+  <Filter options={Object.entries(SEARCH_RESULT)} values={searches.map((search) => search.result ?? '-')} />
+  <div class="vz-karty">
+    {newest.map((search) => (
+      <article class="vz-karta" id={search.id} data-filter={search.result ?? '-'}>
+        <p class="vz-stitky">
+          {search.result && <span class={`vz-stitek ${STATE_CLASS[search.result]}`}>{SEARCH_RESULT[search.result]}</span>}
+          <span class="small muted">{czechDate(search.started)}</span>
+        </p>
+        <h3 set:html={search.goal || '(bez cíle)'} />
+        {search.sources.length > 0 && <p class="small"><strong>Kde:</strong> {titles(search.sources)}</p>}
+        {search.finding && <div set:html={search.finding} />}
+        {search.next_step && <div class="small"><strong>Dál:</strong> <span class="next" set:html={search.next_step} /></div>}
+        {search.persons.length > 0 && <p class="small muted">Týká se: <Persons persons={search.persons} /></p>}
+      </article>
+    ))}
+  </div>
+  {searches.length === 0 && <p class="muted">Zatím žádné hledání.</p>}
+</Base>
+
+<style>
+  .next :global(p:only-child) { display: inline; }
+</style>

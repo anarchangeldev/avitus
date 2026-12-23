@@ -1,0 +1,18 @@
+---
+// Štítek: jistota údaje, nebo (s barvou) rod.
+import type { Certainty } from '../generated/site-data';
+import { certaintyClass, certaintyLabel } from '../lib/format.ts';
+
+interface Props {
+  certainty?: Certainty;
+  color?: string;
+  href?: string;
+}
+
+const { certainty, color, href } = Astro.props;
+const Tag = href ? 'a' : 'span';
+---
+<Tag class:list={['chip', certainty && `st-${certaintyClass(certainty)}`]} href={href}>
+  {color && <span class="dot" style={`background:${color}`}></span>}
+  <slot>{certainty && certaintyLabel(certainty)}</slot>
+</Tag>

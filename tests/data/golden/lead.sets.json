@@ -1,0 +1,18 @@
+{
+ "id": "st-0002",
+ "kind": "clue",
+ "state": "new",
+ "title": "Stopa",
+ "description": "Popis stopy",
+ "about": [
+  "os-0001",
+  "vz-000001"
+ ],
+ "searches": [
+  "hl-0001",
+  "hl-0002"
+ ],
+ "attribution": {
+  "by": "claude"
+ }
+}

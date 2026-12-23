@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Hledat">
+  <h1>Hledat</h1>
+  <p class="lead">Jména, místa, povolání – hledá se ve všech stránkách webu.</p>
+  <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+  <div id="search"></div>
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script>
+    declare const PagefindUI: (new (options: object) => unknown) | undefined;
+
+    if (typeof PagefindUI === 'undefined') {
+      document.getElementById('search')!.textContent = 'Vyhledávání se nepodařilo načíst, zkus stránku obnovit.';
+    } else {
+      new PagefindUI({
+        element: '#search',
+        showSubResults: true,
+        showImages: false,
+        translations: { placeholder: 'Hledat jméno, místo…', zero_results: 'Nic nenalezeno pro [SEARCH_TERM]' },
+      });
+    }
+  </script>
+</Base>
+
+<style is:global>
+  #search { --pagefind-ui-primary: var(--accent); --pagefind-ui-text: var(--ink); --pagefind-ui-background: var(--paper); --pagefind-ui-border: var(--line);
+    --pagefind-ui-tag: var(--accent-soft); --pagefind-ui-font: var(--sans); --pagefind-ui-border-radius: 14px; --pagefind-ui-scale: 1.05; max-width: 48rem; margin-top: 2rem; }
+  #search mark { color: inherit; background: var(--accent-soft); box-shadow: 0 2px 0 var(--rubric); }
+</style>

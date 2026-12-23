@@ -1,0 +1,17 @@
+---
+// Přepínač zobrazení; odkazy doplní skript stránky o vybranou osobu.
+import { urlFor, VIEWS } from '../../lib/people.ts';
+
+const NAMES = { strom: 'Strom', reka: 'Řeka', vejir: 'Vějíř', seznam: 'Seznam' };
+---
+<nav class="people-switch" aria-label="Zobrazení">
+  {VIEWS.map((view) => <a href={urlFor(view, null)} data-view={view}>{NAMES[view]}</a>)}
+</nav>
+
+<style>
+  .people-switch { display: inline-flex; margin: 0.2rem 0 0.8rem; border: 1px solid #cfc5b6; border-radius: 8px; overflow: hidden; }
+  .people-switch a { padding: 0.35rem 1.1rem; text-decoration: none; background: var(--paper); border-left: 1px solid #cfc5b6; }
+  .people-switch a:first-child { border-left: 0; }
+  @media (max-width: 400px) { .people-switch a { padding: 0.35rem 0.8rem; } }
+  .people-switch a[aria-current='page'] { background: #3b2e22; color: #fbf3e6; }
+</style>

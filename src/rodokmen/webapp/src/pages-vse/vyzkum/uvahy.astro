@@ -1,0 +1,31 @@
+---
+// Úvahy: proč si co myslíme; nejnovější nahoře.
+import Filter from '../../components/research/Filter.astro';
+import Heading from '../../components/research/Heading.astro';
+import Persons from '../../components/research/Persons.astro';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../lib/data.ts';
+import { REASONING_KIND, REASONING_STATE } from '../../lib/labels.ts';
+
+const reasonings = [...site.research!.reasonings].sort((a, b) => b.id.localeCompare(a.id));
+---
+<Base title="Úvahy" wide>
+  <Heading title="Úvahy">
+    Proč si co myslíme: kdo je kdo, k čemu jsme došli, kde cesta skončila a co jsme rozhodli. Nahrazená úvaha tu
+    zůstává pro přehled.
+  </Heading>
+  <Filter options={Object.entries(REASONING_KIND)} values={reasonings.map((reasoning) => reasoning.kind)} />
+  <div class="vz-karty">
+    {reasonings.map((reasoning) => (
+      <article class="vz-karta" id={reasoning.id} data-filter={reasoning.kind}>
+        <p class="vz-stitky">
+          <span class="vz-stitek">{REASONING_KIND[reasoning.kind]}</span>
+          {reasoning.state !== 'valid' && <span class="vz-stitek">{REASONING_STATE[reasoning.state]}</span>}
+        </p>
+        <div set:html={reasoning.text} />
+        {reasoning.persons.length > 0 && <p class="small muted">Týká se: <Persons persons={reasoning.persons} /></p>}
+      </article>
+    ))}
+  </div>
+  {reasonings.length === 0 && <p class="muted">Zatím žádné úvahy.</p>}
+</Base>

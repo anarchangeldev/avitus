@@ -1,0 +1,29 @@
+{
+ "id": "hl-0001",
+ "goal": "Najít křest Jana Testovského",
+ "started": "2026-01-02",
+ "coverage": [
+  {
+   "source": "zd-0001",
+   "target": {
+    "surnames": [
+     "Testovský",
+     "Zkušební"
+    ],
+    "given": [
+     "Adam",
+     "Jan"
+    ],
+    "record_kinds": [
+     "birth",
+     "index"
+    ]
+   },
+   "thoroughness": "with_evidence"
+  }
+ ],
+ "result": "found",
+ "attribution": {
+  "by": "claude"
+ }
+}

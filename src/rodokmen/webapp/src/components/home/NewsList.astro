@@ -1,0 +1,29 @@
+---
+// Novinky se vykreslí všechny a skryté; prohlížeč odkryje ty od minulé návštěvy.
+import { site } from '../../lib/data.ts';
+import News from '../News.astro';
+---
+{site.news.length > 0 && (
+  <section class="home-news" hidden>
+    <h2></h2>
+    <News items={site.news} />
+  </section>
+)}
+
+<script>
+  import { newsSince } from '../../lib/home.ts';
+  import { getViewer } from '../../lib/viewer.ts';
+
+  async function start(root: HTMLElement): Promise<void> {
+    const viewer = await getViewer();
+    if (!viewer) return;
+    const items = [...root.querySelectorAll<HTMLElement>('li')].map((element) => ({ date: element.dataset.date!, element }));
+    const shown = new Set(newsSince(items, viewer.previous_visit));
+    if (!shown.size) return;
+    items.forEach((item) => { item.element.hidden = !shown.has(item); });
+    root.querySelector('h2')!.textContent = viewer.previous_visit ? 'Nové od tvé poslední návštěvy' : 'Co je nového';
+    root.hidden = false;
+  }
+
+  document.querySelectorAll<HTMLElement>('.home-news').forEach((root) => void start(root));
+</script>

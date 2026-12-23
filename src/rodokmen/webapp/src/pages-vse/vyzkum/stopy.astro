@@ -1,0 +1,48 @@
+---
+// Stopy: otevřené nahoře. Stopa odkazuje na svou otázku pro rodinu.
+import Heading from '../../components/research/Heading.astro';
+import Persons from '../../components/research/Persons.astro';
+import type { LeadView } from '../../generated/site-data';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../lib/data.ts';
+import { LEAD_KIND, LEAD_STATE, STATE_CLASS } from '../../lib/labels.ts';
+
+const { leads } = site.research!;
+const open = (lead: LeadView) => lead.state === 'new' || lead.state === 'in_progress';
+const groups = [['Otevřené', leads.filter(open)], ['Uzavřené a odložené', leads.filter((lead) => !open(lead))]] as const;
+const asked = new Set(site.questions.map((question) => question.id));
+---
+<Base title="Stopy a otázky" wide>
+  <Heading title="Stopy a otázky">
+    Co zatím nevíme jistě. Otázka čeká na odpověď, hypotéza na doklad, vodítko říká, kam se podívat.
+  </Heading>
+  {groups.map(([title, found]) => found.length > 0 && (
+    <Fragment>
+      <h2>{title} <span class="muted small">({found.length})</span></h2>
+      <div class="vz-karty">
+        {found.map((lead) => (
+          <article class="vz-karta" id={lead.id}>
+            <p class="vz-stitky">
+              <span class={`vz-stitek ${STATE_CLASS[lead.state]}`}>{LEAD_STATE[lead.state]}</span>
+              <span class="vz-stitek">{LEAD_KIND[lead.kind]}</span>
+            </p>
+            <h3 set:html={lead.title} />
+            {lead.text && <div set:html={lead.text} />}
+            {lead.paths.length > 0 && <ul class="small">{lead.paths.map((path) => <li set:html={path} />)}</ul>}
+            {lead.persons.length > 0 && <p class="small muted">Týká se: <Persons persons={lead.persons} /></p>}
+            {lead.questions.filter((id) => asked.has(id)).map((id) => (
+              <p class="small"><a href={`/pomozte/#${id}`}>Zeptali jsme se na to rodiny →</a></p>
+            ))}
+          </article>
+        ))}
+      </div>
+    </Fragment>
+  ))}
+  {leads.length === 0 && <p class="muted">Zatím žádné stopy.</p>}
+</Base>
+
+<style>
+  /* dlouhé cesty a značky v textu by na telefonu roztáhly celou stránku */
+  .vz-karty { grid-template-columns: minmax(0, 1fr); }
+  .vz-karta { overflow-wrap: anywhere; }
+</style>

@@ -1,0 +1,50 @@
+---
+import PersonLink from '../components/PersonLink.astro';
+import Base from '../layouts/Base.astro';
+import { site } from '../lib/data.ts';
+---
+<Base title="Příběhy">
+  <h1>Příběhy</h1>
+  <p class="lead">Co nás při hledání nejvíc překvapilo – spojené větve, řemesla a osudy.</p>
+  {site.articles.length === 0 && <p class="muted">Zatím tu žádný příběh není.</p>}
+  <div class="reading">
+    {site.articles.length > 1 && (
+      <nav aria-label="Příběhy na stránce">
+        <ul>{site.articles.map((article) => <li><a href={`#${article.id}`}>{article.title}</a></li>)}</ul>
+      </nav>
+    )}
+    <div>
+      {site.articles.map((article) => (
+        <article id={article.id}>
+          <h2>{article.title}</h2>
+          <div class="prose" set:html={article.html} />
+          {article.persons.length > 0 && (
+            <p class="about">V příběhu: {article.persons.map((about, i) => <Fragment>{i > 0 && ', '}<PersonLink person={about} /></Fragment>)}</p>
+          )}
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <div class="next-step">
+    <p>Podívej se na mapě, kde předci žili, nebo se vydej po jejich stopách do minulosti.</p>
+    <p><a class="btn" href="/cesta/">Cesta časem</a> <a class="btn quiet" href="/mapa/">Mapa</a> <a class="btn quiet" href="/lide/">Lidé</a></p>
+  </div>
+</Base>
+
+<style>
+  .reading { margin-top: clamp(2.5rem, 6vw, 5rem); }
+  article { padding-bottom: clamp(3rem, 8vw, 6rem); }
+  h2 { max-width: 20ch; margin: 0 0 1.2rem; font-size: clamp(2.1rem, 5vw, 3.6rem); line-height: 1.06; letter-spacing: -0.026em; }
+  /* Rubrika: první písmeno červeně, jak ho písaři psali do kronik. */
+  .prose :global(p:first-child::first-letter) { float: left; padding: 0.06em 0.1em 0 0; font-size: 3.5em; line-height: 0.82; color: var(--rubric); }
+  .about { max-width: 40rem; margin: 1.6rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); }
+  nav ul { margin: 0 0 3rem; padding: 0; list-style: none; }
+  nav li { border-bottom: 1px solid var(--line); }
+  nav a { display: flex; align-items: center; min-height: 2.9rem; padding: 0.4rem 0; color: inherit; text-decoration: none; }
+  nav a:hover { color: var(--rubric); }
+  @media (min-width: 62rem) {
+    .reading:has(nav) { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 5rem; }
+    nav { position: sticky; top: calc(var(--header) + 2rem); align-self: start; }
+  }
+</style>

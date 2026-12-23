@@ -1,0 +1,26 @@
+{
+ "id": "tv-000031",
+ "kind": "memorial",
+ "person": "os-0001",
+ "certainty": "probable",
+ "evidence": [
+  {
+   "record": "ci-000001",
+   "persona": "vy-000001"
+  }
+ ],
+ "attribution": {
+  "by": "claude"
+ },
+ "value": {
+  "text": "text memorial",
+  "date": {
+   "original": "3. 5. 1850",
+   "start": {
+    "year": 1850,
+    "month": 5,
+    "day": 3
+   }
+  }
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "id": "tv-000099",
+ "kind": "death",
+ "person": "os-0001",
+ "certainty": "probable",
+ "preferred": true,
+ "negated": true,
+ "evidence": [
+  "hl-0001"
+ ],
+ "attribution": {
+  "by": "claude"
+ },
+ "value": {}
+}

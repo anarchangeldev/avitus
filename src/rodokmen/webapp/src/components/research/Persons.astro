@@ -1,0 +1,12 @@
+---
+// Lidé, kterých se záznam týká.
+import type { PersonLink as Link } from '../../generated/site-data';
+import PersonLink from '../PersonLink.astro';
+
+interface Props {
+  persons: Link[];
+}
+
+const { persons } = Astro.props;
+---
+{persons.map((about, i) => <Fragment>{i > 0 && ', '}<PersonLink person={about} years={false} /></Fragment>)}

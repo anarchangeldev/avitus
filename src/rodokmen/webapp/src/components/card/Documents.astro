@@ -1,0 +1,20 @@
+---
+import type { PersonPage } from '../../generated/site-data';
+import { mediaGroups, portraitOf } from '../../lib/card.ts';
+import { site } from '../../lib/data.ts';
+import Picture from '../Picture.astro';
+
+interface Props {
+  page: PersonPage;
+}
+
+const { page } = Astro.props;
+const portrait = portraitOf(page.media, site.media)?.id;
+const groups = mediaGroups(page.media.filter((id) => id !== portrait), site.media);
+---
+{groups.length > 0 && (
+  <section class="part">
+    <h2>Rodinné dokumenty</h2>
+    <div class="docs">{groups.map((group) => <Picture media={group} />)}</div>
+  </section>
+)}

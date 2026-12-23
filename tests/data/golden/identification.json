@@ -1,0 +1,11 @@
+{
+ "id": "zt-0001",
+ "persona": "vy-000001",
+ "person": "os-0001",
+ "state": "accepted",
+ "certainty": "probable",
+ "reason": "shoda jména a místa",
+ "attribution": {
+  "by": "claude"
+ }
+}

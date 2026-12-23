@@ -1,0 +1,21 @@
+{
+ "id": "tv-000098",
+ "kind": "birth",
+ "person": "os-0001",
+ "certainty": "probable",
+ "evidence": [
+  {
+   "record": "ci-000001",
+   "persona": "vy-000001"
+  }
+ ],
+ "attribution": {
+  "by": "claude"
+ },
+ "value": {
+  "place": {
+   "place": "mi-0001",
+   "place_certainty": "probable"
+  }
+ }
+}

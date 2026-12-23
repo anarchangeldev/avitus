@@ -1,0 +1,97 @@
+"""Forms of one given name as Czech, German and Latin registers write it, folded by `text_norm.normalize`.
+
+One line is one name. Names that merely look alike (Jan and Jakub, Anna and Johanna) are never on one line.
+"""
+
+from typing import Final
+
+_GROUPS: Final = (
+    # men
+    "jan johann johannes joannes ioannes hans",
+    "josef joseph josephus",
+    "frantisek franz franciscus",
+    "vojtech adalbert adalbertus",
+    "vaclav wenzel wenzl wenzeslaus wenceslaus venceslaus",
+    "jiri georg georgius",
+    "jakub jakob jacob jacobus",
+    "petr peter petrus",
+    "pavel paul paulus",
+    "tomas thomas",
+    "ondrej andreas",
+    "matej matthias mathias",
+    "matous matthaus mattheus matthaeus",
+    "simon simeon",
+    "stepan stephan stefan stephanus",
+    "filip philipp philip philippus",
+    "bartolomej bartholomaus bartholomaeus bartholomeus",
+    "michal michael michel",
+    "mikulas nikolaus nicolaus",
+    "martin martinus",
+    "antonin anton antonius",
+    "karel karl carl carolus",
+    "ludvik ludwig ludovicus",
+    "vilem wilhelm guilielmus",
+    "jindrich heinrich henricus",
+    "vavrinec lorenz laurenz laurentius",
+    "vit veit vitus",
+    "rehor gregor gregorius",
+    "vincenc vinzenz vincentius",
+    "ignac ignaz ignatz ignatius",
+    "florian florianus",
+    "prokop procop procopius",
+    "kaspar caspar casparus gaspar",
+    "melichar melchior",
+    "baltazar balthasar balthazar",
+    "blazej blasius",
+    "kristian christian christianus",
+    "krystof christoph christophorus",
+    "augustin augustinus",
+    "benedikt benedict benedictus",
+    "bernard bernhard bernardus",
+    "leopold leopoldus",
+    "alois aloys aloisius aloysius",
+    "eduard eduardus edward",
+    "rudolf rudolph rudolphus",
+    "ferdinand ferdinandus",
+    "adam adamus",
+    "david davidus",
+    "daniel danielis",
+    "marek markus marcus",
+    "lukas lucas",
+    # women
+    "marie maria",
+    "anna anne",
+    "jana johana johanna joanna ioanna",
+    "katerina katharina catharina katharine catherina",
+    "alzbeta elisabeth elisabetha elizabeth",
+    "barbora barbara",
+    "dorota dorothea",
+    "rozalie rosalia rosalie",
+    "magdalena magdalene",
+    "terezie theresia therese teresia",
+    "veronika veronica",
+    "apolena apollonia apolonia",
+    "frantiska franziska francisca",
+    "josefa josepha",
+    "josefina josefine josephine josephina",
+    "antonie antonia",
+    "marketa margareta margaretha margarethe",
+    "anezka agnes",
+    "lucie lucia",
+    "zofie sophie sophia sofie",
+    "ursula vorsila",
+    "salomena salome salomea",
+    "zuzana susanna susanne",
+    "kristina christina christine",
+    "helena helene",
+    "cecilie cecilia caecilia cacilia",
+    "juliana juliane julianna",
+    "ludmila ludmilla",
+)
+
+_GROUP_OF: Final = {form: index for index, group in enumerate(_GROUPS) for form in group.split()}
+
+
+def is_variant(a: str, b: str) -> bool:
+    """Two different forms of one name; both folded."""
+    return a != b and a in _GROUP_OF and _GROUP_OF[a] == _GROUP_OF.get(b)

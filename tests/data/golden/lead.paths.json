@@ -1,0 +1,19 @@
+{
+ "id": "st-0003",
+ "kind": "clue",
+ "state": "new",
+ "title": "Stopa",
+ "description": "Popis stopy",
+ "paths": [
+  {
+   "text": "Zeptat se rodiny",
+   "mode": "family",
+   "state": "open",
+   "target": "ar-0001",
+   "owner": "family"
+  }
+ ],
+ "attribution": {
+  "by": "claude"
+ }
+}

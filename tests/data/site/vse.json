@@ -1,0 +1,7493 @@
+{
+ "format": 1,
+ "edition": "vse",
+ "release": "20261222T181800Z",
+ "built": "2026-12-22",
+ "site": {
+  "title": "Rodokmen z Testova",
+  "description": "Vymyšlená rodina pro zkoušení webu",
+  "contact": "Správce",
+  "intro_title": "Vítej u nás",
+  "intro": "<p>Rodina z Testova, jak ji známe z matrik.</p><p>Začni třeba u <a href=\"/osoba/os-0004/\">Jan Novák</a>.</p>",
+  "intro_image": "so-000001",
+  "footer": "<p>Vymyšlená data pro zkoušení.</p>"
+ },
+ "persons": [
+  {
+   "id": "os-0001",
+   "name": "Jan Novák",
+   "surname_unknown": false,
+   "sex": "M",
+   "years": "",
+   "living": true,
+   "line": null,
+   "certainty": "documented",
+   "also": [],
+   "uncertain": null,
+   "facts": [],
+   "notes": [],
+   "father": {
+    "id": "os-0002",
+    "name": "Petr Novák",
+    "years": "",
+    "living": true
+   },
+   "mother": {
+    "id": "os-0003",
+    "name": "Marie Hájková",
+    "years": "1955–2015",
+    "living": false
+   },
+   "parents_family": "vz-000102",
+   "couples": [
+    {
+     "family": "vz-000101",
+     "partner": {
+      "id": "os-0023",
+      "name": "Lenka Hrubá",
+      "years": "",
+      "living": true
+     },
+     "marriage": "",
+     "children": [
+      {
+       "id": "os-0024",
+       "name": "Klára Nováková",
+       "years": "",
+       "living": true
+      }
+     ]
+    }
+   ],
+   "siblings": [
+    {
+     "id": "os-0020",
+     "name": "Eva Nováková",
+     "years": "",
+     "living": true
+    },
+    {
+     "id": "os-0021",
+     "name": "Tomáš Novák",
+     "years": "",
+     "living": true
+    }
+   ],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0001",
+      "name": "Jan Novák",
+      "years": "",
+      "living": true
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 2,
+     "person": {
+      "id": "os-0002",
+      "name": "Petr Novák",
+      "years": "",
+      "living": true
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 3,
+     "person": {
+      "id": "os-0003",
+      "name": "Marie Hájková",
+      "years": "1955–2015",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 4,
+     "person": {
+      "id": "os-0004",
+      "name": "Jan Novák",
+      "years": "1920–1995",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 5,
+     "person": {
+      "id": "os-0005",
+      "name": "Anna Dvořáčková",
+      "years": "1925–2001",
+      "living": false
+     },
+     "certainty": "family",
+     "line": null
+    },
+    {
+     "number": 6,
+     "person": {
+      "id": "os-0006",
+      "name": "Karel Hájek",
+      "years": "1912–1988",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 7,
+     "person": {
+      "id": "os-0007",
+      "name": "Ludmila Veselá",
+      "years": "",
+      "living": true
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 8,
+     "person": {
+      "id": "os-0008",
+      "name": "František Novák",
+      "years": "1885–1960",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0001"
+    },
+    {
+     "number": 9,
+     "person": {
+      "id": "os-0009",
+      "name": "Kateřina Kolářová",
+      "years": "asi 1890–1966",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    },
+    {
+     "number": 10,
+     "person": {
+      "id": "os-0010",
+      "name": "Vojtěch Dvořáček",
+      "years": "1893–1970",
+      "living": false
+     },
+     "certainty": "family",
+     "line": "pj-0003"
+    },
+    {
+     "number": 11,
+     "person": {
+      "id": "os-0011",
+      "name": "Rozálie Vlková",
+      "years": "1898–1980",
+      "living": false
+     },
+     "certainty": "probable",
+     "line": "pj-0004"
+    },
+    {
+     "number": 12,
+     "person": {
+      "id": "os-0012",
+      "name": "Josef Hájek",
+      "years": "1888–1916",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0005"
+    },
+    {
+     "number": 13,
+     "person": {
+      "id": "os-0009",
+      "name": "Kateřina Kolářová",
+      "years": "asi 1890–1966",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    },
+    {
+     "number": 14,
+     "person": {
+      "id": "os-0013",
+      "name": "Matěj Veselý",
+      "years": "1895–1970",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0006"
+    },
+    {
+     "number": 15,
+     "person": {
+      "id": "os-0014",
+      "name": "Barbora Růžičková",
+      "years": "1900–1985",
+      "living": false
+     },
+     "certainty": "foreign_tree",
+     "line": "pj-0007"
+    },
+    {
+     "number": 16,
+     "person": {
+      "id": "os-0015",
+      "name": "Václav Novák",
+      "years": "1850–1915",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0001"
+    },
+    {
+     "number": 17,
+     "person": {
+      "id": "os-0016",
+      "name": "Alžběta Malá",
+      "years": "* 1855",
+      "living": false
+     },
+     "certainty": "probable",
+     "line": "pj-0001"
+    },
+    {
+     "number": 18,
+     "person": {
+      "id": "os-0019",
+      "name": "Adam Kolář",
+      "years": "1861–1930",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    },
+    {
+     "number": 24,
+     "person": {
+      "id": "os-0017",
+      "name": "Tomáš Hájek",
+      "years": "1860–1931",
+      "living": false
+     },
+     "certainty": "disputed",
+     "line": "pj-0005"
+    },
+    {
+     "number": 26,
+     "person": {
+      "id": "os-0019",
+      "name": "Adam Kolář",
+      "years": "1861–1930",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    }
+   ],
+   "articles": [
+    "za-0001"
+   ],
+   "media": [
+    "so-000001",
+    "so-000002"
+   ],
+   "mentions": [],
+   "research": null
+  },
+  {
+   "id": "os-0002",
+   "name": "Petr Novák",
+   "surname_unknown": false,
+   "sex": "M",
+   "years": "",
+   "living": true,
+   "line": null,
+   "certainty": "documented",
+   "also": [],
+   "uncertain": null,
+   "facts": [],
+   "notes": [],
+   "father": {
+    "id": "os-0004",
+    "name": "Jan Novák",
+    "years": "1920–1995",
+    "living": false
+   },
+   "mother": {
+    "id": "os-0005",
+    "name": "Anna Dvořáčková",
+    "years": "1925–2001",
+    "living": false
+   },
+   "parents_family": "vz-000103",
+   "couples": [
+    {
+     "family": "vz-000102",
+     "partner": {
+      "id": "os-0003",
+      "name": "Marie Hájková",
+      "years": "1955–2015",
+      "living": false
+     },
+     "marriage": "",
+     "children": [
+      {
+       "id": "os-0001",
+       "name": "Jan Novák",
+       "years": "",
+       "living": true
+      },
+      {
+       "id": "os-0020",
+       "name": "Eva Nováková",
+       "years": "",
+       "living": true
+      },
+      {
+       "id": "os-0021",
+       "name": "Tomáš Novák",
+       "years": "",
+       "living": true
+      }
+     ]
+    }
+   ],
+   "siblings": [
+    {
+     "id": "os-0022",
+     "name": "Věra Nováková",
+     "years": "1948–1950",
+     "living": false
+    }
+   ],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0002",
+      "name": "Petr Novák",
+      "years": "",
+      "living": true
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 2,
+     "person": {
+      "id": "os-0004",
+      "name": "Jan Novák",
+      "years": "1920–1995",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 3,
+     "person": {
+      "id": "os-0005",
+      "name": "Anna Dvořáčková",
+      "years": "1925–2001",
+      "living": false
+     },
+     "certainty": "family",
+     "line": null
+    },
+    {
+     "number": 4,
+     "person": {
+      "id": "os-0008",
+      "name": "František Novák",
+      "years": "1885–1960",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0001"
+    },
+    {
+     "number": 5,
+     "person": {
+      "id": "os-0009",
+      "name": "Kateřina Kolářová",
+      "years": "asi 1890–1966",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    },
+    {
+     "number": 6,
+     "person": {
+      "id": "os-0010",
+      "name": "Vojtěch Dvořáček",
+      "years": "1893–1970",
+      "living": false
+     },
+     "certainty": "family",
+     "line": "pj-0003"
+    },
+    {
+     "number": 7,
+     "person": {
+      "id": "os-0011",
+      "name": "Rozálie Vlková",
+      "years": "1898–1980",
+      "living": false
+     },
+     "certainty": "probable",
+     "line": "pj-0004"
+    },
+    {
+     "number": 8,
+     "person": {
+      "id": "os-0015",
+      "name": "Václav Novák",
+      "years": "1850–1915",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0001"
+    },
+    {
+     "number": 9,
+     "person": {
+      "id": "os-0016",
+      "name": "Alžběta Malá",
+      "years": "* 1855",
+      "living": false
+     },
+     "certainty": "probable",
+     "line": "pj-0001"
+    },
+    {
+     "number": 10,
+     "person": {
+      "id": "os-0019",
+      "name": "Adam Kolář",
+      "years": "1861–1930",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    }
+   ],
+   "articles": [],
+   "media": [],
+   "mentions": [],
+   "research": null
+  },
+  {
+   "id": "os-0003",
+   "name": "Marie Hájková",
+   "surname_unknown": false,
+   "sex": "F",
+   "years": "1955–2015",
+   "living": false,
+   "line": null,
+   "certainty": "documented",
+   "also": [],
+   "uncertain": null,
+   "facts": [
+    {
+     "kind": "birth",
+     "label": "Narození",
+     "date": "1. 2. 1955",
+     "place": "Smyšlenec",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "od rodiny",
+       "detail": null,
+       "record": "ci-000003",
+       "url": null
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "occupation",
+     "label": "Povolání",
+     "date": "",
+     "place": "",
+     "text": "učitelka",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "od rodiny",
+       "detail": null,
+       "record": "ci-000003",
+       "url": null
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "death",
+     "label": "Úmrtí",
+     "date": "7. 8. 2015",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "od rodiny",
+       "detail": null,
+       "record": "ci-000003",
+       "url": null
+      }
+     ],
+     "others": []
+    }
+   ],
+   "notes": [],
+   "father": {
+    "id": "os-0006",
+    "name": "Karel Hájek",
+    "years": "1912–1988",
+    "living": false
+   },
+   "mother": {
+    "id": "os-0007",
+    "name": "Ludmila Veselá",
+    "years": "",
+    "living": true
+   },
+   "parents_family": "vz-000104",
+   "couples": [
+    {
+     "family": "vz-000102",
+     "partner": {
+      "id": "os-0002",
+      "name": "Petr Novák",
+      "years": "",
+      "living": true
+     },
+     "marriage": "",
+     "children": [
+      {
+       "id": "os-0001",
+       "name": "Jan Novák",
+       "years": "",
+       "living": true
+      },
+      {
+       "id": "os-0020",
+       "name": "Eva Nováková",
+       "years": "",
+       "living": true
+      },
+      {
+       "id": "os-0021",
+       "name": "Tomáš Novák",
+       "years": "",
+       "living": true
+      }
+     ]
+    }
+   ],
+   "siblings": [],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0003",
+      "name": "Marie Hájková",
+      "years": "1955–2015",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 2,
+     "person": {
+      "id": "os-0006",
+      "name": "Karel Hájek",
+      "years": "1912–1988",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 3,
+     "person": {
+      "id": "os-0007",
+      "name": "Ludmila Veselá",
+      "years": "",
+      "living": true
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 4,
+     "person": {
+      "id": "os-0012",
+      "name": "Josef Hájek",
+      "years": "1888–1916",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0005"
+    },
+    {
+     "number": 5,
+     "person": {
+      "id": "os-0009",
+      "name": "Kateřina Kolářová",
+      "years": "asi 1890–1966",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    },
+    {
+     "number": 6,
+     "person": {
+      "id": "os-0013",
+      "name": "Matěj Veselý",
+      "years": "1895–1970",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0006"
+    },
+    {
+     "number": 7,
+     "person": {
+      "id": "os-0014",
+      "name": "Barbora Růžičková",
+      "years": "1900–1985",
+      "living": false
+     },
+     "certainty": "foreign_tree",
+     "line": "pj-0007"
+    },
+    {
+     "number": 8,
+     "person": {
+      "id": "os-0017",
+      "name": "Tomáš Hájek",
+      "years": "1860–1931",
+      "living": false
+     },
+     "certainty": "disputed",
+     "line": "pj-0005"
+    },
+    {
+     "number": 10,
+     "person": {
+      "id": "os-0019",
+      "name": "Adam Kolář",
+      "years": "1861–1930",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    }
+   ],
+   "articles": [],
+   "media": [],
+   "mentions": [
+    {
+     "record": "ci-000003",
+     "date": "1. 2. 1955",
+     "title": "Narození – Marie Hájková",
+     "role": "dítě",
+     "as_written": "Marie Hájková",
+     "certainty": "probable"
+    }
+   ],
+   "research": null
+  },
+  {
+   "id": "os-0004",
+   "name": "Jan Novák",
+   "surname_unknown": false,
+   "sex": "M",
+   "years": "1920–1995",
+   "living": false,
+   "line": null,
+   "certainty": "documented",
+   "also": [],
+   "uncertain": null,
+   "facts": [
+    {
+     "kind": "birth",
+     "label": "Narození",
+     "date": "20. 5. 1920",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "od rodiny",
+       "detail": null,
+       "record": "ci-000004",
+       "url": null
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "occupation",
+     "label": "Povolání",
+     "date": "",
+     "place": "",
+     "text": "truhlář",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "od rodiny",
+       "detail": null,
+       "record": "ci-000004",
+       "url": null
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "death",
+     "label": "Úmrtí",
+     "date": "3. 11. 1995",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "od rodiny",
+       "detail": null,
+       "record": "ci-000004",
+       "url": null
+      }
+     ],
+     "others": []
+    }
+   ],
+   "notes": [],
+   "father": {
+    "id": "os-0008",
+    "name": "František Novák",
+    "years": "1885–1960",
+    "living": false
+   },
+   "mother": {
+    "id": "os-0009",
+    "name": "Kateřina Kolářová",
+    "years": "asi 1890–1966",
+    "living": false
+   },
+   "parents_family": "vz-000105",
+   "couples": [
+    {
+     "family": "vz-000103",
+     "partner": {
+      "id": "os-0005",
+      "name": "Anna Dvořáčková",
+      "years": "1925–2001",
+      "living": false
+     },
+     "marriage": "26. 10. 1946",
+     "children": [
+      {
+       "id": "os-0002",
+       "name": "Petr Novák",
+       "years": "",
+       "living": true
+      },
+      {
+       "id": "os-0022",
+       "name": "Věra Nováková",
+       "years": "1948–1950",
+       "living": false
+      }
+     ]
+    }
+   ],
+   "siblings": [
+    {
+     "id": "os-0006",
+     "name": "Karel Hájek",
+     "years": "1912–1988",
+     "living": false
+    }
+   ],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0004",
+      "name": "Jan Novák",
+      "years": "1920–1995",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 2,
+     "person": {
+      "id": "os-0008",
+      "name": "František Novák",
+      "years": "1885–1960",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0001"
+    },
+    {
+     "number": 3,
+     "person": {
+      "id": "os-0009",
+      "name": "Kateřina Kolářová",
+      "years": "asi 1890–1966",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    },
+    {
+     "number": 4,
+     "person": {
+      "id": "os-0015",
+      "name": "Václav Novák",
+      "years": "1850–1915",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0001"
+    },
+    {
+     "number": 5,
+     "person": {
+      "id": "os-0016",
+      "name": "Alžběta Malá",
+      "years": "* 1855",
+      "living": false
+     },
+     "certainty": "probable",
+     "line": "pj-0001"
+    },
+    {
+     "number": 6,
+     "person": {
+      "id": "os-0019",
+      "name": "Adam Kolář",
+      "years": "1861–1930",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    }
+   ],
+   "articles": [],
+   "media": [
+    "so-000001",
+    "so-000002"
+   ],
+   "mentions": [
+    {
+     "record": "ci-000004",
+     "date": "20. 5. 1920",
+     "title": "Narození – Jan Novák",
+     "role": "dítě",
+     "as_written": "Jan Novák",
+     "certainty": "probable"
+    },
+    {
+     "record": "ci-000103",
+     "date": "",
+     "title": "Fotka před dílnou",
+     "role": "na snímku",
+     "as_written": "Jan Novák",
+     "certainty": "probable"
+    }
+   ],
+   "research": null
+  },
+  {
+   "id": "os-0005",
+   "name": "Anna Dvořáčková",
+   "surname_unknown": false,
+   "sex": "F",
+   "years": "1925–2001",
+   "living": false,
+   "line": null,
+   "certainty": "family",
+   "also": [],
+   "uncertain": null,
+   "facts": [
+    {
+     "kind": "birth",
+     "label": "Narození",
+     "date": "1925",
+     "place": "Smyšlenec",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "family",
+       "label": "od rodiny",
+       "detail": null,
+       "record": "ci-000005",
+       "url": null
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "death",
+     "label": "Úmrtí",
+     "date": "2001",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "family",
+       "label": "od rodiny",
+       "detail": null,
+       "record": "ci-000005",
+       "url": null
+      }
+     ],
+     "others": []
+    }
+   ],
+   "notes": [],
+   "father": {
+    "id": "os-0010",
+    "name": "Vojtěch Dvořáček",
+    "years": "1893–1970",
+    "living": false
+   },
+   "mother": {
+    "id": "os-0011",
+    "name": "Rozálie Vlková",
+    "years": "1898–1980",
+    "living": false
+   },
+   "parents_family": "vz-000107",
+   "couples": [
+    {
+     "family": "vz-000103",
+     "partner": {
+      "id": "os-0004",
+      "name": "Jan Novák",
+      "years": "1920–1995",
+      "living": false
+     },
+     "marriage": "26. 10. 1946",
+     "children": [
+      {
+       "id": "os-0002",
+       "name": "Petr Novák",
+       "years": "",
+       "living": true
+      },
+      {
+       "id": "os-0022",
+       "name": "Věra Nováková",
+       "years": "1948–1950",
+       "living": false
+      }
+     ]
+    }
+   ],
+   "siblings": [],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0005",
+      "name": "Anna Dvořáčková",
+      "years": "1925–2001",
+      "living": false
+     },
+     "certainty": "family",
+     "line": null
+    },
+    {
+     "number": 2,
+     "person": {
+      "id": "os-0010",
+      "name": "Vojtěch Dvořáček",
+      "years": "1893–1970",
+      "living": false
+     },
+     "certainty": "family",
+     "line": "pj-0003"
+    },
+    {
+     "number": 3,
+     "person": {
+      "id": "os-0011",
+      "name": "Rozálie Vlková",
+      "years": "1898–1980",
+      "living": false
+     },
+     "certainty": "probable",
+     "line": "pj-0004"
+    }
+   ],
+   "articles": [],
+   "media": [],
+   "mentions": [
+    {
+     "record": "ci-000005",
+     "date": "1925",
+     "title": "Narození – Anna Dvořáčková",
+     "role": "dítě",
+     "as_written": "Anna Dvořáčková",
+     "certainty": "probable"
+    }
+   ],
+   "research": null
+  },
+  {
+   "id": "os-0006",
+   "name": "Karel Hájek",
+   "surname_unknown": false,
+   "sex": "M",
+   "years": "1912–1988",
+   "living": false,
+   "line": null,
+   "certainty": "documented",
+   "also": [],
+   "uncertain": null,
+   "facts": [
+    {
+     "kind": "birth",
+     "label": "Narození",
+     "date": "8. 4. 1912",
+     "place": "Lhotka",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 16",
+       "record": "ci-000006",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "occupation",
+     "label": "Povolání",
+     "date": "",
+     "place": "",
+     "text": "kovář",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 16",
+       "record": "ci-000006",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "death",
+     "label": "Úmrtí",
+     "date": "1988",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 16",
+       "record": "ci-000006",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    }
+   ],
+   "notes": [],
+   "father": {
+    "id": "os-0012",
+    "name": "Josef Hájek",
+    "years": "1888–1916",
+    "living": false
+   },
+   "mother": {
+    "id": "os-0009",
+    "name": "Kateřina Kolářová",
+    "years": "asi 1890–1966",
+    "living": false
+   },
+   "parents_family": "vz-000106",
+   "couples": [
+    {
+     "family": "vz-000104",
+     "partner": {
+      "id": "os-0007",
+      "name": "Ludmila Veselá",
+      "years": "",
+      "living": true
+     },
+     "marriage": "",
+     "children": [
+      {
+       "id": "os-0003",
+       "name": "Marie Hájková",
+       "years": "1955–2015",
+       "living": false
+      }
+     ]
+    }
+   ],
+   "siblings": [
+    {
+     "id": "os-0004",
+     "name": "Jan Novák",
+     "years": "1920–1995",
+     "living": false
+    }
+   ],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0006",
+      "name": "Karel Hájek",
+      "years": "1912–1988",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 2,
+     "person": {
+      "id": "os-0012",
+      "name": "Josef Hájek",
+      "years": "1888–1916",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0005"
+    },
+    {
+     "number": 3,
+     "person": {
+      "id": "os-0009",
+      "name": "Kateřina Kolářová",
+      "years": "asi 1890–1966",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    },
+    {
+     "number": 4,
+     "person": {
+      "id": "os-0017",
+      "name": "Tomáš Hájek",
+      "years": "1860–1931",
+      "living": false
+     },
+     "certainty": "disputed",
+     "line": "pj-0005"
+    },
+    {
+     "number": 6,
+     "person": {
+      "id": "os-0019",
+      "name": "Adam Kolář",
+      "years": "1861–1930",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    }
+   ],
+   "articles": [],
+   "media": [],
+   "mentions": [
+    {
+     "record": "ci-000006",
+     "date": "8. 4. 1912",
+     "title": "Narození – Karel Hájek",
+     "role": "dítě",
+     "as_written": "Karel Hájek",
+     "certainty": "probable"
+    }
+   ],
+   "research": null
+  },
+  {
+   "id": "os-0007",
+   "name": "Ludmila Veselá",
+   "surname_unknown": false,
+   "sex": "F",
+   "years": "",
+   "living": true,
+   "line": null,
+   "certainty": "documented",
+   "also": [],
+   "uncertain": null,
+   "facts": [],
+   "notes": [],
+   "father": {
+    "id": "os-0013",
+    "name": "Matěj Veselý",
+    "years": "1895–1970",
+    "living": false
+   },
+   "mother": {
+    "id": "os-0014",
+    "name": "Barbora Růžičková",
+    "years": "1900–1985",
+    "living": false
+   },
+   "parents_family": "vz-000108",
+   "couples": [
+    {
+     "family": "vz-000104",
+     "partner": {
+      "id": "os-0006",
+      "name": "Karel Hájek",
+      "years": "1912–1988",
+      "living": false
+     },
+     "marriage": "",
+     "children": [
+      {
+       "id": "os-0003",
+       "name": "Marie Hájková",
+       "years": "1955–2015",
+       "living": false
+      }
+     ]
+    }
+   ],
+   "siblings": [],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0007",
+      "name": "Ludmila Veselá",
+      "years": "",
+      "living": true
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 2,
+     "person": {
+      "id": "os-0013",
+      "name": "Matěj Veselý",
+      "years": "1895–1970",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0006"
+    },
+    {
+     "number": 3,
+     "person": {
+      "id": "os-0014",
+      "name": "Barbora Růžičková",
+      "years": "1900–1985",
+      "living": false
+     },
+     "certainty": "foreign_tree",
+     "line": "pj-0007"
+    }
+   ],
+   "articles": [],
+   "media": [],
+   "mentions": [],
+   "research": null
+  },
+  {
+   "id": "os-0008",
+   "name": "František Novák",
+   "surname_unknown": false,
+   "sex": "M",
+   "years": "1885–1960",
+   "living": false,
+   "line": "pj-0001",
+   "certainty": "documented",
+   "also": [],
+   "uncertain": null,
+   "facts": [
+    {
+     "kind": "birth",
+     "label": "Narození",
+     "date": "4. 10. 1885",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 18",
+       "record": "ci-000008",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": [
+      {
+       "date": "1884",
+       "place": "Lhotka",
+       "text": "",
+       "sources": [
+        {
+         "certainty": "family",
+         "label": "od rodiny",
+         "detail": null,
+         "record": "ci-000104",
+         "url": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "occupation",
+     "label": "Povolání",
+     "date": "",
+     "place": "",
+     "text": "mlynář",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 18",
+       "record": "ci-000008",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "death",
+     "label": "Úmrtí",
+     "date": "17. 1. 1960",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 18",
+       "record": "ci-000008",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    }
+   ],
+   "notes": [
+    "<p>Mlynáři v Testově platili nájem &lt;vrchnosti&gt; &amp; obci.</p>"
+   ],
+   "father": {
+    "id": "os-0015",
+    "name": "Václav Novák",
+    "years": "1850–1915",
+    "living": false
+   },
+   "mother": {
+    "id": "os-0016",
+    "name": "Alžběta Malá",
+    "years": "* 1855",
+    "living": false
+   },
+   "parents_family": "vz-000109",
+   "couples": [
+    {
+     "family": "vz-000105",
+     "partner": {
+      "id": "os-0009",
+      "name": "Kateřina Kolářová",
+      "years": "asi 1890–1966",
+      "living": false
+     },
+     "marriage": "11. 2. 1919, Testov",
+     "children": [
+      {
+       "id": "os-0004",
+       "name": "Jan Novák",
+       "years": "1920–1995",
+       "living": false
+      }
+     ]
+    }
+   ],
+   "siblings": [],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0008",
+      "name": "František Novák",
+      "years": "1885–1960",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0001"
+    },
+    {
+     "number": 2,
+     "person": {
+      "id": "os-0015",
+      "name": "Václav Novák",
+      "years": "1850–1915",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0001"
+    },
+    {
+     "number": 3,
+     "person": {
+      "id": "os-0016",
+      "name": "Alžběta Malá",
+      "years": "* 1855",
+      "living": false
+     },
+     "certainty": "probable",
+     "line": "pj-0001"
+    }
+   ],
+   "articles": [
+    "za-0001"
+   ],
+   "media": [],
+   "mentions": [
+    {
+     "record": "ci-000008",
+     "date": "4. 10. 1885",
+     "title": "Narození – František Novák",
+     "role": "dítě",
+     "as_written": "František Novák",
+     "certainty": "probable"
+    },
+    {
+     "record": "ci-000101",
+     "date": "11. 2. 1919",
+     "title": "Sňatek v Testově",
+     "role": "ženich",
+     "as_written": "František Novák",
+     "certainty": "probable"
+    },
+    {
+     "record": "ci-000104",
+     "date": "",
+     "title": "Vyprávění o mlýně",
+     "role": "hlavní osoba",
+     "as_written": "František Novák",
+     "certainty": "probable"
+    }
+   ],
+   "research": {
+    "leads": [
+     "st-0002"
+    ],
+    "searches": [
+     "hl-0002",
+     "hl-0003"
+    ],
+    "reasonings": [
+     "uv-0001"
+    ]
+   }
+  },
+  {
+   "id": "os-0009",
+   "name": "Kateřina Kolářová",
+   "surname_unknown": false,
+   "sex": "F",
+   "years": "asi 1890–1966",
+   "living": false,
+   "line": "pj-0002",
+   "certainty": "documented",
+   "also": [
+    13
+   ],
+   "uncertain": null,
+   "facts": [
+    {
+     "kind": "birth",
+     "label": "Narození",
+     "date": "asi 1890",
+     "place": "Lhotka",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 19",
+       "record": "ci-000009",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "death",
+     "label": "Úmrtí",
+     "date": "1966",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 19",
+       "record": "ci-000009",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    }
+   ],
+   "notes": [
+    "<p>Uměla <a href=\"/osoba/os-0004/\">svému synovi</a> spravit cokoli.</p>"
+   ],
+   "father": {
+    "id": "os-0019",
+    "name": "Adam Kolář",
+    "years": "1861–1930",
+    "living": false
+   },
+   "mother": null,
+   "parents_family": "vz-000110",
+   "couples": [
+    {
+     "family": "vz-000105",
+     "partner": {
+      "id": "os-0008",
+      "name": "František Novák",
+      "years": "1885–1960",
+      "living": false
+     },
+     "marriage": "11. 2. 1919, Testov",
+     "children": [
+      {
+       "id": "os-0004",
+       "name": "Jan Novák",
+       "years": "1920–1995",
+       "living": false
+      }
+     ]
+    },
+    {
+     "family": "vz-000106",
+     "partner": {
+      "id": "os-0012",
+      "name": "Josef Hájek",
+      "years": "1888–1916",
+      "living": false
+     },
+     "marriage": "1911",
+     "children": [
+      {
+       "id": "os-0006",
+       "name": "Karel Hájek",
+       "years": "1912–1988",
+       "living": false
+      }
+     ]
+    }
+   ],
+   "siblings": [],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0009",
+      "name": "Kateřina Kolářová",
+      "years": "asi 1890–1966",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    },
+    {
+     "number": 2,
+     "person": {
+      "id": "os-0019",
+      "name": "Adam Kolář",
+      "years": "1861–1930",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    }
+   ],
+   "articles": [],
+   "media": [],
+   "mentions": [
+    {
+     "record": "ci-000009",
+     "date": "asi 1890",
+     "title": "Narození – Kateřina Kolářová",
+     "role": "dítě",
+     "as_written": "Kateřina Kolářová",
+     "certainty": "probable"
+    },
+    {
+     "record": "ci-000101",
+     "date": "11. 2. 1919",
+     "title": "Sňatek v Testově",
+     "role": "nevěsta",
+     "as_written": "Kateřina Hájková",
+     "certainty": "probable"
+    }
+   ],
+   "research": {
+    "leads": [],
+    "searches": [],
+    "reasonings": [
+     "uv-0002"
+    ]
+   }
+  },
+  {
+   "id": "os-0010",
+   "name": "Vojtěch Dvořáček",
+   "surname_unknown": false,
+   "sex": "M",
+   "years": "1893–1970",
+   "living": false,
+   "line": "pj-0003",
+   "certainty": "family",
+   "also": [],
+   "uncertain": null,
+   "facts": [
+    {
+     "kind": "birth",
+     "label": "Narození",
+     "date": "1893",
+     "place": "Smyšlenec",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "family",
+       "label": "od rodiny",
+       "detail": null,
+       "record": "ci-000010",
+       "url": null
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "death",
+     "label": "Úmrtí",
+     "date": "1970",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "family",
+       "label": "od rodiny",
+       "detail": null,
+       "record": "ci-000010",
+       "url": null
+      }
+     ],
+     "others": []
+    }
+   ],
+   "notes": [],
+   "father": null,
+   "mother": null,
+   "parents_family": null,
+   "couples": [
+    {
+     "family": "vz-000107",
+     "partner": {
+      "id": "os-0011",
+      "name": "Rozálie Vlková",
+      "years": "1898–1980",
+      "living": false
+     },
+     "marriage": "1922",
+     "children": [
+      {
+       "id": "os-0005",
+       "name": "Anna Dvořáčková",
+       "years": "1925–2001",
+       "living": false
+      }
+     ]
+    }
+   ],
+   "siblings": [],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0010",
+      "name": "Vojtěch Dvořáček",
+      "years": "1893–1970",
+      "living": false
+     },
+     "certainty": "family",
+     "line": "pj-0003"
+    }
+   ],
+   "articles": [],
+   "media": [],
+   "mentions": [
+    {
+     "record": "ci-000010",
+     "date": "1893",
+     "title": "Narození – Vojtěch Dvořáček",
+     "role": "dítě",
+     "as_written": "Vojtěch Dvořáček",
+     "certainty": "probable"
+    }
+   ],
+   "research": null
+  },
+  {
+   "id": "os-0011",
+   "name": "Rozálie Vlková",
+   "surname_unknown": false,
+   "sex": "F",
+   "years": "1898–1980",
+   "living": false,
+   "line": "pj-0004",
+   "certainty": "probable",
+   "also": [],
+   "uncertain": null,
+   "facts": [
+    {
+     "kind": "birth",
+     "label": "Narození",
+     "date": "1898",
+     "place": "Smyšlenec",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "probable",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 21",
+       "record": "ci-000011",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "death",
+     "label": "Úmrtí",
+     "date": "1980",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "probable",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 21",
+       "record": "ci-000011",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    }
+   ],
+   "notes": [],
+   "father": null,
+   "mother": null,
+   "parents_family": null,
+   "couples": [
+    {
+     "family": "vz-000107",
+     "partner": {
+      "id": "os-0010",
+      "name": "Vojtěch Dvořáček",
+      "years": "1893–1970",
+      "living": false
+     },
+     "marriage": "1922",
+     "children": [
+      {
+       "id": "os-0005",
+       "name": "Anna Dvořáčková",
+       "years": "1925–2001",
+       "living": false
+      }
+     ]
+    }
+   ],
+   "siblings": [],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0011",
+      "name": "Rozálie Vlková",
+      "years": "1898–1980",
+      "living": false
+     },
+     "certainty": "probable",
+     "line": "pj-0004"
+    }
+   ],
+   "articles": [],
+   "media": [],
+   "mentions": [
+    {
+     "record": "ci-000011",
+     "date": "1898",
+     "title": "Narození – Rozálie Vlková",
+     "role": "dítě",
+     "as_written": "Rozálie Vlková",
+     "certainty": "probable"
+    }
+   ],
+   "research": null
+  },
+  {
+   "id": "os-0012",
+   "name": "Josef Hájek",
+   "surname_unknown": false,
+   "sex": "M",
+   "years": "1888–1916",
+   "living": false,
+   "line": "pj-0005",
+   "certainty": "documented",
+   "also": [],
+   "uncertain": "Otec není jistý, v úvahu připadá i <a href=\"/osoba/os-0018/\">Jakub Hájek</a>.",
+   "facts": [
+    {
+     "kind": "birth",
+     "label": "Narození",
+     "date": "1888",
+     "place": "Lhotka",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 22",
+       "record": "ci-000012",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "occupation",
+     "label": "Povolání",
+     "date": "",
+     "place": "",
+     "text": "vozka",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 22",
+       "record": "ci-000012",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "death",
+     "label": "Úmrtí",
+     "date": "12. 9. 1916",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 22",
+       "record": "ci-000012",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    }
+   ],
+   "notes": [],
+   "father": {
+    "id": "os-0017",
+    "name": "Tomáš Hájek",
+    "years": "1860–1931",
+    "living": false
+   },
+   "mother": null,
+   "parents_family": null,
+   "couples": [
+    {
+     "family": "vz-000106",
+     "partner": {
+      "id": "os-0009",
+      "name": "Kateřina Kolářová",
+      "years": "asi 1890–1966",
+      "living": false
+     },
+     "marriage": "1911",
+     "children": [
+      {
+       "id": "os-0006",
+       "name": "Karel Hájek",
+       "years": "1912–1988",
+       "living": false
+      }
+     ]
+    }
+   ],
+   "siblings": [],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0012",
+      "name": "Josef Hájek",
+      "years": "1888–1916",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0005"
+    },
+    {
+     "number": 2,
+     "person": {
+      "id": "os-0017",
+      "name": "Tomáš Hájek",
+      "years": "1860–1931",
+      "living": false
+     },
+     "certainty": "disputed",
+     "line": "pj-0005"
+    }
+   ],
+   "articles": [
+    "za-0002"
+   ],
+   "media": [],
+   "mentions": [
+    {
+     "record": "ci-000012",
+     "date": "1888",
+     "title": "Narození – Josef Hájek",
+     "role": "dítě",
+     "as_written": "Josef Hájek",
+     "certainty": "probable"
+    },
+    {
+     "record": "ci-000102",
+     "date": "12. 9. 1916",
+     "title": "Padl na frontě",
+     "role": "voják",
+     "as_written": "Josef Hájek",
+     "certainty": "probable"
+    }
+   ],
+   "research": {
+    "leads": [
+     "st-0001",
+     "st-0004"
+    ],
+    "searches": [
+     "hl-0001"
+    ],
+    "reasonings": [
+     "uv-0004",
+     "uv-0005"
+    ]
+   }
+  },
+  {
+   "id": "os-0013",
+   "name": "Matěj Veselý",
+   "surname_unknown": false,
+   "sex": "M",
+   "years": "1895–1970",
+   "living": false,
+   "line": "pj-0006",
+   "certainty": "documented",
+   "also": [],
+   "uncertain": null,
+   "facts": [
+    {
+     "kind": "birth",
+     "label": "Narození",
+     "date": "1895",
+     "place": "Smyšlenec",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 23",
+       "record": "ci-000013",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "death",
+     "label": "Úmrtí",
+     "date": "1970",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 23",
+       "record": "ci-000013",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    }
+   ],
+   "notes": [],
+   "father": null,
+   "mother": null,
+   "parents_family": null,
+   "couples": [
+    {
+     "family": "vz-000108",
+     "partner": {
+      "id": "os-0014",
+      "name": "Barbora Růžičková",
+      "years": "1900–1985",
+      "living": false
+     },
+     "marriage": "",
+     "children": [
+      {
+       "id": "os-0007",
+       "name": "Ludmila Veselá",
+       "years": "",
+       "living": true
+      }
+     ]
+    }
+   ],
+   "siblings": [],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0013",
+      "name": "Matěj Veselý",
+      "years": "1895–1970",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0006"
+    }
+   ],
+   "articles": [],
+   "media": [],
+   "mentions": [
+    {
+     "record": "ci-000013",
+     "date": "1895",
+     "title": "Narození – Matěj Veselý",
+     "role": "dítě",
+     "as_written": "Matěj Veselý",
+     "certainty": "probable"
+    }
+   ],
+   "research": null
+  },
+  {
+   "id": "os-0014",
+   "name": "Barbora Růžičková",
+   "surname_unknown": false,
+   "sex": "F",
+   "years": "1900–1985",
+   "living": false,
+   "line": "pj-0007",
+   "certainty": "foreign_tree",
+   "also": [],
+   "uncertain": null,
+   "facts": [
+    {
+     "kind": "birth",
+     "label": "Narození",
+     "date": "1900",
+     "place": "Smyšlenec",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "foreign_tree",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 24",
+       "record": "ci-000014",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "death",
+     "label": "Úmrtí",
+     "date": "1985",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "foreign_tree",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 24",
+       "record": "ci-000014",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    }
+   ],
+   "notes": [],
+   "father": null,
+   "mother": null,
+   "parents_family": null,
+   "couples": [
+    {
+     "family": "vz-000108",
+     "partner": {
+      "id": "os-0013",
+      "name": "Matěj Veselý",
+      "years": "1895–1970",
+      "living": false
+     },
+     "marriage": "",
+     "children": [
+      {
+       "id": "os-0007",
+       "name": "Ludmila Veselá",
+       "years": "",
+       "living": true
+      }
+     ]
+    }
+   ],
+   "siblings": [],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0014",
+      "name": "Barbora Růžičková",
+      "years": "1900–1985",
+      "living": false
+     },
+     "certainty": "foreign_tree",
+     "line": "pj-0007"
+    }
+   ],
+   "articles": [],
+   "media": [],
+   "mentions": [
+    {
+     "record": "ci-000014",
+     "date": "1900",
+     "title": "Narození – Barbora Růžičková",
+     "role": "dítě",
+     "as_written": "Barbora Růžičková",
+     "certainty": "probable"
+    }
+   ],
+   "research": null
+  },
+  {
+   "id": "os-0015",
+   "name": "Václav Novák",
+   "surname_unknown": false,
+   "sex": "M",
+   "years": "1850–1915",
+   "living": false,
+   "line": "pj-0001",
+   "certainty": "documented",
+   "also": [],
+   "uncertain": null,
+   "facts": [
+    {
+     "kind": "birth",
+     "label": "Narození",
+     "date": "28. 9. 1850",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 25",
+       "record": "ci-000015",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "occupation",
+     "label": "Povolání",
+     "date": "",
+     "place": "",
+     "text": "sedlák",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 25",
+       "record": "ci-000015",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "death",
+     "label": "Úmrtí",
+     "date": "1915",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 25",
+       "record": "ci-000015",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    }
+   ],
+   "notes": [],
+   "father": null,
+   "mother": null,
+   "parents_family": null,
+   "couples": [
+    {
+     "family": "vz-000109",
+     "partner": {
+      "id": "os-0016",
+      "name": "Alžběta Malá",
+      "years": "* 1855",
+      "living": false
+     },
+     "marriage": "",
+     "children": [
+      {
+       "id": "os-0008",
+       "name": "František Novák",
+       "years": "1885–1960",
+       "living": false
+      }
+     ]
+    }
+   ],
+   "siblings": [],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0015",
+      "name": "Václav Novák",
+      "years": "1850–1915",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0001"
+    }
+   ],
+   "articles": [
+    "za-0001"
+   ],
+   "media": [
+    "so-000004"
+   ],
+   "mentions": [
+    {
+     "record": "ci-000015",
+     "date": "28. 9. 1850",
+     "title": "Narození – Václav Novák",
+     "role": "dítě",
+     "as_written": "Václav Novák",
+     "certainty": "probable"
+    }
+   ],
+   "research": {
+    "leads": [
+     "st-0003"
+    ],
+    "searches": [],
+    "reasonings": [
+     "uv-0003"
+    ]
+   }
+  },
+  {
+   "id": "os-0016",
+   "name": "Alžběta Malá",
+   "surname_unknown": false,
+   "sex": "F",
+   "years": "* 1855",
+   "living": false,
+   "line": "pj-0001",
+   "certainty": "probable",
+   "also": [],
+   "uncertain": null,
+   "facts": [
+    {
+     "kind": "birth",
+     "label": "Narození",
+     "date": "1855",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "probable",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 26",
+       "record": "ci-000016",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "death",
+     "label": "Úmrtí",
+     "date": "",
+     "place": "",
+     "text": "zatím nevíme",
+     "sources": [],
+     "others": []
+    }
+   ],
+   "notes": [],
+   "father": null,
+   "mother": null,
+   "parents_family": null,
+   "couples": [
+    {
+     "family": "vz-000109",
+     "partner": {
+      "id": "os-0015",
+      "name": "Václav Novák",
+      "years": "1850–1915",
+      "living": false
+     },
+     "marriage": "",
+     "children": [
+      {
+       "id": "os-0008",
+       "name": "František Novák",
+       "years": "1885–1960",
+       "living": false
+      }
+     ]
+    }
+   ],
+   "siblings": [],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0016",
+      "name": "Alžběta Malá",
+      "years": "* 1855",
+      "living": false
+     },
+     "certainty": "probable",
+     "line": "pj-0001"
+    }
+   ],
+   "articles": [],
+   "media": [],
+   "mentions": [
+    {
+     "record": "ci-000016",
+     "date": "1855",
+     "title": "Narození – Alžběta Malá",
+     "role": "dítě",
+     "as_written": "Alžběta Malá",
+     "certainty": "probable"
+    }
+   ],
+   "research": null
+  },
+  {
+   "id": "os-0017",
+   "name": "Tomáš Hájek",
+   "surname_unknown": false,
+   "sex": "M",
+   "years": "1860–1931",
+   "living": false,
+   "line": "pj-0005",
+   "certainty": "disputed",
+   "also": [],
+   "uncertain": null,
+   "facts": [
+    {
+     "kind": "birth",
+     "label": "Narození",
+     "date": "1860",
+     "place": "Lhotka",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "disputed",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 27",
+       "record": "ci-000017",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "death",
+     "label": "Úmrtí",
+     "date": "1931",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "disputed",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 27",
+       "record": "ci-000017",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    }
+   ],
+   "notes": [],
+   "father": null,
+   "mother": null,
+   "parents_family": null,
+   "couples": [
+    {
+     "family": null,
+     "partner": null,
+     "marriage": "",
+     "children": [
+      {
+       "id": "os-0012",
+       "name": "Josef Hájek",
+       "years": "1888–1916",
+       "living": false
+      }
+     ]
+    }
+   ],
+   "siblings": [],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0017",
+      "name": "Tomáš Hájek",
+      "years": "1860–1931",
+      "living": false
+     },
+     "certainty": "disputed",
+     "line": "pj-0005"
+    }
+   ],
+   "articles": [],
+   "media": [],
+   "mentions": [
+    {
+     "record": "ci-000017",
+     "date": "1860",
+     "title": "Narození – Tomáš Hájek",
+     "role": "dítě",
+     "as_written": "Tomáš Hájek",
+     "certainty": "probable"
+    }
+   ],
+   "research": null
+  },
+  {
+   "id": "os-0018",
+   "name": "Jakub Hájek",
+   "surname_unknown": false,
+   "sex": "M",
+   "years": "1858–1920",
+   "living": false,
+   "line": null,
+   "certainty": "disputed",
+   "also": [],
+   "uncertain": null,
+   "facts": [
+    {
+     "kind": "birth",
+     "label": "Narození",
+     "date": "1858",
+     "place": "Lhotka",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "disputed",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 28",
+       "record": "ci-000018",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "death",
+     "label": "Úmrtí",
+     "date": "1920",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "disputed",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 28",
+       "record": "ci-000018",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    }
+   ],
+   "notes": [],
+   "father": null,
+   "mother": null,
+   "parents_family": null,
+   "couples": [],
+   "siblings": [],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0018",
+      "name": "Jakub Hájek",
+      "years": "1858–1920",
+      "living": false
+     },
+     "certainty": "disputed",
+     "line": null
+    }
+   ],
+   "articles": [],
+   "media": [],
+   "mentions": [
+    {
+     "record": "ci-000018",
+     "date": "1858",
+     "title": "Narození – Jakub Hájek",
+     "role": "dítě",
+     "as_written": "Jakub Hájek",
+     "certainty": "probable"
+    }
+   ],
+   "research": null
+  },
+  {
+   "id": "os-0019",
+   "name": "Adam Kolář",
+   "surname_unknown": false,
+   "sex": "M",
+   "years": "1861–1930",
+   "living": false,
+   "line": "pj-0002",
+   "certainty": "documented",
+   "also": [
+    26
+   ],
+   "uncertain": null,
+   "facts": [
+    {
+     "kind": "birth",
+     "label": "Narození",
+     "date": "1861",
+     "place": "Lhotka",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 29",
+       "record": "ci-000019",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "occupation",
+     "label": "Povolání",
+     "date": "",
+     "place": "",
+     "text": "tkadlec",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 29",
+       "record": "ci-000019",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "death",
+     "label": "Úmrtí",
+     "date": "1930",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "matrika",
+       "detail": "Matrika narozených Testov, fol. 29",
+       "record": "ci-000019",
+       "url": "https://archiv.example.org/kniha/1"
+      }
+     ],
+     "others": []
+    }
+   ],
+   "notes": [],
+   "father": null,
+   "mother": null,
+   "parents_family": null,
+   "couples": [
+    {
+     "family": "vz-000110",
+     "partner": {
+      "id": null,
+      "name": "Dorota",
+      "years": "",
+      "living": false
+     },
+     "marriage": "",
+     "children": [
+      {
+       "id": "os-0009",
+       "name": "Kateřina Kolářová",
+       "years": "asi 1890–1966",
+       "living": false
+      }
+     ]
+    }
+   ],
+   "siblings": [],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0019",
+      "name": "Adam Kolář",
+      "years": "1861–1930",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    }
+   ],
+   "articles": [],
+   "media": [],
+   "mentions": [
+    {
+     "record": "ci-000019",
+     "date": "1861",
+     "title": "Narození – Adam Kolář",
+     "role": "dítě",
+     "as_written": "Adam Kolář",
+     "certainty": "probable"
+    }
+   ],
+   "research": {
+    "leads": [],
+    "searches": [
+     "hl-0004",
+     "hl-0005"
+    ],
+    "reasonings": []
+   }
+  },
+  {
+   "id": "os-0020",
+   "name": "Eva Nováková",
+   "surname_unknown": false,
+   "sex": "F",
+   "years": "",
+   "living": true,
+   "line": null,
+   "certainty": "documented",
+   "also": [],
+   "uncertain": null,
+   "facts": [],
+   "notes": [],
+   "father": {
+    "id": "os-0002",
+    "name": "Petr Novák",
+    "years": "",
+    "living": true
+   },
+   "mother": {
+    "id": "os-0003",
+    "name": "Marie Hájková",
+    "years": "1955–2015",
+    "living": false
+   },
+   "parents_family": "vz-000102",
+   "couples": [],
+   "siblings": [
+    {
+     "id": "os-0001",
+     "name": "Jan Novák",
+     "years": "",
+     "living": true
+    },
+    {
+     "id": "os-0021",
+     "name": "Tomáš Novák",
+     "years": "",
+     "living": true
+    }
+   ],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0020",
+      "name": "Eva Nováková",
+      "years": "",
+      "living": true
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 2,
+     "person": {
+      "id": "os-0002",
+      "name": "Petr Novák",
+      "years": "",
+      "living": true
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 3,
+     "person": {
+      "id": "os-0003",
+      "name": "Marie Hájková",
+      "years": "1955–2015",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 4,
+     "person": {
+      "id": "os-0004",
+      "name": "Jan Novák",
+      "years": "1920–1995",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 5,
+     "person": {
+      "id": "os-0005",
+      "name": "Anna Dvořáčková",
+      "years": "1925–2001",
+      "living": false
+     },
+     "certainty": "family",
+     "line": null
+    },
+    {
+     "number": 6,
+     "person": {
+      "id": "os-0006",
+      "name": "Karel Hájek",
+      "years": "1912–1988",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 7,
+     "person": {
+      "id": "os-0007",
+      "name": "Ludmila Veselá",
+      "years": "",
+      "living": true
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 8,
+     "person": {
+      "id": "os-0008",
+      "name": "František Novák",
+      "years": "1885–1960",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0001"
+    },
+    {
+     "number": 9,
+     "person": {
+      "id": "os-0009",
+      "name": "Kateřina Kolářová",
+      "years": "asi 1890–1966",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    },
+    {
+     "number": 10,
+     "person": {
+      "id": "os-0010",
+      "name": "Vojtěch Dvořáček",
+      "years": "1893–1970",
+      "living": false
+     },
+     "certainty": "family",
+     "line": "pj-0003"
+    },
+    {
+     "number": 11,
+     "person": {
+      "id": "os-0011",
+      "name": "Rozálie Vlková",
+      "years": "1898–1980",
+      "living": false
+     },
+     "certainty": "probable",
+     "line": "pj-0004"
+    },
+    {
+     "number": 12,
+     "person": {
+      "id": "os-0012",
+      "name": "Josef Hájek",
+      "years": "1888–1916",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0005"
+    },
+    {
+     "number": 13,
+     "person": {
+      "id": "os-0009",
+      "name": "Kateřina Kolářová",
+      "years": "asi 1890–1966",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    },
+    {
+     "number": 14,
+     "person": {
+      "id": "os-0013",
+      "name": "Matěj Veselý",
+      "years": "1895–1970",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0006"
+    },
+    {
+     "number": 15,
+     "person": {
+      "id": "os-0014",
+      "name": "Barbora Růžičková",
+      "years": "1900–1985",
+      "living": false
+     },
+     "certainty": "foreign_tree",
+     "line": "pj-0007"
+    },
+    {
+     "number": 16,
+     "person": {
+      "id": "os-0015",
+      "name": "Václav Novák",
+      "years": "1850–1915",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0001"
+    },
+    {
+     "number": 17,
+     "person": {
+      "id": "os-0016",
+      "name": "Alžběta Malá",
+      "years": "* 1855",
+      "living": false
+     },
+     "certainty": "probable",
+     "line": "pj-0001"
+    },
+    {
+     "number": 18,
+     "person": {
+      "id": "os-0019",
+      "name": "Adam Kolář",
+      "years": "1861–1930",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    },
+    {
+     "number": 24,
+     "person": {
+      "id": "os-0017",
+      "name": "Tomáš Hájek",
+      "years": "1860–1931",
+      "living": false
+     },
+     "certainty": "disputed",
+     "line": "pj-0005"
+    },
+    {
+     "number": 26,
+     "person": {
+      "id": "os-0019",
+      "name": "Adam Kolář",
+      "years": "1861–1930",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    }
+   ],
+   "articles": [],
+   "media": [],
+   "mentions": [],
+   "research": null
+  },
+  {
+   "id": "os-0021",
+   "name": "Tomáš Novák",
+   "surname_unknown": false,
+   "sex": "M",
+   "years": "",
+   "living": true,
+   "line": null,
+   "certainty": "documented",
+   "also": [],
+   "uncertain": null,
+   "facts": [],
+   "notes": [],
+   "father": {
+    "id": "os-0002",
+    "name": "Petr Novák",
+    "years": "",
+    "living": true
+   },
+   "mother": {
+    "id": "os-0003",
+    "name": "Marie Hájková",
+    "years": "1955–2015",
+    "living": false
+   },
+   "parents_family": "vz-000102",
+   "couples": [],
+   "siblings": [
+    {
+     "id": "os-0001",
+     "name": "Jan Novák",
+     "years": "",
+     "living": true
+    },
+    {
+     "id": "os-0020",
+     "name": "Eva Nováková",
+     "years": "",
+     "living": true
+    }
+   ],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0021",
+      "name": "Tomáš Novák",
+      "years": "",
+      "living": true
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 2,
+     "person": {
+      "id": "os-0002",
+      "name": "Petr Novák",
+      "years": "",
+      "living": true
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 3,
+     "person": {
+      "id": "os-0003",
+      "name": "Marie Hájková",
+      "years": "1955–2015",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 4,
+     "person": {
+      "id": "os-0004",
+      "name": "Jan Novák",
+      "years": "1920–1995",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 5,
+     "person": {
+      "id": "os-0005",
+      "name": "Anna Dvořáčková",
+      "years": "1925–2001",
+      "living": false
+     },
+     "certainty": "family",
+     "line": null
+    },
+    {
+     "number": 6,
+     "person": {
+      "id": "os-0006",
+      "name": "Karel Hájek",
+      "years": "1912–1988",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 7,
+     "person": {
+      "id": "os-0007",
+      "name": "Ludmila Veselá",
+      "years": "",
+      "living": true
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 8,
+     "person": {
+      "id": "os-0008",
+      "name": "František Novák",
+      "years": "1885–1960",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0001"
+    },
+    {
+     "number": 9,
+     "person": {
+      "id": "os-0009",
+      "name": "Kateřina Kolářová",
+      "years": "asi 1890–1966",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    },
+    {
+     "number": 10,
+     "person": {
+      "id": "os-0010",
+      "name": "Vojtěch Dvořáček",
+      "years": "1893–1970",
+      "living": false
+     },
+     "certainty": "family",
+     "line": "pj-0003"
+    },
+    {
+     "number": 11,
+     "person": {
+      "id": "os-0011",
+      "name": "Rozálie Vlková",
+      "years": "1898–1980",
+      "living": false
+     },
+     "certainty": "probable",
+     "line": "pj-0004"
+    },
+    {
+     "number": 12,
+     "person": {
+      "id": "os-0012",
+      "name": "Josef Hájek",
+      "years": "1888–1916",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0005"
+    },
+    {
+     "number": 13,
+     "person": {
+      "id": "os-0009",
+      "name": "Kateřina Kolářová",
+      "years": "asi 1890–1966",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    },
+    {
+     "number": 14,
+     "person": {
+      "id": "os-0013",
+      "name": "Matěj Veselý",
+      "years": "1895–1970",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0006"
+    },
+    {
+     "number": 15,
+     "person": {
+      "id": "os-0014",
+      "name": "Barbora Růžičková",
+      "years": "1900–1985",
+      "living": false
+     },
+     "certainty": "foreign_tree",
+     "line": "pj-0007"
+    },
+    {
+     "number": 16,
+     "person": {
+      "id": "os-0015",
+      "name": "Václav Novák",
+      "years": "1850–1915",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0001"
+    },
+    {
+     "number": 17,
+     "person": {
+      "id": "os-0016",
+      "name": "Alžběta Malá",
+      "years": "* 1855",
+      "living": false
+     },
+     "certainty": "probable",
+     "line": "pj-0001"
+    },
+    {
+     "number": 18,
+     "person": {
+      "id": "os-0019",
+      "name": "Adam Kolář",
+      "years": "1861–1930",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    },
+    {
+     "number": 24,
+     "person": {
+      "id": "os-0017",
+      "name": "Tomáš Hájek",
+      "years": "1860–1931",
+      "living": false
+     },
+     "certainty": "disputed",
+     "line": "pj-0005"
+    },
+    {
+     "number": 26,
+     "person": {
+      "id": "os-0019",
+      "name": "Adam Kolář",
+      "years": "1861–1930",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    }
+   ],
+   "articles": [],
+   "media": [],
+   "mentions": [],
+   "research": null
+  },
+  {
+   "id": "os-0022",
+   "name": "Věra Nováková",
+   "surname_unknown": false,
+   "sex": "F",
+   "years": "1948–1950",
+   "living": false,
+   "line": null,
+   "certainty": "documented",
+   "also": [],
+   "uncertain": null,
+   "facts": [
+    {
+     "kind": "birth",
+     "label": "Narození",
+     "date": "1948",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "od rodiny",
+       "detail": null,
+       "record": "ci-000022",
+       "url": null
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "death",
+     "label": "Úmrtí",
+     "date": "1950",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "documented",
+       "label": "od rodiny",
+       "detail": null,
+       "record": "ci-000022",
+       "url": null
+      }
+     ],
+     "others": []
+    }
+   ],
+   "notes": [],
+   "father": {
+    "id": "os-0004",
+    "name": "Jan Novák",
+    "years": "1920–1995",
+    "living": false
+   },
+   "mother": {
+    "id": "os-0005",
+    "name": "Anna Dvořáčková",
+    "years": "1925–2001",
+    "living": false
+   },
+   "parents_family": "vz-000103",
+   "couples": [],
+   "siblings": [
+    {
+     "id": "os-0002",
+     "name": "Petr Novák",
+     "years": "",
+     "living": true
+    }
+   ],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0022",
+      "name": "Věra Nováková",
+      "years": "1948–1950",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 2,
+     "person": {
+      "id": "os-0004",
+      "name": "Jan Novák",
+      "years": "1920–1995",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 3,
+     "person": {
+      "id": "os-0005",
+      "name": "Anna Dvořáčková",
+      "years": "1925–2001",
+      "living": false
+     },
+     "certainty": "family",
+     "line": null
+    },
+    {
+     "number": 4,
+     "person": {
+      "id": "os-0008",
+      "name": "František Novák",
+      "years": "1885–1960",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0001"
+    },
+    {
+     "number": 5,
+     "person": {
+      "id": "os-0009",
+      "name": "Kateřina Kolářová",
+      "years": "asi 1890–1966",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    },
+    {
+     "number": 6,
+     "person": {
+      "id": "os-0010",
+      "name": "Vojtěch Dvořáček",
+      "years": "1893–1970",
+      "living": false
+     },
+     "certainty": "family",
+     "line": "pj-0003"
+    },
+    {
+     "number": 7,
+     "person": {
+      "id": "os-0011",
+      "name": "Rozálie Vlková",
+      "years": "1898–1980",
+      "living": false
+     },
+     "certainty": "probable",
+     "line": "pj-0004"
+    },
+    {
+     "number": 8,
+     "person": {
+      "id": "os-0015",
+      "name": "Václav Novák",
+      "years": "1850–1915",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0001"
+    },
+    {
+     "number": 9,
+     "person": {
+      "id": "os-0016",
+      "name": "Alžběta Malá",
+      "years": "* 1855",
+      "living": false
+     },
+     "certainty": "probable",
+     "line": "pj-0001"
+    },
+    {
+     "number": 10,
+     "person": {
+      "id": "os-0019",
+      "name": "Adam Kolář",
+      "years": "1861–1930",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    }
+   ],
+   "articles": [],
+   "media": [],
+   "mentions": [
+    {
+     "record": "ci-000022",
+     "date": "1948",
+     "title": "Narození – Věra Nováková",
+     "role": "dítě",
+     "as_written": "Věra Nováková",
+     "certainty": "probable"
+    }
+   ],
+   "research": null
+  },
+  {
+   "id": "os-0023",
+   "name": "Lenka Hrubá",
+   "surname_unknown": false,
+   "sex": "F",
+   "years": "",
+   "living": true,
+   "line": null,
+   "certainty": "documented",
+   "also": [],
+   "uncertain": null,
+   "facts": [],
+   "notes": [],
+   "father": {
+    "id": "os-0025",
+    "name": "Oldřich Hrubý",
+    "years": "1945–2010",
+    "living": false
+   },
+   "mother": null,
+   "parents_family": null,
+   "couples": [
+    {
+     "family": "vz-000101",
+     "partner": {
+      "id": "os-0001",
+      "name": "Jan Novák",
+      "years": "",
+      "living": true
+     },
+     "marriage": "",
+     "children": [
+      {
+       "id": "os-0024",
+       "name": "Klára Nováková",
+       "years": "",
+       "living": true
+      }
+     ]
+    }
+   ],
+   "siblings": [],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0023",
+      "name": "Lenka Hrubá",
+      "years": "",
+      "living": true
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 2,
+     "person": {
+      "id": "os-0025",
+      "name": "Oldřich Hrubý",
+      "years": "1945–2010",
+      "living": false
+     },
+     "certainty": "family",
+     "line": null
+    }
+   ],
+   "articles": [],
+   "media": [],
+   "mentions": [],
+   "research": null
+  },
+  {
+   "id": "os-0024",
+   "name": "Klára Nováková",
+   "surname_unknown": false,
+   "sex": "F",
+   "years": "",
+   "living": true,
+   "line": null,
+   "certainty": "documented",
+   "also": [],
+   "uncertain": null,
+   "facts": [],
+   "notes": [],
+   "father": {
+    "id": "os-0001",
+    "name": "Jan Novák",
+    "years": "",
+    "living": true
+   },
+   "mother": {
+    "id": "os-0023",
+    "name": "Lenka Hrubá",
+    "years": "",
+    "living": true
+   },
+   "parents_family": "vz-000101",
+   "couples": [],
+   "siblings": [],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0024",
+      "name": "Klára Nováková",
+      "years": "",
+      "living": true
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 2,
+     "person": {
+      "id": "os-0001",
+      "name": "Jan Novák",
+      "years": "",
+      "living": true
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 3,
+     "person": {
+      "id": "os-0023",
+      "name": "Lenka Hrubá",
+      "years": "",
+      "living": true
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 4,
+     "person": {
+      "id": "os-0002",
+      "name": "Petr Novák",
+      "years": "",
+      "living": true
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 5,
+     "person": {
+      "id": "os-0003",
+      "name": "Marie Hájková",
+      "years": "1955–2015",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 6,
+     "person": {
+      "id": "os-0025",
+      "name": "Oldřich Hrubý",
+      "years": "1945–2010",
+      "living": false
+     },
+     "certainty": "family",
+     "line": null
+    },
+    {
+     "number": 8,
+     "person": {
+      "id": "os-0004",
+      "name": "Jan Novák",
+      "years": "1920–1995",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 9,
+     "person": {
+      "id": "os-0005",
+      "name": "Anna Dvořáčková",
+      "years": "1925–2001",
+      "living": false
+     },
+     "certainty": "family",
+     "line": null
+    },
+    {
+     "number": 10,
+     "person": {
+      "id": "os-0006",
+      "name": "Karel Hájek",
+      "years": "1912–1988",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 11,
+     "person": {
+      "id": "os-0007",
+      "name": "Ludmila Veselá",
+      "years": "",
+      "living": true
+     },
+     "certainty": "documented",
+     "line": null
+    },
+    {
+     "number": 16,
+     "person": {
+      "id": "os-0008",
+      "name": "František Novák",
+      "years": "1885–1960",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0001"
+    },
+    {
+     "number": 17,
+     "person": {
+      "id": "os-0009",
+      "name": "Kateřina Kolářová",
+      "years": "asi 1890–1966",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    },
+    {
+     "number": 18,
+     "person": {
+      "id": "os-0010",
+      "name": "Vojtěch Dvořáček",
+      "years": "1893–1970",
+      "living": false
+     },
+     "certainty": "family",
+     "line": "pj-0003"
+    },
+    {
+     "number": 19,
+     "person": {
+      "id": "os-0011",
+      "name": "Rozálie Vlková",
+      "years": "1898–1980",
+      "living": false
+     },
+     "certainty": "probable",
+     "line": "pj-0004"
+    },
+    {
+     "number": 20,
+     "person": {
+      "id": "os-0012",
+      "name": "Josef Hájek",
+      "years": "1888–1916",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0005"
+    },
+    {
+     "number": 21,
+     "person": {
+      "id": "os-0009",
+      "name": "Kateřina Kolářová",
+      "years": "asi 1890–1966",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    },
+    {
+     "number": 22,
+     "person": {
+      "id": "os-0013",
+      "name": "Matěj Veselý",
+      "years": "1895–1970",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0006"
+    },
+    {
+     "number": 23,
+     "person": {
+      "id": "os-0014",
+      "name": "Barbora Růžičková",
+      "years": "1900–1985",
+      "living": false
+     },
+     "certainty": "foreign_tree",
+     "line": "pj-0007"
+    },
+    {
+     "number": 32,
+     "person": {
+      "id": "os-0015",
+      "name": "Václav Novák",
+      "years": "1850–1915",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0001"
+    },
+    {
+     "number": 33,
+     "person": {
+      "id": "os-0016",
+      "name": "Alžběta Malá",
+      "years": "* 1855",
+      "living": false
+     },
+     "certainty": "probable",
+     "line": "pj-0001"
+    },
+    {
+     "number": 34,
+     "person": {
+      "id": "os-0019",
+      "name": "Adam Kolář",
+      "years": "1861–1930",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    },
+    {
+     "number": 40,
+     "person": {
+      "id": "os-0017",
+      "name": "Tomáš Hájek",
+      "years": "1860–1931",
+      "living": false
+     },
+     "certainty": "disputed",
+     "line": "pj-0005"
+    },
+    {
+     "number": 42,
+     "person": {
+      "id": "os-0019",
+      "name": "Adam Kolář",
+      "years": "1861–1930",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    }
+   ],
+   "articles": [],
+   "media": [],
+   "mentions": [],
+   "research": null
+  },
+  {
+   "id": "os-0025",
+   "name": "Oldřich Hrubý",
+   "surname_unknown": false,
+   "sex": "M",
+   "years": "1945–2010",
+   "living": false,
+   "line": null,
+   "certainty": "family",
+   "also": [],
+   "uncertain": null,
+   "facts": [
+    {
+     "kind": "birth",
+     "label": "Narození",
+     "date": "1945",
+     "place": "Smyšlenec",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "family",
+       "label": "od rodiny",
+       "detail": null,
+       "record": "ci-000025",
+       "url": null
+      }
+     ],
+     "others": []
+    },
+    {
+     "kind": "death",
+     "label": "Úmrtí",
+     "date": "2010",
+     "place": "Testov",
+     "text": "",
+     "sources": [
+      {
+       "certainty": "family",
+       "label": "od rodiny",
+       "detail": null,
+       "record": "ci-000025",
+       "url": null
+      }
+     ],
+     "others": []
+    }
+   ],
+   "notes": [],
+   "father": null,
+   "mother": null,
+   "parents_family": null,
+   "couples": [
+    {
+     "family": null,
+     "partner": null,
+     "marriage": "",
+     "children": [
+      {
+       "id": "os-0023",
+       "name": "Lenka Hrubá",
+       "years": "",
+       "living": true
+      }
+     ]
+    }
+   ],
+   "siblings": [],
+   "ancestors": [
+    {
+     "number": 1,
+     "person": {
+      "id": "os-0025",
+      "name": "Oldřich Hrubý",
+      "years": "1945–2010",
+      "living": false
+     },
+     "certainty": "family",
+     "line": null
+    }
+   ],
+   "articles": [],
+   "media": [],
+   "mentions": [
+    {
+     "record": "ci-000025",
+     "date": "1945",
+     "title": "Narození – Oldřich Hrubý",
+     "role": "dítě",
+     "as_written": "Oldřich Hrubý",
+     "certainty": "probable"
+    }
+   ],
+   "research": null
+  }
+ ],
+ "families": [
+  {
+   "id": "vz-000101",
+   "partners": [
+    {
+     "id": "os-0001",
+     "name": "Jan Novák",
+     "years": "",
+     "living": true
+    },
+    {
+     "id": "os-0023",
+     "name": "Lenka Hrubá",
+     "years": "",
+     "living": true
+    }
+   ],
+   "marriage": "",
+   "children": [
+    {
+     "id": "os-0024",
+     "name": "Klára Nováková",
+     "years": "",
+     "living": true
+    }
+   ],
+   "records": []
+  },
+  {
+   "id": "vz-000102",
+   "partners": [
+    {
+     "id": "os-0002",
+     "name": "Petr Novák",
+     "years": "",
+     "living": true
+    },
+    {
+     "id": "os-0003",
+     "name": "Marie Hájková",
+     "years": "1955–2015",
+     "living": false
+    }
+   ],
+   "marriage": "",
+   "children": [
+    {
+     "id": "os-0001",
+     "name": "Jan Novák",
+     "years": "",
+     "living": true
+    },
+    {
+     "id": "os-0020",
+     "name": "Eva Nováková",
+     "years": "",
+     "living": true
+    },
+    {
+     "id": "os-0021",
+     "name": "Tomáš Novák",
+     "years": "",
+     "living": true
+    }
+   ],
+   "records": []
+  },
+  {
+   "id": "vz-000103",
+   "partners": [
+    {
+     "id": "os-0004",
+     "name": "Jan Novák",
+     "years": "1920–1995",
+     "living": false
+    },
+    {
+     "id": "os-0005",
+     "name": "Anna Dvořáčková",
+     "years": "1925–2001",
+     "living": false
+    }
+   ],
+   "marriage": "26. 10. 1946",
+   "children": [
+    {
+     "id": "os-0002",
+     "name": "Petr Novák",
+     "years": "",
+     "living": true
+    },
+    {
+     "id": "os-0022",
+     "name": "Věra Nováková",
+     "years": "1948–1950",
+     "living": false
+    }
+   ],
+   "records": []
+  },
+  {
+   "id": "vz-000104",
+   "partners": [
+    {
+     "id": "os-0006",
+     "name": "Karel Hájek",
+     "years": "1912–1988",
+     "living": false
+    },
+    {
+     "id": "os-0007",
+     "name": "Ludmila Veselá",
+     "years": "",
+     "living": true
+    }
+   ],
+   "marriage": "",
+   "children": [
+    {
+     "id": "os-0003",
+     "name": "Marie Hájková",
+     "years": "1955–2015",
+     "living": false
+    }
+   ],
+   "records": []
+  },
+  {
+   "id": "vz-000105",
+   "partners": [
+    {
+     "id": "os-0008",
+     "name": "František Novák",
+     "years": "1885–1960",
+     "living": false
+    },
+    {
+     "id": "os-0009",
+     "name": "Kateřina Kolářová",
+     "years": "asi 1890–1966",
+     "living": false
+    }
+   ],
+   "marriage": "11. 2. 1919, Testov",
+   "children": [
+    {
+     "id": "os-0004",
+     "name": "Jan Novák",
+     "years": "1920–1995",
+     "living": false
+    }
+   ],
+   "records": [
+    "ci-000101"
+   ]
+  },
+  {
+   "id": "vz-000106",
+   "partners": [
+    {
+     "id": "os-0009",
+     "name": "Kateřina Kolářová",
+     "years": "asi 1890–1966",
+     "living": false
+    },
+    {
+     "id": "os-0012",
+     "name": "Josef Hájek",
+     "years": "1888–1916",
+     "living": false
+    }
+   ],
+   "marriage": "1911",
+   "children": [
+    {
+     "id": "os-0006",
+     "name": "Karel Hájek",
+     "years": "1912–1988",
+     "living": false
+    }
+   ],
+   "records": []
+  },
+  {
+   "id": "vz-000107",
+   "partners": [
+    {
+     "id": "os-0010",
+     "name": "Vojtěch Dvořáček",
+     "years": "1893–1970",
+     "living": false
+    },
+    {
+     "id": "os-0011",
+     "name": "Rozálie Vlková",
+     "years": "1898–1980",
+     "living": false
+    }
+   ],
+   "marriage": "1922",
+   "children": [
+    {
+     "id": "os-0005",
+     "name": "Anna Dvořáčková",
+     "years": "1925–2001",
+     "living": false
+    }
+   ],
+   "records": []
+  },
+  {
+   "id": "vz-000108",
+   "partners": [
+    {
+     "id": "os-0013",
+     "name": "Matěj Veselý",
+     "years": "1895–1970",
+     "living": false
+    },
+    {
+     "id": "os-0014",
+     "name": "Barbora Růžičková",
+     "years": "1900–1985",
+     "living": false
+    }
+   ],
+   "marriage": "",
+   "children": [
+    {
+     "id": "os-0007",
+     "name": "Ludmila Veselá",
+     "years": "",
+     "living": true
+    }
+   ],
+   "records": []
+  },
+  {
+   "id": "vz-000109",
+   "partners": [
+    {
+     "id": "os-0015",
+     "name": "Václav Novák",
+     "years": "1850–1915",
+     "living": false
+    },
+    {
+     "id": "os-0016",
+     "name": "Alžběta Malá",
+     "years": "* 1855",
+     "living": false
+    }
+   ],
+   "marriage": "",
+   "children": [
+    {
+     "id": "os-0008",
+     "name": "František Novák",
+     "years": "1885–1960",
+     "living": false
+    }
+   ],
+   "records": []
+  },
+  {
+   "id": "vz-000110",
+   "partners": [
+    {
+     "id": "os-0019",
+     "name": "Adam Kolář",
+     "years": "1861–1930",
+     "living": false
+    },
+    {
+     "id": null,
+     "name": "Dorota",
+     "years": "",
+     "living": false
+    }
+   ],
+   "marriage": "",
+   "children": [
+    {
+     "id": "os-0009",
+     "name": "Kateřina Kolářová",
+     "years": "asi 1890–1966",
+     "living": false
+    }
+   ],
+   "records": []
+  }
+ ],
+ "lines": [
+  {
+   "id": "pj-0001",
+   "label": "Novák z Testova",
+   "color": "#EFB45F",
+   "founder": {
+    "id": "os-0008",
+    "name": "František Novák",
+    "years": "1885–1960",
+    "living": false
+   },
+   "text": "<p>Mlynářský rod od potoka.</p>",
+   "spellings": [
+    "Novák",
+    "Nováková"
+   ],
+   "members": [
+    {
+     "number": 8,
+     "person": {
+      "id": "os-0008",
+      "name": "František Novák",
+      "years": "1885–1960",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0001"
+    },
+    {
+     "number": 16,
+     "person": {
+      "id": "os-0015",
+      "name": "Václav Novák",
+      "years": "1850–1915",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0001"
+    },
+    {
+     "number": 17,
+     "person": {
+      "id": "os-0016",
+      "name": "Alžběta Malá",
+      "years": "* 1855",
+      "living": false
+     },
+     "certainty": "probable",
+     "line": "pj-0001"
+    }
+   ]
+  },
+  {
+   "id": "pj-0002",
+   "label": "Kolář",
+   "color": "#F09A78",
+   "founder": {
+    "id": "os-0009",
+    "name": "Kateřina Kolářová",
+    "years": "asi 1890–1966",
+    "living": false
+   },
+   "text": "",
+   "spellings": [
+    "Kolář",
+    "Kolářová"
+   ],
+   "members": [
+    {
+     "number": 9,
+     "person": {
+      "id": "os-0009",
+      "name": "Kateřina Kolářová",
+      "years": "asi 1890–1966",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    },
+    {
+     "number": 13,
+     "person": {
+      "id": "os-0009",
+      "name": "Kateřina Kolářová",
+      "years": "asi 1890–1966",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    },
+    {
+     "number": 18,
+     "person": {
+      "id": "os-0019",
+      "name": "Adam Kolář",
+      "years": "1861–1930",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    },
+    {
+     "number": 26,
+     "person": {
+      "id": "os-0019",
+      "name": "Adam Kolář",
+      "years": "1861–1930",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0002"
+    }
+   ]
+  },
+  {
+   "id": "pj-0003",
+   "label": "Dvořáček",
+   "color": "#E58AA6",
+   "founder": {
+    "id": "os-0010",
+    "name": "Vojtěch Dvořáček",
+    "years": "1893–1970",
+    "living": false
+   },
+   "text": "",
+   "spellings": [
+    "Dvořáček",
+    "Dvořáčková"
+   ],
+   "members": [
+    {
+     "number": 10,
+     "person": {
+      "id": "os-0010",
+      "name": "Vojtěch Dvořáček",
+      "years": "1893–1970",
+      "living": false
+     },
+     "certainty": "family",
+     "line": "pj-0003"
+    }
+   ]
+  },
+  {
+   "id": "pj-0004",
+   "label": "Vlk",
+   "color": "#B99AE0",
+   "founder": {
+    "id": "os-0011",
+    "name": "Rozálie Vlková",
+    "years": "1898–1980",
+    "living": false
+   },
+   "text": "",
+   "spellings": [
+    "Vlk",
+    "Vlková"
+   ],
+   "members": [
+    {
+     "number": 11,
+     "person": {
+      "id": "os-0011",
+      "name": "Rozálie Vlková",
+      "years": "1898–1980",
+      "living": false
+     },
+     "certainty": "probable",
+     "line": "pj-0004"
+    }
+   ]
+  },
+  {
+   "id": "pj-0005",
+   "label": "Hájek",
+   "color": "#86B8E8",
+   "founder": {
+    "id": "os-0012",
+    "name": "Josef Hájek",
+    "years": "1888–1916",
+    "living": false
+   },
+   "text": "",
+   "spellings": [
+    "Hájek",
+    "Hájková"
+   ],
+   "members": [
+    {
+     "number": 12,
+     "person": {
+      "id": "os-0012",
+      "name": "Josef Hájek",
+      "years": "1888–1916",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0005"
+    },
+    {
+     "number": 24,
+     "person": {
+      "id": "os-0017",
+      "name": "Tomáš Hájek",
+      "years": "1860–1931",
+      "living": false
+     },
+     "certainty": "disputed",
+     "line": "pj-0005"
+    }
+   ]
+  },
+  {
+   "id": "pj-0006",
+   "label": "Veselý",
+   "color": "#9CD17A",
+   "founder": {
+    "id": "os-0013",
+    "name": "Matěj Veselý",
+    "years": "1895–1970",
+    "living": false
+   },
+   "text": "",
+   "spellings": [
+    "Veselý",
+    "Veselá"
+   ],
+   "members": [
+    {
+     "number": 14,
+     "person": {
+      "id": "os-0013",
+      "name": "Matěj Veselý",
+      "years": "1895–1970",
+      "living": false
+     },
+     "certainty": "documented",
+     "line": "pj-0006"
+    }
+   ]
+  },
+  {
+   "id": "pj-0007",
+   "label": "Růžička",
+   "color": "#D3D46A",
+   "founder": {
+    "id": "os-0014",
+    "name": "Barbora Růžičková",
+    "years": "1900–1985",
+    "living": false
+   },
+   "text": "",
+   "spellings": [
+    "Růžička",
+    "Růžičková"
+   ],
+   "members": [
+    {
+     "number": 15,
+     "person": {
+      "id": "os-0014",
+      "name": "Barbora Růžičková",
+      "years": "1900–1985",
+      "living": false
+     },
+     "certainty": "foreign_tree",
+     "line": "pj-0007"
+    }
+   ]
+  }
+ ],
+ "ancestors": [
+  {
+   "number": 1,
+   "person": {
+    "id": "os-0001",
+    "name": "Jan Novák",
+    "years": "",
+    "living": true
+   },
+   "certainty": "documented",
+   "line": null
+  },
+  {
+   "number": 2,
+   "person": {
+    "id": "os-0002",
+    "name": "Petr Novák",
+    "years": "",
+    "living": true
+   },
+   "certainty": "documented",
+   "line": null
+  },
+  {
+   "number": 3,
+   "person": {
+    "id": "os-0003",
+    "name": "Marie Hájková",
+    "years": "1955–2015",
+    "living": false
+   },
+   "certainty": "documented",
+   "line": null
+  },
+  {
+   "number": 4,
+   "person": {
+    "id": "os-0004",
+    "name": "Jan Novák",
+    "years": "1920–1995",
+    "living": false
+   },
+   "certainty": "documented",
+   "line": null
+  },
+  {
+   "number": 5,
+   "person": {
+    "id": "os-0005",
+    "name": "Anna Dvořáčková",
+    "years": "1925–2001",
+    "living": false
+   },
+   "certainty": "family",
+   "line": null
+  },
+  {
+   "number": 6,
+   "person": {
+    "id": "os-0006",
+    "name": "Karel Hájek",
+    "years": "1912–1988",
+    "living": false
+   },
+   "certainty": "documented",
+   "line": null
+  },
+  {
+   "number": 7,
+   "person": {
+    "id": "os-0007",
+    "name": "Ludmila Veselá",
+    "years": "",
+    "living": true
+   },
+   "certainty": "documented",
+   "line": null
+  },
+  {
+   "number": 8,
+   "person": {
+    "id": "os-0008",
+    "name": "František Novák",
+    "years": "1885–1960",
+    "living": false
+   },
+   "certainty": "documented",
+   "line": "pj-0001"
+  },
+  {
+   "number": 9,
+   "person": {
+    "id": "os-0009",
+    "name": "Kateřina Kolářová",
+    "years": "asi 1890–1966",
+    "living": false
+   },
+   "certainty": "documented",
+   "line": "pj-0002"
+  },
+  {
+   "number": 10,
+   "person": {
+    "id": "os-0010",
+    "name": "Vojtěch Dvořáček",
+    "years": "1893–1970",
+    "living": false
+   },
+   "certainty": "family",
+   "line": "pj-0003"
+  },
+  {
+   "number": 11,
+   "person": {
+    "id": "os-0011",
+    "name": "Rozálie Vlková",
+    "years": "1898–1980",
+    "living": false
+   },
+   "certainty": "probable",
+   "line": "pj-0004"
+  },
+  {
+   "number": 12,
+   "person": {
+    "id": "os-0012",
+    "name": "Josef Hájek",
+    "years": "1888–1916",
+    "living": false
+   },
+   "certainty": "documented",
+   "line": "pj-0005"
+  },
+  {
+   "number": 13,
+   "person": {
+    "id": "os-0009",
+    "name": "Kateřina Kolářová",
+    "years": "asi 1890–1966",
+    "living": false
+   },
+   "certainty": "documented",
+   "line": "pj-0002"
+  },
+  {
+   "number": 14,
+   "person": {
+    "id": "os-0013",
+    "name": "Matěj Veselý",
+    "years": "1895–1970",
+    "living": false
+   },
+   "certainty": "documented",
+   "line": "pj-0006"
+  },
+  {
+   "number": 15,
+   "person": {
+    "id": "os-0014",
+    "name": "Barbora Růžičková",
+    "years": "1900–1985",
+    "living": false
+   },
+   "certainty": "foreign_tree",
+   "line": "pj-0007"
+  },
+  {
+   "number": 16,
+   "person": {
+    "id": "os-0015",
+    "name": "Václav Novák",
+    "years": "1850–1915",
+    "living": false
+   },
+   "certainty": "documented",
+   "line": "pj-0001"
+  },
+  {
+   "number": 17,
+   "person": {
+    "id": "os-0016",
+    "name": "Alžběta Malá",
+    "years": "* 1855",
+    "living": false
+   },
+   "certainty": "probable",
+   "line": "pj-0001"
+  },
+  {
+   "number": 18,
+   "person": {
+    "id": "os-0019",
+    "name": "Adam Kolář",
+    "years": "1861–1930",
+    "living": false
+   },
+   "certainty": "documented",
+   "line": "pj-0002"
+  },
+  {
+   "number": 24,
+   "person": {
+    "id": "os-0017",
+    "name": "Tomáš Hájek",
+    "years": "1860–1931",
+    "living": false
+   },
+   "certainty": "disputed",
+   "line": "pj-0005"
+  },
+  {
+   "number": 26,
+   "person": {
+    "id": "os-0019",
+    "name": "Adam Kolář",
+    "years": "1861–1930",
+    "living": false
+   },
+   "certainty": "documented",
+   "line": "pj-0002"
+  }
+ ],
+ "tree": {
+  "root": "os-0001",
+  "persons": [
+   {
+    "id": "os-0001",
+    "name": "Jan Novák",
+    "sex": "M",
+    "years": "",
+    "birth_place": "",
+    "death_place": "",
+    "living": true,
+    "relation": "root",
+    "certainty": "documented"
+   },
+   {
+    "id": "os-0002",
+    "name": "Petr Novák",
+    "sex": "M",
+    "years": "",
+    "birth_place": "",
+    "death_place": "",
+    "living": true,
+    "relation": "ancestor",
+    "certainty": "documented"
+   },
+   {
+    "id": "os-0003",
+    "name": "Marie Hájková",
+    "sex": "F",
+    "years": "1955–2015",
+    "birth_place": "Smyšlenec",
+    "death_place": "Testov",
+    "living": false,
+    "relation": "ancestor",
+    "certainty": "documented"
+   },
+   {
+    "id": "os-0004",
+    "name": "Jan Novák",
+    "sex": "M",
+    "years": "1920–1995",
+    "birth_place": "Testov",
+    "death_place": "Testov",
+    "living": false,
+    "relation": "ancestor",
+    "certainty": "documented"
+   },
+   {
+    "id": "os-0005",
+    "name": "Anna Dvořáčková",
+    "sex": "F",
+    "years": "1925–2001",
+    "birth_place": "Smyšlenec",
+    "death_place": "Testov",
+    "living": false,
+    "relation": "ancestor",
+    "certainty": "family"
+   },
+   {
+    "id": "os-0006",
+    "name": "Karel Hájek",
+    "sex": "M",
+    "years": "1912–1988",
+    "birth_place": "Lhotka",
+    "death_place": "Testov",
+    "living": false,
+    "relation": "ancestor",
+    "certainty": "documented"
+   },
+   {
+    "id": "os-0007",
+    "name": "Ludmila Veselá",
+    "sex": "F",
+    "years": "",
+    "birth_place": "",
+    "death_place": "",
+    "living": true,
+    "relation": "ancestor",
+    "certainty": "documented"
+   },
+   {
+    "id": "os-0008",
+    "name": "František Novák",
+    "sex": "M",
+    "years": "1885–1960",
+    "birth_place": "Testov",
+    "death_place": "Testov",
+    "living": false,
+    "relation": "ancestor",
+    "certainty": "documented"
+   },
+   {
+    "id": "os-0009",
+    "name": "Kateřina Kolářová",
+    "sex": "F",
+    "years": "asi 1890–1966",
+    "birth_place": "Lhotka",
+    "death_place": "Testov",
+    "living": false,
+    "relation": "ancestor",
+    "certainty": "documented"
+   },
+   {
+    "id": "os-0010",
+    "name": "Vojtěch Dvořáček",
+    "sex": "M",
+    "years": "1893–1970",
+    "birth_place": "Smyšlenec",
+    "death_place": "Testov",
+    "living": false,
+    "relation": "ancestor",
+    "certainty": "family"
+   },
+   {
+    "id": "os-0011",
+    "name": "Rozálie Vlková",
+    "sex": "F",
+    "years": "1898–1980",
+    "birth_place": "Smyšlenec",
+    "death_place": "Testov",
+    "living": false,
+    "relation": "ancestor",
+    "certainty": "probable"
+   },
+   {
+    "id": "os-0012",
+    "name": "Josef Hájek",
+    "sex": "M",
+    "years": "1888–1916",
+    "birth_place": "Lhotka",
+    "death_place": "Testov",
+    "living": false,
+    "relation": "ancestor",
+    "certainty": "documented"
+   },
+   {
+    "id": "os-0013",
+    "name": "Matěj Veselý",
+    "sex": "M",
+    "years": "1895–1970",
+    "birth_place": "Smyšlenec",
+    "death_place": "Testov",
+    "living": false,
+    "relation": "ancestor",
+    "certainty": "documented"
+   },
+   {
+    "id": "os-0014",
+    "name": "Barbora Růžičková",
+    "sex": "F",
+    "years": "1900–1985",
+    "birth_place": "Smyšlenec",
+    "death_place": "Testov",
+    "living": false,
+    "relation": "ancestor",
+    "certainty": "foreign_tree"
+   },
+   {
+    "id": "os-0015",
+    "name": "Václav Novák",
+    "sex": "M",
+    "years": "1850–1915",
+    "birth_place": "Testov",
+    "death_place": "Testov",
+    "living": false,
+    "relation": "ancestor",
+    "certainty": "documented"
+   },
+   {
+    "id": "os-0016",
+    "name": "Alžběta Malá",
+    "sex": "F",
+    "years": "* 1855",
+    "birth_place": "Testov",
+    "death_place": "",
+    "living": false,
+    "relation": "ancestor",
+    "certainty": "probable"
+   },
+   {
+    "id": "os-0017",
+    "name": "Tomáš Hájek",
+    "sex": "M",
+    "years": "1860–1931",
+    "birth_place": "Lhotka",
+    "death_place": "Testov",
+    "living": false,
+    "relation": "ancestor",
+    "certainty": "disputed"
+   },
+   {
+    "id": "os-0018",
+    "name": "Jakub Hájek",
+    "sex": "M",
+    "years": "1858–1920",
+    "birth_place": "Lhotka",
+    "death_place": "Testov",
+    "living": false,
+    "relation": "candidate",
+    "certainty": "disputed"
+   },
+   {
+    "id": "os-0019",
+    "name": "Adam Kolář",
+    "sex": "M",
+    "years": "1861–1930",
+    "birth_place": "Lhotka",
+    "death_place": "Testov",
+    "living": false,
+    "relation": "ancestor",
+    "certainty": "documented"
+   },
+   {
+    "id": "os-0020",
+    "name": "Eva Nováková",
+    "sex": "F",
+    "years": "",
+    "birth_place": "",
+    "death_place": "",
+    "living": true,
+    "relation": "blood",
+    "certainty": "documented"
+   },
+   {
+    "id": "os-0021",
+    "name": "Tomáš Novák",
+    "sex": "M",
+    "years": "",
+    "birth_place": "",
+    "death_place": "",
+    "living": true,
+    "relation": "blood",
+    "certainty": "documented"
+   },
+   {
+    "id": "os-0022",
+    "name": "Věra Nováková",
+    "sex": "F",
+    "years": "1948–1950",
+    "birth_place": "Testov",
+    "death_place": "Testov",
+    "living": false,
+    "relation": "blood",
+    "certainty": "documented"
+   },
+   {
+    "id": "os-0023",
+    "name": "Lenka Hrubá",
+    "sex": "F",
+    "years": "",
+    "birth_place": "",
+    "death_place": "",
+    "living": true,
+    "relation": "partner",
+    "certainty": "documented"
+   },
+   {
+    "id": "os-0024",
+    "name": "Klára Nováková",
+    "sex": "F",
+    "years": "",
+    "birth_place": "",
+    "death_place": "",
+    "living": true,
+    "relation": "blood",
+    "certainty": "documented"
+   },
+   {
+    "id": "os-0025",
+    "name": "Oldřich Hrubý",
+    "sex": "M",
+    "years": "1945–2010",
+    "birth_place": "Smyšlenec",
+    "death_place": "Testov",
+    "living": false,
+    "relation": "partner_family",
+    "certainty": "family"
+   }
+  ],
+  "parents": [
+   {
+    "parent": "os-0002",
+    "child": "os-0001",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0003",
+    "child": "os-0001",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0004",
+    "child": "os-0002",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0005",
+    "child": "os-0002",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0006",
+    "child": "os-0003",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0007",
+    "child": "os-0003",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0008",
+    "child": "os-0004",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0009",
+    "child": "os-0004",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0010",
+    "child": "os-0005",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0011",
+    "child": "os-0005",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0012",
+    "child": "os-0006",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0009",
+    "child": "os-0006",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0013",
+    "child": "os-0007",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0014",
+    "child": "os-0007",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0015",
+    "child": "os-0008",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0016",
+    "child": "os-0008",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0019",
+    "child": "os-0009",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0017",
+    "child": "os-0012",
+    "certainty": "disputed",
+    "preferred": true
+   },
+   {
+    "parent": "os-0002",
+    "child": "os-0020",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0003",
+    "child": "os-0020",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0002",
+    "child": "os-0021",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0003",
+    "child": "os-0021",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0004",
+    "child": "os-0022",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0005",
+    "child": "os-0022",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0025",
+    "child": "os-0023",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0001",
+    "child": "os-0024",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0023",
+    "child": "os-0024",
+    "certainty": "documented",
+    "preferred": true
+   },
+   {
+    "parent": "os-0018",
+    "child": "os-0012",
+    "certainty": "disputed",
+    "preferred": false
+   }
+  ],
+  "couples": [
+   {
+    "partners": [
+     "os-0001",
+     "os-0023"
+    ]
+   },
+   {
+    "partners": [
+     "os-0002",
+     "os-0003"
+    ]
+   },
+   {
+    "partners": [
+     "os-0004",
+     "os-0005"
+    ]
+   },
+   {
+    "partners": [
+     "os-0006",
+     "os-0007"
+    ]
+   },
+   {
+    "partners": [
+     "os-0008",
+     "os-0009"
+    ]
+   },
+   {
+    "partners": [
+     "os-0009",
+     "os-0012"
+    ]
+   },
+   {
+    "partners": [
+     "os-0010",
+     "os-0011"
+    ]
+   },
+   {
+    "partners": [
+     "os-0013",
+     "os-0014"
+    ]
+   },
+   {
+    "partners": [
+     "os-0015",
+     "os-0016"
+    ]
+   }
+  ]
+ },
+ "places": [
+  {
+   "name": "Testov",
+   "lat": 49.21,
+   "lon": 15.52,
+   "years": "1850–2015",
+   "groups": [
+    {
+     "line": null,
+     "persons": [
+      {
+       "id": "os-0003",
+       "name": "Marie Hájková",
+       "years": "1955–2015",
+       "living": false
+      },
+      {
+       "id": "os-0004",
+       "name": "Jan Novák",
+       "years": "1920–1995",
+       "living": false
+      },
+      {
+       "id": "os-0005",
+       "name": "Anna Dvořáčková",
+       "years": "1925–2001",
+       "living": false
+      },
+      {
+       "id": "os-0006",
+       "name": "Karel Hájek",
+       "years": "1912–1988",
+       "living": false
+      }
+     ]
+    },
+    {
+     "line": "pj-0001",
+     "persons": [
+      {
+       "id": "os-0008",
+       "name": "František Novák",
+       "years": "1885–1960",
+       "living": false
+      },
+      {
+       "id": "os-0015",
+       "name": "Václav Novák",
+       "years": "1850–1915",
+       "living": false
+      },
+      {
+       "id": "os-0016",
+       "name": "Alžběta Malá",
+       "years": "* 1855",
+       "living": false
+      }
+     ]
+    },
+    {
+     "line": "pj-0002",
+     "persons": [
+      {
+       "id": "os-0009",
+       "name": "Kateřina Kolářová",
+       "years": "asi 1890–1966",
+       "living": false
+      },
+      {
+       "id": "os-0019",
+       "name": "Adam Kolář",
+       "years": "1861–1930",
+       "living": false
+      }
+     ]
+    },
+    {
+     "line": "pj-0003",
+     "persons": [
+      {
+       "id": "os-0010",
+       "name": "Vojtěch Dvořáček",
+       "years": "1893–1970",
+       "living": false
+      }
+     ]
+    },
+    {
+     "line": "pj-0004",
+     "persons": [
+      {
+       "id": "os-0011",
+       "name": "Rozálie Vlková",
+       "years": "1898–1980",
+       "living": false
+      }
+     ]
+    },
+    {
+     "line": "pj-0005",
+     "persons": [
+      {
+       "id": "os-0012",
+       "name": "Josef Hájek",
+       "years": "1888–1916",
+       "living": false
+      },
+      {
+       "id": "os-0017",
+       "name": "Tomáš Hájek",
+       "years": "1860–1931",
+       "living": false
+      }
+     ]
+    },
+    {
+     "line": "pj-0006",
+     "persons": [
+      {
+       "id": "os-0013",
+       "name": "Matěj Veselý",
+       "years": "1895–1970",
+       "living": false
+      }
+     ]
+    },
+    {
+     "line": "pj-0007",
+     "persons": [
+      {
+       "id": "os-0014",
+       "name": "Barbora Růžičková",
+       "years": "1900–1985",
+       "living": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Lhotka",
+   "lat": 49.21,
+   "lon": 15.52,
+   "years": "1860–1912",
+   "groups": [
+    {
+     "line": null,
+     "persons": [
+      {
+       "id": "os-0006",
+       "name": "Karel Hájek",
+       "years": "1912–1988",
+       "living": false
+      }
+     ]
+    },
+    {
+     "line": "pj-0002",
+     "persons": [
+      {
+       "id": "os-0009",
+       "name": "Kateřina Kolářová",
+       "years": "asi 1890–1966",
+       "living": false
+      },
+      {
+       "id": "os-0019",
+       "name": "Adam Kolář",
+       "years": "1861–1930",
+       "living": false
+      }
+     ]
+    },
+    {
+     "line": "pj-0005",
+     "persons": [
+      {
+       "id": "os-0012",
+       "name": "Josef Hájek",
+       "years": "1888–1916",
+       "living": false
+      },
+      {
+       "id": "os-0017",
+       "name": "Tomáš Hájek",
+       "years": "1860–1931",
+       "living": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Smyšlenec",
+   "lat": 49.43,
+   "lon": 16.1,
+   "years": "1893–1955",
+   "groups": [
+    {
+     "line": null,
+     "persons": [
+      {
+       "id": "os-0003",
+       "name": "Marie Hájková",
+       "years": "1955–2015",
+       "living": false
+      },
+      {
+       "id": "os-0005",
+       "name": "Anna Dvořáčková",
+       "years": "1925–2001",
+       "living": false
+      }
+     ]
+    },
+    {
+     "line": "pj-0003",
+     "persons": [
+      {
+       "id": "os-0010",
+       "name": "Vojtěch Dvořáček",
+       "years": "1893–1970",
+       "living": false
+      }
+     ]
+    },
+    {
+     "line": "pj-0004",
+     "persons": [
+      {
+       "id": "os-0011",
+       "name": "Rozálie Vlková",
+       "years": "1898–1980",
+       "living": false
+      }
+     ]
+    },
+    {
+     "line": "pj-0006",
+     "persons": [
+      {
+       "id": "os-0013",
+       "name": "Matěj Veselý",
+       "years": "1895–1970",
+       "living": false
+      }
+     ]
+    },
+    {
+     "line": "pj-0007",
+     "persons": [
+      {
+       "id": "os-0014",
+       "name": "Barbora Růžičková",
+       "years": "1900–1985",
+       "living": false
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "person": {
+    "id": "os-0015",
+    "name": "Václav Novák",
+    "years": "1850–1915",
+    "living": false
+   },
+   "line": "pj-0001",
+   "kind": "birth",
+   "year": 1850,
+   "order": 1850,
+   "place": "Testov",
+   "at": 0,
+   "certainty": "documented"
+  },
+  {
+   "person": {
+    "id": "os-0016",
+    "name": "Alžběta Malá",
+    "years": "* 1855",
+    "living": false
+   },
+   "line": "pj-0001",
+   "kind": "birth",
+   "year": 1855,
+   "order": 1855,
+   "place": "Testov",
+   "at": 0,
+   "certainty": "probable"
+  },
+  {
+   "person": {
+    "id": "os-0017",
+    "name": "Tomáš Hájek",
+    "years": "1860–1931",
+    "living": false
+   },
+   "line": "pj-0005",
+   "kind": "birth",
+   "year": 1860,
+   "order": 1860,
+   "place": "Lhotka",
+   "at": 1,
+   "certainty": "disputed"
+  },
+  {
+   "person": {
+    "id": "os-0019",
+    "name": "Adam Kolář",
+    "years": "1861–1930",
+    "living": false
+   },
+   "line": "pj-0002",
+   "kind": "birth",
+   "year": 1861,
+   "order": 1861,
+   "place": "Lhotka",
+   "at": 1,
+   "certainty": "documented"
+  },
+  {
+   "person": {
+    "id": "os-0008",
+    "name": "František Novák",
+    "years": "1885–1960",
+    "living": false
+   },
+   "line": "pj-0001",
+   "kind": "birth",
+   "year": 1885,
+   "order": 1885,
+   "place": "Testov",
+   "at": 0,
+   "certainty": "documented"
+  },
+  {
+   "person": {
+    "id": "os-0012",
+    "name": "Josef Hájek",
+    "years": "1888–1916",
+    "living": false
+   },
+   "line": "pj-0005",
+   "kind": "birth",
+   "year": 1888,
+   "order": 1888,
+   "place": "Lhotka",
+   "at": 1,
+   "certainty": "documented"
+  },
+  {
+   "person": {
+    "id": "os-0009",
+    "name": "Kateřina Kolářová",
+    "years": "asi 1890–1966",
+    "living": false
+   },
+   "line": "pj-0002",
+   "kind": "birth",
+   "year": 1890,
+   "order": 1890,
+   "place": "Lhotka",
+   "at": 1,
+   "certainty": "documented"
+  },
+  {
+   "person": {
+    "id": "os-0010",
+    "name": "Vojtěch Dvořáček",
+    "years": "1893–1970",
+    "living": false
+   },
+   "line": "pj-0003",
+   "kind": "birth",
+   "year": 1893,
+   "order": 1893,
+   "place": "Smyšlenec",
+   "at": 2,
+   "certainty": "family"
+  },
+  {
+   "person": {
+    "id": "os-0013",
+    "name": "Matěj Veselý",
+    "years": "1895–1970",
+    "living": false
+   },
+   "line": "pj-0006",
+   "kind": "birth",
+   "year": 1895,
+   "order": 1895,
+   "place": "Smyšlenec",
+   "at": 2,
+   "certainty": "documented"
+  },
+  {
+   "person": {
+    "id": "os-0011",
+    "name": "Rozálie Vlková",
+    "years": "1898–1980",
+    "living": false
+   },
+   "line": "pj-0004",
+   "kind": "birth",
+   "year": 1898,
+   "order": 1898,
+   "place": "Smyšlenec",
+   "at": 2,
+   "certainty": "probable"
+  },
+  {
+   "person": {
+    "id": "os-0014",
+    "name": "Barbora Růžičková",
+    "years": "1900–1985",
+    "living": false
+   },
+   "line": "pj-0007",
+   "kind": "birth",
+   "year": 1900,
+   "order": 1900,
+   "place": "Smyšlenec",
+   "at": 2,
+   "certainty": "foreign_tree"
+  },
+  {
+   "person": {
+    "id": "os-0006",
+    "name": "Karel Hájek",
+    "years": "1912–1988",
+    "living": false
+   },
+   "line": null,
+   "kind": "birth",
+   "year": 1912,
+   "order": 1912,
+   "place": "Lhotka",
+   "at": 1,
+   "certainty": "documented"
+  },
+  {
+   "person": {
+    "id": "os-0015",
+    "name": "Václav Novák",
+    "years": "1850–1915",
+    "living": false
+   },
+   "line": "pj-0001",
+   "kind": "death",
+   "year": 1915,
+   "order": 1915,
+   "place": "Testov",
+   "at": 0,
+   "certainty": "probable"
+  },
+  {
+   "person": {
+    "id": "os-0012",
+    "name": "Josef Hájek",
+    "years": "1888–1916",
+    "living": false
+   },
+   "line": "pj-0005",
+   "kind": "death",
+   "year": 1916,
+   "order": 1916,
+   "place": "Testov",
+   "at": 0,
+   "certainty": "probable"
+  },
+  {
+   "person": {
+    "id": "os-0004",
+    "name": "Jan Novák",
+    "years": "1920–1995",
+    "living": false
+   },
+   "line": null,
+   "kind": "birth",
+   "year": 1920,
+   "order": 1920,
+   "place": "Testov",
+   "at": 0,
+   "certainty": "documented"
+  },
+  {
+   "person": {
+    "id": "os-0005",
+    "name": "Anna Dvořáčková",
+    "years": "1925–2001",
+    "living": false
+   },
+   "line": null,
+   "kind": "birth",
+   "year": 1925,
+   "order": 1925,
+   "place": "Smyšlenec",
+   "at": 2,
+   "certainty": "family"
+  },
+  {
+   "person": {
+    "id": "os-0019",
+    "name": "Adam Kolář",
+    "years": "1861–1930",
+    "living": false
+   },
+   "line": "pj-0002",
+   "kind": "death",
+   "year": 1930,
+   "order": 1930,
+   "place": "Testov",
+   "at": 0,
+   "certainty": "probable"
+  },
+  {
+   "person": {
+    "id": "os-0017",
+    "name": "Tomáš Hájek",
+    "years": "1860–1931",
+    "living": false
+   },
+   "line": "pj-0005",
+   "kind": "death",
+   "year": 1931,
+   "order": 1931,
+   "place": "Testov",
+   "at": 0,
+   "certainty": "probable"
+  },
+  {
+   "person": {
+    "id": "os-0003",
+    "name": "Marie Hájková",
+    "years": "1955–2015",
+    "living": false
+   },
+   "line": null,
+   "kind": "birth",
+   "year": 1955,
+   "order": 1955,
+   "place": "Smyšlenec",
+   "at": 2,
+   "certainty": "documented"
+  },
+  {
+   "person": {
+    "id": "os-0008",
+    "name": "František Novák",
+    "years": "1885–1960",
+    "living": false
+   },
+   "line": "pj-0001",
+   "kind": "death",
+   "year": 1960,
+   "order": 1960,
+   "place": "Testov",
+   "at": 0,
+   "certainty": "probable"
+  },
+  {
+   "person": {
+    "id": "os-0009",
+    "name": "Kateřina Kolářová",
+    "years": "asi 1890–1966",
+    "living": false
+   },
+   "line": "pj-0002",
+   "kind": "death",
+   "year": 1966,
+   "order": 1966,
+   "place": "Testov",
+   "at": 0,
+   "certainty": "probable"
+  },
+  {
+   "person": {
+    "id": "os-0010",
+    "name": "Vojtěch Dvořáček",
+    "years": "1893–1970",
+    "living": false
+   },
+   "line": "pj-0003",
+   "kind": "death",
+   "year": 1970,
+   "order": 1970,
+   "place": "Testov",
+   "at": 0,
+   "certainty": "probable"
+  },
+  {
+   "person": {
+    "id": "os-0013",
+    "name": "Matěj Veselý",
+    "years": "1895–1970",
+    "living": false
+   },
+   "line": "pj-0006",
+   "kind": "death",
+   "year": 1970,
+   "order": 1970,
+   "place": "Testov",
+   "at": 0,
+   "certainty": "probable"
+  },
+  {
+   "person": {
+    "id": "os-0011",
+    "name": "Rozálie Vlková",
+    "years": "1898–1980",
+    "living": false
+   },
+   "line": "pj-0004",
+   "kind": "death",
+   "year": 1980,
+   "order": 1980,
+   "place": "Testov",
+   "at": 0,
+   "certainty": "probable"
+  },
+  {
+   "person": {
+    "id": "os-0014",
+    "name": "Barbora Růžičková",
+    "years": "1900–1985",
+    "living": false
+   },
+   "line": "pj-0007",
+   "kind": "death",
+   "year": 1985,
+   "order": 1985,
+   "place": "Testov",
+   "at": 0,
+   "certainty": "probable"
+  },
+  {
+   "person": {
+    "id": "os-0006",
+    "name": "Karel Hájek",
+    "years": "1912–1988",
+    "living": false
+   },
+   "line": null,
+   "kind": "death",
+   "year": 1988,
+   "order": 1988,
+   "place": "Testov",
+   "at": 0,
+   "certainty": "probable"
+  },
+  {
+   "person": {
+    "id": "os-0004",
+    "name": "Jan Novák",
+    "years": "1920–1995",
+    "living": false
+   },
+   "line": null,
+   "kind": "death",
+   "year": 1995,
+   "order": 1995,
+   "place": "Testov",
+   "at": 0,
+   "certainty": "probable"
+  },
+  {
+   "person": {
+    "id": "os-0005",
+    "name": "Anna Dvořáčková",
+    "years": "1925–2001",
+    "living": false
+   },
+   "line": null,
+   "kind": "death",
+   "year": 2001,
+   "order": 2001,
+   "place": "Testov",
+   "at": 0,
+   "certainty": "probable"
+  },
+  {
+   "person": {
+    "id": "os-0003",
+    "name": "Marie Hájková",
+    "years": "1955–2015",
+    "living": false
+   },
+   "line": null,
+   "kind": "death",
+   "year": 2015,
+   "order": 2015,
+   "place": "Testov",
+   "at": 0,
+   "certainty": "probable"
+  }
+ ],
+ "articles": [
+  {
+   "id": "za-0001",
+   "title": "Mlýn u potoka",
+   "html": "<p>Mlýn u potoka koupil <a href=\"/osoba/os-0015/\">Václav Novák</a> a po něm ho měl <a href=\"/osoba/os-0008/\">František Novák</a>.</p><p><strong>Mlýnské kolo</strong> se točilo do roku 1948. Dodnes na něj <em>rád</em> vzpomíná <a href=\"/osoba/os-0001/\">Jan Novák</a>.</p>",
+   "teaser": "<p>Jak rodina přišla k mlýnu.</p>",
+   "on_home": true,
+   "persons": [
+    {
+     "id": "os-0015",
+     "name": "Václav Novák",
+     "years": "1850–1915",
+     "living": false
+    },
+    {
+     "id": "os-0008",
+     "name": "František Novák",
+     "years": "1885–1960",
+     "living": false
+    },
+    {
+     "id": "os-0001",
+     "name": "Jan Novák",
+     "years": "",
+     "living": true
+    }
+   ]
+  },
+  {
+   "id": "za-0002",
+   "title": "Vozka ve válce",
+   "html": "<p><a href=\"/osoba/os-0012/\">Josef Hájek</a> padl 12. 9. 1916.</p><ul><li>narukoval</li><li>psal domů</li></ul><p>Víc je v <a href=\"https://example.org/kniha\">knize</a>.</p>",
+   "teaser": null,
+   "on_home": false,
+   "persons": [
+    {
+     "id": "os-0012",
+     "name": "Josef Hájek",
+     "years": "1888–1916",
+     "living": false
+    }
+   ]
+  }
+ ],
+ "news": [
+  {
+   "date": "2026-12-21",
+   "kind": "person",
+   "text": "Přibyla nová osoba",
+   "person": {
+    "id": "os-0024",
+    "name": "Klára Nováková",
+    "years": "",
+    "living": true
+   },
+   "article": null
+  },
+  {
+   "date": "2026-12-20",
+   "kind": "article",
+   "text": "Nový příběh: Vozka ve válce",
+   "person": null,
+   "article": "za-0002"
+  },
+  {
+   "date": "2026-12-18",
+   "kind": "person",
+   "text": "Přibyla nová osoba",
+   "person": {
+    "id": "os-0019",
+    "name": "Adam Kolář",
+    "years": "1861–1930",
+    "living": false
+   },
+   "article": null
+  },
+  {
+   "date": "2026-12-12",
+   "kind": "birth",
+   "text": "Doložené narození",
+   "person": {
+    "id": "os-0015",
+    "name": "Václav Novák",
+    "years": "1850–1915",
+    "living": false
+   },
+   "article": null
+  },
+  {
+   "date": "2026-12-05",
+   "kind": "marriage",
+   "text": "Doložená svatba",
+   "person": {
+    "id": "os-0008",
+    "name": "František Novák",
+    "years": "1885–1960",
+    "living": false
+   },
+   "article": null
+  },
+  {
+   "date": "2026-12-01",
+   "kind": "death",
+   "text": "Doložené úmrtí",
+   "person": {
+    "id": "os-0012",
+    "name": "Josef Hájek",
+    "years": "1888–1916",
+    "living": false
+   },
+   "article": null
+  }
+ ],
+ "stats": {
+  "ancestors": 17,
+  "documented": 11,
+  "generations": 5,
+  "records": 26
+ },
+ "media": [
+  {
+   "id": "so-000001",
+   "kind": "photo",
+   "url": "/media/f8c2a612a04ac864f8817d8a1747919af157f50ad08a9b1a152190488a8d31c2.webp",
+   "thumb": "/media/f8c2a612a04ac864f8817d8a1747919af157f50ad08a9b1a152190488a8d31c2-900.webp",
+   "width": 300,
+   "height": 200,
+   "caption": "Před dílnou",
+   "side": "front"
+  },
+  {
+   "id": "so-000002",
+   "kind": "photo",
+   "url": "/media/de3b62f8534064a291547724fcd29b0d25fb65c7c3da169e7b27a4a804034b36.webp",
+   "thumb": "/media/de3b62f8534064a291547724fcd29b0d25fb65c7c3da169e7b27a4a804034b36-900.webp",
+   "width": 300,
+   "height": 200,
+   "caption": "Věnování na rubu",
+   "side": "back"
+  },
+  {
+   "id": "so-000003",
+   "kind": "scan",
+   "url": "/media/dd13839a3c55712bb40696874044b9626ef49b1a4fbfabdd3844eb9e684db0f6.webp",
+   "thumb": "/media/dd13839a3c55712bb40696874044b9626ef49b1a4fbfabdd3844eb9e684db0f6-900.webp",
+   "width": 300,
+   "height": 200,
+   "caption": "Zápis o sňatku",
+   "side": null
+  },
+  {
+   "id": "so-000004",
+   "kind": "document",
+   "url": "/media/794abaa4f6f06fc519895c22944a0ab43ad02b4fb32bdefa1952ce81613cb47b.pdf",
+   "thumb": null,
+   "width": 0,
+   "height": 0,
+   "caption": "Kupní smlouva na mlýn",
+   "side": null
+  }
+ ],
+ "questions": [
+  {
+   "id": "ot-0001",
+   "text": "Kdo byl otcem <a href=\"/osoba/os-0012/\">Josef Hájek</a>?",
+   "wants_document": true,
+   "persons": [
+    {
+     "id": "os-0012",
+     "name": "Josef Hájek",
+     "years": "1888–1916",
+     "living": false
+    }
+   ],
+   "lead": "st-0001"
+  },
+  {
+   "id": "ot-0003",
+   "text": "Pamatuješ si na dílnu, kterou měl <a href=\"/osoba/os-0004/\">Jan Novák</a>?",
+   "wants_document": false,
+   "persons": [
+    {
+     "id": "os-0004",
+     "name": "Jan Novák",
+     "years": "1920–1995",
+     "living": false
+    }
+   ],
+   "lead": null
+  }
+ ],
+ "research": {
+  "records": [
+   {
+    "id": "ci-000001",
+    "kind": "birth",
+    "date": "",
+    "title": "Narození",
+    "source": "zd-0002",
+    "where": "",
+    "url": null,
+    "summary": "",
+    "original": "",
+    "czech": "",
+    "persons": [
+     {
+      "id": "os-0001",
+      "name": "Jan Novák",
+      "years": "",
+      "living": true
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000002",
+    "kind": "birth",
+    "date": "",
+    "title": "Narození",
+    "source": "zd-0002",
+    "where": "",
+    "url": null,
+    "summary": "",
+    "original": "",
+    "czech": "",
+    "persons": [
+     {
+      "id": "os-0002",
+      "name": "Petr Novák",
+      "years": "",
+      "living": true
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000003",
+    "kind": "birth",
+    "date": "1. 2. 1955",
+    "title": "Narození – Marie Hájková",
+    "source": "zd-0002",
+    "where": "",
+    "url": null,
+    "summary": "",
+    "original": "",
+    "czech": "",
+    "persons": [
+     {
+      "id": "os-0003",
+      "name": "Marie Hájková",
+      "years": "1955–2015",
+      "living": false
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000004",
+    "kind": "birth",
+    "date": "20. 5. 1920",
+    "title": "Narození – Jan Novák",
+    "source": "zd-0002",
+    "where": "",
+    "url": null,
+    "summary": "",
+    "original": "",
+    "czech": "",
+    "persons": [
+     {
+      "id": "os-0004",
+      "name": "Jan Novák",
+      "years": "1920–1995",
+      "living": false
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000005",
+    "kind": "birth",
+    "date": "1925",
+    "title": "Narození – Anna Dvořáčková",
+    "source": "zd-0002",
+    "where": "",
+    "url": null,
+    "summary": "",
+    "original": "",
+    "czech": "",
+    "persons": [
+     {
+      "id": "os-0005",
+      "name": "Anna Dvořáčková",
+      "years": "1925–2001",
+      "living": false
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000006",
+    "kind": "birth",
+    "date": "8. 4. 1912",
+    "title": "Narození – Karel Hájek",
+    "source": "zd-0001",
+    "where": "fol. 16",
+    "url": "https://archiv.example.org/kniha/1",
+    "summary": "<p>Dítě se narodilo doma.</p>",
+    "original": "Karel, Kind",
+    "czech": "Karel, dítě",
+    "persons": [
+     {
+      "id": "os-0006",
+      "name": "Karel Hájek",
+      "years": "1912–1988",
+      "living": false
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000007",
+    "kind": "birth",
+    "date": "",
+    "title": "Narození",
+    "source": "zd-0002",
+    "where": "",
+    "url": null,
+    "summary": "",
+    "original": "",
+    "czech": "",
+    "persons": [
+     {
+      "id": "os-0007",
+      "name": "Ludmila Veselá",
+      "years": "",
+      "living": true
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000008",
+    "kind": "birth",
+    "date": "4. 10. 1885",
+    "title": "Narození – František Novák",
+    "source": "zd-0001",
+    "where": "fol. 18",
+    "url": "https://archiv.example.org/kniha/1",
+    "summary": "<p>Dítě se narodilo doma.</p>",
+    "original": "František, Kind",
+    "czech": "František, dítě",
+    "persons": [
+     {
+      "id": "os-0008",
+      "name": "František Novák",
+      "years": "1885–1960",
+      "living": false
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000009",
+    "kind": "birth",
+    "date": "asi 1890",
+    "title": "Narození – Kateřina Kolářová",
+    "source": "zd-0001",
+    "where": "fol. 19",
+    "url": "https://archiv.example.org/kniha/1",
+    "summary": "<p>Dítě se narodilo doma.</p>",
+    "original": "Kateřina, Kind",
+    "czech": "Kateřina, dítě",
+    "persons": [
+     {
+      "id": "os-0009",
+      "name": "Kateřina Kolářová",
+      "years": "asi 1890–1966",
+      "living": false
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000010",
+    "kind": "birth",
+    "date": "1893",
+    "title": "Narození – Vojtěch Dvořáček",
+    "source": "zd-0001",
+    "where": "fol. 20",
+    "url": "https://archiv.example.org/kniha/1",
+    "summary": "<p>Dítě se narodilo doma.</p>",
+    "original": "Vojtěch, Kind",
+    "czech": "Vojtěch, dítě",
+    "persons": [
+     {
+      "id": "os-0010",
+      "name": "Vojtěch Dvořáček",
+      "years": "1893–1970",
+      "living": false
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000011",
+    "kind": "birth",
+    "date": "1898",
+    "title": "Narození – Rozálie Vlková",
+    "source": "zd-0001",
+    "where": "fol. 21",
+    "url": "https://archiv.example.org/kniha/1",
+    "summary": "<p>Dítě se narodilo doma.</p>",
+    "original": "Rozálie, Kind",
+    "czech": "Rozálie, dítě",
+    "persons": [
+     {
+      "id": "os-0011",
+      "name": "Rozálie Vlková",
+      "years": "1898–1980",
+      "living": false
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000012",
+    "kind": "birth",
+    "date": "1888",
+    "title": "Narození – Josef Hájek",
+    "source": "zd-0001",
+    "where": "fol. 22",
+    "url": "https://archiv.example.org/kniha/1",
+    "summary": "<p>Dítě se narodilo doma.</p>",
+    "original": "Josef, Kind",
+    "czech": "Josef, dítě",
+    "persons": [
+     {
+      "id": "os-0012",
+      "name": "Josef Hájek",
+      "years": "1888–1916",
+      "living": false
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000013",
+    "kind": "birth",
+    "date": "1895",
+    "title": "Narození – Matěj Veselý",
+    "source": "zd-0001",
+    "where": "fol. 23",
+    "url": "https://archiv.example.org/kniha/1",
+    "summary": "<p>Dítě se narodilo doma.</p>",
+    "original": "Matěj, Kind",
+    "czech": "Matěj, dítě",
+    "persons": [
+     {
+      "id": "os-0013",
+      "name": "Matěj Veselý",
+      "years": "1895–1970",
+      "living": false
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000014",
+    "kind": "birth",
+    "date": "1900",
+    "title": "Narození – Barbora Růžičková",
+    "source": "zd-0001",
+    "where": "fol. 24",
+    "url": "https://archiv.example.org/kniha/1",
+    "summary": "<p>Dítě se narodilo doma.</p>",
+    "original": "Barbora, Kind",
+    "czech": "Barbora, dítě",
+    "persons": [
+     {
+      "id": "os-0014",
+      "name": "Barbora Růžičková",
+      "years": "1900–1985",
+      "living": false
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000015",
+    "kind": "birth",
+    "date": "28. 9. 1850",
+    "title": "Narození – Václav Novák",
+    "source": "zd-0001",
+    "where": "fol. 25",
+    "url": "https://archiv.example.org/kniha/1",
+    "summary": "<p>Dítě se narodilo doma.</p>",
+    "original": "Václav, Kind",
+    "czech": "Václav, dítě",
+    "persons": [
+     {
+      "id": "os-0015",
+      "name": "Václav Novák",
+      "years": "1850–1915",
+      "living": false
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000016",
+    "kind": "birth",
+    "date": "1855",
+    "title": "Narození – Alžběta Malá",
+    "source": "zd-0001",
+    "where": "fol. 26",
+    "url": "https://archiv.example.org/kniha/1",
+    "summary": "<p>Dítě se narodilo doma.</p>",
+    "original": "Alžběta, Kind",
+    "czech": "Alžběta, dítě",
+    "persons": [
+     {
+      "id": "os-0016",
+      "name": "Alžběta Malá",
+      "years": "* 1855",
+      "living": false
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000017",
+    "kind": "birth",
+    "date": "1860",
+    "title": "Narození – Tomáš Hájek",
+    "source": "zd-0001",
+    "where": "fol. 27",
+    "url": "https://archiv.example.org/kniha/1",
+    "summary": "<p>Dítě se narodilo doma.</p>",
+    "original": "Tomáš, Kind",
+    "czech": "Tomáš, dítě",
+    "persons": [
+     {
+      "id": "os-0017",
+      "name": "Tomáš Hájek",
+      "years": "1860–1931",
+      "living": false
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000018",
+    "kind": "birth",
+    "date": "1858",
+    "title": "Narození – Jakub Hájek",
+    "source": "zd-0001",
+    "where": "fol. 28",
+    "url": "https://archiv.example.org/kniha/1",
+    "summary": "<p>Dítě se narodilo doma.</p>",
+    "original": "Jakub, Kind",
+    "czech": "Jakub, dítě",
+    "persons": [
+     {
+      "id": "os-0018",
+      "name": "Jakub Hájek",
+      "years": "1858–1920",
+      "living": false
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000019",
+    "kind": "birth",
+    "date": "1861",
+    "title": "Narození – Adam Kolář",
+    "source": "zd-0001",
+    "where": "fol. 29",
+    "url": "https://archiv.example.org/kniha/1",
+    "summary": "<p>Dítě se narodilo doma.</p>",
+    "original": "Adam, Kind",
+    "czech": "Adam, dítě",
+    "persons": [
+     {
+      "id": "os-0019",
+      "name": "Adam Kolář",
+      "years": "1861–1930",
+      "living": false
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000020",
+    "kind": "birth",
+    "date": "",
+    "title": "Narození",
+    "source": "zd-0002",
+    "where": "",
+    "url": null,
+    "summary": "",
+    "original": "",
+    "czech": "",
+    "persons": [
+     {
+      "id": "os-0020",
+      "name": "Eva Nováková",
+      "years": "",
+      "living": true
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000021",
+    "kind": "birth",
+    "date": "",
+    "title": "Narození",
+    "source": "zd-0002",
+    "where": "",
+    "url": null,
+    "summary": "",
+    "original": "",
+    "czech": "",
+    "persons": [
+     {
+      "id": "os-0021",
+      "name": "Tomáš Novák",
+      "years": "",
+      "living": true
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000022",
+    "kind": "birth",
+    "date": "1948",
+    "title": "Narození – Věra Nováková",
+    "source": "zd-0002",
+    "where": "",
+    "url": null,
+    "summary": "",
+    "original": "",
+    "czech": "",
+    "persons": [
+     {
+      "id": "os-0022",
+      "name": "Věra Nováková",
+      "years": "1948–1950",
+      "living": false
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000023",
+    "kind": "birth",
+    "date": "",
+    "title": "Narození",
+    "source": "zd-0002",
+    "where": "",
+    "url": null,
+    "summary": "",
+    "original": "",
+    "czech": "",
+    "persons": [
+     {
+      "id": "os-0023",
+      "name": "Lenka Hrubá",
+      "years": "",
+      "living": true
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000024",
+    "kind": "birth",
+    "date": "",
+    "title": "Narození",
+    "source": "zd-0002",
+    "where": "",
+    "url": null,
+    "summary": "",
+    "original": "",
+    "czech": "",
+    "persons": [
+     {
+      "id": "os-0024",
+      "name": "Klára Nováková",
+      "years": "",
+      "living": true
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000025",
+    "kind": "birth",
+    "date": "1945",
+    "title": "Narození – Oldřich Hrubý",
+    "source": "zd-0002",
+    "where": "",
+    "url": null,
+    "summary": "",
+    "original": "",
+    "czech": "",
+    "persons": [
+     {
+      "id": "os-0025",
+      "name": "Oldřich Hrubý",
+      "years": "1945–2010",
+      "living": false
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000101",
+    "kind": "marriage",
+    "date": "11. 2. 1919",
+    "title": "Sňatek v Testově",
+    "source": "zd-0003",
+    "where": "fol. 7",
+    "url": "https://archiv.example.org/kniha/3",
+    "summary": "<p>Vdova <a href=\"/osoba/os-0009/\">Kateřina Kolářová</a> si bere mlynáře <a href=\"/osoba/os-0008/\">František Novák</a>.</p>",
+    "original": "Bräutigam Müller, Braut Witwe",
+    "czech": "Ženich mlynář, nevěsta vdova",
+    "persons": [
+     {
+      "id": "os-0008",
+      "name": "František Novák",
+      "years": "1885–1960",
+      "living": false
+     },
+     {
+      "id": "os-0009",
+      "name": "Kateřina Kolářová",
+      "years": "asi 1890–1966",
+      "living": false
+     }
+    ],
+    "media": [
+     "so-000003"
+    ],
+    "annotates": null
+   },
+   {
+    "id": "ci-000102",
+    "kind": "casualty_list",
+    "date": "12. 9. 1916",
+    "title": "Padl na frontě",
+    "source": "zd-0004",
+    "where": "",
+    "url": null,
+    "summary": "",
+    "original": "",
+    "czech": "",
+    "persons": [
+     {
+      "id": "os-0012",
+      "name": "Josef Hájek",
+      "years": "1888–1916",
+      "living": false
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000103",
+    "kind": "photo",
+    "date": "",
+    "title": "Fotka před dílnou",
+    "source": "zd-0005",
+    "where": "",
+    "url": null,
+    "summary": "",
+    "original": "",
+    "czech": "",
+    "persons": [
+     {
+      "id": "os-0004",
+      "name": "Jan Novák",
+      "years": "1920–1995",
+      "living": false
+     },
+     {
+      "id": "os-0001",
+      "name": "Jan Novák",
+      "years": "",
+      "living": true
+     }
+    ],
+    "media": [
+     "so-000001",
+     "so-000002"
+    ],
+    "annotates": null
+   },
+   {
+    "id": "ci-000104",
+    "kind": "family_story",
+    "date": "",
+    "title": "Vyprávění o mlýně",
+    "source": "zd-0006",
+    "where": "",
+    "url": null,
+    "summary": "<p><a href=\"/osoba/os-0008/\">František Novák</a> mlýn vyhrál v kartách.</p>",
+    "original": "",
+    "czech": "",
+    "persons": [
+     {
+      "id": "os-0008",
+      "name": "František Novák",
+      "years": "1885–1960",
+      "living": false
+     }
+    ],
+    "media": [],
+    "annotates": null
+   },
+   {
+    "id": "ci-000106",
+    "kind": "index",
+    "date": "1888",
+    "title": "Rejstřík, písmeno H",
+    "source": "zd-0008",
+    "where": "",
+    "url": null,
+    "summary": "",
+    "original": "",
+    "czech": "",
+    "persons": [],
+    "media": [],
+    "annotates": null
+   }
+  ],
+  "sources": [
+   {
+    "id": "zd-0001",
+    "kind": "parish_register",
+    "title": "Matrika narozených Testov",
+    "years": "1850–1914",
+    "archive": "Archiv Smyšlenec, sign. 1",
+    "url": "https://archiv.example.org/kniha/1",
+    "coverage": [
+     "1850–1914 s doklady"
+    ]
+   },
+   {
+    "id": "zd-0002",
+    "kind": "document",
+    "title": "Rodinné doklady",
+    "years": "",
+    "archive": "",
+    "url": null,
+    "coverage": []
+   },
+   {
+    "id": "zd-0003",
+    "kind": "parish_register",
+    "title": "Matrika oddaných Testov",
+    "years": "1900–1925",
+    "archive": "Archiv Smyšlenec, sign. 3",
+    "url": "https://archiv.example.org/kniha/3",
+    "coverage": []
+   },
+   {
+    "id": "zd-0004",
+    "kind": "casualty_list",
+    "title": "Seznam padlých",
+    "years": "",
+    "archive": "",
+    "url": null,
+    "coverage": []
+   },
+   {
+    "id": "zd-0005",
+    "kind": "photo",
+    "title": "Rodinné album",
+    "years": "",
+    "archive": "",
+    "url": null,
+    "coverage": []
+   },
+   {
+    "id": "zd-0006",
+    "kind": "family_story",
+    "title": "Vyprávění od rodiny",
+    "years": "",
+    "archive": "",
+    "url": null,
+    "coverage": []
+   },
+   {
+    "id": "zd-0007",
+    "kind": "family_tree",
+    "title": "Cizí strom",
+    "years": "",
+    "archive": "",
+    "url": null,
+    "coverage": []
+   },
+   {
+    "id": "zd-0008",
+    "kind": "index",
+    "title": "Rejstřík narozených Lhotka",
+    "years": "1880–1900",
+    "archive": "Archiv Smyšlenec, sign. 8",
+    "url": "https://archiv.example.org/kniha/8",
+    "coverage": []
+   }
+  ],
+  "leads": [
+   {
+    "id": "st-0001",
+    "kind": "hypothesis",
+    "state": "in_progress",
+    "title": "Otec <a href=\"/osoba/os-0012/\">Josef Hájek</a>",
+    "text": "<p>Dva Hájkové ve stejné vsi.</p>",
+    "paths": [
+     "Projít sirotčí spisy"
+    ],
+    "persons": [
+     {
+      "id": "os-0012",
+      "name": "Josef Hájek",
+      "years": "1888–1916",
+      "living": false
+     }
+    ],
+    "questions": [
+     "ot-0001"
+    ]
+   },
+   {
+    "id": "st-0002",
+    "kind": "clue",
+    "state": "new",
+    "title": "Mlýn v pozemkové knize",
+    "text": "<p>Kniha se dochovala.</p>",
+    "paths": [],
+    "persons": [
+     {
+      "id": "os-0008",
+      "name": "František Novák",
+      "years": "1885–1960",
+      "living": false
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "st-0003",
+    "kind": "research_question",
+    "state": "confirmed",
+    "title": "Kdy se přestěhovali?",
+    "text": "<p>Mezi sčítáními.</p>",
+    "paths": [],
+    "persons": [
+     {
+      "id": "os-0015",
+      "name": "Václav Novák",
+      "years": "1850–1915",
+      "living": false
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "st-0004",
+    "kind": "possible_match",
+    "state": "rejected",
+    "title": "Jiný vozka",
+    "text": "<p>Jmenovec z vedlejší vsi.</p>",
+    "paths": [],
+    "persons": [
+     {
+      "id": "os-0012",
+      "name": "Josef Hájek",
+      "years": "1888–1916",
+      "living": false
+     }
+    ],
+    "questions": []
+   }
+  ],
+  "searches": [
+   {
+    "id": "hl-0001",
+    "started": "2026-03-01",
+    "result": "partial",
+    "goal": "Najít křest <a href=\"/osoba/os-0012/\">Josef Hájek</a>",
+    "finding": "<p>Našli jsme dva stejného jména.</p>",
+    "next_step": "<p>Zkusit rejstřík.</p>",
+    "sources": [
+     "zd-0001"
+    ],
+    "persons": [
+     {
+      "id": "os-0012",
+      "name": "Josef Hájek",
+      "years": "1888–1916",
+      "living": false
+     }
+    ]
+   },
+   {
+    "id": "hl-0002",
+    "started": "2026-03-02",
+    "result": "not_found",
+    "goal": "Vystěhoval se <a href=\"/osoba/os-0008/\">František Novák</a>?",
+    "finding": "<p>V seznamech není.</p>",
+    "next_step": "",
+    "sources": [
+     "zd-0001"
+    ],
+    "persons": [
+     {
+      "id": "os-0008",
+      "name": "František Novák",
+      "years": "1885–1960",
+      "living": false
+     }
+    ]
+   },
+   {
+    "id": "hl-0003",
+    "started": "2026-03-03",
+    "result": "found",
+    "goal": "Sňatek <a href=\"/osoba/os-0008/\">František Novák</a>",
+    "finding": "<p>Je na foliu 7.</p>",
+    "next_step": "",
+    "sources": [
+     "zd-0001"
+    ],
+    "persons": [
+     {
+      "id": "os-0008",
+      "name": "František Novák",
+      "years": "1885–1960",
+      "living": false
+     }
+    ]
+   },
+   {
+    "id": "hl-0004",
+    "started": "2026-03-04",
+    "result": "unavailable",
+    "goal": "Sčítání Lhotka",
+    "finding": "<p>Kniha se restauruje.</p>",
+    "next_step": "<p>Zeptat se za rok.</p>",
+    "sources": [
+     "zd-0001"
+    ],
+    "persons": [
+     {
+      "id": "os-0019",
+      "name": "Adam Kolář",
+      "years": "1861–1930",
+      "living": false
+     }
+    ]
+   },
+   {
+    "id": "hl-0005",
+    "started": "2026-03-05",
+    "result": null,
+    "goal": "Křest <a href=\"/osoba/os-0019/\">Adam Kolář</a>",
+    "finding": "",
+    "next_step": "",
+    "sources": [
+     "zd-0001"
+    ],
+    "persons": [
+     {
+      "id": "os-0019",
+      "name": "Adam Kolář",
+      "years": "1861–1930",
+      "living": false
+     }
+    ]
+   }
+  ],
+  "reasonings": [
+   {
+    "id": "uv-0001",
+    "kind": "conclusion",
+    "state": "valid",
+    "text": "<p>Mlynář a <a href=\"/osoba/os-0008/\">František Novák</a> je jeden člověk.</p>",
+    "persons": [
+     {
+      "id": "os-0008",
+      "name": "František Novák",
+      "years": "1885–1960",
+      "living": false
+     }
+    ]
+   },
+   {
+    "id": "uv-0002",
+    "kind": "identification",
+    "state": "valid",
+    "text": "<p>Vdova ze sňatku je <a href=\"/osoba/os-0009/\">Kateřina Kolářová</a>.</p>",
+    "persons": [
+     {
+      "id": "os-0009",
+      "name": "Kateřina Kolářová",
+      "years": "asi 1890–1966",
+      "living": false
+     }
+    ]
+   },
+   {
+    "id": "uv-0003",
+    "kind": "dead_end",
+    "state": "valid",
+    "text": "<p>Starší matrika shořela.</p>",
+    "persons": [
+     {
+      "id": "os-0015",
+      "name": "Václav Novák",
+      "years": "1850–1915",
+      "living": false
+     }
+    ]
+   },
+   {
+    "id": "uv-0004",
+    "kind": "decision",
+    "state": "superseded",
+    "text": "<p>Za otce bereme staršího.</p>",
+    "persons": [
+     {
+      "id": "os-0012",
+      "name": "Josef Hájek",
+      "years": "1888–1916",
+      "living": false
+     }
+    ]
+   },
+   {
+    "id": "uv-0005",
+    "kind": "observation",
+    "state": "withdrawn",
+    "text": "<p>Písař psal nečitelně.</p>",
+    "persons": [
+     {
+      "id": "os-0012",
+      "name": "Josef Hájek",
+      "years": "1888–1916",
+      "living": false
+     }
+    ]
+   }
+  ],
+  "conflicts": [
+   {
+    "person": {
+     "id": "os-0008",
+     "name": "František Novák",
+     "years": "1885–1960",
+     "living": false
+    },
+    "label": "Narození",
+    "values": [
+     "4. 10. 1885",
+     "1884"
+    ],
+    "decided": true
+   },
+   {
+    "person": {
+     "id": "os-0012",
+     "name": "Josef Hájek",
+     "years": "1888–1916",
+     "living": false
+    },
+    "label": "Otec",
+    "values": [
+     "Tomáš Hájek",
+     "Jakub Hájek"
+    ],
+    "decided": false
+   }
+  ],
+  "mentions": [
+   {
+    "record": "ci-000003",
+    "name": "Marie Hájková",
+    "role": "dítě",
+    "date": "1. 2. 1955",
+    "place": "Smyšlenec",
+    "surname": "pj-0005",
+    "surname_name": "Hájek",
+    "person": {
+     "id": "os-0003",
+     "name": "Marie Hájková",
+     "years": "1955–2015",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000004",
+    "name": "Jan Novák",
+    "role": "dítě",
+    "date": "20. 5. 1920",
+    "place": "Testov",
+    "surname": "pj-0001",
+    "surname_name": "Novák",
+    "person": {
+     "id": "os-0004",
+     "name": "Jan Novák",
+     "years": "1920–1995",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000005",
+    "name": "Anna Dvořáčková",
+    "role": "dítě",
+    "date": "1925",
+    "place": "Smyšlenec",
+    "surname": "pj-0003",
+    "surname_name": "Dvořáček",
+    "person": {
+     "id": "os-0005",
+     "name": "Anna Dvořáčková",
+     "years": "1925–2001",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000006",
+    "name": "Karel Hájek",
+    "role": "dítě",
+    "date": "8. 4. 1912",
+    "place": "Lhotka",
+    "surname": "pj-0005",
+    "surname_name": "Hájek",
+    "person": {
+     "id": "os-0006",
+     "name": "Karel Hájek",
+     "years": "1912–1988",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000008",
+    "name": "František Novák",
+    "role": "dítě",
+    "date": "4. 10. 1885",
+    "place": "Testov",
+    "surname": "pj-0001",
+    "surname_name": "Novák",
+    "person": {
+     "id": "os-0008",
+     "name": "František Novák",
+     "years": "1885–1960",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000009",
+    "name": "Kateřina Kolářová",
+    "role": "dítě",
+    "date": "asi 1890",
+    "place": "Lhotka",
+    "surname": "pj-0002",
+    "surname_name": "Kolář",
+    "person": {
+     "id": "os-0009",
+     "name": "Kateřina Kolářová",
+     "years": "asi 1890–1966",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000010",
+    "name": "Vojtěch Dvořáček",
+    "role": "dítě",
+    "date": "1893",
+    "place": "Smyšlenec",
+    "surname": "pj-0003",
+    "surname_name": "Dvořáček",
+    "person": {
+     "id": "os-0010",
+     "name": "Vojtěch Dvořáček",
+     "years": "1893–1970",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000011",
+    "name": "Rozálie Vlková",
+    "role": "dítě",
+    "date": "1898",
+    "place": "Smyšlenec",
+    "surname": "pj-0004",
+    "surname_name": "Vlk",
+    "person": {
+     "id": "os-0011",
+     "name": "Rozálie Vlková",
+     "years": "1898–1980",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000012",
+    "name": "Josef Hájek",
+    "role": "dítě",
+    "date": "1888",
+    "place": "Lhotka",
+    "surname": "pj-0005",
+    "surname_name": "Hájek",
+    "person": {
+     "id": "os-0012",
+     "name": "Josef Hájek",
+     "years": "1888–1916",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000013",
+    "name": "Matěj Veselý",
+    "role": "dítě",
+    "date": "1895",
+    "place": "Smyšlenec",
+    "surname": "pj-0006",
+    "surname_name": "Veselý",
+    "person": {
+     "id": "os-0013",
+     "name": "Matěj Veselý",
+     "years": "1895–1970",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000014",
+    "name": "Barbora Růžičková",
+    "role": "dítě",
+    "date": "1900",
+    "place": "Smyšlenec",
+    "surname": "pj-0007",
+    "surname_name": "Růžička",
+    "person": {
+     "id": "os-0014",
+     "name": "Barbora Růžičková",
+     "years": "1900–1985",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000015",
+    "name": "Václav Novák",
+    "role": "dítě",
+    "date": "28. 9. 1850",
+    "place": "Testov",
+    "surname": "pj-0001",
+    "surname_name": "Novák",
+    "person": {
+     "id": "os-0015",
+     "name": "Václav Novák",
+     "years": "1850–1915",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000016",
+    "name": "Alžběta Malá",
+    "role": "dítě",
+    "date": "1855",
+    "place": "Testov",
+    "surname": "pj-0008",
+    "surname_name": "Malý",
+    "person": {
+     "id": "os-0016",
+     "name": "Alžběta Malá",
+     "years": "* 1855",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000017",
+    "name": "Tomáš Hájek",
+    "role": "dítě",
+    "date": "1860",
+    "place": "Lhotka",
+    "surname": "pj-0005",
+    "surname_name": "Hájek",
+    "person": {
+     "id": "os-0017",
+     "name": "Tomáš Hájek",
+     "years": "1860–1931",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000018",
+    "name": "Jakub Hájek",
+    "role": "dítě",
+    "date": "1858",
+    "place": "Lhotka",
+    "surname": "pj-0005",
+    "surname_name": "Hájek",
+    "person": {
+     "id": "os-0018",
+     "name": "Jakub Hájek",
+     "years": "1858–1920",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000019",
+    "name": "Adam Kolář",
+    "role": "dítě",
+    "date": "1861",
+    "place": "Lhotka",
+    "surname": "pj-0002",
+    "surname_name": "Kolář",
+    "person": {
+     "id": "os-0019",
+     "name": "Adam Kolář",
+     "years": "1861–1930",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000022",
+    "name": "Věra Nováková",
+    "role": "dítě",
+    "date": "1948",
+    "place": "Testov",
+    "surname": "pj-0001",
+    "surname_name": "Novák",
+    "person": {
+     "id": "os-0022",
+     "name": "Věra Nováková",
+     "years": "1948–1950",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000025",
+    "name": "Oldřich Hrubý",
+    "role": "dítě",
+    "date": "1945",
+    "place": "Smyšlenec",
+    "surname": "pj-0009",
+    "surname_name": "Hrubý",
+    "person": {
+     "id": "os-0025",
+     "name": "Oldřich Hrubý",
+     "years": "1945–2010",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000101",
+    "name": "František Novák",
+    "role": "ženich",
+    "date": "11. 2. 1919",
+    "place": "Testov",
+    "surname": "pj-0001",
+    "surname_name": "Novák",
+    "person": {
+     "id": "os-0008",
+     "name": "František Novák",
+     "years": "1885–1960",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000101",
+    "name": "Kateřina Hájková",
+    "role": "nevěsta",
+    "date": "11. 2. 1919",
+    "place": "Testov",
+    "surname": "pj-0005",
+    "surname_name": "Hájek",
+    "person": {
+     "id": "os-0009",
+     "name": "Kateřina Kolářová",
+     "years": "asi 1890–1966",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000101",
+    "name": "Šimon Mlynář",
+    "role": "svědek",
+    "date": "11. 2. 1919",
+    "place": "Testov",
+    "surname": "pj-0010",
+    "surname_name": "Mlynář",
+    "person": null
+   },
+   {
+    "record": "ci-000102",
+    "name": "Josef Hájek",
+    "role": "voják",
+    "date": "12. 9. 1916",
+    "place": "",
+    "surname": "pj-0005",
+    "surname_name": "Hájek",
+    "person": {
+     "id": "os-0012",
+     "name": "Josef Hájek",
+     "years": "1888–1916",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000103",
+    "name": "Jan Novák",
+    "role": "na snímku",
+    "date": "",
+    "place": "",
+    "surname": "pj-0001",
+    "surname_name": "Novák",
+    "person": {
+     "id": "os-0004",
+     "name": "Jan Novák",
+     "years": "1920–1995",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000104",
+    "name": "František Novák",
+    "role": "hlavní osoba",
+    "date": "",
+    "place": "",
+    "surname": "pj-0001",
+    "surname_name": "Novák",
+    "person": {
+     "id": "os-0008",
+     "name": "František Novák",
+     "years": "1885–1960",
+     "living": false
+    }
+   },
+   {
+    "record": "ci-000106",
+    "name": "Josef Hájek",
+    "role": "dítě",
+    "date": "1888",
+    "place": "",
+    "surname": "pj-0005",
+    "surname_name": "Hájek",
+    "person": null
+   }
+  ]
+ }
+}

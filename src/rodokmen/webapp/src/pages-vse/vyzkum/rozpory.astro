@@ -1,0 +1,23 @@
+---
+import Heading from '../../components/research/Heading.astro';
+import Base from '../../layouts/Base.astro';
+import PersonLink from '../../components/PersonLink.astro';
+import { site } from '../../lib/data.ts';
+
+const conflicts = [...site.research!.conflicts].sort((a, b) => Number(a.decided) - Number(b.decided));
+---
+<Base title="Rozpory" wide>
+  <Heading title="Rozpory">Kde si prameny odporují – třeba strom uvádí jiný rok narození než matrika.</Heading>
+  {conflicts.length === 0 && <p>Teď si žádné prameny neodporují.</p>}
+  <div class="vz-karty">
+    {conflicts.map((conflict) => (
+      <article class="vz-karta">
+        <p class="vz-stitky">
+          <span class={`vz-stitek ${conflict.decided ? 'vz-potvrzena' : 'vz-nova'}`}>{conflict.decided ? 'rozhodnuto' : 'k vyřešení'}</span>
+        </p>
+        <h3><PersonLink person={conflict.person} years={false} /> – {conflict.label}</h3>
+        <ul class="vz-varianty">{conflict.values.map((value) => <li>{value}</li>)}</ul>
+      </article>
+    ))}
+  </div>
+</Base>

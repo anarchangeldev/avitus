@@ -1,0 +1,24 @@
+---
+// Legenda ke stromům a vějíři. Stromy: barevný proužek = jak je údaj o osobě ověřený, čárkovaný rámeček = nejisté
+// spojení. Vějíř: barvy jsou barvy rodů, bledší a kurzívou = méně jisté.
+interface Props {
+  fan?: boolean;
+}
+
+const { fan = false } = Astro.props;
+---
+{fan ? (
+  <p class="stav-legenda small">
+    <span>Barvy = rody.</span>
+    <span><i class="vz vz-prazdny"></i>prázdné: zatím neznáme</span>
+    <span><i class="vz vz-bledy"></i>bledší a kurzívou: pravděpodobné nebo jen z cizího stromu</span>
+    <span><i class="vz nejiste"></i>čárkovaně: nejisté spojení – nevíme jistě, že osoba (a její předci) patří na toto místo</span>
+  </p>
+) : (
+  <p class="stav-legenda small">
+    <span><i class="vz stav-doc"></i>ověřeno matrikou</span>
+    <span><i class="vz stav-fam"></i>od rodiny / z rodinného stromu</span>
+    <span><i class="vz stav-prob"></i>pravděpodobné nebo jen z cizího stromu</span>
+    <span><i class="vz nejiste"></i>čárkovaný rámeček: nejisté spojení – nevíme jistě, že osoba (a její předci) patří na toto místo</span>
+  </p>
+)}

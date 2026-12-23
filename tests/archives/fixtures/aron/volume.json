@@ -1,0 +1,86 @@
+{
+ "id": "00000000-0000-4000-8000-000000000002",
+ "name": "Státní oblastní archiv v Hradci Králové: Sbírka matrik Východočeského kraje, sign.: 12 (poř.č. 102), 3.1831-1860",
+ "description": "římskokatolická matrika ODDANÝCH, Borkovec, Mlýnky",
+ "order": 2,
+ "parts": [
+  {
+   "type": "PT~ARCH~DESC",
+   "items": [
+    {
+     "id": "00000000-0000-4000-8000-000000000900",
+     "type": "OTHERID~SIG",
+     "value": "12 (poř.č. 102)",
+     "visible": true
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000900",
+     "type": "UNIT~DATE",
+     "value": "{\"from\": \"1831-03-01T00:00:00\", \"valueFromEstimated\": false, \"to\": \"1860-12-31T23:59:59\", \"valueToEstimated\": false, \"format\": \"YM-Y\"}",
+     "visible": true
+    }
+   ]
+  }
+ ],
+ "digitalObjects": [
+  {
+   "id": "00000000-0000-4000-8000-000000000002",
+   "files": [
+    {
+     "id": "00000000-0000-4000-8000-000000001001",
+     "order": 1,
+     "type": "PUBLISHED",
+     "referencedFile": "/mnt/images/1.JPG"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000002001",
+     "order": 1,
+     "type": "THUMBNAIL",
+     "referencedFile": "/opt/1.jpg"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000003001",
+     "order": 1,
+     "type": "TILE",
+     "referencedFile": "https://imgx.vychodoceskearchivy.cz/tiles/aa/bb/00000000-0000-4000-8000-000000003001/image.dzi"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000001002",
+     "order": 2,
+     "type": "PUBLISHED",
+     "referencedFile": "/mnt/images/2.JPG"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000002002",
+     "order": 2,
+     "type": "THUMBNAIL",
+     "referencedFile": "/opt/2.jpg"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000003002",
+     "order": 2,
+     "type": "TILE",
+     "referencedFile": "https://imgx.vychodoceskearchivy.cz/tiles/aa/bb/00000000-0000-4000-8000-000000003002/image.dzi"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000001003",
+     "order": 3,
+     "type": "PUBLISHED",
+     "referencedFile": "/mnt/images/3.JPG"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000002003",
+     "order": 3,
+     "type": "THUMBNAIL",
+     "referencedFile": "/opt/3.jpg"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000003003",
+     "order": 3,
+     "type": "TILE",
+     "referencedFile": "https://imgx.vychodoceskearchivy.cz/tiles/aa/bb/00000000-0000-4000-8000-000000003003/image.dzi"
+    }
+   ]
+  }
+ ]
+}

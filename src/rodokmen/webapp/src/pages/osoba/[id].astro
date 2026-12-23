@@ -1,0 +1,25 @@
+---
+// Karta osoby: jedna šablona pro všechny. Pořadí částí je pořadí na stránce; část bez obsahu se nevykreslí.
+import Ancestors from '../../components/card/Ancestors.astro';
+import Documents from '../../components/card/Documents.astro';
+import Facts from '../../components/card/Facts.astro';
+import Family from '../../components/card/Family.astro';
+import Header from '../../components/card/Header.astro';
+import Note from '../../components/card/Note.astro';
+import Relatives from '../../components/card/Relatives.astro';
+import Research from '../../components/card/Research.astro';
+import Sources from '../../components/card/Sources.astro';
+import type { PersonPage } from '../../generated/site-data';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../lib/data.ts';
+
+export function getStaticPaths() {
+  return site.persons.map((page) => ({ params: { id: page.id }, props: { page } }));
+}
+
+const { page } = Astro.props as { page: PersonPage };
+const PARTS = [Header, Facts, Note, Family, Relatives, Ancestors, Documents, Sources, Research];
+---
+<Base title={page.name}>
+  {PARTS.map((Part) => <Part page={page} />)}
+</Base>

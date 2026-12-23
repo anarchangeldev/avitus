@@ -1,0 +1,28 @@
+---
+// Malý vějíř předků.
+import type { PersonPage } from '../../generated/site-data';
+import { site } from '../../lib/data.ts';
+import { fanSvg } from '../../lib/fan.ts';
+import StavLegenda from '../StavLegenda.astro';
+
+interface Props {
+  page: PersonPage;
+}
+
+const { page } = Astro.props;
+const colors = site.lines.map(({ id, color, label }) => ({ id, color, label }));
+---
+{page.ancestors.length > 1 && (
+  <section class="part">
+    <h2>Předci</h2>
+    <div class="card-fan" set:html={fanSvg(page.ancestors, colors, { link: true, compact: true })} />
+    <StavLegenda fan />
+    <p><a href={`/lide/?zobrazeni=vejir&id=${page.id}`}>Celý vějíř předků →</a></p>
+  </section>
+)}
+
+<style>
+  .card-fan { max-width: 640px; margin: 0 auto; }
+  .card-fan :global(svg) { max-height: 70vh; }
+  .card-fan :global(svg) { display: block; width: 100%; height: auto; }
+</style>

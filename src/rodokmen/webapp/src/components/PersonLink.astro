@@ -1,0 +1,18 @@
+---
+import type { PersonLink } from '../generated/site-data';
+import { href } from '../lib/format.ts';
+
+interface Props {
+  person: PersonLink | null;
+  years?: boolean;
+}
+
+const { person, years = true } = Astro.props;
+---
+{person === null ? (
+  <span class="muted">neznámý</span>
+) : person.id === null ? (
+  <span class="muted">{person.name}</span>
+) : (
+  <a class="person-link" href={href.person(person.id)}><span class="nm">{person.name}</span>{years && person.years && <span class="yrs">{person.years}</span>}</a>
+)}

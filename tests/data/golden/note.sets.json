@@ -1,0 +1,12 @@
+{
+ "id": "po-0001",
+ "kind": "context",
+ "text": "Poznámka",
+ "about": [
+  "os-9999",
+  "os-10000"
+ ],
+ "attribution": {
+  "by": "claude"
+ }
+}

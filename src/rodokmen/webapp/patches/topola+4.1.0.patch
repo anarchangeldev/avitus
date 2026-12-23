@@ -1,0 +1,15 @@
+diff --git a/node_modules/topola/dist/core/layout.js b/node_modules/topola/dist/core/layout.js
+index 3fa1486..7e1601e 100644
+--- a/node_modules/topola/dist/core/layout.js
++++ b/node_modules/topola/dist/core/layout.js
+@@ -296,6 +296,10 @@ export function computeLayout(viewState, config) {
+                 problems: allProblems,
+             }));
+             positions = positionRelativesStage3(stage1, measured, theme);
++            // rodokmen: zarovnání generací (src/lib/zarovnani.js), viz patches/
++            if (typeof config.adjustRelativesPositions === 'function') {
++                positions = config.adjustRelativesPositions(stage1, measured, positions, theme);
++            }
+         }
+     }
+     const problems = uniqueProblems(allProblems);

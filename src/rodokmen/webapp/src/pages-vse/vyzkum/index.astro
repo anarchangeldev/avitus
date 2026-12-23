@@ -1,0 +1,28 @@
+---
+// Rozcestník výzkumu.
+import Base from '../../layouts/Base.astro';
+import { site } from '../../lib/data.ts';
+import { plural } from '../../lib/labels.ts';
+
+const research = site.research!;
+const open = research.leads.filter((lead) => lead.state === 'new' || lead.state === 'in_progress').length;
+const undecided = research.conflicts.filter((conflict) => !conflict.decided).length;
+const tiles = [
+  ['/vyzkum/stopy/', 'Stopy a otázky', plural(open, ['otevřená', 'otevřené', 'otevřených']), 'Co právě prověřujeme: otázky, hypotézy a vodítka, která čekají na doklad.'],
+  ['/vyzkum/zapisy/', 'Zápisy', plural(research.records.length, ['zápis', 'zápisy', 'zápisů']), 'Matriční a jiné zápisy, které jsme přečetli: přepis, shrnutí a odkaz na snímek.'],
+  ['/vyzkum/zdroje/', 'Zdroje', plural(research.sources.length, ['pramen', 'prameny', 'pramenů']), 'Matriky, rodinné stromy a vyprávění – odkud údaje pocházejí.'],
+  ['/vyzkum/denik/', 'Deník hledání', plural(research.searches.length, ['záznam', 'záznamy', 'záznamů']), 'Kde všude jsme hledali a s jakým výsledkem – i neúspěchy, ať se nehledá dvakrát.'],
+  ['/vyzkum/uvahy/', 'Úvahy', plural(research.reasonings.length, ['úvaha', 'úvahy', 'úvah']), 'Proč si co myslíme: kdo je kdo, k čemu jsme došli a kde cesta skončila.'],
+  ['/vyzkum/zminky/', 'Zmínky v pramenech', plural(research.mentions.length, ['zmínka', 'zmínky', 'zmínek']), 'Kde a kdy se naše příjmení v pramenech objevují – putování rodů.'],
+  ['/vyzkum/rozpory/', 'Rozpory', undecided ? `${undecided} k vyřešení` : 'žádné otevřené', 'Kde si dva prameny odporují (jiné datum, jiné místo).'],
+];
+---
+<Base title="Výzkum" wide>
+  <h1>Výzkum</h1>
+  <p class="lead">Zákulisí rodokmenu: z jakých pramenů vychází, co se ještě hledá a kde zůstávají otazníky.</p>
+  <div class="vz-dlazdice">
+    {tiles.map(([url, name, count, about]) => (
+      <a class="vz-dlazdice-1" href={url}><strong>{name}</strong><span class="vz-pocet">{count}</span><span class="muted small">{about}</span></a>
+    ))}
+  </div>
+</Base>

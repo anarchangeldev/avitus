@@ -1,0 +1,253 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+    <img alt="Matrikář: hledá předky v českých matrikách a u každého údaje drží doklad" src="assets/banner-light.svg" width="100%">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="Licence: PolyForm Noncommercial" src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial-a9321d?style=flat-square"></a>
+  <a href="https://www.python.org/"><img alt="Python 3.13+" src="https://img.shields.io/badge/python-3.13%2B-3776AB?style=flat-square&logo=python&logoColor=white"></a>
+  <a href="#co-potřebuješ"><img alt="macOS" src="https://img.shields.io/badge/platforma-macOS-18203a?style=flat-square&logo=apple&logoColor=white"></a>
+  <a href="#jak-se-s-claudem-pracuje"><img alt="Pracuje s ním Claude" src="https://img.shields.io/badge/pracuje%20s%20n%C3%ADm-Claude-855300?style=flat-square&logo=anthropic&logoColor=white"></a>
+  <a href="#soukromí"><img alt="Data zůstávají u tebe" src="https://img.shields.io/badge/data-ve%20tv%C3%A9m%20po%C4%8D%C3%ADta%C4%8Di-26663f?style=flat-square"></a>
+</p>
+
+<p align="center">
+  <a href="#instalace-na-macos"><b>Instalace</b></a> · <a href="#první-osoba">První osoba</a> · <a href="#ohled-na-archivy">Archivy</a> · <a href="#rodinný-web">Rodinný web</a> · <a href="#soukromí">Soukromí</a> · <a href="docs/prikazy.md">Příkazy</a>
+</p>
+
+**Matrikář** pomáhá lidem, kteří hledají své předky v českých matrikách a chtějí mít v nálezech pořádek. Pracuje s ním
+Claude: ty vyprávíš, co víš o rodině, on hledá, čte staré zápisy, zapisuje je i s prameny a nakonec z nich složí rodinný
+web. Programovat umět nemusíš.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/postup-dark.svg">
+    <img alt="Od vzpomínek přes matriky k doloženému rodokmenu a rodinnému webu" src="assets/postup-light.svg" width="100%">
+  </picture>
+</p>
+
+> Matrikář je mladý. Vyzkoušený je na macOS a na jednom skutečném rodokmenu. Počítej s tím, že se ještě mění.
+> Příkaz v Terminálu se jmenuje `rodokmen`.
+
+## Co umí
+
+- **Držet doklady.** U každého údaje je vidět, ze kterého zápisu je a jak je jistý: doložený, pravděpodobný, od rodiny,
+  z cizího stromu. Dva různé roky narození se nepřepíšou, zůstanou vedle sebe.
+- **Hledat v archivech** tak, aby je nezatěžovala. Některé weby čte příkazem, jiné jen v tvém prohlížeči.
+- **Pamatovat si hledání, i neúspěšná.** Za rok budeš vědět, které knihy už jsou prošlé a jak důkladně.
+- **Pomoct se čtením:** výřezy zápisů, zesílení vybledlého písma, rejstřík po sloupcích, mapa knihy podle vesnic.
+- **Vyměňovat si data** s programem Gramps, s MyHeritage a dalšími (GEDCOM).
+- **Sestavit rodinný web** s vějířem předků, stromem, mapou a příběhy.
+
+Co neumí: číst bez chyb. Staré písmo je těžké a Claude se plete. Sporná místa ti proto má ukázat s výřezem.
+
+<p align="center">
+  <img alt="Úvod rodinného webu s řadou předků od roku 1850 po dnešek" src="assets/web-uvod.png" width="49%">
+  <img alt="Řeka času: rody jako barevné proudy, které se svatbami spojují" src="assets/web-reka.png" width="49%">
+</p>
+<p align="center"><sub>Rodinný web, který z nálezů vznikne. Rodina na obrázcích je vymyšlená.</sub></p>
+
+## Co potřebuješ
+
+- počítač s **macOS**. **Linux** by měl fungovat, ale není vyzkoušený. Přímo na **Windows** aplikace zatím nefunguje;
+  přes WSL (Linux uvnitř Windows) by mohla, vyzkoušené to není,
+- **Claude Code** a účet, který ho umožňuje: <https://code.claude.com/docs>,
+- **git**, který si pamatuje historii změn, a **uv**, který aplikaci nainstaluje i s Pythonem,
+- pro rodinný web navíc **Node** 22.18 nebo novější: <https://nodejs.org>,
+- pro archivy, které se čtou jen v prohlížeči, **Chrome** s doplňkem Claude in Chrome.
+
+## Instalace na macOS
+
+Otevři aplikaci Terminál. Každý řádek vlož zvlášť a potvrď klávesou Enter.
+
+1. Git. Když chybí, systém nabídne instalaci, potvrď ji:
+
+   ```sh
+   git --version
+   ```
+
+2. Program uv (návod výrobce: <https://docs.astral.sh/uv/>). Potom Terminál zavři a znovu otevři:
+
+   ```sh
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+3. Matrikář:
+
+   ```sh
+   uv tool install git+https://github.com/anarchangeldev/matrikar
+   ```
+
+   Napíše-li uv, že složka s programy není v PATH, spusť `uv tool update-shell` a Terminál znovu otevři.
+
+4. Kontrola, jestli něco nechybí:
+
+   ```sh
+   rodokmen --text doctor
+   ```
+
+   Každý řádek začíná `ok`, `warn`, nebo `error`. Řádek o projektu teď hlásí, že žádný není. To je v pořádku, založíš ho
+   za chvíli.
+
+Novou verzi nainstaluje `uv tool upgrade rodokmen`. Pak ve složce projektu pusť `rodokmen skill install`, ať má nové
+návody i Claude.
+
+## Založení projektu
+
+Projekt je obyčejná složka, ve které je celý rodokmen.
+
+```sh
+rodokmen --text init ~/Rodokmen --name "Rodokmen Vránových"
+cd ~/Rodokmen
+git init
+git add .
+git commit -m "Založení rodokmenu"
+```
+
+Když se git zeptá, kdo jsi, zadej jméno a e-mail příkazy, které sám vypíše, a poslední řádek zopakuj.
+
+Vznikne složka `data/` (rodokmen), `soukrome/` (co nesmí ven ani do gitu), nastavení `rodokmen.toml` a návody pro Clauda.
+Soubory v `data/` ručně neupravuj, zapisuje do nich aplikace.
+
+## První osoba
+
+Ve složce projektu spusť Clauda:
+
+```sh
+claude
+```
+
+a napiš třeba:
+
+> Chci začít s rodokmenem. Jsem Petr Vrána, táta Karel se narodil asi v roce 1921 v Dolanech a byl truhlář.
+
+Claude se má doptat na rodiče, prarodiče a doklady, které máte doma, a všechno zapsat jako vyprávění rodiny. Kdykoli se
+můžeš podívat, co už rodokmen ví:
+
+```sh
+rodokmen --text status
+rodokmen --text person find "Karel Vrána"
+rodokmen --text person show os-0001
+```
+
+Čísla jako `os-0001` přiděluje aplikace.
+
+<details>
+<summary>Totéž ručně, bez Clauda</summary>
+
+Vytvoř ve složce projektu soubor `prvni.json`:
+
+```json
+{
+  "drafts": [
+    {"kind": "surname", "key": "@vrana", "data": {"name": "Vrána", "stems": ["vran"], "feminine": "Vránová"}},
+    {"kind": "source", "key": "@rozhovor", "data": {"kind": "family_story", "title": "Co víme v rodině", "quality": "authored"}},
+    {"kind": "record", "key": "@vypraveni", "data": {"source": "@rozhovor", "kind": "family_story", "summary": "Táta Karel, asi 1921, truhlář."}},
+    {"kind": "person", "key": "@karel", "data": {"sex": "M", "life": "deceased"}},
+    {"kind": "fact", "data": {"kind": "name", "person": "@karel", "certainty": "family", "preferred": true, "value": {"name": {"given": "Karel", "surname": "Vrána", "surname_id": "@vrana"}}, "evidence": [{"record": "@vypraveni"}]}},
+    {"kind": "fact", "data": {"kind": "birth", "person": "@karel", "certainty": "family", "preferred": true, "value": {"date": {"original": "asi 1921", "quality": "about", "start": {"year": 1921}}}, "evidence": [{"record": "@vypraveni"}]}}
+  ]
+}
+```
+
+a zapiš ho:
+
+```sh
+rodokmen --text write prvni.json
+rodokmen --text person show os-0001
+```
+
+</details>
+
+## Jak se s Claudem pracuje
+
+- **Nejdřív rodina, pak matriky.** Zeptej se nejstarších příbuzných, dokud to jde. Rodné listy, parte a fotky dej do
+  složky `dokumenty/`.
+- **Postupuje se od nejmladší události:** úmrtí, sňatek, teprve pak křest. Mladší zápisy ještě online nejsou, ty ti může
+  vydat matriční úřad. Claude takové věci sbírá do seznamu žádostí a sám nic neposílá.
+- **Rozhoduješ ty:** sporná čtení, souhlas s podmínkami archivů, co půjde ven. Přihlášení, platby a obrázkové kontroly
+  (CAPTCHA) děláš vždycky ty.
+- **Na konci kola** Claude pustí kontrolu (`rodokmen check`) a změny uloží do gitu. Příště stačí napsat „pokračuj
+  v rodokmenu“.
+- Práce s Claudem spotřebovává limit tvého účtu. Velká hledání si nech nejdřív popsat.
+
+Přehled všech příkazů je v [docs/prikazy.md](docs/prikazy.md) a v `rodokmen --help`.
+
+## Ohled na archivy
+
+Archivy dávají matriky na web zdarma a jejich servery nejsou nafukovací. Kdo se ptá moc rychle, toho zablokují, někdy
+i s celou domácností.
+
+- Aplikace mezi dotazy sama čeká a po odmítnutí se na čas zastaví. Neobcházej to, ani jinou sítí.
+- Stahuj jen stránky, které opravdu čteš, nikdy celé knihy.
+- **Podmínky archivu platí i pro tebe.** Některé archivy stahování programem nebo použití umělé inteligence omezují. Ty se
+  čtou jen v prohlížeči a jen když se tak rozhodneš. Co aplikace o kterém webu ví, vypíše
+  `rodokmen --text archive list`. Podmínky se mění, přečti si je na webu archivu; aplikace ti žádné svolení nedává.
+
+## Jiné programy (GEDCOM)
+
+```sh
+rodokmen --text export gedcom
+```
+
+vytvoří `pracovni/rodokmen.zip`, který načte třeba Gramps. O žijících a nedávno zemřelých v něm je jen „Žijící osoba“ nebo
+„Chráněná osoba“. Na MyHeritage se obrázky dostanou jen přes program Family Tree Builder:
+
+```sh
+rodokmen --text export gedcom --target ftb
+```
+
+Strom odjinud načte `rodokmen import gedcom dokumenty/strom.ged`. Slouží jako vodítko, za doklad se nepovažuje.
+
+## Rodinný web
+
+Do `rodokmen.toml` doplň, od koho se počítají předci, a jak se web jmenuje. Řádek `root_person` patří nahoru, nad první
+řádek v hranatých závorkách:
+
+```toml
+root_person = "os-0001"
+
+[site]
+title = "Rodokmen Vránových"
+```
+
+Pak web sestav a podívej se na něj. Poprvé se stahují součásti a trvá to déle:
+
+```sh
+rodokmen --text web build
+rodokmen --text web preview --level vse
+```
+
+Otevři adresu, kterou příkaz vypíše. Web vidíš jen ty, na svém počítači. Ukončíš ho klávesami Ctrl+C.
+
+Zveřejnění na internetu (`rodokmen web deploy`) zatím není pro každého: potřebuje vlastní server s přihlašovací službou
+a ta součástí aplikace není.
+
+## Soukromí
+
+- Rodokmen leží v tvém počítači. Co čte Claude, zpracovává společnost Anthropic podle podmínek tvého účtu, tedy i rodinné
+  údaje a fotky, které mu ukážeš.
+- O žijících zapisuj jen to nejnutnější a ptej se jich. Aplikace jejich údaje na webu i v exportu skrývá, ale citlivou
+  větu v textu za tebe nepozná.
+- Chceš-li mít zálohu na GitHubu, založ **soukromý** repozitář. Složky `soukrome/` a `pracovni/` se do gitu neukládají,
+  zálohuj je jinak.
+
+## Licence
+
+Aplikaci můžeš používat, upravovat a šířit **zdarma pro nekomerční účely** podle licence
+[PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). Chceš ji použít komerčně, třeba
+při placeném hledání předků? Ozvi se mi, kontakt je na <https://www.anarchangel.cz>.
+
+## Původ
+
+Nápad vést člověka rodokmenem s pomocí Clauda a velká část návodů pochází ze skillu Jindřicha Šaršona:
+<https://github.com/sarsonj/rodokmen-skill>. Převzaté části jsou pod licencí MIT, její text je v
+[src/rodokmen/skill/LICENSE](src/rodokmen/skill/LICENSE). Děkujeme.
+
+---
+
+<sub>**In English:** Matrikář is a genealogy tool for Czech parish registers, driven by Claude. It searches archives politely,
+keeps evidence for every fact and builds a private family website. The interface and guides are in Czech. Free for
+noncommercial use.</sub>

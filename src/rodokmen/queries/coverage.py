@@ -1,0 +1,93 @@
+"""Has anybody searched this part of a source already?"""
+
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass
+
+from rodokmen.model.base import Frozen
+from rodokmen.model.common import Surname
+from rodokmen.model.dates import YearRange
+from rodokmen.model.enums import RecordKind, SearchResult, Thoroughness
+from rodokmen.model.ids import SearchId, SourceId
+from rodokmen.model.kinds import EntityKind
+from rodokmen.model.research import Coverage, Search, SearchTarget
+from rodokmen.model.sources import Source
+from rodokmen.queries.names import registry_forms
+from rodokmen.stem import surname_stem
+from rodokmen.storage.store import Store
+from rodokmen.text_norm import normalize
+
+_ORDER = (Thoroughness.WITH_EVIDENCE, Thoroughness.INDEX_ONLY, Thoroughness.ORIENTATION)
+
+
+class CoverageHit(Frozen):
+    search: SearchId
+    years: YearRange | None
+    frames: str | None
+    thoroughness: Thoroughness
+    result: SearchResult | None  # of the whole search; None = running
+    target: SearchTarget | None
+
+
+def coverages_of(searches: Iterable[Search], source: SourceId) -> Iterator[tuple[Search, Coverage]]:
+    """What the searches covered of `source`, in their order; which searches to read is the caller's choice."""
+    return ((search, c) for search in searches for c in search.coverage if c.source == source)
+
+
+def covered(
+    store: Store, source: SourceId, years: YearRange | None, surname: str | None, kind: RecordKind | None
+) -> tuple[CoverageHit, ...]:
+    """Coverages of `source` that may answer the query, the most thorough first, then by search ID.
+
+    What a coverage does not say (years, target) counts as a match: the caller sees the gap in the hit."""
+    with store.read():
+        store.get_as(Source, source)  # an unknown source is an error, not "nobody searched it"
+        searches = [s for s in store.iter(EntityKind.SEARCH) if isinstance(s, Search)]
+        sought = None if surname is None else _sought(store, surname)
+    hits = [
+        CoverageHit(
+            search=search.id,
+            years=c.years,
+            frames=c.frames,
+            thoroughness=c.thoroughness,
+            result=search.result,
+            target=c.target,
+        )
+        for search, c in coverages_of(searches, source)
+        if _overlap(c.years, years) and _aims_at(c.target, sought, kind)
+    ]
+    return tuple(sorted(hits, key=lambda h: _ORDER.index(h.thoroughness)))  # stable: `iter` goes by ID
+
+
+def _overlap(a: YearRange | None, b: YearRange | None) -> bool:
+    return a is None or b is None or (a.start <= b.end and b.start <= a.end)
+
+
+@dataclass(frozen=True)
+class _Sought:
+    """A searched surname in every form it may have been written as."""
+
+    keys: frozenset[str]  # stems (`_key`)
+    feminines: frozenset[str]  # of the register, normalized
+
+    def found_in(self, surnames: tuple[str, ...]) -> bool:
+        return any(_key(s) in self.keys or normalize(s) in self.feminines for s in surnames)
+
+
+def _aims_at(target: SearchTarget | None, sought: _Sought | None, kind: RecordKind | None) -> bool:
+    if target is None:
+        return True
+    if sought is not None and target.surnames and not sought.found_in(target.surnames):
+        return False
+    return kind is None or not target.record_kinds or kind in target.record_kinds
+
+
+def _sought(store: Store, surname: str) -> _Sought:
+    """The surname with what the surname register puts to it, as `person find` does."""
+    registry = [s for s in store.iter(EntityKind.SURNAME) if isinstance(s, Surname)]
+    stems, feminines = registry_forms(store, registry, normalize(surname))
+    return _Sought(keys=stems | {_key(surname)}, feminines=feminines)
+
+
+def _key(surname: str) -> str:
+    """The stem; a surname without one ("???", not Latin) stands for itself."""
+    return surname_stem(surname) or surname.strip().casefold()

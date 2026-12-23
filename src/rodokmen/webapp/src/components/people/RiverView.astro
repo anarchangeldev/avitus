@@ -1,0 +1,129 @@
+---
+// Řeka rodu: kostra a ovládání; kreslí ji lib/river-view.ts, rozmístění je spočítané při sestavení (lib/river.ts).
+import treeData from '#tree-data?url';
+import riverData from '#river-data?url';
+---
+<div class="river" data-tree={treeData} data-river={riverData}>
+  <div class="river-bar">
+    <form class="river-search" role="search" autocomplete="off">
+      <input type="search" placeholder="Najít člověka…" aria-label="Najít člověka" role="combobox" aria-expanded="false"
+        aria-controls="river-found" aria-autocomplete="list" />
+      <ul id="river-found" role="listbox" aria-label="Nalezení lidé" hidden></ul>
+    </form>
+    <span class="river-buttons">
+      <button type="button" data-act="home">Já</button>
+      <button type="button" data-act="all">Všichni</button>
+      <button type="button" data-act="in" aria-label="Přiblížit">+</button>
+      <button type="button" data-act="out" aria-label="Oddálit">−</button>
+      <button type="button" data-act="big" aria-pressed="false" title="Na celou obrazovku" aria-label="Na celou obrazovku">⤢</button>
+    </span>
+  </div>
+  <p class="river-pick" hidden><span></span> <button type="button" data-act="cancel">Zrušit</button></p>
+
+  <div class="river-area">
+    <div class="river-stage" tabindex="0" role="application" aria-label="Řeka rodu, všichni lidé na časové ose" aria-describedby="river-keys">
+      <canvas aria-hidden="true"></canvas>
+      <p class="river-loading muted">Řeka se nalévá…</p>
+    </div>
+    <section class="river-card" hidden tabindex="-1" aria-label="Vybraný člověk"></section>
+  </div>
+  <p class="river-say" aria-live="polite"></p>
+
+  <div class="river-time">
+    <button type="button" data-act="play" aria-label="Přehrát, jak rod přibýval">▶</button>
+    <input type="range" aria-label="Rok" />
+    <output></output>
+  </div>
+
+  <details class="river-legend small">
+    <summary>Jak řeku číst</summary>
+    <ul>
+      <li>Čím níž, tím blíž dnešku. Lidé ze stejné doby jsou stejně vysoko, každý na roce svého narození.</li>
+      <li>Rodiče stojí vedle sebe a jejich proud teče dolů k dětem. Barva je rod po otci.</li>
+      <li>Široký proud vede od předků, nejširší je u toho, od koho se řeka počítá.</li>
+      <li><i class="river-mark"></i>muž <i class="river-mark round"></i>žena <i class="river-mark round living"></i>žijící člověk
+        (stojí podle generace, ne podle data narození)</li>
+      <li>Rok s „kolem“ je odhad podle příbuzných. Čárkovaná čára je jen možný rodič.</li>
+      <li>Klepnutím na člověka se rozsvítí jeho předci a potomci. Posuvník roku ukáže, kdo tehdy žil.</li>
+      <li id="river-keys">Klávesnice: šipky vedou k rodičům, dětem a sousedům, plus a minus přibližují, nula ukáže
+        všechny, Enter otevře kartu, Escape výběr zruší.</li>
+    </ul>
+  </details>
+</div>
+
+<style is:global>
+  .river { --river-gap: 0.5rem; }
+  .river [hidden] { display: none; }
+  .river button { font: inherit; min-height: 2.5rem; padding: 0.35rem 0.8rem; border: 1px solid var(--muted); border-radius: 8px; background: var(--paper); color: var(--ink); cursor: pointer; }
+  .river button:hover { border-color: var(--accent); }
+  .river :is(button, input, a, summary, .river-stage):focus-visible { outline: 3px solid #e0952f; outline-offset: 2px; }
+  .river-bar { display: flex; flex-wrap: wrap; gap: var(--river-gap); margin: 0 0 var(--river-gap); }
+  .river-search { position: relative; flex: 0 1 22rem; }
+  .river-search input { font: inherit; width: 100%; min-height: 2.5rem; padding: 0.35rem 0.7rem; border: 1px solid var(--muted); border-radius: 8px; background: var(--paper); color: var(--ink); }
+  .river-search ul { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; right: 0; margin: 0; padding: 0.25rem; list-style: none; max-height: 50vh; overflow: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px rgba(59, 46, 34, 0.2); }
+  .river-search li { padding: 0.5rem 0.6rem; border-radius: 7px; cursor: pointer; line-height: 1.25; }
+  .river-search li:is(:hover, [aria-selected='true']) { background: var(--accent-soft); }
+  .river-search li span { display: block; color: var(--muted); font-size: 0.88rem; }
+  .river-buttons { display: flex; gap: 0.3rem; }
+  .river-buttons :is([data-act='in'], [data-act='out'], [data-act='big']) { font-size: 1.25rem; line-height: 1; }
+  .river-pick { display: flex; align-items: center; gap: 0.8rem; margin: 0 0 var(--river-gap); padding: 0.4rem 0.8rem; border-radius: 8px; background: var(--note); border: 1px solid var(--prob); }
+  .river-area { position: relative; }
+  .river-stage { position: relative; height: max(420px, calc(100vh - 19rem)); border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .river-stage.dragging { cursor: grabbing; }
+  .river-stage.pointing { cursor: pointer; }
+  .river-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .river-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; }
+  .river-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+
+  .river-card { position: absolute; top: 0.6rem; right: 0.6rem; width: 20rem; max-height: calc(100% - 1.2rem); overflow: auto; overscroll-behavior: contain; padding: 0.8rem 0.9rem; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 22px rgba(59, 46, 34, 0.18); outline: none; }
+  .river-card h3 { margin: 0 2.6rem 0.1rem 0; font-size: 1.25rem; }
+  .river-card p { margin: 0.2rem 0; }
+  .river .river-card .close { position: absolute; top: 0.4rem; right: 0.4rem; min-height: 2.4rem; width: 2.4rem; padding: 0; border-color: transparent; }
+  .river-card dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 0.6rem; margin: 0.6rem 0; align-items: baseline; }
+  .river-card dt { color: var(--muted); font-size: 0.88rem; }
+  .river-card dd { margin: 0; display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .river .river-card dd button { min-height: 2.1rem; padding: 0.15rem 0.6rem; border-radius: 999px; text-align: left; line-height: 1.2; }
+  .river-card .actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; }
+  .river-card .actions .btn { margin: 0; padding: 0.45rem 0.9rem; }
+  .river-way { list-style: none; margin: 0.6rem 0; padding: 0; }
+  .river-way li { position: relative; padding: 0 0 0.35rem 1.3rem; }
+  .river-way li::before { content: ''; position: absolute; left: 0.3rem; top: 0.85rem; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #e0952f; }
+  .river-way li:not(:last-child)::after { content: ''; position: absolute; left: 0.54rem; top: 1.2rem; bottom: -0.7rem; width: 2px; background: #e0952f; }
+  .river .river-way button { width: 100%; min-height: 2.2rem; padding: 0.2rem 0.6rem; text-align: left; line-height: 1.25; }
+  .river-way small { color: var(--muted); font-size: 0.85rem; }
+
+  .river-time { display: flex; align-items: center; gap: 0.7rem; margin-top: var(--river-gap); }
+  .river .river-time button { flex: none; width: 2.8rem; min-height: 2.8rem; padding: 0; border-radius: 50%; background: var(--button); border-color: var(--button); color: var(--on-button); }
+  .river-time input { flex: 1 1 8rem; min-width: 0; height: 2rem; accent-color: #b5701f; }
+  .river-time output { flex: 0 1 24rem; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .river-time output b { font: 1.25rem var(--serif); }
+  .river-legend { margin-top: 0.6rem; color: var(--muted); }
+  .river-legend summary { cursor: pointer; padding: 0.3rem 0; }
+  .river-legend ul { margin: 0.3rem 0; padding-left: 1.2rem; }
+  .river-mark { display: inline-block; width: 0.95rem; height: 0.95rem; margin: 0 0.3rem 0 0.5rem; vertical-align: -0.15rem; border-radius: 3px; background: #b99ae0; border: 2px solid #b99ae0; }
+  .river-mark.round { border-radius: 50%; }
+  .river-mark.living { background: var(--paper); }
+
+  .river.big { position: fixed; inset: 0; z-index: 2100; display: flex; flex-direction: column; padding: calc(0.5rem + env(safe-area-inset-top)) 0.6rem calc(0.5rem + env(safe-area-inset-bottom)); background: var(--bg); }
+  .river.big .river-area { flex: 1; min-height: 0; }
+  .river.big .river-stage { height: 100%; }
+  .river.big .river-legend { display: none; }
+  html.river-open { overflow: hidden; }
+
+  @media (max-width: 760px) {
+    .river-search { flex: 1 1 100%; }
+    .river-search input { font-size: 16px; } /* menší písmo by iPhone při psaní přiblížil celou stránku */
+    .river-buttons { width: 100%; }
+    .river-buttons button { flex: none; width: 2.9rem; padding: 0.35rem 0; }
+    .river-buttons :is([data-act='home'], [data-act='all']) { flex: 1; width: auto; white-space: nowrap; }
+    .river-stage { height: max(340px, calc(100svh - 23.5rem)); }
+    /* karta zdola: řeka nad ní zůstane vidět */
+    .river-card { position: fixed; z-index: 2150; top: auto; left: 0.5rem; right: 0.5rem; bottom: calc(0.5rem + env(safe-area-inset-bottom)); width: auto; max-height: 44svh; padding: 0.6rem 0.8rem; }
+    .river-card dl { margin: 0.4rem 0; }
+    .river-card .actions { margin-top: 0.4rem; }
+    .river-card .actions > * { padding-inline: 0.7rem; }
+    .river-time { flex-wrap: wrap; }
+    .river-time input { flex-basis: calc(100% - 4rem); }
+    .river-time output { flex: 1 1 100%; min-height: 1.6rem; }
+  }
+</style>

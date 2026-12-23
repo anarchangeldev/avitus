@@ -1,0 +1,62 @@
+---
+// První obrazovka: kam až jsme se dostali. Žebřík jmen vede od nejstaršího předka k dnešku; propojenému divákovi
+// se překreslí na jeho vlastní větev. Bez předků zbude jen pozdrav.
+import { site } from '../../lib/data.ts';
+import { stopsFromSlots } from '../../lib/journey.ts';
+import { stops } from '../../lib/journey-data.ts';
+import { ladderHtml, ladderText } from '../../lib/journey-view.ts';
+
+/** Roky, které jsou jen odhad nebo výpočet; v letech u jména to vidět není. */
+const approx = [...stops.values()].filter((stop) => stop.approx).map((stop) => stop.id);
+const ladder = ladderHtml(site.ancestors, stopsFromSlots(site.ancestors, new Set(approx)), false);
+const known = site.persons.map((person) => person.id);
+---
+<section class="hero" data-known={JSON.stringify(known)} data-approx={JSON.stringify(approx)}>
+  <div class="hero-text">
+    <slot />
+    {ladder && (
+      <Fragment>
+        <p class="lead" data-ladder-text>{ladderText(ladder)}</p>
+        <p><a class="btn" href="/cesta/">Vydat se na cestu časem</a></p>
+      </Fragment>
+    )}
+  </div>
+  {ladder && <div class="hero-ladder" set:html={ladder.html} />}
+</section>
+
+<script>
+  import { stopsFromSlots } from '../../lib/journey.ts';
+  import { ladderHtml, ladderText } from '../../lib/journey-view.ts';
+  import { ownAncestors } from '../../lib/personal.ts';
+  import { getPersonal, getViewer } from '../../lib/viewer.ts';
+
+  async function start(root: HTMLElement): Promise<void> {
+    const [viewer, personal] = await Promise.all([getViewer(), getPersonal()]);
+    if (!viewer?.has_person) return;
+    const own = ownAncestors(personal, new Set(JSON.parse(root.dataset.known!)));
+    const ladder = own && ladderHtml(own, stopsFromSlots(own, new Set(JSON.parse(root.dataset.approx!))), true);
+    if (!ladder) return;
+    root.querySelector('.hero-ladder')!.innerHTML = ladder.html;
+    root.querySelector('[data-ladder-text]')!.textContent = ladderText(ladder);
+  }
+
+  document.querySelectorAll<HTMLElement>('.hero-ladder').forEach((ladder) => void start(ladder.parentElement!));
+</script>
+
+<style>
+  .hero { display: grid; gap: 2.5rem 4rem; align-items: center; }
+  .hero :global(h1) { max-width: 12ch; font-size: clamp(3rem, 8vw, 6.5rem); }
+  .hero .lead { margin: 0 0 1.2rem; }
+  .hero-ladder { --grow: 1.35rem; min-width: 0; }
+  .hero-ladder :global(.ladder) { margin: 0; padding: 0; list-style: none; }
+  .hero-ladder :global(li) { --near: calc(1 - var(--i) / var(--n)); font: calc(1.12rem + var(--grow) * var(--near) * var(--near))/1.15 var(--serif); letter-spacing: -0.015em; }
+  .hero-ladder :global(li > a), .hero-ladder :global(li:last-child) { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); gap: 1rem; align-items: baseline; padding: 0.42rem 0; color: inherit; text-decoration: none;
+    border-top: 1px solid var(--line); }
+  .hero-ladder :global(a:hover .l-name) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+  .hero-ladder :global(.l-year) { color: var(--rubric); font-size: 1.12rem; letter-spacing: 0; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+  @media (min-width: 62rem) {
+    .hero-ladder { --grow: 3.6rem; }
+    .hero-ladder :global(li > a), .hero-ladder :global(li:last-child) { grid-template-columns: 6.5rem minmax(0, 1fr); padding: 0.6rem 0; }
+    .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: calc(100svh - var(--header) - 9rem); }
+  }
+</style>

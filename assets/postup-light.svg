@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="210" viewBox="0 0 1280 210" role="img" aria-label="Od vzpomínek přes matriky k doloženému rodokmenu a rodinnému webu">
+  <rect x="6" y="22" width="290" height="166" rx="14" fill="#fbfcf9" stroke="#d3dad4" stroke-width="1.5"/>
+  <text x="32" y="78" font-family="Literata, Georgia, 'Times New Roman', serif" font-size="28" fill="#18203a" >Doma</text>
+  <text x="32" y="118" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#525b70" >vzpomínky, rodné</text>
+  <text x="32" y="146" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#525b70" >listy, parte, fotky</text>
+  <path d="M304 105h20m-8-8l8 8l-8 8" fill="none" stroke="#a9321d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="332" y="22" width="290" height="166" rx="14" fill="#fbfcf9" stroke="#d3dad4" stroke-width="1.5"/>
+  <text x="358" y="78" font-family="Literata, Georgia, 'Times New Roman', serif" font-size="28" fill="#18203a" >V archivech</text>
+  <text x="358" y="118" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#525b70" >Claude hledá a čte</text>
+  <text x="358" y="146" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#525b70" >matriky, šetrně</text>
+  <path d="M630 105h20m-8-8l8 8l-8 8" fill="none" stroke="#a9321d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="658" y="22" width="290" height="166" rx="14" fill="#fbfcf9" stroke="#d3dad4" stroke-width="1.5"/>
+  <text x="684" y="78" font-family="Literata, Georgia, 'Times New Roman', serif" font-size="28" fill="#18203a" >V rodokmenu</text>
+  <text x="684" y="118" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#525b70" >každý údaj</text>
+  <text x="684" y="146" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#525b70" >má svůj doklad</text>
+  <path d="M956 105h20m-8-8l8 8l-8 8" fill="none" stroke="#a9321d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="984" y="22" width="290" height="166" rx="14" fill="#fbfcf9" stroke="#d3dad4" stroke-width="1.5"/>
+  <text x="1010" y="78" font-family="Literata, Georgia, 'Times New Roman', serif" font-size="28" fill="#18203a" >Pro rodinu</text>
+  <text x="1010" y="118" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#525b70" >web s vějířem, mapou</text>
+  <text x="1010" y="146" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#525b70" >a příběhy, GEDCOM</text>
+</svg>

@@ -1,0 +1,12 @@
+{
+ "id": "ot-0001",
+ "text": "Kdo to byl?",
+ "state": "open",
+ "persons": [
+  "os-0001",
+  "os-0002"
+ ],
+ "attribution": {
+  "by": "claude"
+ }
+}

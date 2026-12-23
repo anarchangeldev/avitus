@@ -1,0 +1,64 @@
+---
+import FamilyMap from '../components/FamilyMap.astro';
+import Landscape from '../components/Landscape.astro';
+import PersonLink from '../components/PersonLink.astro';
+import Base from '../layouts/Base.astro';
+import { site } from '../lib/data.ts';
+import { ROOT_LABEL } from '../lib/map.ts';
+
+const label = (line: string | null) => site.lines.find((one) => one.id === line)?.label ?? ROOT_LABEL;
+const places = site.places.map((place, index) => ({ ...place, index })).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+---
+<Base title="Mapa rodu" full>
+  <Landscape />
+  <div class="map-page">
+    <section class="map-plain">
+      <h2>Obyčejná mapa</h2>
+      <p class="muted" id="map-failed" hidden>Krajinu se v tomhle prohlížeči nepodařilo otevřít, tady je obyčejná mapa.</p>
+      <p><button type="button" class="btn" id="map-open">Otevřít obyčejnou mapu</button></p>
+      <div id="map-box" hidden>
+        <p class="lead">Každá kulička je jedna obec a jeden rod – barva podle rodu, velikost podle počtu předků. Klikni na kuličku pro jména; rody jde v legendě vypínat.</p>
+        <FamilyMap height="min(70vh, 640px)" lazy />
+        <p class="small muted">Polohy obcí z OpenStreetMap (střed dnešní obce).</p>
+      </div>
+    </section>
+    <section>
+      <h2>Seznam míst</h2>
+      <ul class="map-list">
+        {places.map((place) => (
+          <li>
+            <h3>{place.name} <span class="muted small">{place.years}</span></h3>
+            <button type="button" data-ls-visit={place.index} hidden aria-label={`Ukázat obec ${place.name} v krajině`}>Ukázat v krajině</button>
+            {place.groups.map((group) => (
+              <p>{label(group.line)}: {group.persons.map((person, i) => <>{i > 0 && ', '}<PersonLink person={person} /></>)}</p>
+            ))}
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<script>
+  const open = document.querySelector<HTMLButtonElement>('#map-open')!;
+  const show = () => {
+    document.querySelector<HTMLElement>('#map-box')!.hidden = false;
+    open.hidden = true;
+    document.querySelector('#map-box .fmap')?.dispatchEvent(new Event('fmap-show'));
+  };
+  open.addEventListener('click', show);
+  document.addEventListener('landscape-failed', () => {
+    document.querySelector('[data-landscape]')?.remove();
+    document.querySelector<HTMLElement>('#map-failed')!.hidden = false;
+    show();
+  });
+</script>
+
+<style is:global>
+  .map-page { max-width: 1040px; margin: 0 auto; padding: 1rem 1rem 3rem; }
+  .map-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
+  .map-list li { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.9rem 1rem; }
+  .map-list h3 { margin: 0; }
+  .map-list p { margin: 0.4rem 0 0; font-size: 0.92rem; }
+  .map-list button { margin-top: 0.4rem; min-height: 2.5rem; padding: 0.2rem 0.9rem; border: 1px solid #cdbfa8; border-radius: 999px; background: var(--accent-soft); color: #3b2e22; font: inherit; font-size: 0.9rem; cursor: pointer; }
+</style>

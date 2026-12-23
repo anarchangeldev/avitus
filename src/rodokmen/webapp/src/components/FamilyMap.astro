@@ -1,0 +1,115 @@
+---
+// Mapa míst, kde žili předci (Leaflet + OpenStreetMap); jedna tečka za (místo, rod).
+import 'leaflet/dist/leaflet.css';
+import { site } from '../lib/data.ts';
+import { mapUrl } from '../lib/map-data.ts';
+import { legend } from '../lib/map.ts';
+
+interface Props {
+  height?: string;
+  compact?: boolean;
+  lazy?: boolean; // nakreslí se až na událost `fmap-show`
+}
+
+const { height = '70vh', compact = false, lazy = false } = Astro.props;
+---
+<div class="family-map">
+  <div class="fmap" style={`height:${height}`} data-src={mapUrl} data-compact={compact ? 'true' : 'false'} data-lazy={lazy ? 'true' : undefined}></div>
+  {!compact && (
+    <div class="fmap-legend">
+      {legend(site.places, site.lines).map((entry) => (
+        <label><input type="checkbox" data-line={entry.key} checked /><span class="dot" style={`background:${entry.color}`}></span>{entry.label}</label>
+      ))}
+    </div>
+  )}
+</div>
+
+<script>
+  import L from 'leaflet';
+  import { type MapData, markerPosition, popupHtml, ROOT_COLOR, tooltipText } from '../lib/map.ts';
+
+  async function draw(el: HTMLElement): Promise<void> {
+    const compact = el.dataset.compact === 'true';
+    let data: MapData;
+    try {
+      const response = await fetch(el.dataset.src!);
+      if (!response.ok) throw new Error(String(response.status));
+      data = await response.json();
+    } catch {
+      el.textContent = 'Mapu se nepodařilo načíst, zkus stránku obnovit.';
+      return;
+    }
+    // Posouvání stránky zůstává posouváním stránky: přiblížit Ctrl/⌘ + kolečkem, na dotyku hýbat dvěma prsty.
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    const map = L.map(el, { scrollWheelZoom: false, dragging: !touch });
+    const hint = L.DomUtil.create('div', 'fmap-hint', el);
+    hint.textContent = touch ? 'Mapu posuneš dvěma prsty'
+      : `Pro přiblížení mapy drž ${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} a toč kolečkem`;
+    let timer = 0;
+    const showHint = () => {
+      hint.classList.add('on');
+      clearTimeout(timer);
+      timer = window.setTimeout(() => hint.classList.remove('on'), 1200);
+    };
+    el.addEventListener('wheel', (event) => {
+      if (event.ctrlKey || event.metaKey) {
+        event.preventDefault();
+        map.setZoomAround(map.mouseEventToContainerPoint(event), map.getZoom() + (event.deltaY < 0 ? 1 : -1));
+      } else showHint();
+    }, { passive: false });
+    if (touch) {
+      el.addEventListener('touchstart', (event) => {
+        if (event.touches.length > 1) map.dragging.enable(); else map.dragging.disable();
+      }, { passive: true });
+      el.addEventListener('touchmove', (event) => { if (event.touches.length === 1) showHint(); }, { passive: true });
+      el.addEventListener('touchend', () => map.dragging.disable(), { passive: true });
+    }
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(map);
+    const layers: Record<string, L.LayerGroup> = {};
+    const points: [number, number][] = [];
+    for (const place of data.places) {
+      place.groups.forEach((group, index) => {
+        const position = markerPosition(place, index, place.groups.length);
+        const count = group.persons.length;
+        const marker = L.circleMarker(position, {
+          radius: compact ? 5 + Math.sqrt(count) * 1.6 : 7 + Math.sqrt(count) * 2.2,
+          color: '#3b2e22', weight: 1, fillOpacity: 0.9,
+          fillColor: data.lines.find((line) => line.id === group.line)?.color ?? ROOT_COLOR,
+        });
+        marker.bindPopup(popupHtml(place, group, data.lines), { maxHeight: 260 });
+        marker.bindTooltip(tooltipText(place, group, data.lines));
+        (layers[group.line ?? ''] ??= L.layerGroup().addTo(map)).addLayer(marker);
+        points.push(position);
+      });
+    }
+    if (points.length) map.fitBounds(L.latLngBounds(points), { padding: [20, 20], maxZoom: 11 });
+    else map.setView([49.8, 15.5], 7);
+    el.parentElement!.querySelectorAll<HTMLInputElement>('.fmap-legend input').forEach((box) =>
+      box.addEventListener('change', () => {
+        const layer = layers[box.dataset.line!];
+        if (layer) box.checked ? layer.addTo(map) : layer.remove();
+      }));
+  }
+
+  document.querySelectorAll<HTMLElement>('.fmap').forEach((el) => {
+    if (el.dataset.lazy) el.addEventListener('fmap-show', () => void draw(el), { once: true });
+    else void draw(el);
+  });
+</script>
+
+<style is:global>
+  .fmap { width: 100%; border: 1px solid var(--line); border-radius: 12px; z-index: 0; }
+  .fmap-hint { position: absolute; inset: 0; z-index: 1001; display: grid; place-items: center; background: rgba(0, 0, 0, 0.45);
+    color: #fff; font: 600 1.05rem system-ui, sans-serif; text-align: center; padding: 1rem; pointer-events: none;
+    opacity: 0; transition: opacity 0.25s; }
+  .fmap-hint.on { opacity: 1; }
+  .fmap-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0.6rem 0; font-size: 0.9rem; }
+  .fmap-legend label { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; }
+  .fmap-legend .dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 1px solid #3b2e22; }
+  .leaflet-popup-content { font-size: 0.85rem; line-height: 1.4; }
+  .leaflet-popup-content .y { color: #6e6153; }
+  .leaflet-popup-content .pl { border-left: 4px solid var(--c); padding-left: 0.35rem; }
+</style>

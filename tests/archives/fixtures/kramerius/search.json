@@ -1,0 +1,24 @@
+{
+  "response": {
+    "numFound": 41,
+    "docs": [
+      {
+        "PID": "uuid:11111111-aaaa",
+        "root_title": "Vymyslené listy",
+        "root_pid": "uuid:00000000-root",
+        "datum_str": "3.2.1901",
+        "details": ["269\u00a0\n                        ##TableOfContents"],
+        "dostupnost": "public"
+      },
+      {
+        "PID": "uuid:22222222-bbbb",
+        "datum_str": "1902",
+        "dostupnost": "private"
+      }
+    ]
+  },
+  "highlighting": {
+    "uuid:11111111-aaaa": {"text_ocr": ["pan <em>Vymyslil</em>\nze Lhoty", "druhý úryvek"]},
+    "uuid:22222222-bbbb": {}
+  }
+}

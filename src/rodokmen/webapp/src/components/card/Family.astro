@@ -1,0 +1,53 @@
+---
+// Rodiče a partneři s dětmi.
+import type { CoupleView, PersonPage } from '../../generated/site-data';
+import { href } from '../../lib/format.ts';
+import PersonLink from '../PersonLink.astro';
+
+interface Props {
+  page: PersonPage;
+}
+
+const { page } = Astro.props;
+const heading = (couple: CoupleView) => {
+  if (!couple.partner) return 'Děti';
+  if (couple.marriage) return page.sex === 'M' ? 'Manželka' : page.sex === 'F' ? 'Manžel' : 'Sňatek';
+  return page.sex === 'M' ? 'Partnerka' : 'Partner';
+};
+---
+<section class="part">
+  <h2>Rodina</h2>
+<div class="grid2">
+  <div class="card">
+    <h3>Rodiče</h3>
+    <p>Otec: {page.father ? <PersonLink person={page.father} /> : <span class="muted">zatím neznámý</span>}<br />
+      Matka: {page.mother ? <PersonLink person={page.mother} /> : <span class="muted">zatím neznámá</span>}</p>
+    {page.parents_family && <p class="small"><a href={href.family(page.parents_family)}>Rodina, ze které pochází →</a></p>}
+  </div>
+  {page.couples.map((couple) => (
+    <div class="card">
+      <h3>{heading(couple)}</h3>
+      <p>
+        {couple.partner ? <PersonLink person={couple.partner} /> : <span class="muted">druhý rodič neuveden</span>}
+        {couple.marriage && <span class="small muted"><br />sňatek {couple.marriage}</span>}
+      </p>
+      {couple.children.length > 0 && (
+        <Fragment>
+          <p class="small muted">{couple.children.length > 1 ? 'Děti' : 'Dítě'}</p>
+          <ul>{couple.children.map((child) => <li><PersonLink person={child} /></li>)}</ul>
+        </Fragment>
+      )}
+      {couple.family && <p class="small"><a href={href.family(couple.family)}>Jejich rodina →</a></p>}
+    </div>
+  ))}
+</div>
+<p><a href={`/lide/?id=${page.id}`}>Zobrazit ve stromu (sourozenci, děti, příbuzní) →</a></p>
+</section>
+
+<style>
+  ul { margin: 0; padding: 0; list-style: none; }
+  li { padding: 0.3rem 0; }
+  .card { background: none; padding: 0; }
+  .grid2 { gap: 2rem 3rem; }
+  h3 { font: 600 1.05rem var(--sans); color: var(--muted); letter-spacing: 0; }
+</style>

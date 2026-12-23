@@ -1,0 +1,14 @@
+"""rodokmen ideas: what in the data could make a story."""
+
+from pathlib import Path
+
+from rodokmen.project import load_project
+from rodokmen.queries.ideas import IdeasOutput, ideas
+from rodokmen.queries.views import DEFAULT_LIMIT
+from rodokmen.storage.store import Store
+
+
+def run_ideas(start: Path, detail: bool) -> IdeasOutput:
+    project = load_project(start)
+    with Store.open(project) as store, store.read():
+        return ideas(store, project, None if detail else DEFAULT_LIMIT)

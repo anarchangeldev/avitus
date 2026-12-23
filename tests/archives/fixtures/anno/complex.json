@@ -1,0 +1,19 @@
+{
+  "totalHits": 12,
+  "lastHit": 10,
+  "textQuery": "\"Johann Vymyslil\"",
+  "documents": [
+    {
+      "docId": "ANNO_xyz19010203",
+      "displayTitle": "Vymyslený Bote, 3. Februar 1901",
+      "totalHitsInDoc": 2,
+      "openUrl": "https://anno.onb.ac.at/cgi-content/anno?aid=xyz&datum=19010203"
+    },
+    {
+      "docId": "ANNO_xyz19020304",
+      "displayTitle": "Vymyslený Bote, 4. März 1902",
+      "totalHitsInDoc": 1,
+      "openUrl": "https://anno.onb.ac.at/cgi-content/anno?aid=xyz&datum=19020304"
+    }
+  ]
+}

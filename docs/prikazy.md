@@ -1,0 +1,255 @@
+# Příkazy a chování aplikace
+
+Podrobný popis pro toho, kdo chce vědět, co který příkaz přesně dělá. Úvod je v [README](../README.md).
+
+## Úložiště
+
+Každá entita je jeden soubor JSON v `data/<druh>/<klíč>.json` (např. `data/person/os-0001.json`); adresář určuje
+typ. Seznamy (přesměrování ID, staré adresy) jsou soubory vedle, deník je v `log/<datum>.jsonl`.
+
+- **index** — `.rodokmen/index.sqlite` je jen mezipaměť; kdykoli se dá smazat a znovu postavit ze souborů.
+- **zápisy s žurnálem** — zápis prochází žurnálem, takže přerušený (pád, Ctrl-C) se při dalším příkazu dokončí
+  a databáze je celá v novém stavu, nebo beze stop ve starém.
+- **ID** — přidělují se bezpečně i z několika git worktree najednou; dvě souběžné práce nikdy nedostanou stejné ID.
+- **`data_format`** — verze formátu dat v `rodokmen.toml`; aplikace s jiným formátem odmítne zapisovat.
+- **integrita** — každý zápis kontroluje pravidla nad celou databází a odmítne to, co přidá porušení.
+
+Aplikace data nikdy necommituje do gitu; git jen čte a instaluje hooky.
+
+## Příkazy
+
+- `rodokmen check --integrity` — zkontroluje pravidla integrity; s nálezem končí kódem 3.
+- `rodokmen hooks install` — nainstaluje git hooky (`post-merge`, `post-rewrite`), které po merge kontrolu pustí.
+  Projekt smí být i v podsložce repozitáře; hook jednoho projektu jiný projekt téhož repozitáře nepřepíše.
+- `rodokmen renumber ID` — nové ID, když dva klony (cloud, jiný počítač) založily stejné a hrozí add/add konflikt.
+  Pusť na své větvi **před sloučením** (napřed `git fetch`, ať nové ID nekoliduje ani s druhou stranou): tam každý
+  odkaz na ID patří tvé entitě. Přepíše odkazy i značky, zapíše přesměrování a vypíše, co změnil; pak commit a merge.
+  Rozdělané sloučení (`git_in_progress`) i už sloučený konflikt (`already_merged`) odmítne — nešlo by poznat, čí
+  odkaz je čí. Deník, zveřejněná vydání webu a `rodokmen.toml` nepřepisuje.
+- `rodokmen migrate` — převede data na `data_format` této aplikace; aktuální data nechá být.
+- `rodokmen archive list|search|volume|image|link|batch|snippet` — portály archivů: hledání svazků, popis, snímky, odkazy
+  a úryvky JavaScriptu do prohlížeče. Weby, které skripty nepovolují, odmítne (`browser_only`) bez dotazu a řekne
+  postup. `image` snímek zmenší na polovinu, plné rozlišení je `--level 0`.
+- `rodokmen brake status|stop|unblock|wait|curl|bash|run|guard` — brzda proti zablokování archivem, viz níže.
+- `rodokmen cache status|find|store|from-chrome` — mezipaměť snímků společná pro všechny projekty na počítači; uloží
+  i snímek z prohlížeče, u webů bez skriptů.
+- `rodokmen image crop|frame|verify|book-map|columns|folio|overview` — výřezy, rámečky a pomůcky pro čtení, bez sítě.
+  Jen `book-map` a `columns` umí místo souborů i svazek z archivu `PORTÁL SVAZEK OD DO [KROK]` (stahuje přes brzdu
+  a mezipaměť): mapa nejvýš 60 snímků (krok 10), sloupce nejvýš 4 (krok 1) v plném rozlišení. `columns --columns` je
+  počet stejných pruhů, nebo hranice `0.3,0.55,0.8`.
+  `crop` a `frame` vypíšou koncept (`draft`) pro `rodokmen write`, samy do dat nezapisují.
+- `rodokmen place geocode "Obec"` — souřadnice obce z OpenStreetMap a koncept místa; víc možností = žádný koncept.
+- `rodokmen import gedcom|ftb`, `compare`, `adopt`, `export gedcom` — cizí stromy, GEDCOM a MyHeritage, viz níže.
+- `rodokmen web data|build|preview|deploy|contributions` — rodinný web: kontrola, sestavení, náhled, nasazení a příspěvky, viz níže.
+
+## Výzkum a nález
+
+Příkazy se pouští v projektu rodokmenu (složka s `rodokmen.toml`, nebo kdekoli pod ní), aplikace nainstalovaná
+podle README, nebo ze zdrojáků přes `uv run --project <složka aplikace> rodokmen …`. Výstup je jeden řádek JSON; `--text` před příkazem
+(`rodokmen --text status`) dá text pro člověka. Dlouhé seznamy se krátí (`more` říká, kolik položek chybí),
+`--detail` za příkazem je vypíše celé. Kód 2 = očekávaná chyba (`error`, `message`, `hint`), 3 = porušená
+integrita.
+
+- `rodokmen status` — začátek práce: počty, aktuální a otevřená hledání, stopy, kde dál, upozornění.
+- `rodokmen next [--family OS]` — otevřené cesty stop: na řadě a čekající na jiné; `searches` jsou hledání cesty,
+  `lead_searches` ostatní ukončená hledání její stopy.
+- `rodokmen check [--rule PRAVIDLO]` — integrita a upozornění k výzkumu; upozornění návratový kód nemění.
+- `rodokmen person find "jméno příjmení" [--personas]` — osoby (a persony) podle jména, i přes varianty příjmení. Najde i podle části víceslovného příjmení.
+- `rodokmen person show OS` — karta osoby: jména, fakta, rozpory, rodina (u dětí druh vztahu), persony, stopy, poznámky, úvahy.
+- `rodokmen persona candidates VY [--propose]` — kdo by persona mohla být a jaká ztotožnění už má; `--propose` zapíše
+  silné kandidáty, nebo řekne, proč nic nenavrhl (`not_proposed`).
+- `rodokmen lineage [OS] [--generations N]` — předci s Kekulého čísly (bez `OS` kořen z `rodokmen.toml`).
+  Preferovaného rodiče bez určeného pohlaví očíslovat neumí: vyjmenuje ho zvlášť (`unknown_sex`).
+- `rodokmen ideas` — náměty na zajímavosti: dítě před svatbou nebo krátce po ní, věk a věkový rozdíl při sňatku, více
+  sňatků, dlouhověkost, úmrtí po porodu a v letech epidemií, narození o Vánocích, rod v jednom domě, předek vícekrát,
+  nejstarší předci, řemesla. Jen čte; dny a roky počítá jen z přesných dat (ne „asi“, „před“, dopočtená, nejistě
+  čtená), vyvrácené a důvěrné údaje vynechá. Každý námět nese osoby (s označením, kdo může žít), `tv-…`/`vz-…`,
+  doklady a nejslabší jistotu; před zveřejněním ho ověř v zápisu.
+- `rodokmen show ID` — libovolná entita, kdo na ni odkazuje a co k jejímu druhu patří.
+- `rodokmen write [SOUBOR|-]` — celý nález v jedné transakci: nové entity, úpravy, pokrytí a konec hledání.
+- `rodokmen edit ID [SOUBOR|-]` — úprava jedné entity: `{"set": {…}, "append": {…}, "unset": […]}`. Stav ani dvojici
+  ztotožnění (`state`, `persona`, `person`) nemění, to dělá `identify`. Z `attribution` jde nastavit jen úvaha:
+  `"set": {"attribution": {"reasoning": "uv-…"}}` (`null` ji zruší).
+  Jednu položku seznamu (třeba cestu stopy) upraví
+  `"change_items": [{"field": "paths", "index": 0, "expect": {"text": "…"}, "set": {"state": "done"}, "unset": […]}]` —
+  `index` od 0, `expect` je, co položka říká teď; nesedí-li, nezapíše se nic (`changed_since`). Ostatní položky
+  zůstanou. `"expect_changed"` (hodnota `attribution.changed` z `show`, `"never"` = ještě neupravená) odmítne úpravu
+  entity, kterou mezitím změnil někdo jiný. Obojí jde i v `updates` nálezu.
+- `rodokmen identify VY OS [--propose|--reject] --reason "…"` — kdo je persona (bez volby přijme);
+  `rodokmen identify ZT --accept|--reject` rozhodne o existujícím ztotožnění; `--by` tam nic nemění, autor zůstává.
+  Obrácené rozhodnutí vyprázdní `reasoning` a `evidence_kind` (patřily k opaku) a řekne to.
+- `rodokmen prefer TV|VZ` — který fakt nebo biologický rodič se ukazuje.
+- `rodokmen search start "CÍL" [--person OS] [--source ZD] [--lead ST] [--replace]` — začne hledání.
+- `rodokmen search cover --source ZD --thoroughness …` — připíše, co se prošlo.
+- `rodokmen search end VÝSLEDEK --finding "…" [--next "…"]` — ukončí hledání.
+- `rodokmen search show [HL]` — hledání (bez ID aktuální).
+- `rodokmen search covered --source ZD [--years OD DO] [--surname P] [--kind DRUH]` — už to někdo prošel?
+- `rodokmen media add CESTA --kind DRUH [--found "…"] [--publish]` — zapíše soubor z projektu. Soubory v `soukrome/`,
+  `data/`, `log/`, `.rodokmen/`, `rodokmen.toml` a skryté odmítne.
+
+`write` a `edit` čtou bez souboru (nebo s `-`) standardní vstup; dvakrát uvedený klíč v jednom objektu je chyba.
+Sloučené (přesměrované) ID čtecí příkazy, `identify`, `prefer` i `search …` samy převedou na dnešní (kromě `next`
+a `persona candidates` to řeknou v `redirected_from`); `write` a `edit` ho odmítnou a dnešní ID napíšou.
+
+### Aktuální hledání
+
+`search start` zapíše hledání a uloží jeho ID do `.rodokmen/current_search` (mimo git, v každém worktree zvlášť).
+Na něj míří `search cover`, `search end`, `"search": {"search": "current", …}` v nálezu (výchozí), `media add`
+i `identify`. Proměnná `RODOKMEN_SEARCH=hl-0007` soubor přebije — tak pomocník pracuje pro hledání hlavní
+session. Dokud nějaké hledání běží, `search start` bez `--replace` další nezačne. `search end` (i konec hledání
+ve `write`) soubor smaže, pokud míří na právě ukončené hledání.
+
+### Příklad: nález přes `write`
+
+Koncept entity nemá `id` ani `attribution`, doplní je aplikace (smí v něm být jen `"attribution": {"reasoning": "uv-…"}`). Místo ID smí stát lokální klíč `@jméno`
+jiného konceptu — v polích i ve značkách v textu (`{@josef}`). Buď se zapíše všechno, nebo nic.
+Dvojice persona–osoba, která už ztotožnění má, se v nálezu odmítne (rozhoduje `identify`), přijaté a zamítnuté
+ztotožnění potřebuje `reason`. Koncept souboru (`media`) musí sedět se souborem na disku (`sha256`, `size`).
+
+```sh
+rodokmen search start "Narození Josefa Vrány kolem 1850"
+rodokmen write nalez.json
+```
+
+`nalez.json`:
+
+```json
+{
+  "drafts": [
+    {"kind": "surname", "key": "@vrana", "data": {"name": "Vrána", "stems": ["vran"], "feminine": "Vránová"}},
+    {"kind": "repository", "key": "@archiv", "data": {"kind": "archive", "name": "Zkušební archiv"}},
+    {"kind": "source", "key": "@matrika", "data": {"kind": "parish_register", "title": "Matrika narozených Dolany 1", "repository": "@archiv", "quality": "original"}},
+    {"kind": "record", "key": "@zapis", "data": {"source": "@matrika", "kind": "birth", "locator": {"frame": "15"}, "date": {"original": "3. 5. 1850", "start": {"year": 1850, "month": 5, "day": 3}}}},
+    {"kind": "persona", "key": "@dite", "data": {"record": "@zapis", "role": "child", "information": "primary", "names": [{"original": "Josef Vrána", "given": "Josef", "surname": "Vrána", "surname_id": "@vrana"}]}},
+    {"kind": "person", "key": "@josef", "data": {"sex": "M", "life": "deceased"}},
+    {"kind": "identification", "data": {"persona": "@dite", "person": "@josef", "state": "accepted", "certainty": "documented", "reason": "zápis o narození této osoby"}},
+    {"kind": "fact", "data": {"kind": "name", "person": "@josef", "certainty": "documented", "preferred": true, "value": {"name": {"given": "Josef", "surname": "Vrána", "surname_id": "@vrana"}}, "evidence": [{"record": "@zapis", "persona": "@dite"}]}},
+    {"kind": "fact", "data": {"kind": "birth", "person": "@josef", "certainty": "documented", "preferred": true, "value": {"date": {"original": "3. 5. 1850", "start": {"year": 1850, "month": 5, "day": 3}}}, "evidence": [{"record": "@zapis", "persona": "@dite"}]}},
+    {"kind": "note", "data": {"kind": "context", "text": "{@josef} je první zapsaná osoba.", "about": ["@josef"]}}
+  ],
+  "search": {
+    "cover": [{"source": "@matrika", "frames": "10-20", "years": {"start": 1849, "end": 1851}, "target": {"surnames": ["Vrána"], "record_kinds": ["birth"]}, "thoroughness": "with_evidence"}],
+    "end": {"result": "found", "finding": "Narození {@josef} na snímku 15."}
+  }
+}
+```
+
+Výstup (v JSON na jednom řádku); koncept bez klíče má `#<pořadí>`:
+
+```json
+{
+  "created": {
+    "@vrana": "pj-0001", "@archiv": "ar-0001", "@matrika": "zd-0001", "@zapis": "ci-000001",
+    "@dite": "vy-000001", "@josef": "os-0001",
+    "#7": "zt-0001", "#8": "tv-000001", "#9": "tv-000002", "#10": "po-0001"
+  },
+  "updated": [],
+  "search": "hl-0001",
+  "written": 11,
+  "note": null
+}
+```
+
+Neprázdné `note` znamená, že data jsou zapsaná, ale něco po zápisu selhalo — nález znovu neposílej.
+
+## Cizí strom, GEDCOM a MyHeritage
+
+Cizí strom je stopa, nikdy doklad: co z něj přijde, má jistotu `family` nebo `foreign_tree` a doložené nepřebije.
+Kontakty (e-mail, telefon, adresa) se neimportují ani neexportují.
+
+**Údaje žijících ven jen na výslovné přání toho, komu rodokmen patří.** Bez něj `--living` nikdy nepřidávej, ani když by se hodil;
+o žijících a nedávno zemřelých je pak v souboru jen „Žijící osoba“ / „Chráněná osoba“.
+
+- `rodokmen import gedcom SOUBOR.ged [--media SLOŽKA]` — strom jako pramen `zd-…`: zápisy a persony, žádné osoby ani
+  fakta; o žijících jen jméno a rok. Soubor i složka leží uvnitř projektu.
+- `rodokmen import ftb ZÁLOHA.ftb [--photos SLOŽKA]` — totéž ze zálohy Family Tree Builderu (rozbalený ZIP).
+- **volby importu** — `--title`, `--author` a `--held-by OS` (kdo z rodiny strom vede) popíšou nový pramen.
+  Tentýž strom podruhé vždy se `--source ZD`, jinak vznikne jako druhý pramen; opakovaný import mění jen to, co se
+  změnilo, a zmizelé osoby jen označí. `--force` pustí i neúplný soubor nebo strom, který nevypadá jako ten uložený;
+  použij ho, jen když víš, proč ho import odmítl.
+- `rodokmen compare ZD [--margin N]` — navrhne, kdo ze stromu je kdo u nás. Návrhy projdi a rozhodni
+  (`rodokmen identify ZT --accept|--reject --reason "…"`), pak ho pusť znovu: přijatí příbuzní pomůžou najít další.
+- `rodokmen adopt ZT` nebo `rodokmen adopt --source ZD --all` — z přijatých ztotožnění převezme údaje a vztahy; co už
+  máme, dostane strom jen jako další doklad. Jde opakovat, nic nezdvojí. Z osoby, která může žít, jen jméno.
+- `rodokmen export gedcom` — rodokmen i s obrázky do `pracovni/rodokmen.zip` (GEDCOM 5.5.1, `--version 7`). Jen text:
+  `--no-media` nebo `--out soubor.ged`. Jen předci jedné osoby: `--root OS`. Obrázky jsou výřezy zápisů, fotky
+  a dokumenty; snímky celých stránek přidá `--with-scans`. Předchozí export přepíše jen `--overwrite`.
+  Kopie obrázků jdou ven bez metadat (poloha, komentáře, náhled) a správně otočené, originály se nemění. Co vyčistit
+  neumím (HEIC, víc snímků, PDF s autorem, názvem, předmětem nebo klíčovými slovy), vynechám a napíšu to.
+  Fakty označené jako důvěrné nebo soukromé (`restriction`) zůstanou doma i s tím, co by je prozradilo; vyveze je jen
+  `--with-restricted`. Zamčené (`locked`) se vyvezou, jen se značkou.
+- `rodokmen export gedcom --target ftb` — složka `pracovni/rodokmen/` pro Family Tree Builder, jediná cesta na
+  MyHeritage i s obrázky. Před importem ji nepřesouvej.
+- `rodokmen export gedcom --diff ZD` — jen co importovaný strom nemá: nové osoby a kotvy, ke kterým se připojí. Vedle
+  je přehled `rozdil_zmeny.md` s postupem a dvojicemi ke spojení; nejdřív vyřeš, co je v něm pod POZOR a Zkontroluj.
+  `--with-changed` přidá i osoby ze stromu, u kterých máme něco nového. Co je nové: u stromu
+  s jedinou importovanou verzí všechno doložené mimo něj, potom co je novější než import poslední verze (tentýž
+  soubor znovu se nepočítá); `--changed-since RRRR-MM-DD` určí den.
+
+Celý postup: `import` → `compare` a rozhodnout návrhy (opakovat, dokud něco navrhuje) → `adopt` → `export --diff` →
+sloučit v programu → strom znovu vyvézt a naimportovat se `--source`.
+
+## Rodinný web
+
+Web má dvě vydání: `prehled` (bez žijících, výzkumu a obrázků) a `vse`. Obě se skládají z databáze; co je v nich
+jen pro jednoho člověka, leží vedle ve složce `osobni/`.
+
+Stránka Lidé má čtyři pohledy: strom, řeku, vějíř a seznam. **Řeka** ukazuje všechny najednou na časové ose; kde kdo
+stojí, se spočítá při sestavení (`webapp/src/lib/river.ts`, asi pět vteřin na vydání). Výška žijících vychází jen
+z generace, jejich datum se nečte.
+
+- `rodokmen web data` — složí data a vypíše nálezy, bez Node. Nález = kód 3 a web nejde vydat; `review` je jen
+  k přečtení. Vypíše se začátek seznamů, `--detail` vše.
+- `rodokmen web build` — sestaví obě vydání do `.rodokmen/web/releases/<čas>/`, zkontroluje hotové soubory a teprve
+  pak vydání zařadí; s nálezem nevznikne nic. Drží se tři poslední. Potřebuje Node 22.18 nebo novější a při prvním
+  běhu internet (`npm ci`).
+- Stránka `/cesta/` (Cesta časem) vede po předcích od dneška k nejstaršímu známému. Skládá se sama z databáze; přepis
+  a snímek bere jen ze zápisů, které jsou o předkovi doložené, a snímek jen s příznakem `publish` a ve vydání `vse`.
+- `rodokmen web preview --level prehled|vse [--as OS] [--port 4322] [VYDÁNÍ]` — ukáže poslední sestavené vydání (nebo
+  dané) jen na tomhle počítači a napodobí přihlašovací službu; nic neukládá. `--as` je žijící osoba, která se dívá,
+  `--admin` správce, `--no-service` přihlašování vypne. Vypsaná složka `web` má stejné uspořádání jako na serveru, jde
+  tedy podstrčit i skutečné službě.
+
+- `rodokmen web deploy [--dry-run]` — integrita, sestavení, nahrání, přepnutí a ověření, že bez přihlášení nic
+  neodpoví (všude 401). Selže-li cokoli, zůstane nebo se vrátí předchozí vydání. Kam se nasazuje, říká `rodokmen.toml`:
+  `[site.deploy]` s `host`, `url` a případně `path` (jinak `/var/lib/rodokmen-web`). Potřebuje `ssh` bez hesla, `rsync`
+  a `curl`; složky a skupinu `rodokmen` zakládá nastavení serveru, ne tenhle příkaz. Po úspěchu zapíše knihu vydání
+  `data/site_releases.json` (commitni ji) a na serveru nechá tři poslední vydání. `--dry-run` jen sestaví a serveru se
+  ani nedotkne. Naráz nasazuje jen jeden: na serveru po tu dobu leží zámek `deploy.lock` a tady nejde spustit
+  `web build`. Zámek, který zbyl po spadlém nasazení, se sám neuvolní – příkaz vypíše, kdo a kdy ho vzal a jak ho
+  zrušit. Zavřený terminál nebo `kill` mezi přepnutím a ověřením vrátí předchozí vydání.
+- **Krajina na mapě:** podrobná okolí obcí si mapa načítá při prohlížení z otevřených dat. Kdo je chce mít přímo na svém
+  webu, uloží je do složky `krajina/` v projektu: `uv run --with rasterio --with shapely python
+  src/rodokmen/webapp/scripts/relief.py WEB.json PROJEKT/krajina` (ze zdrojáků aplikace, potřebuje internet, `WEB.json`
+  je soubor, který dostává šablona). Názvy souborů prozrazují souřadnice obcí, patří jen do soukromého projektu. Ptá se jen na čtverce krajiny, nic o rodině neposílá. Zdroje a licence jsou v `webapp/src/lib/relief.ts` a na mapě.
+- Fotky HEIC se na web převádějí jen na macOS (`sips`), jinde je potřeba převést je předem na JPEG. PDF s autorem,
+  názvem nebo s polohou či autorem v metadatech vloženého obrázku vydání zastaví.
+- `rodokmen web contributions [--folder SLOŽKA]` — příspěvky stažené z webu (`soukrome/prispevky/`) zapíše do databáze;
+  podruhé nic nezdvojí. Řádky, které nejdou zapsat, vypíše a skončí kódem 3.
+
+**Nález v textu** — nejlíp místo jména žijícího napsat značku `{os-…}`. Když nejde o žijícího (jmenovec) nebo údaj není
+jeho, přidej do `web_exceptions.toml` hotový blok, který nález vypíše, a doplň `reason`. Výjimka platí jen pro ten jeden
+text: když se změní, kontrola se ozve znovu. Jistý žijící v „přehledu“ výjimku mít nemůže.
+
+## Síť a brzda
+
+Archivy po sérii rychlých dotazů blokují celou síť, proto aplikace chodí na internet jen přes brzdu: každý web má
+svůj limit (`src/rodokmen/net/archives.toml`, projekt ho v `rodokmen.toml`, tabulka `[archives."<web>"]`, smí jen
+přitvrdit), společný pro všechny procesy na počítači.
+
+- **kód 3** — web je zastavený (429, 403, 503, stránka o blokaci, tři neúspěšná spojení za sebou). Nezkoušet znovu
+  ani jinou cestou; `brake status` řekne, do kdy. `brake unblock` jen když šlo o vlastní chybu.
+- **prohlížeč** — před každou stránkou archivu `rodokmen brake wait <web>`; při odmítnutí v prohlížeči
+  `rodokmen brake stop <web> "důvod"`.
+- **vlastní skript** — `rodokmen brake run skript.py`; uvnitř `rodokmen.net.get(url)` nebo `urllib`. Knihovna
+  `requests` tam není. Jedna adresa: `rodokmen brake curl URL`, shell: `rodokmen brake bash skript.sh` (`curl`
+  a `python` uvnitř jdou přes brzdu, `wget` se odmítne).
+- **co brzda ve skriptu nezachytí** — program spuštěný celou cestou (`/usr/bin/curl`), virtuální prostředí
+  (aktivované, `.venv/bin/python`, `uv run`), `python3.13` a podobné názvy s verzí, procesy `multiprocessing` a jiné
+  programy a knihovny s vlastní sítí (node, perl…). Na archiv je nepoužívat.
+- **hlídač** — `rodokmen brake guard` je hook pro Claude Code, který odmítne přímý dotaz na archiv mimo brzdu
+  (zapíná se v projektu, v `.claude/settings.json`):
+
+  ```json
+  {"hooks": {"PreToolUse": [{"matcher": "Bash|WebFetch", "hooks": [{"type": "command", "command": "rodokmen brake guard"}]}]}}
+  ```

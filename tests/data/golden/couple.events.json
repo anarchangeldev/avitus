@@ -1,0 +1,44 @@
+{
+ "id": "vz-000003",
+ "partners": [
+  "os-0001",
+  "os-0002"
+ ],
+ "events": [
+  {
+   "kind": "marriage",
+   "date": {
+    "original": "3. 5. 1850",
+    "start": {
+     "year": 1850,
+     "month": 5,
+     "day": 3
+    }
+   },
+   "place": {
+    "place": "mi-0001",
+    "original": "Testow",
+    "house_number": "12",
+    "uncertain": true
+   },
+   "certainty": "documented",
+   "preferred": true,
+   "evidence": [
+    {
+     "record": "ci-000001",
+     "persona": "vy-000001"
+    }
+   ]
+  }
+ ],
+ "certainty": "probable",
+ "evidence": [
+  {
+   "record": "ci-000101",
+   "persona": "vy-000101"
+  }
+ ],
+ "attribution": {
+  "by": "claude"
+ }
+}

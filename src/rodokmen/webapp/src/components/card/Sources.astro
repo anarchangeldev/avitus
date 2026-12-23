@@ -1,0 +1,60 @@
+---
+// Prameny: zmínky o osobě tak, jak ji písař zapsal. V „přehledu“ žádné nejsou.
+import type { PersonPage } from '../../generated/site-data';
+import { byDate, mediaGroups } from '../../lib/card.ts';
+import { site } from '../../lib/data.ts';
+import { certaintyClass, certaintyLabel, href } from '../../lib/format.ts';
+import { RECORD_KIND } from '../../lib/labels.ts';
+import Picture from '../Picture.astro';
+
+interface Props {
+  page: PersonPage;
+}
+
+const { page } = Astro.props;
+const records = new Map((site.research?.records ?? []).map((record) => [record.id, record]));
+const sources = new Map((site.research?.sources ?? []).map((source) => [source.id, source.title]));
+const mentions = [...page.mentions].sort((a, b) => byDate(a.date, b.date));
+const spellings = [...new Set(mentions.map((mention) => mention.as_written))];
+---
+{mentions.length > 0 && (
+  <section class="part">
+    <h2>Prameny</h2>
+    {spellings.length > 1 && <p class="small">V pramenech psán(a): {spellings.join(', ')}</p>}
+    <div class="recs">
+      {mentions.map((mention) => {
+        const record = records.get(mention.record);
+        const media = mediaGroups(record?.media ?? [], site.media);
+        return (
+          <article class="rec">
+            <div>
+              <div class="meta">
+                {record && <span class="kind">{RECORD_KIND[record.kind]}</span>}
+                {[mention.date, record && sources.get(record.source), record?.where].filter(Boolean).join(' · ')}
+              </div>
+              <div class="title"><a href={href.record(mention.record)}>{mention.title}</a></div>
+              <div class="small muted">
+                {mention.role}: „{mention.as_written}“{' '}
+                {mention.certainty !== 'documented' && (
+                  <span class={`chip st-${certaintyClass(mention.certainty)}`}>ztotožnění {certaintyLabel(mention.certainty)}</span>
+                )}
+              </div>
+              {record?.summary && <div class="small" set:html={record.summary} />}
+            </div>
+            {media.map((group) => <Picture media={group} />)}
+            {record && (record.original || record.czech) && (
+              <details class="transcript">
+                <summary>Text z pramene a překlad</summary>
+                <div class="tr-grid">
+                  <div><h4>Přepis originálu</h4><p class="tr-orig">{record.original}</p></div>
+                  <div><h4>Překlad</h4><p class="tr-cs">{record.czech}</p></div>
+                </div>
+              </details>
+            )}
+            {record?.url && <div class="links"><a href={record.url} target="_blank" rel="noopener">Snímek na portálu archivu</a></div>}
+          </article>
+        );
+      })}
+    </div>
+  </section>
+)}

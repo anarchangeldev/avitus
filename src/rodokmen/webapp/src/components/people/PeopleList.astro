@@ -1,0 +1,102 @@
+---
+// Seznam všech lidí s kartou. Vztah doplní skript v Base (`data-relation`), filtry a řazení běží v prohlížeči.
+import { certaintyLabel, href } from '../../lib/format.ts';
+import { ancestorIds } from '../../lib/personal.ts';
+import { site } from '../../lib/data.ts';
+import { sortPeople } from '../../lib/people.ts';
+import Chip from '../Chip.astro';
+
+const rows = sortPeople(site.persons, 'name');
+const ancestors = ancestorIds(site.ancestors);
+const lines = new Map(site.lines.map((line) => [line.id, line]));
+const certainties = [...new Set(rows.map((person) => person.certainty))];
+---
+<div class="people-list" data-ancestors={JSON.stringify([...ancestors])}>
+  <form class="people-filter" autocomplete="off">
+    <input type="search" name="query" placeholder="Hledat jméno…" aria-label="Hledat jméno" />
+    <select name="line" aria-label="Rod">
+      <option value="">Všechny rody</option>
+      {site.lines.map((line) => <option value={line.id}>{line.label}</option>)}
+    </select>
+    <select name="certainty" aria-label="Jistota">
+      <option value="">Jakákoli jistota</option>
+      {certainties.map((certainty) => <option value={certainty}>{certaintyLabel(certainty)}</option>)}
+    </select>
+    <label><input type="checkbox" name="ancestorsOnly" /> jen předci</label>
+    <select name="sort" aria-label="Řazení">
+      <option value="name">Řadit podle jména</option>
+      <option value="year">Řadit podle roku narození</option>
+    </select>
+    <span class="small muted" data-count></span>
+  </form>
+  <div class="table-box">
+    <table>
+      <thead><tr><th>Jméno</th><th>Roky</th><th>Rod</th><th>Vztah</th><th>Jistota</th></tr></thead>
+      <tbody>
+        {rows.map((person) => {
+          const line = person.line ? lines.get(person.line) : undefined;
+          return (
+            <tr data-id={person.id} data-name={person.name} data-years={person.years} data-line={person.line ?? ''}
+              data-certainty={person.certainty}>
+              <td><a href={href.person(person.id)}>{person.name}</a>{person.surname_unknown && <span class="muted small"> (rodné příjmení neznáme)</span>}</td>
+              <td class="years">{person.years}</td>
+              <td>{line && <Chip color={line.color} href={href.line(line.id)}>{line.label}</Chip>}</td>
+              <td class="small"><span data-relation={person.id} hidden></span></td>
+              <td><Chip certainty={person.certainty} /></td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+  .people-filter { display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem; align-items: center; margin: 0 0 0.8rem; }
+  .people-filter input[type='search'], .people-filter select { font: inherit; padding: 0.35rem 0.5rem; border: 1px solid #cfc5b6; border-radius: 8px; background: #fff; }
+  .years { white-space: nowrap; }
+  @media (max-width: 640px) {
+    /* telefon: řádek jako kartička, ať se tabulka neposouvá do strany */
+    thead { display: none; }
+    tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.6rem; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--line); }
+    tbody td { padding: 0; border: 0; }
+    tbody td:first-child { flex-basis: 100%; }
+  }
+</style>
+
+<script>
+  import { filterPeople, type PersonRow, sortPeople } from '../../lib/people.ts';
+  import { ancestorIds, ownAncestors } from '../../lib/personal.ts';
+  import { getPersonal } from '../../lib/viewer.ts';
+
+  async function start(root: HTMLElement): Promise<void> {
+    const body = root.querySelector('tbody')!;
+    const form = root.querySelector('form')!;
+    const rows = [...body.rows].map((element) => ({ ...(element.dataset as unknown as PersonRow), element }));
+    let ancestors = new Set<string>(JSON.parse(root.dataset.ancestors!));
+    const show = () => {
+      const data = new FormData(form);
+      const shown = filterPeople(rows, {
+        query: String(data.get('query') ?? ''),
+        line: String(data.get('line') ?? ''),
+        certainty: String(data.get('certainty') ?? ''),
+        ancestorsOnly: data.has('ancestorsOnly'),
+      }, ancestors);
+      rows.forEach((row) => { row.element.hidden = true; });
+      for (const row of sortPeople(shown, data.get('sort') === 'year' ? 'year' : 'name')) {
+        row.element.hidden = false;
+        body.append(row.element);
+      }
+      root.querySelector('[data-count]')!.textContent = `Zobrazeno ${shown.length} z ${rows.length}`;
+    };
+    form.addEventListener('input', show);
+    form.addEventListener('submit', (event) => event.preventDefault());
+    show();
+    const own = ownAncestors(await getPersonal(), new Set(rows.map((row) => row.id)));
+    if (!own) return;
+    ancestors = ancestorIds(own);
+    show();
+  }
+
+  document.querySelectorAll<HTMLElement>('.people-list').forEach((root) => void start(root));
+</script>

@@ -1,0 +1,23 @@
+---
+// Přepínač, který nechá jen prvky s daným `data-filter`. Prázdné druhy se nenabízejí.
+interface Props {
+  options: [value: string, label: string][];
+  values: string[];
+}
+
+const { options, values } = Astro.props;
+const count = (value: string) => values.filter((found) => found === value).length;
+---
+<form class="vz-filtr" autocomplete="off">
+  <label><input type="radio" name="filter" value="" checked /> vše ({values.length})</label>
+  {options.filter(([value]) => count(value)).map(([value, label]) => (
+    <label><input type="radio" name="filter" value={value} /> {label} ({count(value)})</label>
+  ))}
+</form>
+<script>
+  const items = document.querySelectorAll<HTMLElement>('[data-filter]');
+  document.querySelector('.vz-filtr')?.addEventListener('change', (event) => {
+    const value = (event.target as HTMLInputElement).value;
+    items.forEach((item) => { item.hidden = value !== '' && item.dataset.filter !== value; });
+  });
+</script>

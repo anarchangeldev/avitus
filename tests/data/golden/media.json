@@ -1,0 +1,11 @@
+{
+ "id": "so-000001",
+ "kind": "scan",
+ "path": "media/scan-1.jpg",
+ "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+ "size": 1234,
+ "mime": "image/jpeg",
+ "attribution": {
+  "by": "claude"
+ }
+}

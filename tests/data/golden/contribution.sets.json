@@ -1,0 +1,15 @@
+{
+ "id": "pr-000001",
+ "kind": "message",
+ "at": "2026-01-02T10:00:00Z",
+ "author": "Teta",
+ "text": "Pamatuji si to.",
+ "processed": true,
+ "produced": [
+  "os-0001",
+  "pr-000002"
+ ],
+ "attribution": {
+  "by": "claude"
+ }
+}

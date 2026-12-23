@@ -1,0 +1,78 @@
+---
+import FanView from '../components/people/FanView.astro';
+import PeopleList from '../components/people/PeopleList.astro';
+import RiverView from '../components/people/RiverView.astro';
+import Switcher from '../components/people/Switcher.astro';
+import TreeView from '../components/people/TreeView.astro';
+import Base from '../layouts/Base.astro';
+import { site } from '../lib/data.ts';
+---
+<Base title="Lidé" wide>
+  <div data-pagefind-ignore>
+    <h1>Lidé</h1>
+    <Switcher />
+    <section data-section="strom" hidden><TreeView /></section>
+    <section data-section="reka" hidden><RiverView /></section>
+    <section data-section="vejir" hidden><FanView slots={site.ancestors} lines={site.lines} /></section>
+    <section data-section="seznam" hidden><PeopleList /></section>
+    <noscript><p>Strom, řeka, vějíř i seznam potřebují zapnutý JavaScript.</p></noscript>
+  </div>
+</Base>
+
+<style is:global>
+  /* Pod přepínačem a legendou by se vějíř přes celou výšku na telefonu do okna nevešel. */
+  @media (max-width: 760px) { [data-section='vejir'] .fan-stage { height: min(100vw, 70vh); } }
+</style>
+
+<script>
+  import fanData from '#fan-data?url';
+  import { fanView } from '../lib/fan-view.ts';
+  import { stateFromUrl, urlFor, type View } from '../lib/people.ts';
+  import { ownAncestors } from '../lib/personal.ts';
+  import { getPersonal, getViewer } from '../lib/viewer.ts';
+  import type { Slot } from '../generated/site-data';
+
+  async function fans(): Promise<Record<string, Slot[]>> {
+    const response = await fetch(fanData);
+    return response.ok ? response.json() : {};
+  }
+
+  async function start(): Promise<void> {
+    const params = new URLSearchParams(location.search);
+    const { view } = stateFromUrl(params, new Set(), '');
+    let chosen = params.get('id');
+    const links = document.querySelectorAll<HTMLAnchorElement>('[data-view]');
+    const mark = (id: string | null) => {
+      chosen = id;
+      links.forEach((link) => { link.href = urlFor(link.dataset.view as View, id); });
+    };
+    mark(chosen);
+    links.forEach((link) => link.toggleAttribute('aria-current', false));
+    document.querySelector(`[data-view="${view}"]`)!.setAttribute('aria-current', 'page');
+    document.querySelector<HTMLElement>(`[data-section="${view}"]`)!.hidden = false;
+    if (view === 'seznam') return;
+
+    const [viewer, personal] = await Promise.all([getViewer(), getPersonal()]);
+    const self = viewer?.person ?? null;
+    if (view === 'strom') {
+      // Knihovna stromu je velká, načte se, až když je strom vidět.
+      const { showTree } = await import('../lib/tree-view.ts');
+      await showTree(document.querySelector<HTMLElement>('.tree-view')!, self, mark);
+      return;
+    }
+    if (view === 'reka') {
+      const { showRiver } = await import('../lib/river-view.ts');
+      await showRiver(document.querySelector<HTMLElement>('.river')!, viewer, personal, mark);
+      return;
+    }
+    const persons = chosen || personal ? await fans() : {};
+    const known = new Set(Object.keys(persons));
+    const id = chosen && known.has(chosen) ? chosen : self && known.has(self) ? self : null;
+    mark(chosen && known.has(chosen) ? chosen : null);
+    // Vlastní předci jsou z osobního souboru; „přehled“ jinak nepozná, která políčka jsou divákova.
+    const own = !chosen || chosen === self ? ownAncestors(personal, known) : null;
+    const slots = own ?? (id ? persons[id] : undefined);
+    if (slots?.length) fanView(document.querySelector<HTMLElement>('.fan-view')!).show(slots);
+  }
+  void start();
+</script>

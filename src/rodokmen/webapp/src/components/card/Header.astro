@@ -1,0 +1,121 @@
+---
+// Drobečky, jméno, štítky a nejisté spojení. U žijícího jen jméno a příbuzenství, s tlačítkem „To jsem já“.
+import type { PersonPage } from '../../generated/site-data';
+import { pathToRoot, portraitOf } from '../../lib/card.ts';
+import { isFull, person, site } from '../../lib/data.ts';
+import { certaintyClass, certaintyLabel, href } from '../../lib/format.ts';
+import PersonLink from '../PersonLink.astro';
+
+interface Props {
+  page: PersonPage;
+}
+
+const { page } = Astro.props;
+const path = pathToRoot(site.ancestors, page.id);
+/** Cesta vede jen po předcích hlavní osoby a živými prochází bez zastavení. */
+const onJourney = path.length > 1 && !page.living;
+/** Bezejmenní žijící na začátku cesty jsou jeden krok. */
+const anonymous = path.filter((slot) => slot.person.id === null).length;
+const steps = path.filter((slot, i) => i === 0 || slot.person.id !== null || path[i - 1]!.person.id !== null);
+const portrait = portraitOf(page.media, site.media);
+const line = site.lines.find((candidate) => candidate.id === page.line);
+const self = site.ancestors.find((slot) => slot.person.id === page.id)?.number;
+const slots = page.also.length ? [...new Set([self ?? 0, ...page.also])].filter(Boolean) : [];
+const children = slots
+  .map((number) => site.ancestors.find((slot) => slot.number === Math.floor(number / 2))?.person)
+  .filter((child) => child !== undefined);
+const firstName = (id: string | null, name: string) => (id && person(id) ? name.split(' ')[0] : name);
+---
+{path.length > 1 && (
+  <div class="crumbs">
+    {steps.map((slot, i) => (
+      <Fragment>
+        {i > 0 && <span>→</span>}
+        {slot.person.id === page.id || slot.person.id === null
+          ? <span>{slot.person.id === null && anonymous > 1 ? 'žijící osoby' : slot.person.name}</span>
+          : <a href={href.person(slot.person.id)}>{firstName(slot.person.id, slot.person.name)} {slot.person.years}</a>}
+      </Fragment>
+    ))}
+  </div>
+)}
+<header class:list={['who-is', portrait && 'with-portrait']}>
+  <div>
+    <p class="kin" data-relation={page.id} hidden></p>
+    <h1>{page.name}</h1>
+    {page.years && <p class="life">{page.years}</p>}
+    <div class="chips">
+      {line && <a class="chip" href={href.line(line.id)}><span class="dot" style={`background:${line.color}`}></span>rod {line.label}</a>}
+      {!page.living && <span class={`chip st-${certaintyClass(page.certainty)}`}>{certaintyLabel(page.certainty)}</span>}
+      {page.uncertain && <span class="chip st-prob">nejisté spojení</span>}
+    </div>
+    {onJourney && <a class="btn" href={href.journey(page.id)}>Cesta časem až sem</a>}
+  </div>
+  {portrait && (
+    <a class="portrait" href={portrait.url} target="_blank" rel="noopener">
+      <img src={portrait.thumb} alt={portrait.caption} width={portrait.width} height={portrait.height} />
+    </a>
+  )}
+</header>
+
+{page.living && <p class="small muted">U žijících uvádíme jen jméno a příbuzenství.</p>}
+{isFull && page.living && (
+  <div class="claim" data-claim={page.id} data-name={page.name} hidden>
+    <button type="button" class="btn claim-ask">To jsem já</button>
+    <p class="claim-confirm" hidden>
+      Jsi {page.name}? <button type="button" class="btn claim-yes">Ano, to jsem já</button>
+      <button type="button" class="claim-no">Zpět</button>
+    </p>
+    <p class="claim-error" role="alert"></p>
+  </div>
+)}
+
+{page.uncertain && (
+  <div class="nejiste-upozorneni"><strong>Nejisté spojení.</strong> <Fragment set:html={page.uncertain} /></div>
+)}
+
+{children.length > 1 && (
+  <p class="note">V rodokmenu {children.length === 2 ? 'dvakrát' : 'víckrát'} – pedigree collapse: je předkem přes{' '}
+    {children.map((child, i) => <Fragment>{i > 0 && ' i přes '}<PersonLink person={child} /></Fragment>)}.</p>
+)}
+
+<script>
+  import { claimPerson, freePersons } from '../../lib/claim.ts';
+  import { getViewer } from '../../lib/viewer.ts';
+
+  async function offer(box: HTMLElement): Promise<void> {
+    const viewer = await getViewer();
+    if (viewer?.level !== 'vse' || viewer.has_person) return;
+    if (!(await freePersons()).some((free) => free.id === box.dataset.claim)) return;
+    const part = <T extends HTMLElement>(selector: string) => box.querySelector<T>(selector)!;
+    const ask = part<HTMLButtonElement>('.claim-ask');
+    const confirm = part('.claim-confirm');
+    const toggle = (asking: boolean) => { ask.hidden = asking; confirm.hidden = !asking; };
+    ask.addEventListener('click', () => toggle(true));
+    part('.claim-no').addEventListener('click', () => toggle(false));
+    part('.claim-yes').addEventListener('click', async () => {
+      const result = await claimPerson(box.dataset.claim!);
+      part('.claim-error').textContent = result.ok ? '' : result.message;
+    });
+    box.hidden = false;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-claim]').forEach((box) => void offer(box));
+</script>
+
+<style>
+  h1 { max-width: 16ch; margin-bottom: 0.12em; }
+  .kin { margin: 0; color: var(--rubric); font: italic 1.35rem/1.3 var(--serif); }
+  .kin::first-letter { text-transform: uppercase; }
+  .life { margin: 0 0 1.2rem; font: clamp(1.6rem, 4vw, 2.6rem)/1.2 var(--serif); font-weight: 300; color: var(--muted); font-variant-numeric: lining-nums; }
+  .who-is .btn { margin-top: 0.2rem; }
+  .with-portrait { display: grid; grid-template-columns: 1fr minmax(0, 15rem); gap: 1.5rem clamp(1.5rem, 5vw, 4rem); align-items: start; }
+  .portrait img { display: block; width: 100%; height: auto; max-height: 21rem; object-fit: cover; object-position: 50% 20%; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
+  @media (max-width: 640px) {
+    .with-portrait { grid-template-columns: 1fr; }
+    .portrait { order: -1; width: 9rem; }
+  }
+  .claim { margin: 0.5rem 0 1rem; }
+  .claim button { border: 0; cursor: pointer; font: inherit; }
+  .claim .claim-no { background: none; color: var(--accent); text-decoration: underline; }
+  .claim-error { color: var(--warn); font-weight: 600; margin: 0.3rem 0; }
+</style>

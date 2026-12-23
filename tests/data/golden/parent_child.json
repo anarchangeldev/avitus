@@ -1,0 +1,17 @@
+{
+ "id": "vz-000001",
+ "parent": "os-0001",
+ "child": "os-0002",
+ "kind": "biological",
+ "certainty": "probable",
+ "preferred": true,
+ "evidence": [
+  {
+   "record": "ci-000001",
+   "persona": "vy-000001"
+  }
+ ],
+ "attribution": {
+  "by": "claude"
+ }
+}

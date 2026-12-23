@@ -1,0 +1,28 @@
+---
+// Poznámky o osobě a příběhy, které ji zmiňují.
+import type { PersonPage } from '../../generated/site-data';
+import { site } from '../../lib/data.ts';
+import { href } from '../../lib/format.ts';
+
+interface Props {
+  page: PersonPage;
+}
+
+const { page } = Astro.props;
+const articles = page.living ? [] : site.articles.filter((article) => page.articles.includes(article.id));
+---
+{page.notes.length + articles.length > 0 && (
+  <div class="beside">
+    {page.notes.map((note) => <div class="note" set:html={note} />)}
+    {articles.length > 0 && (
+      <p>Příběhy: {articles.map((article, i) => <Fragment>{i > 0 && ', '}<a href={href.article(article.id)}>{article.title}</a></Fragment>)}</p>
+    )}
+  </div>
+)}
+
+<style>
+  .beside { margin-top: 1.6rem; }
+  @media (min-width: 62rem) { .beside { margin-left: 17rem; } }
+  .note { margin: 0.8rem 0; }
+  .note :global(p) { margin: 0.3rem 0; }
+</style>

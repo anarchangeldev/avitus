@@ -1,0 +1,33 @@
+---
+// Jedna otázka pro diváka; „přehled“ žádné otázky v datech nemá, takže se nic nevykreslí.
+import { site } from '../../lib/data.ts';
+---
+{site.questions.length > 0 && (
+  <section class="home-question" hidden>
+    <h2>Nevíš náhodou?</h2>
+    {site.questions.map((question) => (
+      <div class="card" data-question={question.id} hidden>
+        <div set:html={question.text} />
+        <p><a class="btn" href={`/pomozte/#${question.id}`}>Odpovědět</a></p>
+      </div>
+    ))}
+  </section>
+)}
+
+<script>
+  import { answeredQuestions } from '../../lib/contribute.ts';
+  import { pickQuestion } from '../../lib/home.ts';
+  import { getPersonal } from '../../lib/viewer.ts';
+
+  async function start(root: HTMLElement): Promise<void> {
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-question]')]
+      .map((element) => ({ id: element.dataset.question!, element }));
+    const [personal, answered] = await Promise.all([getPersonal(), answeredQuestions()]);
+    const question = pickQuestion(personal, cards, answered);
+    if (!question) return;
+    question.element.hidden = false;
+    root.hidden = false;
+  }
+
+  document.querySelectorAll<HTMLElement>('.home-question').forEach((root) => void start(root));
+</script>

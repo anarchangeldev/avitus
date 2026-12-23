@@ -1,0 +1,16 @@
+---
+import type { PersonPage } from '../../generated/site-data';
+import PersonLink from '../PersonLink.astro';
+
+interface Props {
+  page: PersonPage;
+}
+
+const { page } = Astro.props;
+---
+{page.siblings.length > 0 && (
+  <section class="part">
+    <h2>Sourozenci</h2>
+    <ul class="facts">{page.siblings.map((sibling) => <li><PersonLink person={sibling} /></li>)}</ul>
+  </section>
+)}

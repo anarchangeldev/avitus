@@ -1,0 +1,103 @@
+---
+// „Kdo jsi v rodokmenu?“. Seznam osob (kostra i kód) je jen ve „vše“; „přehled“ má jen textové pole.
+import { isFull } from '../../lib/data.ts';
+---
+<section class="who" hidden>
+  <p class="who-line" data-who="line" hidden><button type="button" class="linklike" data-who-open>Řekni nám, kdo jsi</button></p>
+
+  <div class="card" data-who="waiting" hidden>
+    <p data-who-claim></p>
+    <button type="button" data-who-edit>Opravit</button>
+  </div>
+
+  <div class="card" data-who="ask" hidden>
+    <h2>Kdo jsi v rodokmenu?</h2>
+    {isFull && (
+      <div data-who-list hidden>
+        <input type="search" placeholder="Najdi se podle jména…" aria-label="Najdi se podle jména" />
+        <ul class="who-people"></ul>
+        <div class="who-confirm" hidden>
+          <p></p>
+          <button type="button" class="main">To jsem já</button>
+        </div>
+        <button type="button" class="linklike" data-who-missing>Nejsem tu</button>
+      </div>
+    )}
+    <form data-who-text hidden>
+      <label>Napiš, kdo jsi, třeba ‚Jana, dcera Petra‘<input type="text" name="text" maxlength="200" required /></label>
+      <button type="submit" class="main">Poslat</button>
+    </form>
+    <p class="who-state" role="status"></p>
+    <button type="button" data-who-skip>Teď ne</button>
+  </div>
+</section>
+
+<script>
+  import { describeMyself } from '../../lib/claim.ts';
+  import { waitingText, whoState, type WhoState } from '../../lib/home.ts';
+  import { getViewer } from '../../lib/viewer.ts';
+
+  declare const __EDITION__: 'prehled' | 'vse';
+  const SKIPPED = 'rodokmen-kdo-preskoceno';
+
+  function remembered(): boolean {
+    try { return localStorage.getItem(SKIPPED) !== null; } catch { return false; }
+  }
+  function remember(skipped: boolean): void {
+    try { skipped ? localStorage.setItem(SKIPPED, '1') : localStorage.removeItem(SKIPPED); } catch { /* soukromý režim */ }
+  }
+
+  async function start(root: HTMLElement): Promise<void> {
+    const viewer = await getViewer();
+    const one = <T extends Element = HTMLElement>(selector: string) => root.querySelector<T & HTMLElement>(selector)!;
+    const form = one<HTMLFormElement>('[data-who-text]');
+    const field = one<HTMLInputElement>('[data-who-text] input');
+    const status = one('.who-state');
+    let filled = false;
+
+    const show = (state: WhoState) => {
+      root.hidden = state === 'none';
+      root.querySelectorAll<HTMLElement>('[data-who]').forEach((part) => { part.hidden = part.dataset.who !== state; });
+      if (state === 'ask') void fill();
+    };
+
+    /** Seznam volných osob se načte, až když se výzva ukáže; prázdný = rovnou textové pole. */
+    async function fill(): Promise<void> {
+      if (filled) return;
+      filled = true;
+      if (__EDITION__ === 'vse') {
+        const { offerPeople } = await import('../../lib/who-list.ts');
+        if (await offerPeople(one('[data-who-list]'), status, () => { form.hidden = false; })) return;
+      }
+      form.hidden = false;
+    }
+
+    show(whoState(viewer, remembered()));
+    if (viewer?.claim) one('[data-who-claim]').textContent = waitingText(viewer.claim);
+    one('[data-who-skip]').addEventListener('click', () => { remember(true); show(whoState(viewer, true)); });
+    one('[data-who-open]').addEventListener('click', () => { remember(false); show('ask'); });
+    one('[data-who-edit]').addEventListener('click', () => { field.value = viewer?.claim ?? ''; show('ask'); form.hidden = false; });
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const text = field.value.trim();
+      if (!text) return;
+      const result = await describeMyself(text);
+      if (!result.ok) status.textContent = result.message;
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('.who').forEach((root) => void start(root));
+</script>
+
+<style>
+  .who h2 { margin-top: 0; }
+  .who input { display: block; width: 100%; max-width: 28rem; min-height: 3rem; padding: 0.5rem 0.9rem; margin: 0.4rem 0 0.9rem; border: 1px solid; border-radius: 10px; }
+  .who :global(button) { min-height: 3rem; padding: 0.4rem 1.2rem; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--muted); border-radius: 999px; cursor: pointer; }
+  .who :global(button.main) { background: var(--button); border-color: var(--button); color: var(--on-button); font-weight: 600; margin: 0; }
+  .who .linklike { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; }
+  [data-who-missing] { display: block; margin: 0.4rem 0 0.8rem; }
+  .who-people { list-style: none; padding: 0; margin: 0 0 0.6rem; max-height: 18rem; overflow: auto; }
+  .who-people :global(li button) { display: block; width: 100%; max-width: 28rem; text-align: left; margin: 0.3rem 0; border-radius: 10px; }
+  .who-people :global(li button span) { color: var(--muted); margin-left: 0.4rem; }
+  .who-confirm { margin: 0.4rem 0 0.8rem; }
+</style>

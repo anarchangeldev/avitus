@@ -1,0 +1,29 @@
+{
+ "id": "hl-0001",
+ "goal": "Najít křest Jana Testovského",
+ "started": "2026-01-02",
+ "persons": [
+  "os-0001",
+  "os-0002"
+ ],
+ "sources": [
+  "zd-0001",
+  "zd-0002"
+ ],
+ "records": [
+  "ci-000001",
+  "ci-000002"
+ ],
+ "produced": [
+  "tv-000001",
+  "vy-000001"
+ ],
+ "result": "found",
+ "media": [
+  "so-000001",
+  "so-000002"
+ ],
+ "attribution": {
+  "by": "claude"
+ }
+}

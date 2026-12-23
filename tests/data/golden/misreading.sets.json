@@ -1,0 +1,14 @@
+{
+ "id": "zc-0001",
+ "reading": "Chybné",
+ "correct": "Správné",
+ "field": "surname",
+ "scope": [
+  "ci-000001",
+  "vy-000002"
+ ],
+ "proof": "uv-0001",
+ "attribution": {
+  "by": "claude"
+ }
+}

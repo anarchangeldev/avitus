@@ -1,0 +1,47 @@
+---
+// Fakta po řádcích: co · kdy · kde · popis, vpravo pramen a jistota; pod faktem jiné údaje z dalších pramenů.
+import type { PersonPage } from '../../generated/site-data';
+import { withMissing } from '../../lib/card.ts';
+import { site } from '../../lib/data.ts';
+import SourceMarks from './SourceMarks.astro';
+
+interface Props {
+  page: PersonPage;
+}
+
+const { page } = Astro.props;
+const ancestor = site.ancestors.some((slot) => slot.person.id === page.id);
+const facts = withMissing(page.facts, ancestor && !page.living);
+---
+{facts.length > 0 && (
+  <section class="part">
+    <h2>Život</h2>
+    <ul class="fakta-radky">
+      {facts.map((fact, i) => (
+        <li>
+          {fact.missing ? (
+            <Fragment>
+              <span class="co">{fact.label}</span>{' '}<span class="udaj muted">zatím nevíme</span>
+            </Fragment>
+          ) : (
+            <Fragment>
+              <span class="co">{i > 0 && facts[i - 1]!.label === fact.label ? '' : fact.label}</span>{' '}
+              <span class="udaj">{fact.date && <span class="kdy">{fact.date}</span>}{fact.place}{fact.place && fact.text && ' · '}<span class="popis" set:html={fact.text} /></span>
+              <span class="odkud"><SourceMarks sources={fact.sources} /></span>
+              {fact.others.map((other) => (
+                <span class="jinak">⚠ jiný údaj: {[other.date, other.place].filter(Boolean).join(' · ')}{' '}
+                  <span set:html={other.text} />{' '}(<SourceMarks sources={other.sources} />)</span>
+              ))}
+            </Fragment>
+          )}
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .popis :global(p) { margin: 0; }
+  .popis :global(p:only-child) { display: inline; }
+  .jinak :global(p) { display: inline; }
+</style>

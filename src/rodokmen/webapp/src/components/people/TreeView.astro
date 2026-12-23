@@ -1,0 +1,131 @@
+---
+// Strom (topola): kostra a ovládání; chování je v lib/tree-view.ts, které se načte až se zobrazením stromu.
+import treeData from '#tree-data?url';
+---
+<div class="tree-view" data-url={treeData}>
+  <p class="muted small">Kolečkem nebo prsty přibližuj, tažením posouvej, klepnutím na osobu otevřeš její kartu. Pod ⚙ si nastavíš, co a jak se ukazuje.</p>
+  <div class="tree-bar">
+    <form class="tree-search" autocomplete="off">
+      <input list="tree-names" placeholder="Najít osobu…" aria-label="Najít osobu" />
+      <datalist id="tree-names"></datalist>
+      <button type="submit">Najít</button>
+    </form>
+    <span class="tree-buttons">
+      <button type="button" data-act="fit" title="Celý strom na obrazovku">Přizpůsobit</button>
+      <button type="button" data-act="home" title="Hodiny kolem výchozí osoby">Na začátek</button>
+      <button type="button" data-act="in" aria-label="Přiblížit">+</button>
+      <button type="button" data-act="out" aria-label="Oddálit">−</button>
+      <button type="button" data-act="settings" aria-expanded="false" aria-controls="tree-settings">⚙<span class="tree-long"> Nastavení</span></button>
+    </span>
+  </div>
+
+  <div class="tree-alternative" hidden>
+    Zobrazena <b>alternativa</b> – jiný možný rodič, než je hlavní.
+    <button type="button" data-act="main">Zpět na hlavní</button>
+  </div>
+
+  <div class="tree-area">
+    <div class="tree-stage">
+      <svg id="tree-svg" role="img" aria-label="Rodokmen"><g id="tree-zoom"><g id="tree-chart"></g></g></svg>
+      <div class="tree-card" hidden role="dialog" tabindex="-1"></div>
+    </div>
+    <aside id="tree-settings" class="tree-settings" hidden>
+      <div class="tree-settings-head"><b>Nastavení</b><button type="button" data-act="close" aria-label="Zavřít">✕</button></div>
+      <label>Zobrazit
+        <select name="mode">
+          <option value="potomci">potomky vybraného předka</option>
+          <option value="hodiny">přesýpací hodiny kolem osoby</option>
+          <option value="pribuzni">všechny příbuzné</option>
+        </select></label>
+      <label>Rod (nejstarší předek)
+        <select name="line"></select></label>
+      <label>Předků (generací) <output data-for="up"></output>
+        <input type="range" name="up" min="1" max="13" /></label>
+      <label>Potomků (generací) <output data-for="down"></output>
+        <input type="range" name="down" min="1" max="13" /></label>
+      <label class="tree-check"><input type="checkbox" name="partners" /> Ukázat rodiny partnerů</label>
+      <label>Karta
+        <select name="card"><option value="jmeno">jen jméno</option><option value="roky">jméno a roky</option><option value="mista">i místa</option></select></label>
+      <label>Barvy
+        <select name="colors"><option value="vztah">podle vztahu</option><option value="overeni">podle jistoty</option></select></label>
+      <label>Směr
+        <select name="orient"><option value="dolu">shora dolů</option><option value="doprava">zleva doprava</option></select></label>
+      <label>Rozložení
+        <select name="layout"><option value="radky">generace v řádcích</option><option value="puvodni">původní (rodiny nad sebou)</option></select></label>
+      <div class="tree-candidates"></div>
+      <button type="button" data-act="reset">Výchozí nastavení</button>
+      <button type="button" data-act="close" class="tree-done">Hotovo</button>
+    </aside>
+  </div>
+
+  <div class="tree-legend small">
+    <span data-colors="vztah"><i class="tree-swatch v-ancestor"></i>přímý předek</span>
+    <span data-colors="vztah"><i class="tree-swatch v-blood"></i>pokrevní příbuzný</span>
+    <span data-colors="vztah"><i class="tree-swatch v-partner"></i>partner</span>
+    <span data-colors="vztah"><i class="tree-swatch v-partner_family"></i>rodina partnera</span>
+    <span data-colors="vztah"><i class="tree-swatch v-candidate"></i>možný předek (alternativa)</span>
+    <span data-colors="overeni"><i class="tree-swatch o-documented"></i>doloženo</span>
+    <span data-colors="overeni"><i class="tree-swatch o-probable"></i>pravděpodobné</span>
+    <span data-colors="overeni"><i class="tree-swatch o-family"></i>z rodiny</span>
+    <span data-colors="overeni"><i class="tree-swatch o-foreign_tree"></i>z cizího stromu</span>
+    <span><i class="tree-swatch pack"></i>„možnosti“ = víc kandidátů na rodiče</span>
+    <span>Spojnice mezi dvěma lidmi znamená jen to, že jsou rodiči stejného dítěte.</span>
+  </div>
+</div>
+
+<style is:global>
+  .tree-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin: 0.6rem 0; }
+  .tree-bar button, .tree-settings button, .tree-alternative button, .tree-card button { font: inherit; padding: 0.35rem 0.7rem; border: 1px solid #cfc5b6; border-radius: 8px; background: var(--paper); cursor: pointer; }
+  .tree-buttons { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .tree-search { display: flex; gap: 0.3rem; }
+  .tree-search input { font: inherit; padding: 0.35rem 0.6rem; border: 1px solid #cfc5b6; border-radius: 8px; min-width: 13rem; }
+  .tree-alternative { position: sticky; top: 0.4rem; z-index: 20; box-shadow: 0 2px 8px rgba(59, 46, 34, 0.15); margin: 0.4rem 0; padding: 0.5rem 0.8rem; border-radius: 8px; background: #fbe7c6; border: 1px solid #d9a85a; }
+  .tree-area { display: flex; gap: 0.8rem; align-items: stretch; }
+  .tree-stage { position: relative; flex: 1; min-width: 0; height: 75vh; min-height: 480px; border: 1px solid var(--line); border-radius: var(--radius); background: #fbf8f2; overflow: hidden; touch-action: none; }
+  #tree-svg { width: 100%; height: 100%; display: block; cursor: grab; }
+  .tree-settings { width: 17rem; flex: none; display: flex; flex-direction: column; gap: 0.7rem; padding: 0.8rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); font-size: 0.95rem; }
+  .tree-settings[hidden] { display: none; }
+  .tree-settings label { display: flex; flex-direction: column; gap: 0.2rem; }
+  .tree-settings label[hidden] { display: none; }
+  .tree-settings label.tree-check { flex-direction: row; align-items: center; gap: 0.4rem; }
+  .tree-settings select { font: inherit; padding: 0.25rem; }
+  .tree-settings-head { display: flex; justify-content: space-between; align-items: center; }
+  .tree-candidates:empty { display: none; }
+  .tree-card { position: absolute; right: 0.6rem; bottom: 0.6rem; max-width: min(24rem, calc(100% - 1.2rem)); max-height: 70%; overflow: auto; padding: 0.7rem 0.9rem; background: var(--paper); border: 1px solid #cdbfa8; border-radius: 10px; box-shadow: 0 4px 16px rgba(59, 46, 34, 0.18); }
+  .tree-card h3 { margin: 0 2rem 0.2rem 0; font-size: 1.1rem; }
+  .tree-card .close { position: absolute; top: 0.4rem; right: 0.4rem; }
+  .tree-card .actions { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.5rem; }
+  .tree-card .candidate { display: block; margin: 0.4rem 0; padding: 0.4rem 0.5rem; border: 1px solid #e0d5c3; border-radius: 8px; }
+  .tree-card .candidate.chosen { border-color: #b8894e; background: #f6ead4; }
+  .tree-card .note-line { color: var(--muted); font-size: 0.9rem; }
+  .tree-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; color: var(--muted); margin-top: 0.5rem; }
+  .tree-legend [hidden] { display: none; }
+  .tree-swatch { display: inline-block; width: 1.2rem; height: 0.85rem; margin-right: 0.3rem; vertical-align: -0.1rem; border-radius: 3px; border: 1px solid #cfc5b6; }
+  .tree-swatch.v-ancestor { background: #e8c48f; } .tree-swatch.v-blood { background: #f3e2c5; } .tree-swatch.v-partner { background: #e3e9ef; }
+  .tree-swatch.v-partner_family { background: #eeeeee; } .tree-swatch.v-candidate { background: #f1e3f0; border-style: dashed; }
+  .tree-swatch.o-documented { background: #9fc59a; } .tree-swatch.o-probable { background: #d9e3a4; } .tree-swatch.o-family { background: #f3e2c5; } .tree-swatch.o-foreign_tree { background: #e9d5cf; }
+  .tree-swatch.pack { background: #f3e2c5; box-shadow: 3px 3px 0 #d8bd8a, 6px 6px 0 #c9a96e; margin-right: 0.7rem; }
+  .tree-done { display: none; }
+  @media (max-width: 700px) {
+    /* nad hlavičkou webu (z-index 2000), jinak zakryje ✕ */
+    .tree-settings { position: fixed; inset: 0; z-index: 2100; width: auto; overflow: auto; overscroll-behavior: contain;
+      border: 0; border-radius: 0; padding: 0 1rem calc(1rem + env(safe-area-inset-bottom)); }
+    .tree-settings-head { position: sticky; top: 0; z-index: 1; background: var(--paper); margin: 0 -1rem; padding: calc(0.6rem + env(safe-area-inset-top)) 1rem 0.6rem;
+      border-bottom: 1px solid var(--line); font-size: 1.1rem; }
+    .tree-settings-head button { font-size: 1.2rem; padding: 0.3rem 0.8rem; }
+    .tree-done { display: block; font-weight: bold; }
+    html.tree-panel-open, html.tree-panel-open body { overflow: hidden; }
+    .tree-area { display: block; }
+    /* víc místa pro strom: ovládání v jednom řádku, strom skoro na celou výšku */
+    .tree-bar { gap: 0.35rem; margin: 0.4rem 0; }
+    .tree-bar button { padding: 0.3rem 0.55rem; }
+    .tree-buttons { flex-wrap: nowrap; }
+    .tree-long { display: none; }
+    .tree-bar [data-act="settings"] { font-size: 1.2rem; line-height: 1.1; padding: 0.2rem 0.6rem; }
+    .tree-stage { height: calc(100svh - 7rem); min-height: 360px; border-radius: 8px; }
+    .tree-card { position: fixed; left: 0.5rem; right: 0.5rem; bottom: calc(0.5rem + env(safe-area-inset-bottom)); max-width: none; max-height: 60vh; z-index: 2050; }
+    .tree-alternative { top: 5.5rem; }
+    .tree-search input { min-width: 0; flex: 1; }
+    .tree-search { flex: 1 1 100%; }
+  }
+</style>

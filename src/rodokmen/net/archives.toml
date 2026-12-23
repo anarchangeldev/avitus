@@ -1,0 +1,203 @@
+# Archive rules as data: how fast each site may be asked, who may read it and what to say when it may not.
+# Transcribed from slusne.py of the skill; both brakes share one state, so keep the values in step.
+# A site listed here with its own request_s is braked under its suffix, any other host under its whole name (also of a
+# site added by a project, whatever its request_s).
+# A project overrides single fields in rodokmen.toml: [archives."<suffix>"]. On a site listed here it may only be
+# stricter (no lower *_s; access, message, script_paths and ban_text stay). A new site must be neither above nor
+# below a listed one; its image_s, when missing, is its request_s.
+
+request_s = 2.0
+image_s = 0.1
+browser_s = 10.0
+# stop after the 1st, 2nd and 3rd (and every further) refusal within window_s
+stops_s = [1800, 7200, 28800]
+window_s = 86400
+user_agent = 'Mozilla/5.0 (rodokmen)'
+# never braked
+free = [
+    'localhost', '127.0.0.1', '::1', '0.0.0.0', 'netlify.app', 'netlify.com', 'workers.dev', 'cloudflare.com',
+    'github.com', 'githubusercontent.com', 'npmjs.org', 'pypi.org', 'pythonhosted.org',
+]
+# watched only by the guard hook (rodokmen brake guard); the brake and the ban do not know them
+guarded = ['ceskearchivy.cz', 'vychodoceskearchivy.cz', 'ahmp.cz', 'nacr.cz']
+# these addresses are images (searched case-insensitively)
+image_pattern = '\.(jpe?g|png|gif|webp|tiff?|jp2|bmp)(\?|$)|_files/|/tilegroup|/ximage/|zoomify|iipsrv|isrv8\.cgi|/iiif/|/tile|/image/|/thumb|//img\.|/referencedfiles/'
+
+# Kramerius: 403 on a work that is not public is a licence, not a block
+[[licences_403]]
+host = 'kramerius|(^|\.)(ndk|digitalniknihovna|ceskadigitalniknihovna)\.cz$'
+path = '/(item|uuid)[/:].*/(ocr|streams|full|image|thumb|preview|foxml)|/iiif/|/ocr\b|/img\b'
+
+[[sites]]
+suffix = 'aron.vychodoceskearchivy.cz'
+name = 'SOA Zámrsk (ARON)'
+access = 'script'
+request_s = 2.0
+image_s = 2.0
+procedure = 'reference/archivy/aron.md'
+checked = 2026-12-19
+
+[[sites]]
+suffix = 'portafontium.eu'
+name = 'SOA Plzeň (Porta fontium)'
+access = 'script'
+request_s = 10.0
+image_s = 10.0
+extra_ca = 'geant_tls_rsa_1.pem'
+procedure = 'reference/archivy/portafontium.md'
+checked = 2026-12-19
+
+[[sites]]
+suffix = 'soalitomerice.cz'
+name = 'SOA Litoměřice (Digitální badatelna)'
+access = 'script'
+image_403_stops = true
+procedure = 'reference/archivy/soal.md'
+checked = 2026-12-19
+
+[[sites]]
+suffix = 'digi.nacr.cz'
+name = 'Národní archiv (policejní přihlášky)'
+access = 'script'
+request_s = 4.0
+image_s = 4.0
+permalink = 'https://digi.nacr.cz/prihlasky2/index.php?action=link&ref=czarch:CZ-100000010:874&karton={volume}&folium={frame}'
+procedure = 'reference/archivy/nacr.md'
+checked = 2026-12-19
+
+[[sites]]
+suffix = 'anno.onb.ac.at'
+name = 'ANNO (rakouské noviny)'
+access = 'script'
+procedure = 'reference/archivy/anno.md'
+checked = 2026-12-19
+
+[[sites]]
+suffix = 'kramerius5.nkp.cz'
+name = 'Kramerius NK ČR'
+access = 'script'
+procedure = 'reference/archivy/kramerius.md'
+checked = 2026-12-19
+
+[[sites]]
+suffix = 'ndk.cz'
+name = 'Národní digitální knihovna'
+access = 'script'
+procedure = 'reference/archivy/kramerius.md'
+checked = 2026-12-19
+
+[[sites]]
+suffix = 'digitalniknihovna.cz'
+name = 'Digitální knihovna (Kramerius)'
+access = 'script'
+procedure = 'reference/archivy/kramerius.md'
+checked = 2026-12-19
+
+[[sites]]
+suffix = 'ceskadigitalniknihovna.cz'
+name = 'Česká digitální knihovna'
+access = 'script'
+procedure = 'reference/archivy/kramerius.md'
+checked = 2026-12-19
+
+[[sites]]
+suffix = 'matricula-online.eu'
+name = 'Matricula'
+hosts = ['data.matricula-online.eu', 'img.data.matricula-online.eu']
+access = 'script'
+permalink = 'https://data.matricula-online.eu/de/{volume}/?pg={frame}'
+procedure = 'reference/archivy/matricula.md'
+checked = 2026-12-19
+
+[[sites]]
+suffix = 'nominatim.openstreetmap.org'
+name = 'Nominatim (OpenStreetMap)'
+access = 'script'
+request_s = 1.1
+image_s = 1.1
+checked = 2026-12-19
+
+[[sites]]
+suffix = 'digi.ceskearchivy.cz'
+name = 'SOA Třeboň'
+access = 'browser'
+message = 'SOA Třeboň od 2. 11. 2026 nástroj rodokmen odmítá (HTTP 403) – vlastní skripty nepoužívej. Matriky čti v prohlížeči digi.ceskearchivy.cz: přiblížit zápis a uložit snímek obrazovky (reference/archivy/trebon.md). Neobcházej to (jiný User-Agent, nástroj, hlavičky).'
+permalink = 'https://digi.ceskearchivy.cz/{volume}/{frame}'
+volume_pattern = '[0-9]+'
+procedure = 'reference/archivy/trebon.md'
+checked = 2026-11-02
+
+[[sites]]
+suffix = 'soapraha.cz'
+name = 'SOA Praha (eBadatelna)'
+access = 'browser'
+message = 'SOA Praha (eBadatelna) od 2. 11. 2026 nástroj rodokmen zakazuje (robots.txt, HTTP 403) – vlastní skripty nepoužívej. Matriky čti v prohlížeči eBadatelny: výřez zápisu ze snímku, který prohlížeč načetl, a snímek obrazovky (reference/archivy/ebadatelna.md). Neobcházej to (jiný User-Agent, nástroj, hlavičky).'
+permalink = 'https://ebadatelna.soapraha.cz/{volume}/{frame}'
+# d = registers, a = other items; a bare number is a register
+volume_pattern = '(?:[da]/)?[0-9]+'
+procedure = 'reference/archivy/ebadatelna.md'
+checked = 2026-11-13
+
+[[sites]]
+suffix = 'archives.cz'
+name = 'ZA Opava'
+access = 'browser'
+request_s = 4.0
+image_s = 0.3
+message = 'ZA Opava (digi.archives.cz, images.archives.cz) od listopadu 2026 nástroje nepouští (robots.txt, obrázky HTTP 403/404) – vlastní skripty nepoužívej. Čti v Claude in Chrome: snímek obrazovky přiblíženého zápisu, celý snímek z mezipaměti prohlížeče (rodokmen cache from-chrome) – reference/archivy/zaopava.md. Neobcházej to (jiný User-Agent, nástroj, hlavičky).'
+ban_text = 'zablokov(a|\xc3[\xa1\x81])n|byl[a ]+zablokov|blocked'
+permalink = 'https://digi.archives.cz/da/permalink?xid={volume}'
+# the end of the address vysledekDetail/<id>: 32 hex digits, a UUID, or "09dd…:30bd…:1201…:-7d2d"
+volume_pattern = '[0-9A-Za-z][0-9A-Za-z:-]*'
+procedure = 'reference/archivy/zaopava.md'
+checked = 2026-11-24
+
+[[sites]]
+suffix = 'mza.cz'
+name = 'MZA Brno (Acta Publica)'
+access = 'browser'
+request_s = 4.0
+image_s = 4.0
+browser_s = 15.0
+script_paths = '/actapublica/matrika/hledani'
+message = 'MZA od 2. 11. 2026 nepovoluje stahování skriptem. Skriptem jen hledání knih (https://www.mza.cz/actapublica/matrika/hledani?typ=obec&search_by_obec=<obec>&page=<n>); detail knihy a snímky jen v prohlížeči Acta Publica – přiblížit zápis a uložit snímek obrazovky (reference/archivy/mza.md). Neobcházej to (jiná adresa, nástroj, hlavičky).'
+procedure = 'reference/archivy/mza.md'
+checked = 2026-11-03
+
+[[sites]]
+suffix = 'actapublica.eu'
+name = 'actapublica.eu (není web MZA)'
+access = 'forbidden'
+message = 'actapublica.eu není web MZA (doménu MZA nespravuje) – nepoužívej ji. Matriky MZA jsou na https://www.mza.cz/actapublica (skriptem jen hledání knih, snímky v prohlížeči; reference/archivy/mza.md).'
+procedure = 'reference/archivy/mza.md'
+checked = 2026-11-03
+
+[[sites]]
+suffix = 'digi.ahmp.cz'
+name = 'AHMP (Archivní katalog)'
+access = 'browser'
+message = 'Nový Archivní katalog AHMP (digi.ahmp.cz) nástroje nepouští (robots.txt, ochrana proti robotům, zákaz automatizace na úvodní stránce). Čti v Claude in Chrome: snímek obrazovky přiblíženého zápisu, celý snímek z mezipaměti prohlížeče (rodokmen cache from-chrome) – reference/archivy/ahmp.md. Neobcházej to (jiný User-Agent, nástroj, hlavičky).'
+procedure = 'reference/archivy/ahmp.md'
+checked = 2026-11-24
+
+[[sites]]
+suffix = 'digi-images.ahmp.cz'
+name = 'AHMP (snímky Archivního katalogu)'
+access = 'browser'
+message = 'Nový Archivní katalog AHMP (digi.ahmp.cz) nástroje nepouští (robots.txt, ochrana proti robotům, zákaz automatizace na úvodní stránce). Čti v Claude in Chrome: snímek obrazovky přiblíženého zápisu, celý snímek z mezipaměti prohlížeče (rodokmen cache from-chrome) – reference/archivy/ahmp.md. Neobcházej to (jiný User-Agent, nástroj, hlavičky).'
+procedure = 'reference/archivy/ahmp.md'
+checked = 2026-11-24
+
+[[sites]]
+suffix = 'familysearch.org'
+name = 'FamilySearch'
+access = 'browser'
+procedure = 'reference/archivy/familysearch.md'
+checked = 2026-12-19
+
+[[sites]]
+suffix = 'geneteka.genealodzy.pl'
+name = 'Geneteka'
+access = 'browser'
+procedure = 'reference/archivy/geneteka.md'
+checked = 2026-12-19

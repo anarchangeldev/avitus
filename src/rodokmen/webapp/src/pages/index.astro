@@ -1,0 +1,141 @@
+---
+// Úvod: kdo se dívá, žebřík jmen k nejstaršímu předkovi a cesta dál do webu.
+import FamilyMap from '../components/FamilyMap.astro';
+import Greeting from '../components/home/Greeting.astro';
+import Ladder from '../components/home/Ladder.astro';
+import MyAncestors from '../components/home/MyAncestors.astro';
+import NewsList from '../components/home/NewsList.astro';
+import QuestionCard from '../components/home/QuestionCard.astro';
+import WhoAreYou from '../components/home/WhoAreYou.astro';
+import Base from '../layouts/Base.astro';
+import { href, site } from '../lib/data.ts';
+
+const { intro_title: title, intro, intro_image: image } = site.site;
+const photo = site.media.find((medium) => medium.id === image);
+const cards = site.articles.filter((article) => article.on_home);
+const [first, ...rest] = cards;
+// Texty jsou už escapované a jen s povolenými značkami; v kartě, která je celá odkaz, zbude text bez značek.
+const plain = (html: string) => html.replace(/<\/p>/g, ' ').replace(/<[^>]*>/g, '');
+const stats = [
+  [site.stats.ancestors, 'známých předků'], [site.stats.documented, 'doloženo matrikou'],
+  [site.stats.generations, 'generací'], [site.stats.records, 'matričních zápisů'],
+];
+---
+<Base title="" wide>
+  <div class="home">
+    <Ladder><Greeting /></Ladder>
+    <WhoAreYou />
+    <NewsList />
+    <QuestionCard />
+
+    {(title || intro) && (
+      <section class:list={['home-intro', photo && 'has-photo']}>
+        <div>
+          {title && <h2>{title}</h2>}
+          <div class="prose" set:html={intro} />
+        </div>
+        {photo && <img src={photo.thumb ?? photo.url} alt={photo.caption} />}
+      </section>
+    )}
+
+    <dl class="stats">
+      {stats.map(([count, label]) => <div><dt>{label}</dt><dd>{count}</dd></div>)}
+    </dl>
+
+    <MyAncestors />
+
+    {first && (
+      <section class="stories">
+        <h2>Zajímavosti</h2>
+        <a class="story-first" href={href.article(first.id)}>
+          <h3>{first.title}</h3>
+          {first.teaser && <p set:html={plain(first.teaser)} />}
+        </a>
+        {rest.length > 0 && (
+          <div class="story-rest">
+            {rest.map((article) => (
+              <a href={href.article(article.id)}>
+                <h3>{article.title}</h3>
+                {article.teaser && <p set:html={plain(article.teaser)} />}
+              </a>
+            ))}
+          </div>
+        )}
+        <p><a class="btn quiet" href="/pribehy/">Všechny příběhy</a></p>
+      </section>
+    )}
+
+    {site.places.length > 0 && (
+      <section>
+        <h2>Kde žili naši předci</h2>
+        <FamilyMap height="min(70vh, 560px)" compact />
+        <p><a class="btn quiet" href="/mapa/">Celá mapa se jmény</a></p>
+      </section>
+    )}
+
+    {site.lines.length > 0 && (
+      <section>
+        <h2>Rody</h2>
+        <ul class="lines">
+          {site.lines.map((line) => (
+            <li>
+              <a href={href.line(line.id)} style={`--c:${line.color}`}>
+                <h3>{line.label}</h3>
+                <p set:html={plain(line.text)} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+</Base>
+
+<style>
+  .home { display: flex; flex-direction: column; gap: clamp(4rem, 10vw, 8rem); }
+  .home > :global(section > h2:first-child) { margin-top: 0; }
+  .home-intro { display: grid; gap: 2rem 4rem; align-items: center; }
+  .home-intro h2 { margin-top: 0; }
+  .home-intro img { width: 100%; border-radius: var(--radius); }
+  @media (min-width: 62rem) { .has-photo { grid-template-columns: 1fr 1fr; } }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 2rem; margin: 0; padding: 2rem 0; border-block: 1px solid var(--line); }
+  .stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  .stats dt { color: var(--muted); }
+  .stats dd { margin: 0; font: 300 clamp(3rem, 7vw, 4.8rem)/1 var(--serif); letter-spacing: -0.04em; font-variant-numeric: lining-nums; }
+
+  .stories a:not(.btn) { display: block; color: inherit; text-decoration: none; }
+  .stories a:not(.btn):hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+  .stories p { margin: 0.6rem 0 0; color: var(--muted); text-wrap: pretty; }
+  .story-first { padding: clamp(1.8rem, 5vw, 4rem); background: var(--paper); border-radius: var(--radius); }
+  .story-first h3 { max-width: 18ch; margin: 0; font-size: clamp(2rem, 5vw, 3.8rem); line-height: 1.05; letter-spacing: -0.028em; }
+  .story-first p { max-width: 36rem; font: 1.3rem/1.55 var(--serif); }
+  .story-rest { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0 3rem; margin: 1.4rem 0; }
+  .story-rest a { padding: 1.4rem 0; border-bottom: 1px solid var(--line); }
+  .story-rest h3 { margin: 0; font-size: 1.5rem; }
+
+  .lines { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .lines a { display: grid; gap: 0.3rem 3rem; align-items: center; padding: 1.3rem 0 1.3rem 1.4rem; color: inherit; text-decoration: none; border-bottom: 1px solid var(--line);
+    background: linear-gradient(var(--c), var(--c)) left center / 5px calc(100% - 1.6rem) no-repeat; transition: padding-left 0.35s var(--ease); }
+  .lines a:hover { padding-left: 2.2rem; }
+  .lines h3 { margin: 0; font: clamp(1.7rem, 4vw, 2.6rem)/1.1 var(--serif); letter-spacing: -0.02em; }
+  .lines p { margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); }
+  @media (min-width: 62rem) { .lines a { grid-template-columns: 22rem 1fr; } }
+</style>
+
+<script>
+  import { greeting } from '../lib/home.ts';
+  import { getViewer } from '../lib/viewer.ts';
+
+  async function greet(): Promise<void> {
+    const viewer = await getViewer();
+    const home = document.querySelector<HTMLElement>('.home')!;
+    const hello = greeting(viewer);
+    if (!hello) return;
+    home.querySelector('[data-greeting]')!.textContent = hello.title;
+    const note = home.querySelector<HTMLElement>('[data-greeting-note]')!;
+    note.textContent = hello.note;
+    note.hidden = !hello.note;
+  }
+  void greet();
+</script>
