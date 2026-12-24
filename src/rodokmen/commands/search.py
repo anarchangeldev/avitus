@@ -118,6 +118,7 @@ def run_search_start(
     leads: Sequence[str] = (),
     *,
     replace: bool = False,
+    beside: bool = False,
     by: str = "claude",
 ) -> SearchStartOutput:
     overridden = env_search()  # first: a bad value must not come up after the search is written
@@ -140,9 +141,12 @@ def run_search_start(
             Agent(by),
             clock.now(),
             replace,
+            beside,
             notes,
         )
-    if overridden and overridden != id:
+    if beside:
+        notes.append(f"Hledání jiné session zůstalo aktuální. U každého příkazu k tomuhle dej {SEARCH_ENV}={id}.")
+    elif overridden and overridden != id:
         notes.append(
             f"Pozor: nové hledání {id} není aktuální, {SEARCH_ENV} dál určuje {overridden}. "
             f"Na novém pracuj s {SEARCH_ENV}={id}."

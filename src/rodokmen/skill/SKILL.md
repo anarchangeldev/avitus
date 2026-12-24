@@ -47,8 +47,9 @@ stovkách snímků. Není-li online, zkus rejstřík, druhopis nebo křty souroz
    pramen, zápis s odkazem na snímek, přepis a český překlad, persony, ztotožnění, fakta, vztahy, pokrytí i konec hledání.
 6. Nenajdeš: i tak `search cover` (snímky, roky, první a poslední zápis) a `search end not_found --finding "…"`.
 
-Oprava: `rodokmen edit`; kdo je kdo: `persona candidates`, `identify`; víc hodnot: `prefer`; totéž dvakrát: `fact merge`; co víme:
-`person show`, `lineage`, `show` (u příjmení `pj-…` i kde a kdy se objevuje); nové místo: `place geocode`.
+Oprava: `rodokmen edit`; kdo je kdo: `persona candidates`, `identify`; víc hodnot: `prefer`; totéž dvakrát: `fact merge`,
+`record merge`; co víme: `person show`, `lineage`, `show` (u příjmení `pj-…` i kde a kdy se objevuje); nové místo: `place geocode`;
+zpráva o výzkumu pro rodinu nebo archiv: `report`.
 
 ## Pravidla kvality
 - **`documented` je jen to, co jsi sám přečetl na snímku.** Shoda jména a doby je `probable` s důvodem; cizí strom vždy
@@ -62,6 +63,7 @@ Oprava: `rodokmen edit`; kdo je kdo: `persona candidates`, `identify`; víc hodn
 - Když archiv nejde nebo přibyl nový doklad, projdi `rodokmen rereads`: čti znovu z výřezu, **bez pohledu na starý
   přepis**, a příjmení porovnej ve všech zápisech rodiny. Jedno špatné písmeno se jinak opisuje dál.
 - Nejde-li zápis přečíst, najdi příčinu (rozlišení, kontrast, písmo, kontext) a řekni, co pomůže.
+  Text žádosti na fórum připraví `record ask`; vkládá ho uživatel.
 - **Každé hledání zanechá stopu, i neúspěšné.** Snímky, výřezy a výstupy ulož do `vyzkum/RRRR-MM-DD_téma/`
   (`archive image --out`) a zapiš `rodokmen media add`, co na nich je. Složka `pracovni/` není v gitu.
 - Související výskyt po cestě (vzácné příjmení, stejný dům) zapiš jako stopu (`lead`), ne jako doklad.

@@ -1,12 +1,12 @@
 // Výpočty pro kartu osoby, rodinu a rod. Jen nad předanými daty, ať jdou zkoušet bez sestavení.
-import type { FactRow, MediaView, PersonLink, PersonPage, Slot } from '../generated/site-data';
+import type { FactRow, MediaView, PersonLink, PersonPage, SiteData, Slot } from '../generated/site-data';
 
 export interface CardFact extends FactRow {
   missing: boolean;
 }
 
 const unknown = (kind: FactRow['kind'], label: string): CardFact =>
-  ({ kind, label, date: '', place: '', text: '', sources: [], others: [], missing: true });
+  ({ kind, label, date: '', place: '', text: '', sources: [], others: [], spot: null, missing: true });
 
 /** U zemřelého předka vždy řádek Narození a Úmrtí: chybějící údaj zatím nevíme, neztratil se. */
 export function withMissing(facts: FactRow[], deadAncestor: boolean): CardFact[] {
@@ -56,6 +56,15 @@ export function lineGenerations(members: Slot[]): { generation: number; members:
 export function portraitOf(ids: string[], media: MediaView[]): MediaView | undefined {
   const portraits = new Map(media.filter((medium) => medium.kind === 'portrait' && medium.thumb).map((medium) => [medium.id, medium]));
   return ids.map((id) => portraits.get(id)).find((medium) => medium !== undefined);
+}
+
+/** Malé portréty mrtvých do řeky času, jen ve vydání „vše“. */
+export function riverPhotos({ edition, persons, media }: Pick<SiteData, 'edition' | 'persons' | 'media'>): Record<string, string> {
+  if (edition !== 'vse') return {};
+  return Object.fromEntries(persons.filter((person) => !person.living).flatMap((person) => {
+    const thumb = portraitOf(person.media, media)?.thumb;
+    return thumb ? [[person.id, thumb]] : [];
+  }));
 }
 
 /** Média v daném pořadí; rub zůstává u líce, který je před ním. */

@@ -11,6 +11,7 @@ from typing import Final
 from rodokmen.model.base import Frozen
 from rodokmen.model.common import MediaFile, Surname
 from rodokmen.model.conclusions import Couple, Identification
+from rodokmen.model.dates_cs import format_cs
 from rodokmen.model.enums import IdentificationState, MediaKind, NameKind
 from rodokmen.model.ids import PersonaId, PersonId, RecordId, SurnameId
 from rodokmen.model.kinds import EntityKind
@@ -86,7 +87,7 @@ def rereads(store: Store, project: Project, limit: int | None) -> RereadsOutput:
                 Reread(
                     record=record.id,
                     title=record.title,
-                    date=record.date.original if record.date else None,
+                    date=format_cs(record.date) if record.date else None,
                     ancestor=not people.isdisjoint(ancestors),
                     doubts=doubts,
                     disputed=mine,

@@ -5,6 +5,7 @@ import Persons from '../../components/research/Persons.astro';
 import type { PersonLink, SourceView } from '../../generated/site-data';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../lib/data.ts';
+import { sourceUrl } from '../../lib/browse.ts';
 import { plural, SOURCE_KIND } from '../../lib/labels.ts';
 
 const { sources, records } = site.research!;
@@ -29,8 +30,9 @@ const about = (source: SourceView) => {
           return (
             <article class="vz-karta" id={source.id}>
               {count > 0 && <p class="vz-stitky"><span class="vz-stitek">{plural(count, ['zápis', 'zápisy', 'zápisů'])}</span></p>}
-              <h3>{source.url ? <a href={source.url} rel="noopener" target="_blank">{source.title}</a> : source.title}</h3>
+              <h3><a href={sourceUrl(source.id)}>{source.title}</a></h3>
               {(source.archive || source.years) && <p class="small">{[source.archive, source.years].filter(Boolean).join(' · ')}</p>}
+              {source.url && <p class="small"><a href={source.url} rel="noopener" target="_blank">Otevřít v archivu</a></p>}
               {source.coverage.length > 0 && <p class="small muted">Prošli jsme: {source.coverage.join('; ')}</p>}
               {persons.length > 12
                 ? <details class="small"><summary>Údaje o {persons.length} osobách</summary><Persons persons={persons} /></details>

@@ -7,8 +7,8 @@ from typing import Final
 from rodokmen.model.conclusions import EventFact, NameFact
 from rodokmen.model.enums import SINGLE_FACTS, FactKind
 from rodokmen.model.ids import PersonId, PlaceId, SurnameId
-from rodokmen.model.values import Coords
 from rodokmen.site.context import SiteContext
+from rodokmen.site.coords import coords_of
 from rodokmen.site.fact_rows import is_of_the_living
 from rodokmen.site.model import MapEvent, MapGroup, MapPlace
 from rodokmen.site.texts import plain
@@ -119,14 +119,3 @@ def _years(years: list[int]) -> str:
         return ""
     first, last = min(years), max(years)
     return str(first) if first == last else f"{first}–{last}"
-
-
-def coords_of(ctx: SiteContext, place: PlaceId) -> Coords | None:
-    """Of the place, else of the nearest one it lies in."""
-    queue = [place]
-    for id in queue:  # grows while walked: the nearest first
-        found = ctx.place(id)
-        if found.coords is not None:
-            return found.coords
-        queue += [parent.place for parent in found.parents if parent.place not in queue]
-    return None

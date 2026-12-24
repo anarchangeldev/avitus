@@ -134,12 +134,12 @@ def run_export_gedcom(
             warnings += result.warnings
             if lost := [m for m in missing if m not in build.missing]:
                 warnings.append(f"Obrázky, které nešlo přečíst, jsem vynechal: {', '.join(lost)}.")
-    if living and _may_reach_git(project.root, path):
+    if living and may_reach_git(project.root, path):
         warnings.append(f"Git {path.name} nevynechává; dej to do .gitignore, ať to nezveřejníš.")
     summary = None
     if build.diff is not None and report is not None:
         summary = _write_report(build.diff, content, path, report, overwrite=overwrite)
-        if _may_reach_git(project.root, report):
+        if may_reach_git(project.root, report):
             warnings.append(f"Git {report.name} nevynechává a jsou v něm jména; dej ho do .gitignore.")
         if not is_inside(report, project.root.resolve()):
             warnings.append(
@@ -218,7 +218,7 @@ def _report(root: Path, out: Path, opts: ExportOptions, *, overwrite: bool) -> P
     """Where the report goes; checked before anything is written."""
     name = out.name if opts.target is ExportTarget.FTB else out.stem
     report = out.with_name(name + REPORT_SUFFIX).resolve()
-    _refuse_forbidden(root, report)
+    refuse_forbidden(root, report)
     if out.parent.exists() and not out.parent.is_dir():
         raise RodokmenError("not_a_directory", f"{out.parent} není složka.", "přesuň ten soubor, patří tam složka")
     if report.is_dir():
@@ -267,7 +267,7 @@ def _target(root: Path, start: Path, out: Path | None, opts: ExportOptions, *, o
     suffix = "" if to_ftb else ".zip" if opts.with_media else ".ged"
     default = DEFAULT_OUT if opts.diff is None else DIFF_OUT
     target = (root / default.with_suffix(suffix) if out is None else start / out.expanduser()).resolve()
-    _refuse_forbidden(root, target)
+    refuse_forbidden(root, target)
     allowed = (".ged", ".zip") if opts.with_media else (".ged",)
     if to_ftb and target.suffix.lower() in (".ged", ".zip"):
         raise RodokmenError("usage", f"{target}: pro Family Tree Builder je výstup složka.", "zadej --out cesta/složka")
@@ -287,7 +287,7 @@ def _target(root: Path, start: Path, out: Path | None, opts: ExportOptions, *, o
     return target
 
 
-def _refuse_forbidden(root: Path, target: Path) -> None:
+def refuse_forbidden(root: Path, target: Path) -> None:
     for name in FORBIDDEN:
         if is_inside(target, (root / name).resolve()):
             raise RodokmenError(
@@ -297,7 +297,7 @@ def _refuse_forbidden(root: Path, target: Path) -> None:
             )
 
 
-def _may_reach_git(root: Path, target: Path) -> bool:
+def may_reach_git(root: Path, target: Path) -> bool:
     """Whether `target` is in the project and its repository does not ignore it."""
     if not is_inside(target, root.resolve()) or git_output(root, "rev-parse", "--git-dir") is None:
         return False

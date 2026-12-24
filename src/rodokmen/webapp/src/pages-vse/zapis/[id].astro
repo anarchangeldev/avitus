@@ -6,7 +6,11 @@ import type { RecordView } from '../../generated/site-data';
 import Base from '../../layouts/Base.astro';
 import { mediaGroups } from '../../lib/card.ts';
 import { site } from '../../lib/data.ts';
+import { mentionAnchors, sourceUrl } from '../../lib/browse.ts';
+import { saidHtml, whoHtml } from '../../lib/browse-view.ts';
+import { href } from '../../lib/format.ts';
 import { RECORD_KIND } from '../../lib/labels.ts';
+import '../../styles/browse.css';
 
 export function getStaticPaths() {
   return site.research!.records.map((record) => ({ params: { id: record.id }, props: { record } }));
@@ -15,6 +19,8 @@ export function getStaticPaths() {
 const { record } = Astro.props as { record: RecordView };
 const source = site.research!.sources.find((found) => found.id === record.source);
 const media = mediaGroups(record.media, site.media);
+const people = [...mentionAnchors(site.research!.mentions.filter((mention) => mention.record === record.id))];
+const notes = site.research!.records.filter((found) => found.annotates === record.id);
 const annotated = site.research!.records.find((found) => found.id === record.annotates);
 ---
 <Base title={record.title} wide>
@@ -24,8 +30,9 @@ const annotated = site.research!.records.find((found) => found.id === record.ann
   <div class="table-box"><table>
     <tbody>
       {record.date && <tr><th>Datum</th><td>{record.date}</td></tr>}
-      {source && <tr><th>Pramen</th><td><a href={`/vyzkum/zdroje/#${source.id}`}>{source.title}</a>{source.archive && ` · ${source.archive}`}</td></tr>}
-      {annotated && <tr><th>Přípis k zápisu</th><td><a href={`/vyzkum/zapis/${annotated.id}/`}>{annotated.title}</a></td></tr>}
+      {source && <tr><th>Pramen</th><td><a href={sourceUrl(source.id)}>{source.title}</a>{source.archive && ` · ${source.archive}`}</td></tr>}
+      {annotated && <tr><th>Přípis k zápisu</th><td><a href={href.record(annotated.id)}>{annotated.title}</a></td></tr>}
+      {notes.length > 0 && <tr><th>Přípisy</th><td>{notes.map((note, i) => <Fragment>{i > 0 && ', '}<a href={href.record(note.id)}>{note.title}</a></Fragment>)}</td></tr>}
       {record.where && <tr><th>Místo v prameni</th><td>{record.where}</td></tr>}
       {record.url && <tr><th>Snímek</th><td><a href={record.url} target="_blank" rel="noopener">otevřít na portálu archivu</a></td></tr>}
       {record.persons.length > 0 && <tr><th>Týká se</th><td><Persons persons={record.persons} /></td></tr>}
@@ -40,6 +47,20 @@ const annotated = site.research!.records.find((found) => found.id === record.ann
       </div>
       <p class="small muted">Nejistá čtení jsou označená (?), nečitelná místa […].</p>
     </Fragment>
+  )}
+  {people.length > 0 && (
+    <section>
+      <h2>Kdo je v zápisu</h2>
+      <ul class="db-list db-people">
+        {people.map(([mention, anchor]) => (
+          <li class="db-item" id={anchor}>
+            <p class="db-head"><span class="db-kind">{mention.role}</span></p>
+            <h3>{mention.name}</h3>
+            <Fragment set:html={saidHtml(mention) + whoHtml(mention)} />
+          </li>
+        ))}
+      </ul>
+    </section>
   )}
 </Base>
 

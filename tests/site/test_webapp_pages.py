@@ -238,3 +238,47 @@ def test_mentions_are_grouped_under_their_surname(built_site: dict[str, Path]) -
     page = main(built_site["vse"], "/vyzkum/zminky/")
     assert "bez příjmení" not in page
     assert re.search(r'<section id="pj-0008">\s*<h2>Malý', page)
+
+
+def test_database_is_in_the_full_edition_only(built_site: dict[str, Path]) -> None:
+    vse, prehled = built_site["vse"], built_site["prehled"]
+    found = re.search(r'data-src="(/_astro/browse[^"]*\.json)"', html(vse, "/vyzkum/databaze/"))
+    assert found
+    data = json.loads((vse / found[1].lstrip("/")).read_text(encoding="utf-8"))
+    assert data["records"] and data["mentions"] and data["sources"]
+    assert not any(person["years"] or person["line"] for person in data["persons"] if person["living"])
+    for page in ("vyzkum/databaze", "vyzkum/knihy", "vyzkum/pramen"):
+        assert (vse / page).is_dir() and not (prehled / page).exists()
+    assert not list(prehled.glob("_astro/browse*"))
+    texts = [p.read_text(encoding="utf-8") for p in prehled.rglob("*") if p.suffix in (".html", ".js", ".json")]
+    assert not [text for text in texts if "/vyzkum/databaze/" in text or "/vyzkum/pramen/" in text]
+
+
+def test_record_says_who_is_in_it_and_why(built_site: dict[str, Path]) -> None:
+    page = main(built_site["vse"], "/zapis/ci-000101/")
+    assert "Kdo je v zápisu" in page and "shoda jména a místa" in page and 'id="osoba-1"' in page
+    assert "/vyzkum/pramen/" in page
+
+
+def test_books_of_a_village_are_drawn(built_site: dict[str, Path]) -> None:
+    page = main(built_site["vse"], "/vyzkum/knihy/")
+    assert "1850–1914 přečteno" in page and "/vyzkum/pramen/zd-0001/" in hrefs(built_site["vse"], "/vyzkum/knihy/")
+
+
+@pytest.mark.parametrize("edition", ["prehled", "vse"])
+def test_card_leads_to_the_map_and_the_river_of_the_dead_only(built_site: dict[str, Path], edition: str) -> None:
+    dist = built_site[edition]
+    found = hrefs(dist, "/osoba/os-0008/")
+    assert "/mapa/?k=os-0008" in found and "/lide/?zobrazeni=reka&id=os-0008" in found
+    data = next(dist.glob("_astro/mapa-*.json"))
+    lives = json.loads(data.read_text(encoding="utf-8"))["lives"]
+    living = {
+        p["id"] for p in json.loads(next(dist.glob("_astro/tree*.json")).read_text())["tree"]["persons"] if p["living"]
+    }
+    assert lives and living and not living & set(lives)
+
+
+def test_river_of_the_overview_has_no_portraits(built_site: dict[str, Path]) -> None:
+    """What the full edition has is tested in card.test.ts: nobody in the sample has a portrait."""
+    [river] = built_site["prehled"].glob("_astro/river*.json")
+    assert json.loads(river.read_text(encoding="utf-8"))["photos"] == {}

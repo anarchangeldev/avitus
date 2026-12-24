@@ -4,6 +4,7 @@ a living person outside a mark). `sample_files` are the real bytes of its pictur
 IDs: person N has the record of birth `ci-00000N` with the persona `vy-00000N`; the other records are `ci-0001xx`.
 """
 
+import functools
 import hashlib
 import struct
 import zlib
@@ -95,6 +96,7 @@ def sample_config() -> ProjectConfig:
     )
 
 
+@functools.cache
 def sample_entities() -> tuple[Entity, ...]:
     return tuple(
         e
@@ -165,6 +167,8 @@ def _sources() -> Iterator[Entity]:
             shelfmark=f"sign. {n}" if archival else None,
             url=f"https://archiv.example.org/kniha/{n}" if archival else None,
             covers=Period(start=when(years[0]), end=when(years[1])) if archival else None,
+            contains=(RecordKind.BIRTH,) if n == 1 else (),
+            places=(_place(1), _place(2)) if n == 1 else (),
             quality=SourceQuality.ORIGINAL if archival else SourceQuality.AUTHORED,
             attribution=attr(),
         )
@@ -345,6 +349,7 @@ def _special_records() -> Iterator[Entity]:
     yield fact(FactKind.EMIGRATION, "tv-000405", pid(8), negated=True, evidence=nobody)
 
 
+@functools.cache
 def _png(shade: int) -> bytes:
     """A small grey picture; stored without compression, so the bytes do not depend on the version of zlib."""
 

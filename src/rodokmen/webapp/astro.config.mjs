@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 
 import { fullPages } from './src/integrations/full-pages.ts';
+import { browseData } from './src/lib/browse.ts';
+import { riverPhotos } from './src/lib/card.ts';
 import { riverLayout } from './src/lib/river.ts';
 
 // Bez dat (astro check) se konfigurace jen načte; stránky bez nich spadnou v src/lib/data.ts.
@@ -26,6 +28,7 @@ const staging = resolve(cache, 'out');
 // Data stromu a vějířů jsou velká, prohlížeč je dostane jako soubory z `/_astro/` (import `#…?url`), jen když je potřebuje.
 const files = {
   tree: resolve(cache, 'data/tree.json'), fans: resolve(cache, 'data/fans.json'), river: resolve(cache, 'data/river.json'),
+  browse: resolve(cache, 'data/browse.json'),
 };
 if (site) {
   const lines = site.lines.filter((line) => line.founder.id)
@@ -33,8 +36,10 @@ if (site) {
   const ancestors = Object.fromEntries(site.persons.map((person) => [person.id, person.ancestors]));
   mkdirSync(resolve(cache, 'data'), { recursive: true });
   writeFileSync(files.tree, JSON.stringify({ tree: site.tree, lines }));
-  writeFileSync(files.river, JSON.stringify(riverLayout(site.tree, lines)));
+  writeFileSync(files.river, JSON.stringify({ ...riverLayout(site.tree, lines), photos: riverPhotos(site) }));
   writeFileSync(files.fans, JSON.stringify(ancestors));
+  if (edition === 'vse') writeFileSync(files.browse, JSON.stringify(browseData(site)));
+  else rmSync(files.browse, { force: true });
 }
 
 const publish = {
@@ -71,7 +76,7 @@ export default defineConfig({
     resolve: {
       alias: [
         { find: /^#tree-data/, replacement: files.tree }, { find: /^#fan-data/, replacement: files.fans },
-        { find: /^#river-data/, replacement: files.river },
+        { find: /^#river-data/, replacement: files.river }, { find: /^#browse-data/, replacement: files.browse },
       ],
     },
     // CSP nedovoluje vložené skripty: nic se nesmí vložit do stránky.

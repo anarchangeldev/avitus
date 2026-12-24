@@ -44,7 +44,7 @@ export async function showRiver(
     const response = await fetch(url);
     if (!response.ok) throw new Error(`${url}: ${response.status}`);
     return response.json();
-  })) as [{ tree: Tree }, River];
+  })) as [{ tree: Tree }, River & { photos: Record<string, string> }];
   const find = <E extends HTMLElement>(selector: string) => root.querySelector<E>(selector)!;
   const stage = find('.river-stage'), canvas = find<HTMLCanvasElement>('canvas'), card = find('.river-card');
   const ctx = canvas.getContext('2d')!;
@@ -94,6 +94,13 @@ export async function showRiver(
   let { least, stretch } = stretchFor(bounds, room());
   let camera: Camera = { k: 1, v: 1, x: 0, y: 0 };
   let hovered: string | null = null;
+  /** Portréty; než se načtou, a když se nenačtou, zůstanou iniciály. */
+  const photos = new Map(Object.entries(river.photos).map(([id, url]) => {
+    const image = new Image();
+    image.addEventListener('load', () => redraw());
+    image.src = url;
+    return [id, image];
+  }));
 
   const css = getComputedStyle(document.documentElement);
   const token = (name: string) => css.getPropertyValue(name).trim();
@@ -350,6 +357,17 @@ export async function showRiver(
       ctx.stroke();
     }
     if (r < 9) return;
+    const photo = photos.get(p.id);
+    if (photo?.naturalWidth) {
+      const side = Math.min(photo.naturalWidth, photo.naturalHeight);
+      ctx.save();
+      shape(r - Math.max(1, 1.5 * camera.k));
+      ctx.clip();
+      // výřez jako na kartě: na výšku od horní pětiny, kde bývá obličej
+      ctx.drawImage(photo, (photo.naturalWidth - side) / 2, (photo.naturalHeight - side) * 0.2, side, side, p.sx - r, p.sy - r, 2 * r, 2 * r);
+      ctx.restore();
+      return;
+    }
     ctx.fillStyle = ink;
     ctx.font = `600 ${r * 0.8}px ${SANS}`;
     ctx.textAlign = 'center';
@@ -465,6 +483,7 @@ export async function showRiver(
       ['Děti', [...p.down].sort((a, b) => people.get(a)!.y - people.get(b)!.y)],
     ] as const;
     card.innerHTML = `<button type="button" class="close" data-act="close" aria-label="Zavřít">✕</button>
+      ${river.photos[p.id] ? `<img class="river-photo" src="${esc(river.photos[p.id]!)}" alt="" />` : ''}
       <h3>${esc(p.name)}</h3>
       <p>${esc(yearsText(p))}</p>
       ${relation(p) ? `<p><span class="chip">${esc(relation(p))}</span></p>` : ''}

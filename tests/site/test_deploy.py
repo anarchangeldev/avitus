@@ -226,9 +226,9 @@ def _sample(tmp_path: Path, *changed: Note) -> tuple[Path, Folder]:
 
 
 @pytest.mark.web
+@pytest.mark.usefixtures("shared_build")
 def test_whole_way_with_an_open_website_writes_no_book(tmp_path: Path) -> None:
     root, server = _sample(tmp_path)
-    installed(root)
     server.open = ("/osobni/osoby.json",)
     with pytest.raises(RodokmenError, match="401"):
         run_web_deploy(root, server, dry_run=False)
@@ -236,9 +236,9 @@ def test_whole_way_with_an_open_website_writes_no_book(tmp_path: Path) -> None:
 
 
 @pytest.mark.web
+@pytest.mark.usefixtures("shared_build")
 def test_whole_way_of_a_dry_run_leaves_the_server_alone(tmp_path: Path) -> None:
     root, server = _sample(tmp_path)
-    installed(root)
     out = run_web_deploy(root, server, dry_run=True)
     assert isinstance(out, DeployOutput) and server.calls == []
     assert not (root / "data" / "site_releases.json").exists()

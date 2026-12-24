@@ -13,8 +13,9 @@ from rodokmen.model.refs import EvidenceRef
 from rodokmen.model.sources import Record, Source
 from rodokmen.queries.facts import AnyFact, best_fact, name_text, value_key
 from rodokmen.site.context import SiteContext, date_key, date_text, period_text
-from rodokmen.site.model import FactRow, Html, OtherValue, SourceLabel
-from rodokmen.site.texts import place, plain, to_inline
+from rodokmen.site.coords import coords_of, exact_coords
+from rodokmen.site.model import FactRow, Html, OtherValue, SourceLabel, Spot
+from rodokmen.site.texts import is_old, place, plain, to_inline
 
 UNKNOWN_YET: Final = "zatím nevíme"
 _FIRST: Final = (FactKind.BIRTH, FactKind.BAPTISM)
@@ -139,7 +140,7 @@ def _place_in_order(ctx: SiteContext, fact: AnyFact | None, kind: FactKind | Non
 
 def _unknown(kind: FactKind) -> FactRow:
     label = czech(kind).capitalize()
-    return FactRow(kind=kind, label=label, date="", place="", text=UNKNOWN_YET, sources=(), others=())
+    return FactRow(kind=kind, label=label, date="", place="", text=UNKNOWN_YET, sources=(), others=(), spot=None)
 
 
 def _row(ctx: SiteContext, values: Sequence[SaidValue]) -> FactRow:
@@ -154,7 +155,26 @@ def _row(ctx: SiteContext, values: Sequence[SaidValue]) -> FactRow:
         others=tuple(
             OtherValue(date=v.date, place=v.place, text=v.text, sources=source_labels(ctx, v.facts)) for v in values[1:]
         ),
+        spot=next((spot for f in best.facts if (spot := _spot(ctx, f)) is not None), None),
     )
+
+
+def _spot(ctx: SiteContext, fact: AnyFact) -> Spot | None:
+    """The very house or grave only of the old times: in the house of the recently dead somebody living may live."""
+    if isinstance(fact, NameFact) or fact.value.place is None or is_of_the_living(ctx, fact):
+        return None
+    place, when = fact.value.place.place, fact.value.date
+    if place is None:
+        return None
+    name = plain(ctx, ctx.place(place).current_name, entity=place, field="names")
+    if (
+        ctx.full
+        and (found := exact_coords(ctx, place)) is not None
+        and (found.grave or (when is not None and is_old(ctx, when)))
+    ):
+        return Spot(name=name, lat=found.coords.lat, lon=found.coords.lon, exact=True)
+    coords = coords_of(ctx, place)
+    return Spot(name=name, lat=coords.lat, lon=coords.lon, exact=False) if coords is not None else None
 
 
 def fact_date(ctx: SiteContext, fact: AnyFact) -> str:

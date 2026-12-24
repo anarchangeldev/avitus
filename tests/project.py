@@ -3,11 +3,23 @@
 import contextlib
 from collections.abc import Generator
 from pathlib import Path
+from typing import Final
 
 from rodokmen.model.config import ProjectConfig
 from rodokmen.model.kinds import Entity, EntityKind, entity_key, kind_of
 from rodokmen.project import CONFIG_FILE, Project, config_toml, init_project, load_project
 from rodokmen.storage.store import Store
+from tests.clone import clone
+
+_MANY: Final = 50
+
+
+class Finished:
+    """Larger projects this process was asked for more than once: writing hundreds of files again for every test was
+    a good part of the time of the suite. `conftest` says where to keep them."""
+
+    folder: Path | None = None
+    made: Final = dict[tuple[tuple[Entity, ...], str], Path | None]()  # None: asked for once, not kept
 
 
 def make_project(tmp_path: Path, *entities: Entity, config: ProjectConfig | None = None) -> Project:
@@ -15,6 +27,25 @@ def make_project(tmp_path: Path, *entities: Entity, config: ProjectConfig | None
 
     The integrity gate applies: a broken set raises `RodokmenError` naming the violations. The same entity may
     come more than once (chains share their source); two different ones with one ID raise `ValueError`."""
+    folder = Finished.folder
+    if folder is None or len(entities) < _MANY or (tmp_path.exists() and any(tmp_path.iterdir())):
+        return _write(tmp_path, entities, config)
+    key = entities, "" if config is None else config_toml(config)
+    if key not in Finished.made:
+        Finished.made[key] = None
+        return _write(tmp_path, entities, config)
+    done = Finished.made[key]
+    if done is None:
+        done = folder / str(sum(kept is not None for kept in Finished.made.values()))
+        _write(done, entities, config)
+        Finished.made[key] = done
+    tmp_path.mkdir(exist_ok=True)
+    for item in done.iterdir():
+        clone(item, tmp_path / item.name)
+    return load_project(tmp_path)
+
+
+def _write(tmp_path: Path, entities: tuple[Entity, ...], config: ProjectConfig | None) -> Project:
     init_project(tmp_path, "Test")
     if config is not None:
         (tmp_path / CONFIG_FILE).write_text(config_toml(config), encoding="utf-8")

@@ -99,6 +99,7 @@ def test_landscape_goes_out_and_is_checked_as_the_rest(made: tuple[Path, Content
 
 
 @pytest.mark.web
+@pytest.mark.usefixtures("shared_build")
 def test_problem_leaves_no_release_behind(made: tuple[Path, Content, Check]) -> None:
     root, content, _ = made
     before = sorted((root / WEB_FOLDER / "releases").glob("*")), os.path.realpath(root / WEB_FOLDER / "current")
@@ -197,6 +198,7 @@ def test_failed_installation_is_explained(tmp_path: Path, monkeypatch: pytest.Mo
 
 
 @pytest.mark.web
+@pytest.mark.usefixtures("shared_build")
 def test_pictures_no_kept_release_shows_are_removed(made: tuple[Path, Content, Check]) -> None:
     root, content, _ = made
     folder = media_folder(root)

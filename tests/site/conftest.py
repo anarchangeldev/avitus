@@ -1,11 +1,14 @@
 import os
 import shutil
 import subprocess
+from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
 
 import rodokmen
+from rodokmen.site import bundle
+from rodokmen.site.model import Edition
 
 WEBAPP = Path(rodokmen.__file__).parent / "webapp"
 SAMPLES = Path(__file__).parents[1] / "data" / "site"
@@ -33,3 +36,16 @@ def built_site(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
     for edition, (process, log) in builds.items():
         assert process.wait(timeout=300) == 0, f"build of {edition} failed:\n{log.read_text()[-3000:]}"
     return {edition: base / edition for edition in builds}
+
+
+@pytest.fixture
+def shared_build(built_site: dict[str, Path], monkeypatch: pytest.MonkeyPatch) -> None:
+    """For tests of what happens around a build: it hands over the sample website that is already built."""
+
+    def build_editions(web: Path, data: Mapping[Edition, Path], landscape: Path | None = None) -> dict[Edition, Path]:
+        out = {edition: web / "dist" / edition.value for edition in data}
+        for edition, folder in out.items():
+            shutil.copytree(built_site[edition.value], folder)
+        return out
+
+    monkeypatch.setattr(bundle, "build_editions", build_editions)

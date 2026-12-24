@@ -1,6 +1,7 @@
 // Obsah mapy: co ukáže kulička jedné obce a jednoho rodu. Jména jsou z dat (i z importu), do HTML jen escapovaná.
 import type { MapGroup, MapPlace } from '../generated/site-data';
 import { escapeHtml, href } from './format.ts';
+import type { Life } from './lives.ts';
 import type { StoryEvent } from './story.ts';
 
 export interface MapLine {
@@ -14,6 +15,7 @@ export interface MapData {
   towns: [lat: number, lon: number][]; // kde ve které obci stojí domy, v pořadí places
   events: StoryEvent[];
   lines: MapLine[];
+  lives: Record<string, Life>; // kde žil kdo, i mimo předky
 }
 
 export const ROOT_COLOR = '#8a6d52';

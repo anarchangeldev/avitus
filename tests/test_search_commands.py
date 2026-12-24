@@ -186,6 +186,15 @@ def test_start_with_an_invalid_environment_writes_nothing(
     assert [f.stem for f in (root / "data" / "search").iterdir()] == ["hl-0005"]
 
 
+def test_a_search_beside_the_one_of_another_session(cli: Callable[[list[str]], Result], ok: Run, root: Path) -> None:
+    theirs = ok("start", "Najít křest")["search"]
+    assert "--beside" in json.loads(cli(["search", "start", "Najít svatbu"]).stdout)["hint"]
+    mine = ok("start", "Najít svatbu", "--beside")
+    assert mine["search"] != theirs == current_search(root)
+    assert f"{SEARCH_ENV}={mine['search']}" in str(mine["note"])
+    assert cli(["search", "start", "Najít úmrtí", "--beside", "--replace"]).exit_code == 2
+
+
 def test_start_replaces_an_unreadable_file(ok: Run, root: Path) -> None:
     (root / CURRENT_PATH).write_text("nic", encoding="utf-8")
     assert ok("start", "Najít křest", "--replace")["search"] == current_search(root)

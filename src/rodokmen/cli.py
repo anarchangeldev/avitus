@@ -13,6 +13,9 @@ from typer._click.exceptions import NoArgsIsHelpError, UsageError  # typer 0.29 
 
 import rodokmen
 from rodokmen.commands.place_cli import register as register_place
+from rodokmen.commands.record_cli import register as register_record
+from rodokmen.commands.report_cli import register as register_report
+from rodokmen.commands.surname_cli import register as register_surname
 from rodokmen.commands.web import register as register_web
 from rodokmen.defaults import DEFAULT_MARGIN
 from rodokmen.errors import ErrorPayload, RodokmenError
@@ -207,7 +210,7 @@ def gaps_command(
     person: Annotated[str | None, typer.Argument(metavar="[OSOBA]", help="Jinak hlavní osoba projektu.")] = None,
     detail: Annotated[bool, typer.Option("--detail", help="Celé seznamy.")] = False,
 ) -> None:
-    """Co na linii předků chybí: slabé články mezi generacemi a nedoložené události s rozmezím let."""
+    """Co na linii předků chybí: slabé články, zápisy bez přepisu a nedoložené události od nejsnazší."""
     from rodokmen.commands.show import run_gaps
 
     run(lambda: run_gaps(Path.cwd(), person, detail))
@@ -906,12 +909,21 @@ def search_start(
     source: Annotated[list[str] | None, typer.Option("--source", help="Pramen (zd-…), jde opakovat.")] = None,
     lead: Annotated[list[str] | None, typer.Option("--lead", help="Stopa (st-…), jde opakovat.")] = None,
     replace: Annotated[bool, typer.Option("--replace", help="Začít, i když jiné hledání běží.")] = False,
+    beside: Annotated[
+        bool, typer.Option("--beside", help="Vedle hledání jiné session: jen založit, aktuální zůstane její.")
+    ] = False,
     by: Annotated[Author, typer.Option("--by", help="Kdo zapisuje.")] = "claude",
 ) -> None:
     """Začne hledání a nastaví ho jako aktuální."""
     from rodokmen.commands.search import run_search_start
 
-    run(lambda: run_search_start(Path.cwd(), goal, person or [], source or [], lead or [], replace=replace, by=by))
+    if replace and beside:
+        raise typer.BadParameter("--replace a --beside se vylučují")
+    run(
+        lambda: run_search_start(
+            Path.cwd(), goal, person or [], source or [], lead or [], replace=replace, beside=beside, by=by
+        )
+    )
 
 
 @search_app.command("cover")
@@ -1144,6 +1156,9 @@ def image_overview(
 
 
 register_place(app, run)
+register_record(app, run)
+register_report(app, run)
+register_surname(app, run)
 register_web(app, run)
 
 

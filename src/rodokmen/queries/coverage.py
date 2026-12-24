@@ -1,5 +1,6 @@
 """Has anybody searched this part of a source already?"""
 
+from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 
@@ -33,29 +34,51 @@ def coverages_of(searches: Iterable[Search], source: SourceId) -> Iterator[tuple
     return ((search, c) for search in searches for c in search.coverage if c.source == source)
 
 
+class Searched:
+    """The searches of the project, read once for many questions about its sources."""
+
+    def __init__(self, store: Store) -> None:
+        self._store = store
+        self._of: dict[SourceId, list[tuple[Search, Coverage]]] = defaultdict(list)
+        for search in store.iter(EntityKind.SEARCH):
+            if isinstance(search, Search):
+                for c in search.coverage:
+                    self._of[c.source].append((search, c))
+        self._sought: dict[str, _Sought] = {}
+
+    def covered(
+        self, source: SourceId, years: YearRange | None, surname: str | None, kind: RecordKind | None
+    ) -> tuple[CoverageHit, ...]:
+        """Coverages of `source` that may answer the query, the most thorough first, then by search ID.
+
+        What a coverage does not say (years, target) counts as a match: the caller sees the gap in the hit."""
+        found = self._of.get(source)
+        if not found:
+            return ()
+        if surname is not None and surname not in self._sought:
+            self._sought[surname] = _sought(self._store, surname)
+        sought = None if surname is None else self._sought[surname]
+        hits = [
+            CoverageHit(
+                search=search.id,
+                years=c.years,
+                frames=c.frames,
+                thoroughness=c.thoroughness,
+                result=search.result,
+                target=c.target,
+            )
+            for search, c in found
+            if _overlap(c.years, years) and _aims_at(c.target, sought, kind)
+        ]
+        return tuple(sorted(hits, key=lambda h: _ORDER.index(h.thoroughness)))  # stable: `iter` goes by ID
+
+
 def covered(
     store: Store, source: SourceId, years: YearRange | None, surname: str | None, kind: RecordKind | None
 ) -> tuple[CoverageHit, ...]:
-    """Coverages of `source` that may answer the query, the most thorough first, then by search ID.
-
-    What a coverage does not say (years, target) counts as a match: the caller sees the gap in the hit."""
     with store.read():
         store.get_as(Source, source)  # an unknown source is an error, not "nobody searched it"
-        searches = [s for s in store.iter(EntityKind.SEARCH) if isinstance(s, Search)]
-        sought = None if surname is None else _sought(store, surname)
-    hits = [
-        CoverageHit(
-            search=search.id,
-            years=c.years,
-            frames=c.frames,
-            thoroughness=c.thoroughness,
-            result=search.result,
-            target=c.target,
-        )
-        for search, c in coverages_of(searches, source)
-        if _overlap(c.years, years) and _aims_at(c.target, sought, kind)
-    ]
-    return tuple(sorted(hits, key=lambda h: _ORDER.index(h.thoroughness)))  # stable: `iter` goes by ID
+        return Searched(store).covered(source, years, surname, kind)
 
 
 def _overlap(a: YearRange | None, b: YearRange | None) -> bool:

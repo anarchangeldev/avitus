@@ -6,21 +6,28 @@ years come from the children, the wedding and the other events; they say where t
 
 from collections.abc import Iterable
 from enum import StrEnum
+from itertools import groupby
 from typing import Final
 
 from rodokmen import clock
+from rodokmen.labels import label
 from rodokmen.model.base import Frozen
-from rodokmen.model.conclusions import EventFact, ParentChild
+from rodokmen.model.common import MediaFile
+from rodokmen.model.conclusions import EventFact, NameFact, ParentChild
 from rodokmen.model.dates import GenDate
-from rodokmen.model.enums import Certainty, FactKind
-from rodokmen.model.ids import PersonId, RelationshipId
+from rodokmen.model.enums import Certainty, FactKind, RecordKind, RecordState
+from rodokmen.model.ids import PersonId, PlaceId, RecordId, RelationshipId, SourceId
+from rodokmen.model.kinds import EntityKind
+from rodokmen.model.sources import Record
 from rodokmen.model.values import PlaceRef
 from rodokmen.output import Output
 from rodokmen.project import Project
 from rodokmen.queries.facts import AnyFact
 from rodokmen.queries.idea_data import IdeaData
 from rodokmen.queries.lineage import generation, numbered_ancestors
+from rodokmen.queries.next_step import STEP_TEXT, KnownBooks, NextStep, Step
 from rodokmen.queries.views import Clipped, PersonRef, clip, person_ref, when_where
+from rodokmen.rules.warnings.base import each, find
 from rodokmen.storage.store import Store
 
 _CERTAINTY: Final = {
@@ -43,6 +50,16 @@ _CLOSED_YEARS: Final = {Missing.DEATH: 30, Missing.MARRIAGE: 75, Missing.BIRTH: 
 _MISSING: Final = {Missing.DEATH: "úmrtí", Missing.MARRIAGE: "sňatek", Missing.BIRTH: "narození"}
 
 
+_KIND: Final = {
+    Missing.DEATH: RecordKind.DEATH,
+    Missing.MARRIAGE: RecordKind.MARRIAGE,
+    Missing.BIRTH: RecordKind.BIRTH,
+}
+_ENTRIES: Final = (RecordKind.BIRTH, RecordKind.MARRIAGE, RecordKind.BANNS, RecordKind.DEATH)
+_STEPS: Final = tuple(Step)
+_SHOWN_BOOKS: Final = 3
+
+
 class WeakLink(Frozen):
     link: RelationshipId
     child: PersonRef
@@ -62,11 +79,24 @@ class Gap(Frozen):
     last: int | None
     place: str | None  # where the nearest known event was
     in_archives: bool  # False = the book may still be at a registry office
+    step: Step
+    books: tuple[SourceId, ...] = ()  # of `Step.OPEN_BOOK`
+
+
+class Unread(Frozen):
+    """An entry of a register somebody found, and nobody wrote down what it says."""
+
+    record: RecordId
+    title: str | None
+    kind: RecordKind
+    picture: str | None  # in the project
+    url: str | None
 
 
 class GapsOutput(Output):
     links: Clipped[WeakLink]
-    gaps: Clipped[Gap]
+    gaps: Clipped[Gap]  # from the easiest
+    unread: Clipped[Unread]
 
     def as_text(self) -> str:
         lines = ["Slabá místa linie (na čem visí nejvíc předků):"] if self.links.items else []
@@ -76,28 +106,34 @@ class GapsOutput(Output):
             for x in self.links.items
         ]
         lines += _more(self.links)
-        lines += ["Co ještě vyhledat:"] if self.gaps.items else []
-        lines += [_gap_text(gap) for gap in self.gaps.items]
+        lines += ["Zápisy bez přepisu, stačí je přečíst:"] if self.unread.items else []
+        lines += [_unread_text(u) for u in self.unread.items]
+        lines += _more(self.unread)
+        for step, gaps in groupby(self.gaps.items, key=lambda g: g.step):
+            lines += [STEP_TEXT[step], *(_gap_text(gap) for gap in gaps)]
         return "\n".join([*lines, *_more(self.gaps)]) or "Na linii nic nechybí."
 
 
 def gaps(store: Store, project: Project, root: PersonId, limit: int | None) -> GapsOutput:
-    """What archives have first, then by generation; people who may be living are left to the family."""
-    data = IdeaData(store, project)
+    """The easiest to find first, then by generation; people who may be living are left to the family."""
+    data, books = IdeaData(store, project), KnownBooks(store)
     line = {person: generation(numbers) for person, numbers in numbered_ancestors(store, root)}
     links = _weak_links(data, line)
     found = [
-        gap for person, depth in line.items() if not data.person(person).may_live for gap in _of(data, person, depth)
+        gap
+        for person, depth in line.items()
+        if not data.person(person).may_live
+        for gap in _of(data, books, person, depth)
     ]
     seen: set[frozenset[PersonId]] = set()
     unique: list[Gap] = []
-    for gap in sorted(found, key=lambda g: (not g.in_archives, g.generation)):
+    for gap in sorted(found, key=lambda g: (_STEPS.index(g.step), g.generation)):
         couple = frozenset({gap.person.id, gap.partner.id} if gap.partner else ())
         if couple and couple in seen:
             continue  # the same wedding from the other side
         seen.add(couple)
         unique.append(gap)
-    return GapsOutput(links=clip(links, limit), gaps=clip(unique, limit))
+    return GapsOutput(links=clip(links, limit), gaps=clip(unique, limit), unread=clip(_unread(store, project), limit))
 
 
 def _weak_links(data: IdeaData, line: dict[PersonId, int]) -> list[WeakLink]:
@@ -130,7 +166,22 @@ def _above(data: IdeaData, person: PersonId) -> set[str]:
     return found
 
 
-def _of(data: IdeaData, person: PersonId, depth: int) -> list[Gap]:
+def _unread(store: Store, project: Project) -> list[Unread]:
+    """Those with a picture here first; one that is nowhere to be seen is left out."""
+    found: list[Unread] = []
+    for record in each(store, EntityKind.RECORD, Record):
+        if record.kind not in _ENTRIES or record.transcript is not None or record.state is not RecordState.CURRENT:
+            continue
+        files = (find(store, MediaFile, m) for m in record.media)
+        picture = next((str(m.path) for m in files if m is not None and (project.root / m.path).is_file()), None)
+        if picture or record.url:
+            found.append(
+                Unread(record=record.id, title=record.title, kind=record.kind, picture=picture, url=record.url)
+            )
+    return sorted(found, key=lambda u: u.picture is None)
+
+
+def _of(data: IdeaData, books: KnownBooks, person: PersonId, depth: int) -> list[Gap]:
     store = data.store
     birth, death = data.best(person, FactKind.BIRTH), data.best(person, FactKind.DEATH)
     baptism = data.best(person, FactKind.BAPTISM)
@@ -143,10 +194,18 @@ def _of(data: IdeaData, person: PersonId, depth: int) -> list[Gap]:
     born = _years(_date_of(birth))
     places = [f.value.place for f in (*births, birth, death) if isinstance(f, EventFact) and f.value.place]
     place = _place(store, places)
+    town = next((p.place for p in places if p.place is not None), None)
+    names = _surnames(data, person)
+    partners = {PersonId(p) for w in weddings for p in w.couple.partners} | {
+        PersonId(x.parent) for c in children for x in data.parents[c]
+    }
+    of_couples = [*names, *(n for p in sorted(partners - {person}) for n in _surnames(data, p))]
     me = person_ref(store, person)
     result: list[Gap] = []
 
     def add(event: Missing, certainty: Certainty | None, first: int | None, last: int | None) -> None:
+        in_archives = _in_archives(event, last)
+        step = _step(books, town, event, (first, last), names if event is Missing.BIRTH else of_couples, in_archives)
         result.append(
             Gap(
                 person=me,
@@ -156,7 +215,9 @@ def _of(data: IdeaData, person: PersonId, depth: int) -> list[Gap]:
                 first=first,
                 last=last,
                 place=place,
-                in_archives=_in_archives(event, last),
+                in_archives=in_archives,
+                step=step.step,
+                books=step.books,
             )
         )
 
@@ -180,6 +241,8 @@ def _of(data: IdeaData, person: PersonId, depth: int) -> list[Gap]:
             continue
         when = known_wedding.event.date if known_wedding else None
         span = _span(when, _plus(first_child, -_BEFORE_FIRST_CHILD), first_child)
+        in_archives = _in_archives(Missing.MARRIAGE, span[1])
+        step = _step(books, town, Missing.MARRIAGE, span, [*names, *_surnames(data, partner)], in_archives)
         result.append(
             Gap(
                 person=me,
@@ -190,10 +253,31 @@ def _of(data: IdeaData, person: PersonId, depth: int) -> list[Gap]:
                 first=span[0],
                 last=span[1],
                 place=place,
-                in_archives=_in_archives(Missing.MARRIAGE, span[1]),
+                in_archives=in_archives,
+                step=step.step,
+                books=step.books,
             )
         )
     return result
+
+
+def _step(
+    books: KnownBooks,
+    town: PlaceId | None,
+    event: Missing,
+    years: tuple[int | None, int | None],
+    surnames: list[str],
+    in_archives: bool,
+) -> NextStep:
+    """An event of unknown years may be anywhere: that alone does not leave it to the registry office."""
+    if not in_archives and years[1] is not None:
+        return NextStep(step=Step.AT_OFFICE)
+    return books.step(town, _KIND[event], *years, surnames)
+
+
+def _surnames(data: IdeaData, person: PersonId) -> list[str]:
+    facts = [f for f in data.facts.get(person, ()) if isinstance(f, NameFact)]
+    return list(dict.fromkeys(f.value.name.surname for f in facts if f.value.name.surname))
 
 
 def _in_archives(event: Missing, last: int | None) -> bool:
@@ -239,9 +323,15 @@ def _gap_text(gap: Gap) -> str:
     years = "" if ends == ["?"] else f" {'–'.join(ends)}"
     known = "" if gap.certainty is None else f", zatím {_CERTAINTY.get(gap.certainty, gap.certainty.value)}"
     place = f", hledat od: {gap.place}" if gap.place else ""
-    closed = "" if gap.in_archives else " [možná ještě na matričním úřadě]"
-    return f"- {_MISSING[gap.event]}{years}: {who}{known}{place}{closed}"
+    books = (
+        f" ({', '.join(gap.books[:_SHOWN_BOOKS])}{'…' if len(gap.books) > _SHOWN_BOOKS else ''})" if gap.books else ""
+    )
+    return f"- {_MISSING[gap.event]}{years}: {who}{known}{place}{books}"
 
 
-def _more(clipped: Clipped[WeakLink] | Clipped[Gap]) -> list[str]:
+def _unread_text(entry: Unread) -> str:
+    return f"- {entry.record} {entry.title or label(entry.kind)}: {entry.picture or entry.url}"
+
+
+def _more(clipped: Clipped[WeakLink] | Clipped[Gap] | Clipped[Unread]) -> list[str]:
     return [f"… a {clipped.more} dalších (--detail)"] if clipped.more else []

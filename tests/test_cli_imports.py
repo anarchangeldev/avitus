@@ -20,7 +20,14 @@ HEAVY = (  # no listed command needs any of these
     "rodokmen.site",
 )
 NOT_FOR_HELP = (*HEAVY, "rodokmen.net", "rodokmen.queries", "rodokmen.storage.store", "rodokmen.model.kinds")
-REGISTRATION = {"rodokmen.commands", "rodokmen.commands.place_cli", "rodokmen.commands.web"}
+REGISTRATION = {
+    "rodokmen.commands",
+    "rodokmen.commands.place_cli",
+    "rodokmen.commands.record_cli",
+    "rodokmen.commands.report_cli",
+    "rodokmen.commands.surname_cli",
+    "rodokmen.commands.web",
+}
 
 
 def loaded(cwd: Path, *argv: str) -> set[str]:

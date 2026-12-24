@@ -40,7 +40,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Smyšlenec",
+      "lat": 49.43,
+      "lon": 16.1,
+      "exact": false
+     }
     },
     {
      "kind": "occupation",
@@ -57,7 +63,8 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": null
     },
     {
      "kind": "death",
@@ -74,7 +81,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     }
    ],
    "notes": [],
@@ -246,7 +259,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     },
     {
      "kind": "occupation",
@@ -263,7 +282,8 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": null
     },
     {
      "kind": "death",
@@ -280,7 +300,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     }
    ],
    "notes": [],
@@ -432,7 +458,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Smyšlenec",
+      "lat": 49.43,
+      "lon": 16.1,
+      "exact": false
+     }
     },
     {
      "kind": "death",
@@ -449,7 +481,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     }
    ],
    "notes": [],
@@ -561,7 +599,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Lhotka",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     },
     {
      "kind": "occupation",
@@ -578,7 +622,8 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": null
     },
     {
      "kind": "death",
@@ -595,7 +640,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     }
    ],
    "notes": [],
@@ -745,7 +796,13 @@
         }
        ]
       }
-     ]
+     ],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     },
     {
      "kind": "occupation",
@@ -762,7 +819,8 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": null
     },
     {
      "kind": "death",
@@ -779,7 +837,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     }
    ],
    "notes": [
@@ -891,7 +955,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Lhotka",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     },
     {
      "kind": "death",
@@ -908,7 +978,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     }
    ],
    "notes": [
@@ -1018,7 +1094,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Smyšlenec",
+      "lat": 49.43,
+      "lon": 16.1,
+      "exact": false
+     }
     },
     {
      "kind": "death",
@@ -1035,7 +1117,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     }
    ],
    "notes": [],
@@ -1109,7 +1197,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Smyšlenec",
+      "lat": 49.43,
+      "lon": 16.1,
+      "exact": false
+     }
     },
     {
      "kind": "death",
@@ -1126,7 +1220,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     }
    ],
    "notes": [],
@@ -1200,7 +1300,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Lhotka",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     },
     {
      "kind": "occupation",
@@ -1217,7 +1323,8 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": null
     },
     {
      "kind": "death",
@@ -1234,7 +1341,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     }
    ],
    "notes": [],
@@ -1326,7 +1439,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Smyšlenec",
+      "lat": 49.43,
+      "lon": 16.1,
+      "exact": false
+     }
     },
     {
      "kind": "death",
@@ -1343,7 +1462,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     }
    ],
    "notes": [],
@@ -1417,7 +1542,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Smyšlenec",
+      "lat": 49.43,
+      "lon": 16.1,
+      "exact": false
+     }
     },
     {
      "kind": "death",
@@ -1434,7 +1565,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     }
    ],
    "notes": [],
@@ -1508,7 +1645,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     },
     {
      "kind": "occupation",
@@ -1525,7 +1668,8 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": null
     },
     {
      "kind": "death",
@@ -1542,7 +1686,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     }
    ],
    "notes": [],
@@ -1618,7 +1768,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     },
     {
      "kind": "death",
@@ -1627,7 +1783,8 @@
      "place": "",
      "text": "zatím nevíme",
      "sources": [],
-     "others": []
+     "others": [],
+     "spot": null
     }
    ],
    "notes": [],
@@ -1701,7 +1858,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Lhotka",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     },
     {
      "kind": "death",
@@ -1718,7 +1881,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     }
    ],
    "notes": [],
@@ -1787,7 +1956,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Lhotka",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     },
     {
      "kind": "death",
@@ -1804,7 +1979,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     }
    ],
    "notes": [],
@@ -1861,7 +2042,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Lhotka",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     },
     {
      "kind": "occupation",
@@ -1878,7 +2065,8 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": null
     },
     {
      "kind": "death",
@@ -1895,7 +2083,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     }
    ],
    "notes": [],
@@ -1969,7 +2163,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     },
     {
      "kind": "death",
@@ -1986,7 +2186,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     }
    ],
    "notes": [],
@@ -2157,7 +2363,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Smyšlenec",
+      "lat": 49.43,
+      "lon": 16.1,
+      "exact": false
+     }
     },
     {
      "kind": "death",
@@ -2174,7 +2386,13 @@
        "url": null
       }
      ],
-     "others": []
+     "others": [],
+     "spot": {
+      "name": "Testov",
+      "lat": 49.21,
+      "lon": 15.52,
+      "exact": false
+     }
     }
    ],
    "notes": [],

@@ -1,5 +1,6 @@
 """The export folder for Family Tree Builder (plan 7, task 15): layout, tags, privacy, full resolution."""
 
+import functools
 import hashlib
 import json
 import re
@@ -338,9 +339,13 @@ WRITTEN = Region(x=0, y=0, width=4000, height=3000)
 WORD = (1000, 1200)
 
 
+@functools.cache
+def grain() -> Image.Image:
+    return Image.effect_noise(SCAN, 12)  # around 128
+
+
 def scan_with_writing(height: int, ink: int = 90, paper: int = 215) -> Image.Image:
-    grain = Image.effect_noise(SCAN, 12)  # around 128
-    image = ImageChops.add(grain, Image.new("L", SCAN, paper - 128))
+    image = ImageChops.add(grain(), Image.new("L", SCAN, paper - 128))
     draw = ImageDraw.Draw(image)
     font = ImageFont.load_default(size=height)
     for y in range(100, SCAN[1] - 100, 300):

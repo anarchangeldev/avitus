@@ -9,7 +9,7 @@ import {
 
 const source: SourceLabel = { certainty: 'documented', label: 'matrika', detail: null, record: null, url: null };
 const fact = (kind: FactRow['kind'], date = '', text = '', place = ''): FactRow =>
-  ({ kind, label: kind, date, place, text, sources: [source], others: [] });
+  ({ kind, label: kind, date, place, text, sources: [source], others: [], spot: null });
 const page = (id: string, facts: FactRow[] = [], more: Partial<PersonPage> = {}): PersonPage => ({
   id, name: id, surname_unknown: false, sex: 'M', years: '', living: false, line: null, certainty: 'documented', also: [], uncertain: null, facts,
   notes: [], father: null, mother: null, parents_family: null, couples: [], siblings: [], ancestors: [], articles: [],

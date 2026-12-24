@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { CoupleView, FactRow, MediaView, PersonLink, Slot } from '../generated/site-data';
-import { byDate, generationName, lifeline, lineGenerations, mediaGroups, pathToRoot, portraitOf, withMissing } from './card.ts';
+import type { CoupleView, FactRow, MediaView, PersonLink, PersonPage, Slot } from '../generated/site-data';
+import { byDate, generationName, lifeline, lineGenerations, mediaGroups, pathToRoot, portraitOf, riverPhotos, withMissing } from './card.ts';
 
 const fact = (kind: FactRow['kind']): FactRow =>
-  ({ kind, label: kind, date: '', place: '', text: '', sources: [], others: [] });
+  ({ kind, label: kind, date: '', place: '', text: '', sources: [], others: [], spot: null });
 const slot = (number: number, id: string | null = `os-${number}`): Slot =>
   ({ number, person: { id, name: `N${number}`, years: '', living: false }, certainty: 'documented', line: null });
 const picture = (id: string, side: MediaView['side']): MediaView =>
@@ -82,4 +82,11 @@ test('the lifeline leaves out the living and what is only estimated', () => {
 
 test('no lifeline when it would say nothing new', () => {
   assert.deepEqual(lifeline({ years: '1740–1790', sex: 'M', facts: [], couples: [couple('1770', [])] }), []);
+});
+
+test('portraits go to the river only in the full edition and only of the dead', () => {
+  const portrait: MediaView = { ...picture('so-1', null), kind: 'portrait', thumb: '/media/a.webp' };
+  const persons = [{ id: 'os-1', living: false, media: ['so-1'] }, { id: 'os-2', living: true, media: ['so-1'] }, { id: 'os-3', living: false, media: [] }] as unknown as PersonPage[];
+  assert.deepEqual(riverPhotos({ edition: 'vse', persons, media: [portrait] }), { 'os-1': '/media/a.webp' });
+  assert.deepEqual(riverPhotos({ edition: 'prehled', persons, media: [portrait] }), {});
 });

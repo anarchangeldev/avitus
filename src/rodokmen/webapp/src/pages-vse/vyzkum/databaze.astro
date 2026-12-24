@@ -1,0 +1,38 @@
+---
+// Databáze: jedno hledání přes lidi, zápisy, osoby v nich, hledání, stopy, úvahy a prameny. Položky kreslí lib/browse-page.ts.
+import browseData from '#browse-data?url';
+import Base from '../../layouts/Base.astro';
+import { type Tab, TABS } from '../../lib/browse.ts';
+import '../../styles/browse.css';
+---
+<Base title="Databáze" wide>
+  <div class="db" data-src={browseData} data-pagefind-ignore>
+    <p class="crumbs"><a href="/vyzkum/">Výzkum</a> ›</p>
+    <h1>Databáze</h1>
+    <form autocomplete="off" role="search">
+      <input type="search" name="q" placeholder="Jméno, obec, povolání, slovo ze zápisu…" aria-label="Hledat v databázi" enterkeyhint="search" />
+      <nav class="db-tabs" aria-label="Co hledat">
+        {(Object.entries(TABS) as [Tab, string][]).map(([tab, name]) => <a href={`/vyzkum/databaze/?co=${tab}`} data-tab={tab}>{name} <span></span></a>)}
+      </nav>
+      <p class="db-about muted"></p>
+      <div class="db-filters">
+        <label>Druh <select name="druh"><option value="">vše</option></select></label>
+        <label>Od roku <input name="od" inputmode="numeric" maxlength="4" placeholder="1700" /></label>
+        <label>do <input name="do" inputmode="numeric" maxlength="4" placeholder="1900" /></label>
+        <label>Řadit <select name="razeni"><option value="stare">od nejstarších</option><option value="nove">od nejnovějších</option><option value="jmeno">podle jména</option></select></label>
+        <button type="button" class="db-clear" hidden>Zrušit filtry</button>
+      </div>
+      <p class="db-only note" hidden><span></span> <button type="button">Ukázat všechno</button></p>
+    </form>
+    <p class="db-count" role="status">Otevírám databázi…</p>
+    <ul class="db-list"></ul>
+    <button type="button" class="btn quiet db-more" hidden>Ukázat další</button>
+    <noscript><p>Databáze potřebuje zapnutý JavaScript. Bez něj poslouží <a href="/vyzkum/">stránky Výzkumu</a>.</p></noscript>
+  </div>
+</Base>
+
+<script>
+  import { startBrowser } from '../../lib/browse-page.ts';
+
+  document.querySelectorAll<HTMLElement>('.db').forEach((root) => void startBrowser(root));
+</script>

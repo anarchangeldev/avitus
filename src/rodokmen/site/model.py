@@ -18,9 +18,11 @@ from pydantic import Field, model_validator
 from pydantic.json_schema import GenerateJsonSchema
 
 from rodokmen.model.base import Frozen
+from rodokmen.model.dates import YearRange
 from rodokmen.model.enums import (
     Certainty,
     FactKind,
+    IdentificationState,
     LeadKind,
     LeadState,
     MediaKind,
@@ -99,6 +101,15 @@ class OtherValue(Frozen):
     sources: tuple[SourceLabel, ...]
 
 
+class Spot(Frozen):
+    """Where on the map a fact of a dead person happened."""
+
+    name: str
+    lat: float
+    lon: float
+    exact: bool  # the very house or grave; else only the middle of the village
+
+
 class FactRow(Frozen):
     kind: FactKind
     label: str
@@ -107,6 +118,7 @@ class FactRow(Frozen):
     text: Html
     sources: tuple[SourceLabel, ...]
     others: tuple[OtherValue, ...]
+    spot: Spot | None  # None = nobody knows where it lies, or it would tell something of the living
 
 
 class Slot(Frozen):
@@ -322,6 +334,30 @@ class SourceView(Frozen):
     archive: str
     url: Url | None
     coverage: tuple[str, ...]
+    places: tuple[str, ...]  # whose records it holds
+
+
+class BookView(Frozen):
+    source: SourceId
+    label: str  # the shelfmark, else the title
+    years: YearRange
+    index: bool
+    duplicate: bool
+    url: Url | None
+    also: tuple[str, ...]  # the other villages of the book
+
+
+class BookMapView(Frozen):
+    """Which years of one village the known books of one event hold, and which of them somebody has read."""
+
+    place: str
+    kind: RecordKind
+    books: tuple[BookView, ...]
+    no_book: tuple[YearRange, ...]
+    duplicate_only: tuple[YearRange, ...]
+    read: tuple[YearRange, ...]
+    glanced: tuple[YearRange, ...]
+    unread: tuple[YearRange, ...]
 
 
 class LeadView(Frozen):
@@ -361,6 +397,16 @@ class ConflictView(Frozen):
     decided: bool
 
 
+class Considered(Frozen):
+    """Somebody the persona may be, or turned out not to be."""
+
+    person: PersonLink
+    state: IdentificationState
+    certainty: Certainty
+    reason: Html
+    reasoning: ReasoningId | None
+
+
 class MentionView(Frozen):
     record: RecordId
     name: str
@@ -370,6 +416,13 @@ class MentionView(Frozen):
     surname: SurnameId | None  # of the register, to group by; it has a page only when it is one of `SiteData.lines`
     surname_name: str  # as the register calls it; empty without `surname`
     person: PersonLink | None
+    sponsor: bool  # a godparent or a witness
+    about: str  # occupation, home and age, as the record says
+    note: Html
+    certainty: Certainty | None  # that it is `person`
+    reason: Html  # why
+    reasoning: ReasoningId | None
+    considered: tuple[Considered, ...]
 
 
 class Research(Frozen):
@@ -380,6 +433,7 @@ class Research(Frozen):
     reasonings: tuple[ReasoningView, ...]
     conflicts: tuple[ConflictView, ...]
     mentions: tuple[MentionView, ...]
+    books: tuple[BookMapView, ...]
 
 
 class SiteInfo(Frozen):

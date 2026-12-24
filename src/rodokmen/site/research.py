@@ -9,18 +9,22 @@ from collections.abc import Iterable
 from datetime import date, datetime
 
 from rodokmen.labels import czech, label
-from rodokmen.model.enums import Certainty, PathState, QuestionState, Sex
+from rodokmen.model.conclusions import Identification
+from rodokmen.model.enums import Certainty, DetailKind, PathState, QuestionState, Sex
 from rodokmen.model.family import FamilyQuestion
 from rodokmen.model.ids import AnyId, LeadId, PersonId, QuestionId, SourceId, id_sort_key
 from rodokmen.model.kinds import EntityKind
 from rodokmen.model.research import Coverage, Lead, Search
 from rodokmen.model.sources import Persona, Record, Repository, Source
 from rodokmen.model.text import Timestamp
+from rodokmen.model.values import AgeDetail, PlaceDetail, TextDetail
 from rodokmen.queries.facts import conflicts
+from rodokmen.site.books import book_maps
 from rodokmen.site.context import SiteContext, period_text
 from rodokmen.site.fact_rows import values_of, where
 from rodokmen.site.model import (
     ConflictView,
+    Considered,
     Html,
     LeadView,
     MentionView,
@@ -33,7 +37,7 @@ from rodokmen.site.model import (
     SourceView,
 )
 from rodokmen.site.people import candidate_parents
-from rodokmen.site.records import as_written, record_date, record_title
+from rodokmen.site.records import SPONSORS, as_written, record_date, record_title
 from rodokmen.site.texts import check, place, plain, to_html, to_inline
 
 
@@ -61,6 +65,7 @@ def research(ctx: SiteContext) -> Research | None:
         ),
         conflicts=_conflicts(ctx),
         mentions=_mentions(ctx),
+        books=book_maps(ctx),
     )
 
 
@@ -151,6 +156,7 @@ def _source(ctx: SiteContext, s: Source, coverage: list[Coverage]) -> SourceView
         archive=", ".join(x for x in (archive, *where_kept) if x),
         url=s.url,
         coverage=tuple(" ".join(x for x in part if x) for part in parts),
+        places=tuple(plain(ctx, ctx.place(p).current_name, entity=p, field="names") for p in s.places),
     )
 
 
@@ -270,4 +276,37 @@ def _mention(ctx: SiteContext, persona: Persona, record: Record) -> MentionView:
         surname=surname,
         surname_name=ctx.surnames[surname].name if surname is not None else "",
         person=ctx.link(identification.person) if identification is not None else None,
+        sponsor=persona.role in SPONSORS,
+        about="" if private else _about(ctx, persona),
+        note="" if private else to_inline(ctx, persona.note, entity=persona.id, field="note"),
+        certainty=identification.certainty if identification is not None else None,
+        reason="" if private or identification is None else _reason(ctx, identification),
+        reasoning=identification.reasoning if identification is not None and not private else None,
+        considered=() if private else tuple(_considered(ctx, i) for i in ctx.considered(persona.id)),
+    )
+
+
+def _about(ctx: SiteContext, persona: Persona) -> str:
+    """„sedlák, Lhotka č. 5, 40 let“"""
+    said: list[str] = []
+    for d in persona.details:
+        match d:
+            case TextDetail(kind=DetailKind.OCCUPATION | DetailKind.SOCIAL_STATUS, value=text):
+                said.append(text)
+            case PlaceDetail(kind=DetailKind.RESIDENCE, value=home):
+                said.append(ctx.place_text(home))
+            case AgeDetail(value=age):
+                said.append(f"věk {age.original}")
+            case _:
+                pass
+    return plain(ctx, ", ".join(dict.fromkeys(x for x in said if x)), entity=persona.id, field="details")
+
+
+def _reason(ctx: SiteContext, i: Identification) -> Html:
+    return to_inline(ctx, i.reason, entity=i.id, field="reason")
+
+
+def _considered(ctx: SiteContext, i: Identification) -> Considered:
+    return Considered(
+        person=ctx.link(i.person), state=i.state, certainty=i.certainty, reason=_reason(ctx, i), reasoning=i.reasoning
     )

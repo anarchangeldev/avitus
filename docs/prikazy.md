@@ -31,14 +31,25 @@ Aplikace data nikdy necommituje do gitu; git jen čte a instaluje hooky.
   a úryvky JavaScriptu do prohlížeče. Weby, které skripty nepovolují, odmítne (`browser_only`) bez dotazu a řekne
   postup. `image` snímek zmenší na polovinu, plné rozlišení je `--level 0`.
 - `rodokmen gaps [OSOBA]` — co na linii předků chybí: články mezi generacemi, které nejsou doložené, a kolik předků na
-  nich visí; události bez dokladu s rozmezím let, kde hledat.
+  nich visí; zápisy bez přepisu; události bez dokladu s rozmezím let, od nejsnazší: kniha už je v databázi, je potřeba ji
+  najít, známé knihy už někdo prošel, chybí obec nebo příjmení, možná ještě na matričním úřadě.
 - `rodokmen godparents` — kmotři a svědci, kteří se vracejí nebo nesou příjmení rodiny.
 - `rodokmen rereads` — zápisy, které stojí za druhé čtení ze snímku na disku, bez archivu: napřed osoby, jejichž
   příjmení je čteno různě, pak předci a nejistá místa.
 - `rodokmen coverage [OBEC] [--surname RODU]` — mapa knih po obcích, zvlášť narození, sňatky a úmrtí: které roky kryjí
   matriky v databázi, co je přečtené, co jen zběžně a co ještě ne. Kniha potřebuje `places`, `covers` a `contains`.
+  Má-li obec v knize jiné roky, patří do `place_periods`; platí-li jen pro křty, svatby nebo úmrtí, i s `kinds`
+  (třeba `["birth"]`). Druh, který u obce v `kinds` chybí, pak v knize pro ni není.
 - `rodokmen families [SOUBOR|-]` — děti vypsané z rejstříku křtů (`date`, `given`, podle možnosti `father`, `mother`, `house`,
   `note`) rozdělí do pravděpodobných rodin a řekne, co ověřit. Je to příprava, ne doklad: nic nezapisuje.
+- `rodokmen record ask ci-… [--language němčina]` — text žádosti o přečtení na genealogické fórum: předmět, kniha, odkaz,
+  vlastní pokus a nejistá místa. Nic neposílá a zápis, ve kterém může být někdo živý, odmítne.
+- `rodokmen report OSOBA|HLEDÁNÍ [--branch] [--out zprava.md|zprava.html]` — zpráva o výzkumu: zadání, co je zjištěné
+  a z čeho, jak se k tomu došlo, rozpory, co se prošlo i bez výsledku, co zbývá a očíslované prameny. `--branch` přidá
+  všechny předky. O lidech, kteří mohou žít, nic neříká a texty, které o nich mluví, vynechá a spočítá (`--living` ne).
+- `rodokmen surname similar [pj-…]` — příjmení, která mohou být jeden rod psaný dvěma způsoby: liší se jen pravopisem,
+  nebo jedním písmenem a vyskytují se ve stejné obci a době. Totéž připomene `person find` a zápis nového příjmení.
+  Nic nespojuje. Dvojici, která jsou dva rody, umlčí poznámka u jednoho z nich s ID druhého.
 - `rodokmen watch add|check|remove` — hlídač nově zveřejněných knih: zopakuje uložená hledání (`hlidane.json`) a řekne, co přibylo.
 - `rodokmen reading add|show|export` — přepisy a překlady snímků v `prepisy/`. `archive image` u celého přečteného
   snímku vrátí přepis místo obrázku (`--fresh` dá obrázek). Export vynechá zápisy mladší než 110 let.
@@ -92,7 +103,7 @@ integrita.
   `rodokmen identify ZT --accept|--reject` rozhodne o existujícím ztotožnění; `--by` tam nic nemění, autor zůstává.
   Obrácené rozhodnutí vyprázdní `reasoning` a `evidence_kind` (patřily k opaku) a řekne to.
 - `rodokmen prefer TV|VZ` — který fakt nebo biologický rodič se ukazuje.
-- `rodokmen search start "CÍL" [--person OS] [--source ZD] [--lead ST] [--replace]` — začne hledání.
+- `rodokmen search start "CÍL" [--person OS] [--source ZD] [--lead ST] [--replace | --beside]` — začne hledání.
 - `rodokmen search cover --source ZD --thoroughness …` — připíše, co se prošlo.
 - `rodokmen search end VÝSLEDEK --finding "…" [--next "…"]` — ukončí hledání.
 - `rodokmen search show [HL]` — hledání (bez ID aktuální).
@@ -109,7 +120,8 @@ a `persona candidates` to řeknou v `redirected_from`); `write` a `edit` ho odm�
 `search start` zapíše hledání a uloží jeho ID do `.rodokmen/current_search` (mimo git, v každém worktree zvlášť).
 Na něj míří `search cover`, `search end`, `"search": {"search": "current", …}` v nálezu (výchozí), `media add`
 i `identify`. Proměnná `RODOKMEN_SEARCH=hl-0007` soubor přebije — tak pomocník pracuje pro hledání hlavní
-session. Dokud nějaké hledání běží, `search start` bez `--replace` další nezačne. `search end` (i konec hledání
+session. Dokud nějaké hledání běží, `search start` bez `--replace` další nezačne. Patří-li jiné session ve stejné
+složce, založ svoje přes `--beside` a u dalších příkazů dávej `RODOKMEN_SEARCH=hl-…`; její zůstane aktuální. `search end` (i konec hledání
 ve `write`) soubor smaže, pokud míří na právě ukončené hledání.
 
 ### Příklad: nález přes `write`

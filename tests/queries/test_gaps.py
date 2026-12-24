@@ -2,15 +2,45 @@
 
 from pathlib import Path
 
+import pytest
+
+from rodokmen.model.base import evolve
+from rodokmen.model.common import PlaceParent
 from rodokmen.model.conclusions import CoupleEvent, EventValue
+from rodokmen.model.dates import Period, YearRange
 from rodokmen.model.dates_cs import parse_cs
-from rodokmen.model.enums import Certainty, CoupleEventKind, FactKind, Sex
-from rodokmen.model.ids import PersonId
+from rodokmen.model.enums import (
+    Certainty,
+    CoupleEventKind,
+    FactKind,
+    Hierarchy,
+    RecordKind,
+    SearchResult,
+    Sex,
+    Thoroughness,
+)
+from rodokmen.model.ids import PersonId, PlaceId, RecordId, SourceId
 from rodokmen.model.kinds import Entity
+from rodokmen.model.research import Coverage, SearchTarget
+from rodokmen.model.sources import Source
+from rodokmen.model.values import PlaceRef, Transcript
 from rodokmen.project import load_project
 from rodokmen.queries.gaps import Gap, GapsOutput, Missing, gaps
+from rodokmen.queries.next_step import Step
 from rodokmen.storage.store import Store
-from tests.factories import couple, evidence_chain, evidence_ref, fact, parent_child, person
+from tests.factories import (
+    couple,
+    evidence_chain,
+    evidence_ref,
+    fact,
+    name_fact,
+    parent_child,
+    person,
+    place,
+    record,
+    search,
+    source,
+)
 from tests.project import make_project
 
 ROOT, FATHER, MOTHER, GRANDFATHER = "os-0001", "os-0002", "os-0003", "os-0004"
@@ -90,3 +120,76 @@ def test_what_archives_have_comes_first(tmp_path: Path) -> None:
     death = of(output, FATHER, Missing.DEATH)
     assert death is not None and not death.in_archives
     assert not any(g.in_archives for g in output.gaps.items[output.gaps.items.index(death) :])
+
+
+VILLAGE, HAMLET = PlaceId("mi-0001"), PlaceId("mi-0002")
+
+
+def book(id: str, first: int, last: int, *kinds: RecordKind) -> Source:
+    covers = Period(start=parse_cs(str(first)), end=parse_cs(str(last)))
+    return evolve(source(id), places=(VILLAGE,), contains=kinds, covers=covers)
+
+
+def born_in(place: PlaceId | None) -> Entity:
+    """The father, whose birth the years 1750–1784 of his child leave open, with a surname and a place."""
+    value = EventValue(place=None if place is None else PlaceRef(place=place))
+    return fact(FactKind.BIRTH, "tv-000002", FATHER, value=value, certainty=Certainty.FAMILY)
+
+
+def step_of(root: Path, *more: Entity, place_of_birth: PlaceId | None = VILLAGE) -> tuple[Step, tuple[str, ...]]:
+    hamlet = place(HAMLET, "Samota", parents=(PlaceParent(place=VILLAGE, hierarchy=Hierarchy.CIVIL),))
+    gap = of(found(root, place(VILLAGE), hamlet, born_in(place_of_birth), *more), FATHER, Missing.BIRTH)
+    assert gap is not None
+    return gap.step, gap.books
+
+
+def reading(id: str, book: str, first: int, last: int) -> Entity:
+    seen = Coverage(
+        source=SourceId(book),
+        years=YearRange(start=first, end=last),
+        thoroughness=Thoroughness.WITH_EVIDENCE,
+        target=SearchTarget(surnames=("Testovský",)),
+    )
+    return evolve(search(id, SearchResult.NOT_FOUND), coverage=(seen,))
+
+
+@pytest.mark.parametrize("where", [VILLAGE, HAMLET])  # a hamlet is written in the books of its village
+def test_a_book_to_open(tmp_path: Path, where: PlaceId) -> None:
+    books = (book("zd-0002", 1740, 1760, RecordKind.BIRTH), book("zd-0003", 1761, 1790, RecordKind.BIRTH))
+    out = step_of(tmp_path, name_fact("tv-000003", FATHER), *books, place_of_birth=where)
+    assert out == (Step.OPEN_BOOK, ("zd-0003", "zd-0002"))  # more of the years first
+
+
+def test_what_the_family_was_already_looked_for_in(tmp_path: Path) -> None:
+    known = (name_fact("tv-000003", FATHER), book("zd-0002", 1740, 1790, RecordKind.BIRTH))
+    assert step_of(tmp_path / "part", *known, reading("hl-0001", "zd-0002", 1740, 1770))[0] is Step.OPEN_BOOK
+    assert step_of(tmp_path / "all", *known, reading("hl-0001", "zd-0002", 1740, 1790)) == (Step.BEEN_THERE, ())
+
+
+def test_a_book_to_find_first(tmp_path: Path) -> None:
+    deaths = book("zd-0002", 1740, 1790, RecordKind.DEATH)
+    late = book("zd-0003", 1800, 1850, RecordKind.BIRTH)
+    assert step_of(tmp_path, name_fact("tv-000003", FATHER), deaths, late) == (Step.FIND_BOOK, ())
+
+
+def test_nothing_to_look_by(tmp_path: Path) -> None:
+    births = book("zd-0002", 1740, 1790, RecordKind.BIRTH)
+    assert step_of(tmp_path / "surname", births)[0] is Step.NO_CLUE
+    assert step_of(tmp_path / "place", name_fact("tv-000003", FATHER), births, place_of_birth=None)[0] is Step.NO_CLUE
+
+
+def test_easiest_first_and_as_text(tmp_path: Path) -> None:
+    births = book("zd-0002", 1740, 1790, RecordKind.BIRTH)
+    output = found(tmp_path, place(VILLAGE), born_in(VILLAGE), name_fact("tv-000003", FATHER), births)
+    steps = [g.step for g in output.gaps.items]
+    assert steps == sorted(steps, key=list(Step).index) and steps[0] is Step.OPEN_BOOK
+    assert "hledat od: Testov (zd-0002)" in output.as_text()
+
+
+def test_entries_nobody_read(tmp_path: Path) -> None:
+    link = evolve(record("ci-000900", "zd-0001"), url="https://example.org/1", title="Křest")
+    read = evolve(link, id=RecordId("ci-000901"), transcript=Transcript(original="Joannes"))
+    story = evolve(link, id=RecordId("ci-000902"), kind=RecordKind.FAMILY_STORY)
+    output = found(tmp_path, link, read, story)  # the records of the evidence chains are nowhere to be seen
+    assert [u.record for u in output.unread.items] == ["ci-000900"]
+    assert "- ci-000900 Křest: https://example.org/1" in output.as_text()

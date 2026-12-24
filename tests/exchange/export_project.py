@@ -4,6 +4,7 @@ Everything only the private people have, or what may tell of a recent death, sta
 has); see `protected_strings`.
 """
 
+import functools
 import hashlib
 from enum import Enum
 from io import BytesIO
@@ -486,6 +487,7 @@ def notes_and_media() -> tuple[Entity, ...]:
     )
 
 
+@functools.cache
 def entities() -> tuple[Entity, ...]:
     return (
         evolve(

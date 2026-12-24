@@ -67,6 +67,7 @@ from rodokmen.storage.store import Store
 FIRST_LINE: Final = 8  # Ahnentafel numbers 8–15, the third generation, head the family lines
 _TREE_RECORDS: Final = (RecordKind.FAMILY_TREE_PERSON, RecordKind.FAMILY_TREE_FAMILY)
 _LIFE: Final = (FactKind.BIRTH, FactKind.BAPTISM, FactKind.DEATH)
+_OPEN_OR_WRONG: Final = (IdentificationState.PROPOSED, IdentificationState.REJECTED)
 _MAY_BE: Final = (IdentificationState.ACCEPTED, IdentificationState.PROPOSED)
 _LAST: Final = (1, 0, 0, 0)  # the `sort_key` of a date nobody knows
 
@@ -318,6 +319,11 @@ class SiteContext:
     def identified(self, persona: PersonaId) -> Identification | None:
         """The accepted one."""
         return next(iter(self._identified[IdentificationState.ACCEPTED].get(persona, ())), None)
+
+    def considered(self, persona: PersonaId) -> tuple[Identification, ...]:
+        """The proposed and the rejected ones, without those of the living."""
+        found = (i for s in _OPEN_OR_WRONG for i in self._identified[s].get(persona, ()))
+        return tuple(i for i in found if not self.is_living(i.person))
 
     def may_be_living(self, persona: PersonaId) -> bool:
         """Somebody proposed a living person, or it is one."""

@@ -6,12 +6,13 @@ from collections.abc import Callable
 from pydantic import AwareDatetime, JsonValue, ValidationError
 
 from rodokmen.errors import RodokmenError
-from rodokmen.model.common import MediaFile
+from rodokmen.model.common import MediaFile, Surname
 from rodokmen.model.conclusions import Identification
-from rodokmen.model.ids import Agent, SearchId
+from rodokmen.model.ids import Agent, SearchId, SurnameId
 from rodokmen.model.kinds import Entity, entity_key, id_class, kind_of
 from rodokmen.model.research import Lead
 from rodokmen.output import Output, with_note
+from rodokmen.queries.similar_names import SimilarNames
 from rodokmen.rules.warnings.forgotten import reminders
 from rodokmen.storage.layout import entity_path
 from rodokmen.storage.store import Store, Transaction
@@ -28,6 +29,7 @@ from rodokmen.write.resolve import build_entities, resolve_keys
 from rodokmen.write.search import apply_search_step, finish_search_step
 
 _DONE = "Nález je zapsaný, znovu ho neposílej."
+_SIMILAR_SHOWN = 3  # the rest is in `surname similar`
 
 
 class FindingResult(Output):
@@ -121,13 +123,22 @@ def apply_finding(
         search=search,
         written=len(written),
         note="\n".join(notes) or None,
-        reminders=reminders(
-            store,
-            touched,
-            search_ended=finding.search is not None and finding.search.end is not None,
-            lead_written=any(isinstance(e, Lead) for e in touched),
+        reminders=(
+            *reminders(
+                store,
+                touched,
+                search_ended=finding.search is not None and finding.search.end is not None,
+                lead_written=any(isinstance(e, Lead) for e in touched),
+            ),
+            *_similar(store, {e.id for e in entities if isinstance(e, Surname)}),
         ),
     )
+
+
+def _similar(store: Store, new: set[SurnameId]) -> list[str]:
+    """Surnames already in the register that the new ones may only be another spelling of."""
+    pairs = SimilarNames(store).pairs(new)[:_SIMILAR_SHOWN] if new else []
+    return [f"možná jeden rod: {pair.as_text()}" for pair in pairs]
 
 
 def _update(tx: Transaction, u: Update, by: Agent, now: AwareDatetime, *, is_news: bool) -> Entity:

@@ -76,7 +76,7 @@ FULL_LINKS = LINKS | _ONLY_FULL
 def _no_marriage_dates(d: Json) -> None:
     for m in (*d["research"]["mentions"], *(m for p in d["persons"] for m in p["mentions"])):
         if m["record"] == "ci-000101":
-            m["date"] = ""
+            m.update({"date": "", "about": "", "note": "", "reason": ""} if "about" in m else {"date": ""})
 
 
 @pytest.mark.parametrize("place", LINKS)
@@ -217,6 +217,13 @@ def test_date_of_a_record_with_a_living_person_is_not_told_by_the_others_in_it()
 
     refuses(FULL, lambda d: mention(d).update(date="1984"), "datum zápisu ci-000103")
     refuses(FULL, lambda d: listed(d).update(date="1984"), "datum zápisu ci-000103")
+    for field in ("about", "note", "reason"):
+        refuses(FULL, lambda d, field=field: listed(d).update({field: "kovář"}), f"{field} ze zápisu ci-000103")
+
+
+def test_living_person_is_not_even_considered() -> None:
+    who = {"person": LIVING, "state": "rejected", "certainty": "probable", "reason": "", "reasoning": None}
+    refuses(FULL, lambda d: d["research"]["mentions"][0].update(considered=[who]), "mohla být o žijícím")
 
 
 @pytest.mark.parametrize("edition", Edition)

@@ -3,6 +3,7 @@
 import type { PersonPage } from '../../generated/site-data';
 import { withMissing } from '../../lib/card.ts';
 import { site } from '../../lib/data.ts';
+import { lifeUrl, spotOf } from '../../lib/lives.ts';
 import SourceMarks from './SourceMarks.astro';
 
 interface Props {
@@ -26,7 +27,7 @@ const facts = withMissing(page.facts, ancestor && !page.living);
           ) : (
             <Fragment>
               <span class="co">{i > 0 && facts[i - 1]!.label === fact.label ? '' : fact.label}</span>{' '}
-              <span class="udaj">{fact.date && <span class="kdy">{fact.date}</span>}{fact.place}{fact.place && fact.text && ' · '}<span class="popis" set:html={fact.text} /></span>
+              <span class="udaj">{fact.date && <span class="kdy">{fact.date}</span>}{fact.spot && fact.place ? <a href={lifeUrl(page.id, spotOf(page.facts, fact))} title="Ukázat na mapě">{fact.place}</a> : fact.place}{fact.place && fact.text && ' · '}<span class="popis" set:html={fact.text} /></span>
               <span class="odkud"><SourceMarks sources={fact.sources} /></span>
               {fact.others.map((other) => (
                 <span class="jinak">⚠ jiný údaj: {[other.date, other.place].filter(Boolean).join(' · ')}{' '}

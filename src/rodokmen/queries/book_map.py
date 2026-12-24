@@ -4,7 +4,7 @@ It speaks only of the books in the database: a year without a book there may sti
 """
 
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Container, Iterable
 from typing import Final
 
 from rodokmen.errors import RodokmenError
@@ -17,15 +17,18 @@ from rodokmen.model.ids import PlaceId, SourceId
 from rodokmen.model.kinds import EntityKind
 from rodokmen.model.sources import Source
 from rodokmen.output import Output
-from rodokmen.queries.coverage import covered
+from rodokmen.queries.coverage import Searched
 from rodokmen.queries.views import Clipped, clip
 from rodokmen.rules.integrity import id_key
 from rodokmen.rules.warnings.base import each
 from rodokmen.storage.store import Store
 from rodokmen.text_norm import normalize
 
+_NEAR: Final = 5  # how many places a mistyped one is offered
 _BOOKS: Final = (SourceKind.PARISH_REGISTER, SourceKind.PARISH_REGISTER_DUPLICATE)
 _EVENTS: Final = (RecordKind.BIRTH, RecordKind.MARRIAGE, RecordKind.DEATH)
+
+type Books = dict[tuple[PlaceId, RecordKind], list[tuple[Source, YearRange]]]
 
 
 class MappedBook(Frozen):
@@ -96,28 +99,52 @@ def book_map(store: Store, place: str | None, limit: int | None, *, surname: str
     family counts as reading."""
     places = {p.id: p.current_name for p in each(store, EntityKind.PLACE, Place)}
     wanted = set(places) if place is None else _named(store, place)
-    found: dict[tuple[PlaceId, RecordKind], list[tuple[Source, YearRange]]] = defaultdict(list)
+    found, unclear = known_books(store, wanted)
+    order = sorted(found, key=lambda k: (normalize(places[k[0]]), id_key(k[0]), _EVENTS.index(k[1])))
+    searched = Searched(store)
+    maps = [_map(searched, p, places, kind, found[p, kind], surname) for p, kind in order]
+    return BookMapOutput(maps=clip(maps, limit), unclear=tuple(sorted(unclear, key=id_key)), surname=surname)
+
+
+def known_books(store: Store, wanted: Container[PlaceId]) -> tuple[Books, set[SourceId]]:
+    """The books and indexes of the places by event, and those that do not say their years or what they contain."""
+    found: Books = defaultdict(list)
     unclear: set[SourceId] = set()
     for source in each(store, EntityKind.SOURCE, Source):
         here = [p for p in source.places if p in wanted]
         if not here or source.kind not in (*_BOOKS, SourceKind.INDEX):
             continue
         for p in here:
-            period = next((x.period for x in source.place_periods if x.place == p), source.covers)
-            years = _years(period)
             events = [kind for kind in _EVENTS if kind in source.contains]
-            if years is None or not events:
+            if not events:
                 unclear.add(source.id)
-                continue
             for kind in events:
-                found[p, kind].append((source, years))
-    order = sorted(found, key=lambda k: (normalize(places[k[0]]), id_key(k[0]), _EVENTS.index(k[1])))
-    maps = [_map(store, p, places, kind, found[p, kind], surname) for p, kind in order]
-    return BookMapOutput(maps=clip(maps, limit), unclear=tuple(sorted(unclear, key=id_key)), surname=surname)
+                for period in _periods(source, p, kind):
+                    if (years := _years(period)) is None:
+                        unclear.add(source.id)
+                    else:
+                        found[p, kind].append((source, years))
+    return found, unclear
+
+
+def seen_years(
+    searched: Searched, source: SourceId, years: YearRange, surname: str | None, kind: RecordKind
+) -> tuple[set[int], set[int]]:
+    """Which of the years somebody read, and which were only looked over or nobody said for which family."""
+    read: set[int] = set()
+    glanced: set[int] = set()
+    inside = set(range(years.start, years.end + 1))
+    for hit in searched.covered(source, years, surname, kind):
+        if hit.years is None:
+            continue
+        named = surname is None or (hit.target is not None and bool(hit.target.surnames))
+        sure = named and hit.thoroughness is not Thoroughness.ORIENTATION
+        (read if sure else glanced).update(inside & set(range(hit.years.start, hit.years.end + 1)))
+    return read, glanced
 
 
 def _map(
-    store: Store,
+    searched: Searched,
     place: PlaceId,
     places: dict[PlaceId, str],
     kind: RecordKind,
@@ -134,13 +161,9 @@ def _map(
         (held if source.kind in _BOOKS else indexed).update(inside)
         if source.kind is SourceKind.PARISH_REGISTER:
             originals.update(inside)
-        for hit in covered(store, source.id, years, surname, kind):
-            if hit.years is None:
-                continue
-            seen = inside & set(range(hit.years.start, hit.years.end + 1))
-            named = surname is None or (hit.target is not None and bool(hit.target.surnames))
-            sure = named and hit.thoroughness is not Thoroughness.ORIENTATION
-            (read if sure else glanced).update(seen)
+        surely, maybe = seen_years(searched, source.id, years, surname, kind)
+        read |= surely
+        glanced |= maybe
     known = held | indexed
     return BookMap(
         place=place,
@@ -168,14 +191,21 @@ def _map(
 
 
 def _named(store: Store, text: str) -> set[PlaceId]:
-    found = {
-        p.id
-        for p in each(store, EntityKind.PLACE, Place)
-        if p.id == text or any(normalize(n.text) == normalize(text) for n in p.names)
-    }
+    places, wanted = tuple(each(store, EntityKind.PLACE, Place)), normalize(text)
+    found = {p.id for p in places if p.id == text or any(normalize(n.text) == wanted for n in p.names)}
     if not found:
-        raise RodokmenError("not_found", f"Obec „{text}“ v databázi není.", "Bez obce vypíše příkaz všechny.")
+        near = sorted({n.text for p in places for n in p.names if wanted and wanted in normalize(n.text)})
+        hint = f"Podobné: {', '.join(near[:_NEAR])}." if near else "Bez obce vypíše příkaz všechny."
+        raise RodokmenError("not_found", f"Obec „{text}“ v databázi není.", hint)
     return found
+
+
+def _periods(source: Source, place: PlaceId, kind: RecordKind) -> tuple[Period | None, ...]:
+    """When the source has records of the kind from the place; none when it says so only of other kinds."""
+    here = [x for x in source.place_periods if x.place == place]
+    if not here:
+        return (source.covers,)
+    return tuple(x.period for x in here if kind in x.kinds) or tuple(x.period for x in here if not x.kinds)[:1]
 
 
 def _years(period: Period | None) -> YearRange | None:

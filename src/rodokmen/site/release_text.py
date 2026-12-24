@@ -5,6 +5,7 @@ JSON and JavaScript are resolved, words split by inline tags are put together, a
 block of its own. A file that cannot be read raises `Unreadable`; it must not pass as an empty one.
 """
 
+import functools
 import gzip
 import html
 import json
@@ -37,6 +38,7 @@ _LINKS: Final = frozenset({"href", "src", "action", "poster", "data", "xlink:hre
 _ESCAPE: Final = re.compile(
     r"\\(?:u\{(?P<long>[0-9A-Fa-f]{1,6})\}|u(?P<four>[0-9A-Fa-f]{4})|x(?P<two>[0-9A-Fa-f]{2})|(?P<one>[nrtbfv\"'`/\\]))"
 )
+_ENCODED: Final = re.compile(r"[\\&%]")  # what an escape, an entity or a percent-encoding begins with
 _CSS_ESCAPE: Final = re.compile(r"\\([0-9A-Fa-f]{1,6})[ \t\n]?")
 _ONE: Final = {"n": "\n", "r": "\n", "t": "\t", "b": " ", "f": " ", "v": " "}
 _ROUNDS: Final = 5  # an escaped text inside an escaped text…
@@ -104,6 +106,8 @@ def read_file(path: Path, private: Collection[str]) -> FileText:
 
 def decoded(text: str) -> str:
     """Without entities, percent-encoding and escapes, however deep."""
+    if text.isascii() and not _ENCODED.search(text):
+        return text
     for _ in range(_ROUNDS):
         plain = unquote(html.unescape(_ESCAPE.sub(_unescape, text)))
         if plain == text:
@@ -156,10 +160,15 @@ def _pagefind(path: Path, data: bytes, private: Collection[str]) -> FileText:
 
 def _block(where: str, tight: str, loose: str | None = None, marked: str = "",
            region: frozenset[str] = frozenset(), rest: tuple[str, ...] = ()) -> Block:  # fmt: skip
-    readings = [tight, tight if loose is None else loose]
+    return Block(where, _readings(tight, tight if loose is None else loose), decoded(marked), region, rest)
+
+
+@functools.lru_cache(maxsize=1 << 15)  # keys of JSON and pieces of code come again and again
+def _readings(tight: str, loose: str) -> tuple[str, ...]:
+    readings = [tight, loose]
     readings += [decoded(r) for r in readings]
     readings += [_GLUED.sub(" ", r) for r in readings]
-    return Block(where, tuple(dict.fromkeys(readings)), decoded(marked), region, rest)
+    return tuple(dict.fromkeys(readings))
 
 
 def _plain(text: str, where: str, private: Collection[str]) -> Block:

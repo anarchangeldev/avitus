@@ -8,6 +8,7 @@ from typing import Final
 
 from rodokmen.model.base import Frozen
 from rodokmen.model.common import Surname
+from rodokmen.model.dates_cs import format_cs
 from rodokmen.model.enums import DetailKind, PersonaRole
 from rodokmen.model.ids import PersonaId, RecordId, SurnameId
 from rodokmen.model.kinds import EntityKind
@@ -96,7 +97,7 @@ def _appearance(store: Store, persona: Persona) -> Appearance:
         persona=persona.id,
         record=persona.record,
         title=record.title if record else None,
-        date=record.date.original if record and record.date else None,
+        date=format_cs(record.date) if record and record.date else None,
         role=persona.role,
         name=persona.names[0].original,
         about=", ".join(about) or None,

@@ -8,6 +8,7 @@ from html import escape
 from rodokmen.labels import czech
 from rodokmen.model.common import MediaFile
 from rodokmen.model.conclusions import Identification
+from rodokmen.model.dates import YearRange
 from rodokmen.model.enums import (
     Certainty,
     IdentificationState,
@@ -16,7 +17,7 @@ from rodokmen.model.enums import (
     RecordKind,
 )
 from rodokmen.model.family import FamilyQuestion
-from rodokmen.model.ids import EntityId, PersonId, RecordId
+from rodokmen.model.ids import EntityId, PersonId, RecordId, SourceId
 from rodokmen.model.kinds import Entity
 from rodokmen.model.research import Lead, Reasoning, Search
 from rodokmen.model.sources import Persona, Record, Source
@@ -24,8 +25,11 @@ from rodokmen.model.text import replace_marks
 from rodokmen.site.media import picture_stem
 from rodokmen.site.model import (
     ANONYMOUS,
+    BookMapView,
+    BookView,
     Company,
     ConflictView,
+    Considered,
     Edition,
     Html,
     LeadView,
@@ -212,7 +216,21 @@ class ResearchSample:
                 ConflictView(person=self.link(12), label="Otec", values=("Tomáš Hájek", "Jakub Hájek"), decided=False),
             ),
             mentions=tuple(self.mention(p) for p in self.personas if self.is_listed(p)),
+            books=(self.books(),),
         )
+
+    def books(self) -> BookMapView:
+        """Of the one book that says what it contains."""
+        years = YearRange(start=1850, end=1914)
+        source = SourceId("zd-0001")
+        book = BookView(
+            source=source, label="sign. 1", years=years, index=False, duplicate=False,
+            url="https://archiv.example.org/kniha/1", also=("Lhotka",),
+        )  # fmt: skip
+        return BookMapView(
+            place="Testov", kind=RecordKind.BIRTH, books=(book,), no_book=(), duplicate_only=(), read=(years,),
+            glanced=(), unread=(),
+        )  # fmt: skip
 
     def record(self, r: Record) -> RecordView:
         persons = self.persons_in(r.id)
@@ -241,7 +259,14 @@ class ResearchSample:
             years = f"{s.covers.start.original}–{s.covers.end.original}"
         coverage = ("1850–1914 s doklady",) if s.id.number == 1 else ()
         return SourceView(
-            id=s.id, kind=s.kind, title=s.title, years=years, archive=archive, url=s.url, coverage=coverage
+            id=s.id,
+            kind=s.kind,
+            title=s.title,
+            years=years,
+            archive=archive,
+            url=s.url,
+            coverage=coverage,
+            places=tuple(PLACES[p.number].name for p in s.places),
         )
 
     def lead(self, x: Lead) -> LeadView:
@@ -285,4 +310,25 @@ class ResearchSample:
             surname=p.names[0].surname_id,
             surname_name=SURNAMES[p.names[0].surname_id.number].masculine if p.names[0].surname_id else "",
             person=self.link(n) if n is not None else None,
+            sponsor=p.role is PersonaRole.WITNESS,
+            about="",
+            note="",
+            certainty=Certainty.PROBABLE if n is not None else None,
+            reason="shoda jména a místa" if n is not None and self.is_told(r) else "",
+            reasoning=None,
+            considered=tuple(
+                self.considered(i) for i in self.all(Identification) if i.persona == p.id and self.open(i)
+            ),
         )
+
+    def is_told(self, r: Record) -> bool:
+        return not any(PEOPLE[n].private for n in self.persons_in(r.id))
+
+    def open(self, i: Identification) -> bool:
+        return i.state is not IdentificationState.ACCEPTED
+
+    def considered(self, i: Identification) -> Considered:
+        return Considered(
+            person=self.link(i.person.number), state=i.state, certainty=i.certainty, reason="shoda jména a místa",
+            reasoning=None,
+        )  # fmt: skip

@@ -1,6 +1,9 @@
+import contextlib
 import fcntl
 import os
 import pwd
+import shutil
+import sqlite3
 import sys
 import tempfile
 from collections.abc import Callable, Generator
@@ -13,6 +16,12 @@ import rodokmen.net
 from rodokmen.cli import app
 from rodokmen.net import brake, cache, netlog, state
 from rodokmen.research.current import SEARCH_ENV
+from rodokmen.storage import index
+from tests.project import Finished
+
+# Compiled tests are kept even where Python is told not to: each of the workers translated all of them for 5 seconds.
+sys.dont_write_bytecode = False
+sys.pycache_prefix = str(Path(__file__).parents[1] / ".pytest_cache" / "pyc")
 
 _REAL_HOME = Path(pwd.getpwuid(os.getuid()).pw_dir)
 _REAL_BROWSER_CACHES = tuple(
@@ -36,6 +45,16 @@ def _guard_browser_caches(event: str, args: tuple[object, ...]) -> None:
 sys.addaudithook(_guard_browser_caches)
 
 
+_connect = index._connect  # pyright: ignore[reportPrivateUsage]
+
+
+def _connect_without_waiting(path: Path, timeout_s: float) -> sqlite3.Connection:
+    conn = _connect(path, timeout_s)
+    with contextlib.suppress(sqlite3.DatabaseError):  # not an index at all: the code under test has to find that out
+        conn.execute("pragma synchronous = off")
+    return conn
+
+
 def _reset_process() -> None:
     state.reset_process_state()
     brake.reset_process_state()
@@ -53,13 +72,26 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     items.sort(key=lambda item: item.get_closest_marker("web") is None)
 
 
+_env: Path | None = None
+
+
+def _empty_env(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A folder with an empty `home` and `tmp`: the one of the test before, unless that test left something there."""
+    global _env
+    if _env is None or [p.name for p in _env.rglob("*")] not in (["home", "tmp"], ["tmp", "home"]):
+        if _env is not None:
+            shutil.rmtree(_env, ignore_errors=True)
+        _env = tmp_path_factory.mktemp("env")
+        for folder in ("home", "tmp"):
+            (_env / folder).mkdir()
+    return _env
+
+
 @pytest.fixture(autouse=True)
 def isolated(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> Generator[None]:
     """No test, nor a process it starts, may reach the real state of the brake or the real image cache,
     nor inherit the current search of the session that runs the tests."""
-    base = tmp_path_factory.mktemp("env")
-    for folder in ("home", "tmp"):
-        (base / folder).mkdir()
+    base = _empty_env(tmp_path_factory)
     monkeypatch.setenv("HOME", str(base / "home"))
     monkeypatch.setenv("TMPDIR", str(base / "tmp"))
     monkeypatch.setattr(tempfile, "tempdir", str(base / "tmp"))
@@ -68,9 +100,16 @@ def isolated(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.Monke
     # A test needs no protection from a power cut: thousands of waits for the drive were most of the time of the suite.
     monkeypatch.delattr(fcntl, "F_FULLFSYNC", raising=False)
     monkeypatch.setattr(os, "fsync", os.fstat)  # still refuses a closed descriptor
+    monkeypatch.setattr(index, "_connect", _connect_without_waiting)
     _reset_process()
     yield
     _reset_process()
+
+
+@pytest.fixture(scope="session", autouse=True)
+def finished_projects(tmp_path_factory: pytest.TempPathFactory) -> None:
+    """Where `make_project` keeps what it clones."""
+    Finished.folder = tmp_path_factory.mktemp("projects")
 
 
 @pytest.fixture

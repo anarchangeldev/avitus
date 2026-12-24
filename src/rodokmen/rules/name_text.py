@@ -61,11 +61,14 @@ def read_text(text: str) -> Text:
     begin = 0
     previous: re.Match[str] | None = None
     for match in WORD.finditer(text):
-        if previous is not None and (end := _sentence_end(text, previous, match)) is not None:
-            sentences.append((begin, end))
-            begin = end
+        listed = False
+        # one character between two words, mostly a space, ends no sentence
+        if previous is not None and text[previous.end() : match.start()] != " ":
+            if (end := _sentence_end(text, previous, match)) is not None:
+                sentences.append((begin, end))
+                begin = end
+            listed = _LISTED.fullmatch(text, previous.end(), match.start()) is not None
         word = match[0]
-        listed = previous is not None and _LISTED.fullmatch(text, previous.end(), match.start()) is not None
         folded, capital = fold(word), word[0].isupper()
         initial = capital and len(folded) == 1 and (text[match.end() : match.end() + 1] == "." or folded not in _ALONE)
         words.append(Word(folded, match.start(), match.end(), len(sentences), capital, listed, initial))

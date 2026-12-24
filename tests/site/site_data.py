@@ -35,6 +35,7 @@ from rodokmen.site.model import (
     SiteInfo,
     Slot,
     SourceLabel,
+    Spot,
     Stats,
     Tree,
     TreeCouple,
@@ -167,7 +168,11 @@ class _Builder(ResearchSample):
         def row(kind: FactKind, when: str = "", place: str = "", text: Html = "") -> FactRow:
             others = self.other_births() if (n, kind) == (8, FactKind.BIRTH) else ()
             label, sources = czech(kind).capitalize(), () if text == UNKNOWN_YET else proof
-            return FactRow(kind=kind, label=label, date=when, place=place, text=text, sources=sources, others=others)
+            village = next((v for v in PLACES.values() if v.name == place), None)
+            spot = Spot(name=place, lat=village.lat, lon=village.lon, exact=False) if village is not None else None
+            return FactRow(
+                kind=kind, label=label, date=when, place=place, text=text, sources=sources, others=others, spot=spot
+            )
 
         out = [row(FactKind.BIRTH, who.born, PLACES[who.place].name)]
         if who.job:

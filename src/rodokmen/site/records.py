@@ -30,7 +30,7 @@ _MAIN: Final = (
 
 # whose baptism or wedding it is; a parent's or a witness's is somebody else's
 _OWN: Final = frozenset({PersonaRole.CHILD, PersonaRole.GROOM, PersonaRole.BRIDE})
-_SPONSORS: Final = frozenset({PersonaRole.GODPARENT, PersonaRole.PROXY_GODPARENT, PersonaRole.WITNESS})
+SPONSORS: Final = frozenset({PersonaRole.GODPARENT, PersonaRole.PROXY_GODPARENT, PersonaRole.WITNESS})
 
 _DOUBTFUL: Final = frozenset({Certainty.PROBABLE, Certainty.DISPUTED})
 
@@ -108,7 +108,7 @@ def company_of(ctx: SiteContext, person: PersonId) -> tuple[Company, ...]:
 
 
 def _sponsors(ctx: SiteContext) -> list[Persona]:
-    return [p for p in ctx.personas if p.role in _SPONSORS and p.record in ctx.records and not ctx.may_be_living(p.id)]
+    return [p for p in ctx.personas if p.role in SPONSORS and p.record in ctx.records and not ctx.may_be_living(p.id)]
 
 
 def _sponsor(ctx: SiteContext, persona: Persona, record: Record) -> Sponsor:

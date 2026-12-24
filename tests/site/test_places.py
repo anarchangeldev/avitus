@@ -5,13 +5,14 @@ import pytest
 from rodokmen.model.common import Place
 from rodokmen.model.conclusions import AttributeValue, EventFact, EventValue
 from rodokmen.model.dates_cs import parse_cs
-from rodokmen.model.enums import FactKind
+from rodokmen.model.enums import CoordsSource, FactKind, PlaceKind
 from rodokmen.model.ids import PlaceId, RecordId
 from rodokmen.model.kinds import Entity
 from rodokmen.model.refs import EvidenceRef
 from rodokmen.model.sources import Record
-from rodokmen.model.values import PlaceRef
-from rodokmen.site.model import Edition, MapEvent
+from rodokmen.model.values import Coords, PlaceRef
+from rodokmen.site.model import Edition, MapEvent, Spot
+from rodokmen.site.people import person_pages
 from rodokmen.site.places import GENERATION, map_events, map_places
 from tests.factories import fact
 from tests.site.family import PLACES, numbers, pid
@@ -111,3 +112,39 @@ def test_order_never_comes_from_a_living_child(tmp_path: Path) -> None:
     """The children of Marie all live; a guess would tell their year."""
     event = _birth_without_date(tmp_path, 3)
     assert (event.year, event.order) == (None, None)
+
+
+def _spots(tmp_path: Path, edition: Edition, place: Place, year: str) -> list[Spot | None]:
+    """Of the residence of a dead ancestor in `place`."""
+    lived = AttributeValue(text="č. 7", date=parse_cs(year), place=PlaceRef(place=place.id))
+    proof = (EvidenceRef(record=RecordId("ci-000008")),)
+    lives = fact(FactKind.RESIDENCE, "tv-000900", pid(8), value=lived, evidence=proof)
+    with site_context(tmp_path, edition, place, lives) as ctx:
+        page = next(p for p in person_pages(ctx) if p.id == pid(8))
+    return [f.spot for f in page.facts if f.kind is FactKind.RESIDENCE and "7" in f.text]
+
+
+def _house(kind: PlaceKind) -> Place:
+    return sampled(Place, "mi-0002", kind=kind, coords=Coords(lat=49.2105, lon=15.5205, source=CoordsSource.OSM))
+
+
+@pytest.mark.parametrize(("kind", "year"), [(PlaceKind.BUILDING, "1850"), (PlaceKind.CEMETERY, "1990")])
+def test_old_house_and_a_grave_are_shown_exactly(tmp_path: Path, kind: PlaceKind, year: str) -> None:
+    exact = Spot(name="Lhotka", lat=49.2105, lon=15.5205, exact=True)
+    assert _spots(tmp_path, Edition.VSE, _house(kind), year) == [exact]
+
+
+@pytest.mark.parametrize(("edition", "year"), [(Edition.VSE, "1950"), (Edition.PREHLED, "1850")])
+def test_house_where_somebody_may_live_is_only_its_village(tmp_path: Path, edition: Edition, year: str) -> None:
+    village = PLACES[1]
+    [spot] = _spots(tmp_path, edition, _house(PlaceKind.BUILDING), year)
+    assert spot is not None and not spot.exact
+    assert (spot.lat, spot.lon) == (village.lat, village.lon)
+
+
+@pytest.mark.parametrize("edition", list(Edition))
+def test_the_living_have_no_spot(tmp_path: Path, edition: Edition) -> None:
+    with site_context(tmp_path, edition) as ctx:
+        pages = person_pages(ctx)
+    assert not [f for p in pages if p.living for f in p.facts]
+    assert any(f.spot for p in pages for f in p.facts)

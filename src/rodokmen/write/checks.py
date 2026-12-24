@@ -4,7 +4,7 @@ from pydantic import JsonValue
 
 from rodokmen.errors import RodokmenError
 from rodokmen.labels import label
-from rodokmen.model.conclusions import AttributeFact, EventFact, Identification, NameFact, ParentChild
+from rodokmen.model.conclusions import AttributeFact, Couple, EventFact, Identification, NameFact, ParentChild
 from rodokmen.model.enums import Certainty, IdentificationState
 from rodokmen.model.kinds import Entity
 
@@ -40,6 +40,14 @@ def check_reason(before: Entity | None, after: Entity) -> None:
 
 def check_preference(before: Entity | None, after: Entity) -> None:
     """Nothing becomes preferred and not holding at once. One that was both already (older data) may be edited."""
+    if isinstance(after, Couple):
+        if _shows_disproved(after) and not (isinstance(before, Couple) and _shows_disproved(before)):
+            raise RodokmenError(
+                "not_preferable",
+                f"{after.id}: událost páru je vyvrácená, nemůže být preferovaná.",
+                hint='v "events" jí zruš preferred, nebo oprav certainty',
+            )
+        return
     if not isinstance(after, NameFact | EventFact | AttributeFact | ParentChild) or not after.preferred:
         return
     why = why_not_preferable(after)
@@ -56,3 +64,7 @@ def check_preference(before: Entity | None, after: Entity) -> None:
         f"{after.id} je {why}, nemůže být preferovaný.",
         hint='zruš preferred ("set": {"preferred": false}); má-li platit jiný, nejdřív ho vyber: rodokmen prefer TV|VZ',
     )
+
+
+def _shows_disproved(couple: Couple) -> bool:
+    return any(e.preferred and e.certainty is Certainty.DISPROVED for e in couple.events)

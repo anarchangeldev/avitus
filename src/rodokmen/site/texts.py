@@ -90,7 +90,7 @@ def check(ctx: SiteContext, text: str, *, entity: str, field: str, recorded: Gen
         return
     ctx.checked.add((entity, field, text))
     _check_ids(ctx, text, entity, field)
-    if recorded is not None and _is_old(ctx, recorded) and not ctx.watch.has_recent_year(text):
+    if recorded is not None and is_old(ctx, recorded) and not ctx.watch.has_recent_year(text):
         ctx.excused.add((entity, field, text))
         return  # nobody who is living can be in it
 
@@ -195,7 +195,7 @@ def _check_own_texts(ctx: SiteContext, text: str, entity: str, field: str) -> No
     replace_marks(text, look)
 
 
-def _is_old(ctx: SiteContext, recorded: GenDate) -> bool:
+def is_old(ctx: SiteContext, recorded: GenDate) -> bool:
     bounds = known_bounds(recorded)
     return bounds is not None and bounds.latest is not None and bounds.latest.year < ctx.config.privacy_born_from
 

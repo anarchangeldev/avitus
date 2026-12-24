@@ -11,6 +11,7 @@ from rodokmen.model.ids import FactId, PersonaId, PersonId
 from rodokmen.model.kinds import EntityKind
 from rodokmen.output import Output
 from rodokmen.queries.names import registry_forms
+from rodokmen.queries.similar_names import SimilarNames, SimilarSurnames
 from rodokmen.queries.views import Clipped, PersonaLine, PersonRef, clip, person_ref, persona_line
 from rodokmen.rules.integrity import id_key
 from rodokmen.stem import surname_stem
@@ -48,6 +49,7 @@ _PARTICLES = frozenset(
 class FindOutput(Output):
     persons: Clipped[PersonRef]
     personas: Clipped[PersonaLine] | None
+    similar: tuple[SimilarSurnames, ...] = ()  # surnames that may be the one asked for in another spelling
 
     def as_text(self) -> str:
         lines = ["Osoby:" if self.persons.items else "Žádná osoba nenalezena."]
@@ -57,6 +59,8 @@ class FindOutput(Output):
             lines.append("Persony:" if self.personas.items else "Žádná persona nenalezena.")
             lines += [f"- {p.id} {p.name} ({p.record}, {PERSONA_STATE[p.state]})" for p in self.personas.items]
             lines += _more(self.personas.more)
+        if self.similar:
+            lines += ["Možná týž rod psaný jinak:", *(f"- {pair.as_text()}" for pair in self.similar)]
         return "\n".join(lines)
 
 
@@ -125,9 +129,11 @@ def find_persons(store: Store, text: str, *, personas: bool = False, limit: int 
     if personas:
         found = clip([PersonaId(i) for i in _matching(store, queries, "persona")], limit)
         lines = Clipped(items=tuple(persona_line(store, i) for i in found.items), more=found.more)
+    names = SimilarNames(store)
     return FindOutput(
         persons=Clipped(items=tuple(person_ref(store, i) for i in persons.items), more=persons.more),
         personas=lines,
+        similar=tuple(names.pairs(names.asked({q.surname for q in queries}))),
     )
 
 

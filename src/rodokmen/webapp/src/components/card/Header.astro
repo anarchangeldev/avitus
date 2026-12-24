@@ -4,6 +4,8 @@ import type { PersonPage } from '../../generated/site-data';
 import { pathToRoot, portraitOf } from '../../lib/card.ts';
 import { isFull, person, site } from '../../lib/data.ts';
 import { certaintyClass, certaintyLabel, href } from '../../lib/format.ts';
+import { lifeUrl } from '../../lib/lives.ts';
+import { urlFor } from '../../lib/people.ts';
 import PersonLink from '../PersonLink.astro';
 
 interface Props {
@@ -17,6 +19,8 @@ const onJourney = path.length > 1 && !page.living;
 /** Bezejmenní žijící na začátku cesty jsou jeden krok. */
 const anonymous = path.filter((slot) => slot.person.id === null).length;
 const steps = path.filter((slot, i) => i === 0 || slot.person.id !== null || path[i - 1]!.person.id !== null);
+const inRiver = site.tree.persons.some((one) => one.id === page.id);
+const onMap = !page.living && page.facts.some((fact) => fact.spot);
 const portrait = portraitOf(page.media, site.media);
 const line = site.lines.find((candidate) => candidate.id === page.line);
 const self = site.ancestors.find((slot) => slot.person.id === page.id)?.number;
@@ -48,7 +52,11 @@ const firstName = (id: string | null, name: string) => (id && person(id) ? name.
       {!page.living && <span class={`chip st-${certaintyClass(page.certainty)}`}>{certaintyLabel(page.certainty)}</span>}
       {page.uncertain && <span class="chip st-prob">nejisté spojení</span>}
     </div>
-    {onJourney && <a class="btn" href={href.journey(page.id)}>Cesta časem až sem</a>}
+    <div class="ways">
+      {onJourney && <a class="btn" href={href.journey(page.id)}>Cesta časem až sem</a>}
+      {inRiver && <a class="btn quiet" href={urlFor('reka', page.id)}>V řece času</a>}
+      {onMap && <a class="btn quiet" href={lifeUrl(page.id)}>Na mapě</a>}
+    </div>
   </div>
   {portrait && (
     <a class="portrait" href={portrait.url} target="_blank" rel="noopener">
@@ -107,10 +115,11 @@ const firstName = (id: string | null, name: string) => (id && person(id) ? name.
   .kin { margin: 0; color: var(--rubric); font: italic 1.35rem/1.3 var(--serif); }
   .kin::first-letter { text-transform: uppercase; }
   .life { margin: 0 0 1.2rem; font: clamp(1.6rem, 4vw, 2.6rem)/1.2 var(--serif); font-weight: 300; color: var(--muted); font-variant-numeric: lining-nums; }
-  .who-is .btn { margin-top: 0.2rem; }
+  .ways { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.2rem; }
   .with-portrait { display: grid; grid-template-columns: 1fr minmax(0, 15rem); gap: 1.5rem clamp(1.5rem, 5vw, 4rem); align-items: start; }
   .portrait img { display: block; width: 100%; height: auto; max-height: 21rem; object-fit: cover; object-position: 50% 20%; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
   @media (max-width: 640px) {
+    .ways .btn { padding-inline: 1.15rem; }
     .with-portrait { grid-template-columns: 1fr; }
     .portrait { order: -1; width: 9rem; }
   }

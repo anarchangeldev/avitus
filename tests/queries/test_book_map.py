@@ -8,7 +8,7 @@ from rodokmen.model.dates import GenDate, PartialDate, Period, YearRange
 from rodokmen.model.enums import RecordKind, SourceKind, Thoroughness
 from rodokmen.model.ids import PlaceId, SourceId
 from rodokmen.model.research import Coverage, SearchTarget
-from rodokmen.model.sources import Source
+from rodokmen.model.sources import Source, SourcePlace
 from rodokmen.queries.book_map import book_map
 from rodokmen.storage.store import Store
 from tests.factories import place, search, source
@@ -95,6 +95,9 @@ def test_a_search_for_another_family_does_not_count(store: Store) -> None:
 def test_unknown_place(store: Store) -> None:
     with pytest.raises(RodokmenError):
         book_map(store, "Horany", None)
+    with pytest.raises(RodokmenError) as err:
+        book_map(store, "dola", None)
+    assert err.value.hint == "Podobné: Dolany."
     assert book_map(store, "Lhota", None).maps.items == ()
 
 
@@ -117,3 +120,36 @@ def test_duplicate_shelfmark_and_villages_of_the_parish(tmp_path: Path) -> None:
 
 def test_missing_volumes_say_how_to_find_them(store: Store) -> None:
     assert "archive search PORTÁL OBEC (Dolany)" in book_map(store, "Dolany", None).as_text()
+
+
+def test_a_village_only_in_some_records_of_the_book(tmp_path: Path) -> None:
+    def when(place: str, first: int, last: int, *kinds: RecordKind) -> SourcePlace:
+        return SourcePlace(place=PlaceId(place), period=Period(start=year(first), end=year(last)), kinds=kinds)
+
+    whole = evolve(
+        book("zd-0001", 1700, 1720, BIRTH, MARRIAGE),
+        places=(PlaceId("mi-0001"), PlaceId("mi-0002"), PlaceId("mi-0003")),
+        place_periods=(
+            when("mi-0002", 1705, 1707, BIRTH),
+            when("mi-0003", 1710, 1720),
+            when("mi-0003", 1702, 1703, MARRIAGE),
+            when("mi-0003", 1715, 1716, MARRIAGE),
+        ),
+    )
+    towns = [place(f"mi-000{n}", name) for n, name in enumerate(("Dolany", "Lhota", "Ves"), start=1)]
+    with Store.open(make_project(tmp_path, *towns, whole)) as store, store.read():
+        out = book_map(store, None, None)
+    assert {(m.name, m.kind): spans(tuple(b.years for b in m.books)) for m in out.maps.items} == {
+        ("Dolany", BIRTH): [(1700, 1720)],
+        ("Dolany", MARRIAGE): [(1700, 1720)],
+        ("Lhota", BIRTH): [(1705, 1707)],  # and no wedding from there
+        ("Ves", BIRTH): [(1710, 1720)],
+        ("Ves", MARRIAGE): [(1702, 1703), (1715, 1716)],
+    }
+    assert out.unclear == ()
+
+
+def test_only_a_kind_the_book_holds(store: Store) -> None:
+    period = SourcePlace(place=PlaceId("mi-0001"), period=Period(end=year(1720)), kinds=(MARRIAGE,))
+    with pytest.raises(ValueError, match="contains"):
+        evolve(book("zd-0009", 1700, 1720, BIRTH), place_periods=(period,))

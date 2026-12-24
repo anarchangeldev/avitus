@@ -8,12 +8,14 @@ import pytest
 from typer.testing import Result
 
 from rodokmen.model.base import evolve
-from rodokmen.model.conclusions import EventFact
+from rodokmen.model.conclusions import EventFact, EventValue
+from rodokmen.model.dates_cs import parse_cs
 from rodokmen.model.enums import Certainty, ReasoningKind, ReasoningState
-from rodokmen.model.ids import FactId, ReasoningId
+from rodokmen.model.ids import FactId, PlaceId, ReasoningId
 from rodokmen.model.research import Reasoning
+from rodokmen.model.values import PlaceRef
 from rodokmen.project import load_project
-from tests.factories import attr, birth, evidence_chain, evidence_ref, name_fact, note, person
+from tests.factories import attr, birth, evidence_chain, evidence_ref, name_fact, note, person, place
 from tests.project import make_project, open_store
 
 type Cli = Callable[[list[str]], Result]
@@ -97,3 +99,34 @@ def test_a_text_that_names_both_is_left_to_a_person(cli: Cli, root: Path) -> Non
     out = json.loads(r.stdout)
     assert (r.exit_code, out["error"]) == (2, "names_both")
     assert "po-0002" in out["message"]
+
+
+def _told(value: EventValue, n: int, certainty: Certainty = Certainty.PROBABLE) -> EventFact:
+    return evolve(birth(f"tv-00000{n}", "os-0001"), value=value, certainty=certainty)
+
+
+def test_the_fuller_of_two_that_agree_is_kept(cli: Cli, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    day, other_day = parse_cs("30. 9. 1836"), parse_cs("1. 10. 1836")
+    known = PlaceRef(place=PlaceId("mi-0001"), original="Dolany")
+    make_project(
+        tmp_path / "q",
+        person("os-0001"),
+        place("mi-0001", "Dolany"),
+        *evidence_chain("os-0001"),
+        _told(EventValue(date=day, place=known), 1),
+        _told(EventValue(date=day), 2),
+        _told(EventValue(place=PlaceRef(original="Dolany")), 3),
+        _told(EventValue(date=other_day), 4),
+        _told(EventValue(place=PlaceRef(original="Lhota")), 5),
+        _told(EventValue(date=day), 6, Certainty.DOCUMENTED),
+    )
+    monkeypatch.chdir(tmp_path / "q")
+
+    def merge(keep: int, drop: int) -> dict[str, object]:
+        return json.loads(cli(["fact", "merge", f"tv-00000{keep}", f"tv-00000{drop}"]).stdout)
+
+    assert merge(2, 1)["error"] == "says_more"  # the place would get lost
+    assert merge(1, 4)["error"] == merge(1, 5)["error"] == merge(2, 3)["error"] == "not_same"
+    assert merge(1, 6)["error"] == "weaker"
+    assert merge(1, 2)["removed"] == "tv-000002"
+    assert merge(1, 3)["removed"] == "tv-000003"  # the same words, only without the link to the register

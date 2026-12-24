@@ -87,6 +87,7 @@ export type LeadState = 'new' | 'in_progress' | 'confirmed' | 'rejected' | 'park
 export type SearchResult = 'found' | 'not_found' | 'partial' | 'unavailable';
 export type ReasoningKind = 'conclusion' | 'identification' | 'dead_end' | 'decision' | 'observation';
 export type ReasoningState = 'valid' | 'superseded' | 'withdrawn';
+export type IdentificationState = 'proposed' | 'accepted' | 'rejected';
 
 export interface SiteData {
   format: 1;
@@ -150,6 +151,7 @@ export interface FactRow {
   text: Html;
   sources: SourceLabel[];
   others: OtherValue[];
+  spot: Spot | null;
 }
 export interface SourceLabel {
   certainty: Certainty;
@@ -163,6 +165,15 @@ export interface OtherValue {
   place: string;
   text: Html;
   sources: SourceLabel[];
+}
+/**
+ * Where on the map a fact of a dead person happened.
+ */
+export interface Spot {
+  name: string;
+  lat: number;
+  lon: number;
+  exact: boolean;
 }
 export interface PersonLink {
   id: string | null;
@@ -323,6 +334,7 @@ export interface Research {
   reasonings: ReasoningView[];
   conflicts: ConflictView[];
   mentions: MentionView[];
+  books: BookMapView[];
 }
 export interface RecordView {
   id: string;
@@ -347,6 +359,7 @@ export interface SourceView {
   archive: string;
   url: string | null;
   coverage: string[];
+  places: string[];
 }
 export interface LeadView {
   id: string;
@@ -390,4 +403,47 @@ export interface MentionView {
   surname: string | null;
   surname_name: string;
   person: PersonLink | null;
+  sponsor: boolean;
+  about: string;
+  note: Html;
+  certainty: Certainty | null;
+  reason: Html;
+  reasoning: string | null;
+  considered: Considered[];
+}
+/**
+ * Somebody the persona may be, or turned out not to be.
+ */
+export interface Considered {
+  person: PersonLink;
+  state: IdentificationState;
+  certainty: Certainty;
+  reason: Html;
+  reasoning: string | null;
+}
+/**
+ * Which years of one village the known books of one event hold, and which of them somebody has read.
+ */
+export interface BookMapView {
+  place: string;
+  kind: RecordKind;
+  books: BookView[];
+  no_book: YearRange[];
+  duplicate_only: YearRange[];
+  read: YearRange[];
+  glanced: YearRange[];
+  unread: YearRange[];
+}
+export interface BookView {
+  source: string;
+  label: string;
+  years: YearRange;
+  index: boolean;
+  duplicate: boolean;
+  url: string | null;
+  also: string[];
+}
+export interface YearRange {
+  start: number;
+  end: number;
 }

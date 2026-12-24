@@ -59,10 +59,12 @@ class ImportRun(Frozen):
 
 
 class SourcePlace(Frozen):
-    """When the source covers one of its places, where that differs from `Source.covers`."""
+    """When the source covers one of its places, where that differs from `Source.covers`. A register may take the
+    baptisms of a village for other years than its burials, or not at all: then one entry for each."""
 
     place: PlaceId
     period: Period
+    kinds: tuple[RecordKind, ...] = ()  # of these records only; () = of all the source holds
 
 
 class Source(Frozen):
@@ -92,6 +94,8 @@ class Source(Frozen):
     def _ok(self) -> Self:
         if any(p.place not in self.places for p in self.place_periods):
             raise ValueError("place_periods: období jen u místa, které je v places")
+        if self.contains and any(k not in self.contains for p in self.place_periods for k in p.kinds):
+            raise ValueError("place_periods: druh zápisu (kinds) jen takový, který je v contains")
         return self
 
 

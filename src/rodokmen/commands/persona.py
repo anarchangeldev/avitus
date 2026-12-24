@@ -44,8 +44,7 @@ class CandidatesOutput(Output):
 
 
 def _line(c: Candidate) -> str:
-    reasons = f" – {', '.join(c.reasons)}" if c.reasons else ""
-    return f"- {_person(c.person)}: {c.score} b.{reasons}"
+    return f"- {_person(c.person)}: {c.score} b. – {', '.join(c.reasons) or 'jen stejné příjmení'}"
 
 
 def _known(k: KnownIdentification) -> str:

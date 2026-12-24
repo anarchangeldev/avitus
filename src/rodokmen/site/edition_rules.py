@@ -143,6 +143,8 @@ def _living_elsewhere(content: _Content) -> _Found:
     for path, mention in content.each(MentionView):
         if mention.person is not None and mention.person.living:
             yield path, "zmínka o žijícím"
+        if any(x.person.living for x in mention.considered):
+            yield path, "zmínka, která by mohla být o žijícím"
 
 
 def _living_records(content: _Content) -> _Found:
@@ -157,6 +159,9 @@ def _living_records(content: _Content) -> _Found:
         for path, mention in content.each(cls):
             if mention.record in private and mention.date:
                 yield path, f"datum zápisu {mention.record}, ve kterém je žijící"
+    for path, mention in content.each(MentionView):
+        if mention.record in private and (said := _filled(mention, "about", "note", "reason", "considered")):
+            yield path, f"{', '.join(said)} ze zápisu {mention.record}, ve kterém je žijící"
 
 
 def _living_in_tree(content: _Content) -> _Found:

@@ -45,11 +45,13 @@ def start_search(
     by: Agent,
     now: AwareDatetime,
     replace: bool = False,
+    beside: bool = False,
     notes: list[str] | None = None,
 ) -> SearchId:
     """A new running search, stored as the current one and linked from the leads.
 
     A current search that still runs stops it unless `replace`; then that one stays open, only no longer current.
+    With `beside` another session keeps its current search: the new one is only stored, and its caller names it.
     What failed after the search was stored (an unfinished commit, the log, the current search) is no error: it is
     added to `notes`, for the caller to tell. Without a list it is dropped."""
     root = store.root
@@ -57,7 +59,7 @@ def start_search(
     persons, sources = tuple(persons), tuple(sources)
     _check_text(goal, "missing_goal", "Hledání potřebuje cíl.", 'rodokmen search start "CÍL"')
     with note_unfinished(SEARCH_DONE, notes), store.transaction() as tx:
-        if not replace:
+        if not (replace or beside):
             _check_none_running(tx, root)
         for id in (*persons, *sources):
             tx.get(id)  # not_found
@@ -78,8 +80,9 @@ def start_search(
             tx.put(evolve(lead, searches=(*lead.searches, search.id), attribution=attribution))
     with note_failure(SEARCH_DONE, notes):
         append_log(root, SearchStartLog(event="search_start", at=now, search=search.id, goal=search.goal))
-    with note_failure(SEARCH_DONE, notes), write_lock(root):  # see `_forget`
-        set_current_search(root, search.id)
+    if not beside:
+        with note_failure(SEARCH_DONE, notes), write_lock(root):  # see `_forget`
+            set_current_search(root, search.id)
     return search.id
 
 
@@ -175,7 +178,10 @@ def _check_none_running(tx: Transaction, root: Path) -> None:
             raise RodokmenError(
                 "search_running",
                 f"Běží hledání {id} ({where}): {search.goal[:120]}",
-                hint=f'{prefix}rodokmen search end VÝSLEDEK --finding "…", nebo --replace',
+                hint=(
+                    f'{prefix}rodokmen search end VÝSLEDEK --finding "…", nebo --replace; '
+                    "patří-li jiné session, začni vedle něj: --beside"
+                ),
             )
 
 

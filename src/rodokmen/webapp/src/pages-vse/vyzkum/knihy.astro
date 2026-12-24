@@ -1,0 +1,133 @@
+---
+// Mapa knih: které roky matrik každé obce známe, co je přečtené a co čeká.
+import Heading from '../../components/research/Heading.astro';
+import Base from '../../layouts/Base.astro';
+import { at, axisOf, EVENT, KIND, type Kind, segments, span, ticks, villages, yearsOf } from '../../lib/books.ts';
+import { browseUrl, sourceUrl } from '../../lib/browse.ts';
+import { site } from '../../lib/data.ts';
+import { plural } from '../../lib/labels.ts';
+
+const { books } = site.research!;
+const axis = axisOf(books);
+const marks = ticks(axis);
+const places = villages(books);
+const YEARS: [string, string, string] = ['rok', 'roky', 'let'];
+const ORDER: Kind[] = ['read', 'glanced', 'unread', 'missing'];
+---
+<Base title="Mapa knih" wide>
+  <Heading title="Mapa knih">
+    Které roky matrik u každé obce známe, co v nich je přečtené a co ještě čeká. Klepni na obec a uvidíš její knihy.
+  </Heading>
+  <p class="km-legend">{ORDER.map((kind) => <span><i class={`km-part ${kind}`}></i>{KIND[kind]}</span>)}<span><i class="km-part unread copy"></i>známe jen druhopis</span></p>
+  <p class="small muted">Přečteno znamená aspoň pro jedno hledané příjmení. „Knihu neznáme“ je mezera mezi knihami, které v databázi máme; v archivu být může.</p>
+  <form class="km-filter" autocomplete="off">
+    <input type="search" name="obec" placeholder="Najít obec…" aria-label="Najít obec" />
+    <label>Řadit <select name="razeni"><option value="jmeno">podle jména</option><option value="ceka">nejvíc nepřečtené</option></select></label>
+    <span class="muted" role="status"></span>
+  </form>
+  <div class="km">
+    <div class="km-axis" aria-hidden="true">{marks.map((year) => <span style={`left:${at(year, axis)}%`}>{year}</span>)}</div>
+    {places.map((village) => (
+      <details class="km-village" data-name={village.place} data-unread={village.unread}>
+        <summary>
+          <span class="km-name"><strong>{village.place}</strong> <span class="small muted">{[village.unread && `${plural(village.unread, YEARS)} čeká`, village.glanced && `${plural(village.glanced, YEARS)} jen zběžně`].filter(Boolean).join(', ') || 'známé knihy přečtené'}</span></span>
+          <span class="km-rows">
+            {village.maps.map((map) => (
+              <span class="km-row">
+                <span class="km-event">{EVENT[map.kind]}</span>
+                <span class="km-bar" role="img" aria-label={segments(map, axis).map((part) => part.label).join('; ')}>
+                  {marks.slice(1, -1).map((year) => <i class="km-mark" style={`left:${at(year, axis)}%`}></i>)}
+                  {segments(map, axis).map((part) => <i class:list={['km-part', part.kind, part.copy && 'copy']} style={`left:${part.left.toFixed(2)}%;width:${part.width.toFixed(2)}%`} title={part.label}></i>)}
+                </span>
+              </span>
+            ))}
+          </span>
+        </summary>
+        <div class="km-books">
+          {village.maps.map((map) => (
+            <div>
+              <h3>{EVENT[map.kind]}</h3>
+              <p class="small muted">
+                {([['read', map.read], ['glanced', map.glanced], ['unread', map.unread], ['missing', map.no_book]] as const)
+                  .filter(([, ranges]) => yearsOf(ranges)).map(([kind, ranges]) => `${KIND[kind]} ${ranges.map(span).join(', ')}`).join(' · ')}
+              </p>
+              <ul class="facts">
+                {map.books.map((book) => (
+                  <li>
+                    <a href={sourceUrl(book.source)}>{span(book.years)}: {book.label}</a>
+                    <span class="small muted">{book.index ? ' rejstřík' : book.duplicate ? ' druhopis' : ''}</span>
+                    {book.url && <Fragment>{' '}<a class="small" href={book.url} target="_blank" rel="noopener">v archivu</a></Fragment>}
+                    {book.also.length > 0 && <div class="small muted">Také {book.also.slice(0, 8).join(', ')}{book.also.length > 8 && ` a ${book.also.length - 8} dalších`}</div>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <p><a href={browseUrl({ query: village.place, tab: 'zapisy' })}>Zápisy, kde je {village.place} →</a></p>
+        </div>
+      </details>
+    ))}
+  </div>
+  {places.length === 0 && <p class="muted">Zatím žádné knihy.</p>}
+</Base>
+
+<script>
+  import { fold } from '../../lib/format.ts';
+
+  const form = document.querySelector<HTMLFormElement>('.km-filter')!;
+  const box = document.querySelector<HTMLElement>('.km')!;
+  const rows = [...box.querySelectorAll<HTMLElement>('.km-village')];
+  const show = () => {
+    const values = new FormData(form);
+    const query = fold(String(values.get('obec')).trim());
+    const order = values.get('razeni') === 'ceka' ? [...rows].sort((a, b) => Number(b.dataset.unread) - Number(a.dataset.unread)) : rows;
+    box.append(...order);
+    rows.forEach((row) => { row.hidden = !fold(row.dataset.name!).includes(query); });
+    form.querySelector('[role="status"]')!.textContent = rows.every((row) => row.hidden) ? 'Taková obec tu není.' : '';
+  };
+  form.addEventListener('input', show);
+  form.addEventListener('submit', (event) => event.preventDefault());
+</script>
+
+<style>
+  .km-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; margin: 1.6rem 0 0.4rem; }
+  .km-legend span { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .km-legend .km-part { position: static; width: 1.8rem; height: 0.9rem; }
+  .km-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.2rem; margin: 1.6rem 0 1rem; }
+  .km-filter input { flex: 0 1 20rem; min-height: 2.9rem; padding: 0.3rem 1.1rem; border: 1px solid; border-radius: 999px; }
+  .km-filter label { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--muted); }
+  .km-filter select { min-height: 2.75rem; padding: 0.2rem 0.7rem; border: 1px solid; border-radius: 10px; }
+  .km { --name: 15rem; --event: 5.2rem; }
+  .km-axis { position: sticky; z-index: 5; top: var(--header); height: 2rem; margin-left: calc(var(--name) + var(--event)); background: var(--bg); box-shadow: calc(-1 * (var(--name) + var(--event))) 0 0 var(--bg); color: var(--muted); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+  .km-axis span { position: absolute; top: 0.3rem; transform: translateX(-50%); }
+  .km-axis span:first-child { transform: none; }
+  .km-axis span:last-child { transform: translateX(-100%); }
+  .km-village { border-top: 1px solid var(--line); }
+  summary { display: grid; grid-template-columns: var(--name) minmax(0, 1fr); align-items: center; min-height: 2.75rem; padding: 0.6rem 0; list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  .km-name { padding-right: 1rem; overflow-wrap: anywhere; }
+  .km-name strong { display: block; font: 1.2rem/1.25 var(--serif); }
+  summary:hover strong { text-decoration: underline; text-underline-offset: 0.22em; }
+  .km-rows { display: grid; gap: 0.35rem; }
+  .km-row { display: grid; grid-template-columns: var(--event) minmax(0, 1fr); align-items: center; }
+  .km-event { color: var(--muted); font-size: 0.95rem; }
+  .km-bar { position: relative; height: 0.95rem; }
+  .km-mark { position: absolute; top: -0.2rem; bottom: -0.2rem; width: 1px; background: var(--line); }
+  .km-part { position: absolute; top: 0; bottom: 0; display: block; min-width: 3px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--c); }
+  .km-part.read { --c: var(--doc); background: var(--doc); }
+  .km-part.glanced { --c: var(--doc); background: color-mix(in srgb, var(--doc) 35%, var(--bg)); }
+  .km-part.unread { --c: var(--prob); background: color-mix(in srgb, var(--prob) 25%, var(--bg)); }
+  .km-part.missing { --c: transparent; background: repeating-linear-gradient(135deg, var(--line) 0 3px, transparent 3px 7px); }
+  .km-part.copy { border-radius: 0; height: 50%; top: 50%; }
+  .km-legend .km-part.copy { height: 0.5rem; }
+  .km-books { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 0.5rem 2.5rem; padding: 0.4rem 0 2rem; }
+  .km-books h3 { margin-top: 0.8rem; }
+  .km-books > p { grid-column: 1 / -1; }
+  @media (max-width: 760px) {
+    .km { --name: 0rem; --event: 4.6rem; }
+    summary { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; padding: 0.9rem 0; }
+    .km-name strong { display: inline; }
+    /* na telefonu jen každé druhé padesátiletí, letopočty by se překrývaly */
+    .km-axis span:nth-child(even) { display: none; }
+  }
+</style>

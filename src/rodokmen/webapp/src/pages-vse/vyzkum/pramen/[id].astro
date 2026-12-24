@@ -1,0 +1,62 @@
+---
+// Jeden pramen: kde je, co v něm máme přečtené, všechny zápisy z něj a hledání, která jím prošla.
+import Persons from '../../../components/research/Persons.astro';
+import type { SourceView } from '../../../generated/site-data';
+import Base from '../../../layouts/Base.astro';
+import { browseUrl } from '../../../lib/browse.ts';
+import { byDate, unlinked } from '../../../lib/card.ts';
+import { site } from '../../../lib/data.ts';
+import { href } from '../../../lib/format.ts';
+import { czechDate, plural, RECORD_KIND, SEARCH_RESULT, SOURCE_KIND } from '../../../lib/labels.ts';
+
+export function getStaticPaths() {
+  return site.research!.sources.map((source) => ({ params: { id: source.id }, props: { source } }));
+}
+
+const { source } = Astro.props as { source: SourceView };
+const records = site.research!.records.filter((record) => record.source === source.id).sort((a, b) => byDate(a.date, b.date));
+const searches = site.research!.searches.filter((search) => search.sources.includes(source.id))
+  .sort((a, b) => b.started.localeCompare(a.started));
+const mapped = site.research!.books.some((map) => map.books.some((book) => book.source === source.id));
+---
+<Base title={source.title} wide>
+  <p class="crumbs"><a href="/vyzkum/">Výzkum</a> › <a href="/vyzkum/zdroje/">Zdroje</a> › <span>{SOURCE_KIND[source.kind]}</span></p>
+  <h1 class="long">{source.title}</h1>
+  <div class="table-box"><table>
+    <tbody>
+      {source.archive && <tr><th>Uložení</th><td>{source.archive}</td></tr>}
+      {source.years && <tr><th>Roky</th><td>{source.years}</td></tr>}
+      {source.places.length > 0 && <tr><th>Obce</th><td>{source.places.map((place, i) => <Fragment>{i > 0 && ', '}<a href={browseUrl({ query: place })}>{place}</a></Fragment>)}</td></tr>}
+      {source.coverage.length > 0 && <tr><th>Prošli jsme</th><td>{source.coverage.join('; ')}</td></tr>}
+      {source.url && <tr><th>V archivu</th><td><a href={source.url} target="_blank" rel="noopener">otevřít na portálu</a></td></tr>}
+    </tbody>
+  </table></div>
+  {mapped && <p><a href="/vyzkum/knihy/">Které roky z knih zbývá přečíst →</a></p>}
+  <h2>{plural(records.length, ['zápis', 'zápisy', 'zápisů'])}</h2>
+  {records.length === 0 && <p class="muted">Zatím z něj žádný zápis nemáme.</p>}
+  <ul class="facts">
+    {records.map((record) => (
+      <li>
+        <span class="small muted"><span class="kind">{RECORD_KIND[record.kind]}</span>{[record.date, record.where].filter(Boolean).join(' · ')}</span><br />
+        <a href={href.record(record.id)}>{record.title}</a>
+        {record.persons.length > 0 && <div class="small muted">Týká se: <Persons persons={record.persons} /></div>}
+      </li>
+    ))}
+  </ul>
+  {searches.length > 0 && (
+    <Fragment>
+      <h2>Hledání v něm</h2>
+      <ul class="facts">
+        {searches.map((search) => (
+          <li><span class="small muted">{czechDate(search.started)}{search.result && ` · ${SEARCH_RESULT[search.result]}`}</span><br />
+            <a href={`/vyzkum/denik/#${search.id}`} set:html={unlinked(search.goal) || '(bez cíle)'} /></li>
+        ))}
+      </ul>
+    </Fragment>
+  )}
+</Base>
+
+<style>
+  .long { font-size: clamp(1.9rem, 5vw, 3.2rem); }
+  th { width: 8rem; }
+</style>

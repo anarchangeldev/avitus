@@ -3,6 +3,7 @@
 The forms of all names are prepared once; a text is then read in one pass over its words, however many people there are.
 """
 
+import functools
 import re
 from collections import defaultdict
 from collections.abc import Collection, Iterable, Iterator
@@ -96,6 +97,13 @@ class _Pair(NamedTuple):
     initial: bool = False  # „E. Nováková“
 
 
+class _Reading(NamedTuple):
+    """A text with the names in it."""
+
+    text: Text
+    pairs: list[_Pair]  # whole names, then those with an initial
+
+
 class NameWatch:
     def __init__(self, private: Iterable[PersonId], names: Collection[_Named], givens: "_Givens", born_from: int,
                  nameless: Iterable[PersonId] = (), surnames: Iterable[SurnameForm] = ()) -> None:  # fmt: skip
@@ -134,6 +142,9 @@ class NameWatch:
                 if not same:
                     self._surname[form][surname] = Gender.ANY
         self._surnames_of: dict[str, dict[SurnameForm, Gender]] = {}
+        # the check of a release asks `find` and `alone` about the same text; to read it is most of the work
+        self._read = functools.lru_cache(maxsize=16)(self._read_names)
+        self._is_piece = functools.lru_cache(maxsize=1 << 16)(self._is_piece_of_name)
 
     @classmethod
     def of(
@@ -179,15 +190,19 @@ class NameWatch:
     def find(self, text: str) -> tuple[Hit, ...]:
         """Private people named in `text` outside its marks, in order. A blank line ends a sentence, so a caller who
         joins texts that do not belong together puts one between them."""
-        return tuple(hit for hit, _ in self._hits(read_text(without_marks(text)[0])))
+        plain, _ = without_marks(text)
+        return tuple(hit for hit, _ in self._hits(self._read(plain))) if self._may_name(plain) else ()
 
     def details(self, text: str) -> tuple[Hit, ...]:
         """Where `text` names a private person (also by a mark) in one sentence with a year they may have lived in, a
         day and month, an e-mail or a phone. A day of an older year is no detail."""
         plain, marks = without_marks(text)
-        read = read_text(plain)
+        if not (marks or self._may_name(plain)):
+            return ()
+        named = self._read(plain)
+        read = named.text
         hits = [
-            *self._hits(read),
+            *self._hits(named),
             *((Hit(person=id, start=start, end=end, namesake=False), sentence_at(read, start))
               for id, start, end in marks if id in self.private),
         ]  # fmt: skip
@@ -197,8 +212,9 @@ class NameWatch:
     def alone(self, text: str) -> tuple[Lone, ...]:
         """Pieces of names that may be of private people outside the marks, each once."""
         plain, _ = without_marks(text)
-        words = read_text(plain)
-        pairs = [*self._pairs(words), *self._initials(words)]
+        if not self._may_name(plain):
+            return ()
+        words, pairs = self._read(plain)
         givens, surnames = {p.given for p in pairs}, {p.surname for p in pairs}
         found: list[Lone] = []
         for i, word in enumerate(words.words):
@@ -226,9 +242,27 @@ class NameWatch:
         }
         return bool(found - self._other_surnames)
 
-    def _hits(self, read: Text) -> list[tuple[Hit, int]]:
+    def _may_name(self, plain: str) -> bool:
+        """Whether any word is a piece of a name at all. Most texts of a release are code; they need no more reading."""
+        return any(map(self._is_piece, set(WORD.findall(plain))))
+
+    def _is_piece_of_name(self, word: str) -> bool:
+        folded = fold(word)
+        return (
+            folded in self._given
+            or folded in self._private_given
+            or surname_word(folded) in self._lone_surnames
+            or bool(self._surnames(folded))
+        )
+
+    def _read_names(self, plain: str) -> _Reading:
+        read = read_text(plain)
+        pairs = list(self._pairs(read))
+        return _Reading(read, [*pairs, *self._initials(read, {pair.surname for pair in pairs})])
+
+    def _hits(self, named: _Reading) -> list[tuple[Hit, int]]:
         """With the number of the sentence. Overlapping finds of one person are one hit, a namesake only if all are."""
-        pairs = [*self._pairs(read), *self._initials(read)]
+        read, pairs = named
         taken = {p.surname for p in pairs if p.given == p.surname - 1}
         # „Jan Novák a Eva“: the surname is Jan's; next to it („Novák Eva“) it may still be the one of Eva
         pairs = [p for p in pairs if not (p.given >= p.surname + _REACH and p.surname in taken)]
@@ -295,10 +329,10 @@ class NameWatch:
                 if name in self._people or name in self._others:
                     yield _Pair(given_at, surname_at, name, gender)
 
-    def _initials(self, read: Text) -> Iterator[_Pair]:
-        """„E. Nováková“, „E. M. Nováková“, „Nováková E.“, unless the surname stands with a whole name."""
+    def _initials(self, read: Text, named: Collection[int]) -> Iterator[_Pair]:
+        """„E. Nováková“, „E. M. Nováková“, „Nováková E.“, unless the surname (its index in `named`) stands with
+        a whole name."""
         words = read.words
-        named = {pair.surname for pair in self._pairs(read)}
         for j, word in enumerate(words):
             surnames = self._surnames(word.folded) if word.capital and j not in named else {}
             if not surnames:

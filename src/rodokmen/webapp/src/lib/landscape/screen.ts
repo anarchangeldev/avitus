@@ -1,6 +1,7 @@
 // Ovládání mapy krajiny: prst, myš, klávesnice, cedulky obcí, karta a film.
 import { certaintyLabel, href } from '../format.ts';
 import { freeLabels, tiltFor } from '../flight.ts';
+import { type Life, lifeFrom } from '../lives.ts';
 import { type MapData, ROOT_COLOR, ROOT_LABEL } from '../map.ts';
 import { plane } from '../relief.ts';
 import { type Move, moves, sentence, stories, type Story, type StoryEvent, yearsOf } from '../story.ts';
@@ -46,6 +47,7 @@ class Screen {
   private playing = false;
   private timer = 0;
   private chosen: number | null = null;
+  private life: { id: string; life: Life; points: [number, number][] } | null = null;
 
   constructor(private readonly root: HTMLElement, private readonly land: Landscape, private readonly data: MapData, private readonly still: boolean) {
     this.points = data.towns.map(([lat, lon]) => plane(lon, lat));
@@ -66,8 +68,12 @@ class Screen {
     measure();
     const all = land.around(this.points);
     land.look(still ? all : { ...all, dist: all.dist * 1.5 });
-    this.showMoves(this.allMoves);
-    if (!still) void land.fly(all);
+    const asked = lifeFrom(data.lives, location.search);
+    if (asked) this.showLife(asked.id, asked.life, asked.spot);
+    else {
+      this.showMoves(this.allMoves);
+      if (!still) void land.fly(all);
+    }
   }
 
   // ------------------------------------------------------------ cedulky
@@ -112,17 +118,18 @@ class Screen {
 
   private placeLabels(): void {
     const chosen = this.chosen;
-    const sorted = chosen === null ? this.labels : [...this.labels].sort((a, b) => Number(b.place === chosen) - Number(a.place === chosen));
+    const first = (label: { element: HTMLElement; place: number | null }) => Number(label.element.classList.contains('life')) * 2 + Number(chosen !== null && label.place === chosen);
+    const sorted = chosen === null && !this.life ? this.labels : [...this.labels].sort((a, b) => first(b) - first(a));
     const spots = sorted.map((label) => this.land.spot(...label.at));
     const far = this.land.view.dist > 60;
-    const useful = sorted.map((label, i) => spots[i]!.seen && (label.place !== null || far));
+    const useful = sorted.map((label, i) => spots[i]!.seen && (label.element.classList.contains('ls-pin') || far));
     const free = freeLabels(sorted.map((label, i) => useful[i]
-      ? { x: spots[i]!.x, y: spots[i]!.y - (label.place === null ? 0 : 34), width: label.width + 6, height: 34 }
+      ? { x: spots[i]!.x, y: spots[i]!.y - (label.element.classList.contains('ls-pin') ? 34 : 0), width: label.width + 6, height: 34 }
       : { x: -1e6 * (i + 1), y: 0, width: 0, height: 0 }));
     sorted.forEach((label, i) => {
       const on = useful[i]! && free[i]!;
       label.element.classList.toggle('on', on);
-      label.element.classList.toggle('chosen', label.place !== null && label.place === chosen);
+      label.element.classList.toggle('chosen', (label.place !== null && label.place === chosen) || label.element.classList.contains('now'));
       if (on) label.element.style.transform = `translate(${spots[i]!.x.toFixed(1)}px, ${spots[i]!.y.toFixed(1)}px) translate(-50%, -100%)`;
     });
     $(this.root, 'compass').style.setProperty('--turn', `${-this.land.view.turn}rad`);
@@ -138,6 +145,7 @@ class Screen {
 
   visit(index: number): void {
     this.endFilm();
+    this.endLife();
     this.showPlace(index);
     void this.arrive(index).then((there) => there && this.land.drift(true));
   }
@@ -149,6 +157,76 @@ class Screen {
     this.show('');
     const dist = 3;
     void this.land.fly({ x, y, dist, tilt: tiltFor(dist), turn: 0.3 });
+  }
+
+  // ------------------------------------------------------------ jeden život
+
+  /** Místa jednoho člověka: odkaz z jeho karty. Čáry jdou v pořadí faktů, kudy se šlo, nikdo neví. */
+  private showLife(id: string, life: Life, at: number | null): void {
+    const points = life.spots.map(({ at: [lat, lon] }) => plane(lon, lat));
+    this.life = { id, life, points };
+    const box = $(this.root, 'labels');
+    life.spots.forEach((spot, index) => {
+      const pin = node('button', 'ls-pin life');
+      pin.type = 'button';
+      pin.dataset.spot = String(index);
+      pin.setAttribute('aria-label', `${spot.place}: přiletět`);
+      pin.append(this.dot(life.line), node('span', '', spot.place));
+      pin.addEventListener('click', () => this.toSpot(index));
+      box.append(pin);
+      this.labels.push({ element: pin, at: points[index]!, place: null, width: pin.offsetWidth });
+    });
+    const color = this.color(life.line);
+    this.land.setArcs(points.slice(1).map((to, i) => ({ key: `${id}-${i}`, from: points[i]!, to, color })));
+    this.lifeCard(id, life);
+    if (at !== null || points.length === 1) this.toSpot(at ?? 0);
+    else void this.land.fly(this.land.around(points));
+  }
+
+  private lifeCard(id: string, life: Life): void {
+    const body = $(this.root, 'card-body');
+    const title = node('h2');
+    title.tabIndex = -1;
+    title.append(this.person({ id, name: life.name, years: life.years, living: false }));
+    const list = node('ul', 'ls-life');
+    life.spots.forEach((spot, index) => {
+      const item = node('li');
+      const go = node('button', '', spot.place);
+      go.type = 'button';
+      go.dataset.spot = String(index);
+      go.addEventListener('click', () => this.toSpot(index));
+      item.append(go, node('span', 'ls-soft', spot.events.map(({ label, date }) => [label, date].filter(Boolean).join(' ')).join(', ')));
+      list.append(item);
+    });
+    body.replaceChildren(title, node('p', 'ls-years', life.years), list);
+    if (life.spots.some((spot) => !spot.exact)) body.append(node('p', 'ls-soft', 'Špendlík je střed obce, přesné místo zatím neznáme.'));
+    this.show('card');
+    body.scrollTop = 0;
+    title.focus({ preventScroll: true });
+  }
+
+  private toSpot(index: number): void {
+    const [x, y] = this.life!.points[index]!;
+    const dist = this.land.distanceTo(x, y) * (this.life!.life.spots[index]!.exact ? 0.5 : 1);
+    this.chosen = null;
+    this.root.querySelectorAll<HTMLElement>('[data-spot]').forEach((one) => one.classList.toggle('now', one.dataset.spot === String(index)));
+    const life = this.life;
+    void this.land.fly({ x, y, dist, tilt: tiltFor(dist), turn: 0.3 }).then(() => {
+      if (this.life === life) this.land.drift(true);
+    });
+  }
+
+  private endLife(): void {
+    if (!this.life) return;
+    this.life = null;
+    for (let i = this.labels.length - 1; i >= 0; i--) {
+      const { element } = this.labels[i]!;
+      if (!element.classList.contains('life')) continue;
+      element.remove();
+      this.labels.splice(i, 1);
+    }
+    this.showMoves(this.allMoves);
+    history.replaceState(null, '', location.pathname);
   }
 
   private async arrive(index: number): Promise<boolean> {
@@ -210,6 +288,7 @@ class Screen {
 
   overview(): void {
     this.endFilm();
+    this.endLife();
     this.choose(null);
     this.show('');
     this.showMoves(this.allMoves);
@@ -242,6 +321,7 @@ class Screen {
 
   startFilm(story = this.found[0]): void {
     if (!story) return;
+    this.endLife();
     this.story = story;
     const range = $<HTMLInputElement>(this.root, 'range');
     range.max = String(story.stops.length - 1);
@@ -335,7 +415,7 @@ class Screen {
 
   private bindButtons(): void {
     const does: Record<string, () => void> = {
-      film: () => this.startFilm(), look: () => this.show(''), all: () => this.overview(), close: () => { this.endFilm(); this.choose(null); this.show(''); },
+      film: () => this.startFilm(), look: () => this.show(''), all: () => this.overview(), close: () => { this.endFilm(); this.endLife(); this.choose(null); this.show(''); },
       in: () => this.nudge(0.55), out: () => this.nudge(1.8), north: () => void this.land.fly({ ...this.land.view, turn: 0, tilt: tiltFor(this.land.view.dist) }),
       play: () => this.toggle(), back: () => this.goTo(this.stop - 1, false), next: () => this.goTo(this.stop + 1, false),
     };
@@ -417,6 +497,7 @@ class Screen {
     this.root.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape' || !['card', 'film'].includes(this.root.dataset.shows ?? '')) return;
       this.endFilm();
+      this.endLife();
       this.land.stop();
       this.choose(null);
       this.show('');
