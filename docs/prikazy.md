@@ -130,7 +130,11 @@ integrita.
 - `rodokmen search end VÝSLEDEK --finding "…" [--next "…"]` — ukončí hledání.
 - `rodokmen search show [HL]` — hledání (bez ID aktuální).
 - `rodokmen search covered --source ZD [--years OD DO] [--surname P] [--kind DRUH]` — už to někdo prošel?
-- `rodokmen media add CESTA --kind DRUH [--found "…"] [--publish]` — zapíše soubor z projektu. Soubory v `soukrome/`,
+- `rodokmen media add-listed README… [--write]` — zapíše naráz celé snímky ze seznamu „Čeká na registraci“ v README jako
+  soubory, které jsou jen na disku. Bez `--write` jen ukáže, co by zapsal a co vynechá a proč.
+- `rodokmen media add CESTA --kind DRUH [--found "…"] [--publish] [--disk-only --origin ODKAZ]` — zapíše soubor z projektu.
+  `--disk-only`: celý snímek, který nepůjde do gitu; nepočítá se do `media_limit_gb` a potřebuje odkaz do archivu.
+  Chybějící a změněné soubory hlásí `rodokmen check` (`media_missing`, `media_changed`). Soubory v `soukrome/`,
   `data/`, `log/`, `.rodokmen/`, `rodokmen.toml` a skryté odmítne.
 
 `write` a `edit` čtou bez souboru (nebo s `-`) standardní vstup; dvakrát uvedený klíč v jednom objektu je chyba.

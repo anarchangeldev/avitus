@@ -58,7 +58,7 @@ def made(real_project: Project, tmp_path_factory: pytest.TempPathFactory) -> Gen
             builds = build_both(project, RELEASE, TODAY)
         assert not builds.problems, _counted(builds.problems)
         try:
-            release = bundle(project, builds)
+            release, _ = bundle(project, builds)
         except Unfit as unfit:
             pytest.fail(f"kontrola vydání: {_counted(unfit.problems)}", pytrace=False)
         yield Made(project, builds, release)

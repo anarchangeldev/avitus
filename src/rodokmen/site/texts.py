@@ -30,7 +30,7 @@ from rodokmen.model.kinds import kinds_for_prefix
 from rodokmen.model.sources import Source
 from rodokmen.model.text import replace_marks
 from rodokmen.model.values import PlaceRef
-from rodokmen.rules.living_names import LoneKind
+from rodokmen.rules.living_names import Hit, LoneKind
 from rodokmen.site.context import SiteContext, date_key, date_text
 from rodokmen.site.exceptions import EXCEPTIONS_FILE, ExceptionRule, exception_block
 from rodokmen.site.model import ANONYMOUS, Html, MediaView
@@ -106,7 +106,7 @@ def check(ctx: SiteContext, text: str, *, entity: str, field: str, recorded: Gen
     is_namesake = excused(ExceptionRule.NAMESAKE)  # then the details are not of the living person either
     if not ctx.full:
         _check_lone_names(ctx, text, entity, field)
-        hits = ctx.watch.find(text)
+        hits = _named(ctx, text)
         sure = sorted({h.person for h in hits if not h.namesake})
         if sure:
             ctx.problem(
@@ -124,8 +124,10 @@ def check(ctx: SiteContext, text: str, *, entity: str, field: str, recorded: Gen
             return
         if hits:
             ctx.excused.add((entity, field, text))
+            ctx.namesakes.add((entity, field, text))
     _check_own_texts(ctx, text, entity, field)
     found = ctx.watch.details(text)
+    found = ctx.watch.details(text, ctx.claims(text)) if found else found
     details = {h.person for h in found if not (h.namesake and is_namesake)}
     beside = {p for p in about if ctx.is_living(p)}
     if beside and ctx.watch.tells_outside_marks(text):
@@ -137,6 +139,12 @@ def check(ctx: SiteContext, text: str, *, entity: str, field: str, recorded: Gen
     if found or details:
         ctx.excused.add((entity, field, text))
     _review_living(ctx, text, entity, field)
+
+
+def _named(ctx: SiteContext, text: str) -> tuple[Hit, ...]:
+    """The living in `text`, without the names that are of somebody born long ago."""
+    hits = ctx.watch.find(text)
+    return ctx.watch.find(text, ctx.claims(text)) if hits else hits
 
 
 def _check_lone_names(ctx: SiteContext, text: str, entity: str, field: str, *, of_the_dead: bool = False) -> None:
@@ -168,7 +176,7 @@ def _check_lone_names(ctx: SiteContext, text: str, entity: str, field: str, *, o
 def _review_living(ctx: SiteContext, text: str, entity: str, field: str) -> None:
     """Nothing recognizes „je lékařka“; in the overview such a sentence is about „žijící osoba“."""
     people = {p for p in ctx.named_in(text) if ctx.is_living(p)}
-    people |= {h.person for h in ctx.watch.find(text) if not h.namesake}
+    people |= {h.person for h in _named(ctx, text) if not h.namesake}
     if people:
         ctx.to_review(
             "living_text",
@@ -187,7 +195,7 @@ def _check_own_texts(ctx: SiteContext, text: str, entity: str, field: str) -> No
         if own is not None and not any(isinstance(p, PersonId) and ctx.is_living(p) for p in now):
             if not ctx.full:
                 _check_lone_names(ctx, own, entity, field, of_the_dead=isinstance(id, PersonId))
-            hits = ctx.watch.find(own)
+            hits = _named(ctx, own)
             if not isinstance(id, PersonId) or any(not h.namesake for h in hits):  # else the mark says who it is
                 check(ctx, own, entity=entity, field=field)
         return " "
@@ -417,5 +425,14 @@ def _caption(ctx: SiteContext, picture: MediaView) -> str:
 def excused_html(ctx: SiteContext) -> tuple[Html, ...]:
     """The texts with a name or a detail let through by an exception, their age or a mark with dates, as they are on the
     pages."""
-    formatted = (html for (*key, _), html in ctx.rendered.items() if tuple(key) in ctx.excused)
-    return (*formatted, *(escape(_PATH.sub(ARCHIVE, text), quote=False) for _, _, text in ctx.excused))
+    return _on_pages(ctx, ctx.excused)
+
+
+def namesakes_html(ctx: SiteContext) -> tuple[Html, ...]:
+    """The texts somebody read and wrote an exception for: the name in them is of a dead namesake."""
+    return _on_pages(ctx, ctx.namesakes)
+
+
+def _on_pages(ctx: SiteContext, texts: set[tuple[str, str, str]]) -> tuple[Html, ...]:
+    formatted = (html for (*key, _), html in ctx.rendered.items() if tuple(key) in texts)
+    return (*formatted, *(escape(_PATH.sub(ARCHIVE, text), quote=False) for _, _, text in texts))

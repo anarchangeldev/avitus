@@ -26,9 +26,9 @@ def page(title: str, main: str, more: str = "") -> str:
     )
 
 
-def fragment(content: str) -> bytes:
+def fragment(content: str, url: str = "/") -> bytes:
     return gzip.compress(
-        b"pagefind_dcd" + json.dumps({"url": "/", "content": content}, ensure_ascii=False).encode(), mtime=0
+        b"pagefind_dcd" + json.dumps({"url": url, "content": content}, ensure_ascii=False).encode(), mtime=0
     )
 
 

@@ -10,12 +10,19 @@ from rodokmen.rules.warnings.base import ReadOnce, ResearchWarning, WarningRule
 from rodokmen.rules.warnings.conclusions import CONCLUSION_RULES
 from rodokmen.rules.warnings.events import EVENT_RULES
 from rodokmen.rules.warnings.forgotten import FORGOTTEN_RULES
+from rodokmen.rules.warnings.media import MEDIA_RULES
 from rodokmen.rules.warnings.research import RESEARCH_RULES
 from rodokmen.storage.store import Store
 
 __all__ = ["RULES", "ResearchWarning", "check_warnings"]
 
-RULES: tuple[tuple[str, WarningRule], ...] = (*CONCLUSION_RULES, *EVENT_RULES, *RESEARCH_RULES, *FORGOTTEN_RULES)
+RULES: tuple[tuple[str, WarningRule], ...] = (
+    *CONCLUSION_RULES,
+    *EVENT_RULES,
+    *RESEARCH_RULES,
+    *MEDIA_RULES,
+    *FORGOTTEN_RULES,
+)
 
 
 def check_warnings(store: Store, project: Project, only: str | None = None) -> tuple[ResearchWarning, ...]:

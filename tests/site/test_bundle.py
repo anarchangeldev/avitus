@@ -44,7 +44,7 @@ def made(tmp_path_factory: pytest.TempPathFactory) -> Generator[tuple[Path, Cont
         editions[edition] = EditionContent(sample_site(edition).model_dump_json(), dict.fromkeys(names, personal))
     accounts = json.dumps([{"id": p.id, "name": p.name, "relation": None} for p in ACCOUNTS])
     media = frozenset(p.name for p in media_folder(root).iterdir())
-    yield root, Content(editions, accounts, media), lambda r: check_release(r, project, watch)
+    yield root, Content(editions, accounts, media), lambda r: check_release(r, project, watch).problems
     shutil.rmtree(root)
 
 

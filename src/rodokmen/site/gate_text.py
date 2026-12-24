@@ -17,7 +17,7 @@ from rodokmen.rules.name_text import read_text
 from rodokmen.site.exceptions import ExceptionRule, Exceptions
 from rodokmen.site.model import Edition, SiteProblem
 from rodokmen.site.release import is_release_id
-from rodokmen.site.release_text import read_html
+from rodokmen.site.release_text import Known, read_html
 
 _YEAR: Final = re.compile(r"(?<!\d)(?:1[5-9]|20)\d\d(?!\d)")
 _DAY: Final = re.compile(
@@ -47,9 +47,10 @@ class Allowed:
     """What may stand on a page of one edition though it is a detail. The overview has no exceptions of its own, only
     those of the texts it is made of."""
 
-    def __init__(self, exceptions: Exceptions, excused: Iterable[str], private: frozenset[PersonId]) -> None:
+    def __init__(self, exceptions: Exceptions, excused: Iterable[str], private: frozenset[PersonId],
+                 known: Known) -> None:  # fmt: skip
         self._exceptions = exceptions
-        blocks = [b for text in excused for b in read_html(text, private).blocks]
+        blocks = [b for text in excused for b in read_html(text, private, known=known).blocks]
         self._texts = {t for b in blocks for t in (*b.texts, b.marked) if t}
 
     def __call__(self, text: str, place: tuple[int, int] | None) -> bool:

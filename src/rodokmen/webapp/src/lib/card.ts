@@ -105,7 +105,9 @@ function dateKey(date: string): number {
 export const byDate = (a: string, b: string): number => dateKey(a) - dateKey(b);
 
 /** Html bez odkazů, na místa, kde je celý kus sám odkazem. */
-export const unlinked = (html: string): string => html.replace(/<\/?a\b[^>]*>/g, '');
+export const unlinked = (html: string): string => html
+  .replace(/<a href="\/osoba\/(os-\d+)\/">(.*?)<\/a>/g, '<span data-os="$1">$2</span>')
+  .replace(/<\/?a\b[^>]*>/g, '');
 
 export interface LifeEvent {
   year: number;

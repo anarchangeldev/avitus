@@ -15,10 +15,11 @@ import pytest
 from PIL import Image
 
 from rodokmen.model.base import evolve
-from rodokmen.model.conclusions import EventValue
+from rodokmen.model.common import Surname
+from rodokmen.model.conclusions import EventFact, EventValue
 from rodokmen.model.dates_cs import parse_cs
 from rodokmen.model.enums import Certainty, FactKind, LifeStatus, PrivacyOverride
-from rodokmen.model.ids import RecordId
+from rodokmen.model.ids import RecordId, SurnameId
 from rodokmen.model.kinds import Entity
 from rodokmen.model.refs import EvidenceRef
 from rodokmen.project import Project
@@ -31,7 +32,8 @@ from rodokmen.site.release import ReleaseDir
 from tests.factories import fact, person
 from tests.project import open_store
 from tests.site.family import pid
-from tests.site.project import site_project
+from tests.site.project import sampled, site_project
+from tests.site.sample import sample_entities
 from tests.site.tiny_release import (
     LIVING_PAGE,
     PICTURE,
@@ -43,6 +45,7 @@ from tests.site.tiny_release import (
     tiny_release,
 )
 
+BIRTH = FactKind.BIRTH
 EVA = "Eva Nováková"  # os-0020, living, and nobody else has the name
 JAN = "Jan Novák"  # os-0001 lives, os-0004 does not
 
@@ -53,7 +56,7 @@ class Family(NamedTuple):
 
     def check(self, release: ReleaseDir, exceptions: Exceptions | None = None,
               excused: dict[Edition, list[str]] | None = None) -> tuple[SiteProblem, ...]:  # fmt: skip
-        return check_release(release, self.project, self.watch, exceptions, excused)
+        return check_release(release, self.project, self.watch, exceptions, excused).problems
 
 
 @pytest.fixture(scope="module")
@@ -251,6 +254,96 @@ def test_a_dead_person_without_a_surname_is_not_a_living_one_of_that_line(releas
     assert rules() == set()
 
 
+# os-0017 is dead, here not for long; his given name with the label of a line reads like os-0021, who lives
+DEAD = '<a href="/osoba/os-0017/">Tomáš Hájek</a>'
+DEAD_WITH_YEARS = '<a href="/osoba/os-0017/"><span>Tomáš Hájek</span><span>† před 1931</span></a>'
+LINE = '<a class="chip" href="/rod/pj-0001/"><span></span>Novákovi</a>'
+
+
+@pytest.fixture(scope="module")
+def with_label(tmp_path_factory: pytest.TempPathFactory) -> Family:
+    line = sampled(Surname, SurnameId("pj-0001"), family_label="Novákovi")
+    born = next(f for f in sample_entities() if isinstance(f, EventFact) and (f.person, f.kind) == (pid(17), BIRTH))
+    young = evolve(born, value=EventValue(date=parse_cs("1940")))
+    return family_of(tmp_path_factory.mktemp("label"), line, young)
+
+
+def found_in(release: ReleaseDir, family: Family) -> set[str]:
+    list_files(release)
+    return {p.rule for p in family.check(release)}
+
+
+def with_line(release: ReleaseDir, main: str) -> None:
+    folder = release.edition(Edition.PREHLED)
+    put(folder / "x.html", page("Nic", main))
+    put(folder / "osoba/os-0017/index.html", page("Tomáš Hájek", ""))
+    put(folder / "rod/pj-0001/index.html", page("Novákovi", ""))
+
+
+@pytest.mark.parametrize(
+    "main",
+    [
+        f"<table><tr><td>{DEAD}</td><td>1860–1931</td><td>{LINE}</td></tr></table>",
+        f"<p>{LINE}: {DEAD}</p>",
+        f"<p>{LINE}: {DEAD_WITH_YEARS}, {DEAD}</p>",
+        f"<p>{DEAD} {LINE}</p>",
+    ],
+)
+def test_the_dead_beside_the_label_of_a_line_pass(main: str, release: ReleaseDir, with_label: Family) -> None:
+    with_line(release, main)
+    assert found_in(release, with_label) == set()
+
+
+def in_row(*cells: str) -> str:
+    return f"<table><tr>{''.join(f'<td>{cell}</td>' for cell in cells)}</tr></table>"
+
+
+def to_dead(name: str) -> str:
+    return f'<a href="/osoba/os-0017/">{name}</a>'
+
+
+def to_line(name: str) -> str:
+    return f'<a href="/rod/pj-0001/">{name}</a>'
+
+
+@pytest.mark.parametrize(
+    "main",
+    [
+        in_row("Tomáš", "Novák"),
+        in_row("Tomáš", LINE),
+        in_row(DEAD, "Novák"),
+        in_row(DEAD, "Novákovi"),
+        in_row(to_dead("Tomáš"), LINE),
+        in_row(DEAD, to_line("Novák")),
+        in_row(DEAD, LINE, "Novákovi"),
+        f"<p>Novákovi: {DEAD}</p>",
+        f"<p>{DEAD} Novák</p>",
+        f"<p>Tomáš {LINE}: {DEAD}</p>",
+        f"<p>{DEAD}, Tomáš {LINE}</p>",
+        f"<p>{LINE}: {DEAD}, Tomáš Novák</p>",
+        f"<p>{LINE}: {to_dead('Tomáš')}</p>",
+        f"<p>{LINE}: {to_dead('Tomáš Novák')}</p>",
+        f"<p>{LINE}: {to_dead('Tomáš Hájek, Tomáš')}</p>",
+        f"<p>{to_line('Novák')}: {DEAD}</p>",
+        f"<p>{to_line('Tomáš Novák')}: {DEAD}</p>",
+        f"<p>{LINE}: {DEAD.replace('os-0017', 'os-0004')}</p>",
+        f"<p>{LINE}: {DEAD.replace('/osoba/', 'https://example.org/osoba/')}</p>",
+        f"<p>{LINE}: {to_dead('<b>Tomáš Hájek</b><p></p>')}</p><p>Tomáš Hájek Novákovi</p>",
+        f'<p title="Novákovi: Tomáš Hájek">{LINE}: {DEAD}</p>',
+    ],
+)
+def test_living_name_beside_or_in_such_links_still_stops(main: str, release: ReleaseDir, with_label: Family) -> None:
+    with_line(release, main)
+    assert "living_name" in found_in(release, with_label)
+
+
+@pytest.mark.parametrize("text", ["Novákovi: Tomáš Hájek", "Tomáš Hájek Novákovi", "Předek Tomáš Novák"])
+def test_the_search_knows_no_links_so_every_such_name_stops(text: str, release: ReleaseDir, with_label: Family) -> None:
+    with_line(release, f"<p>{LINE}: {DEAD}</p>")
+    put(release.edition(Edition.PREHLED) / "pagefind/fragment/cs_2.pf_fragment", fragment(text))
+    assert found_in(release, with_label) == {"living_name"}
+
+
 def test_unrelated_blocks_are_not_one_name(release: ReleaseDir, rules: Rules) -> None:
     main = (
         "<ul><li>Karel Eva</li><li>Nováková</li></ul><table><tr><td>Marek a Eva</td><td>Nováková Anna</td></tr></table>"
@@ -284,7 +377,7 @@ def test_id_in_a_personal_file_of_the_overview_stops(release: ReleaseDir, rules:
 
 
 def test_dead_namesake_passes(release: ReleaseDir, rules: Rules) -> None:
-    put(release.edition(Edition.PREHLED) / "x.html", page(JAN, f"<p>{JAN} byl truhlář.</p>"))
+    put(release.edition(Edition.PREHLED) / "x.html", page("Nic", f'<p><b data-os="os-0004">{JAN}</b> byl truhlář.</p>'))
     assert rules() == set()
 
 

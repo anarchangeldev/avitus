@@ -1,0 +1,49 @@
+name: Nový archiv / New archive
+description: Archiv nebo databáze, kterou Avitus nezná, nebo web, který se změnil. / An archive Avitus doesn't know, or a site that has changed.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Co Avitus už zná, vypíše `avitus --text archive list`. Vyplň, co víš, zbytek nech prázdný.
+
+        `avitus --text archive list` prints the archives Avitus knows. Fill in what you know and leave the rest empty.
+  - type: input
+    id: web
+    attributes:
+      label: Název a adresa webu / Name and address of the website
+    validations:
+      required: true
+  - type: textarea
+    id: obsah
+    attributes:
+      label: Co v něm je / What it holds
+      description: Matriky, sčítání, noviny; z jakého kraje a let. / Registers, censuses, newspapers; which region and years.
+    validations:
+      required: true
+  - type: textarea
+    id: ukazka
+    attributes:
+      label: Odkaz na ukázku / Link to an example
+      description: Jedna kniha nebo snímek, který jde otevřít, ideálně starší než 100 let. / One book or scan that opens, ideally over 100 years old.
+  - type: dropdown
+    id: prihlaseni
+    attributes:
+      label: Je potřeba přihlášení / Does it need a login
+      options:
+        - Ne / No
+        - Ano, zdarma / Yes, free
+        - Ano, placené / Yes, paid
+        - Nevím / I don't know
+  - type: textarea
+    id: podminky
+    attributes:
+      label: Podmínky archivu / Terms of the archive
+      description: Odkaz na podmínky a co říkají o stahování programem a o umělé inteligenci. / A link to the terms and what they say about downloads by programs and about AI.
+  - type: checkboxes
+    id: soukromi
+    attributes:
+      label: Soukromí / Privacy
+      options:
+        - label: Ukázka neobsahuje údaje žijících lidí ani moje heslo. / The example has no details of living people and no password of mine.
+          required: true

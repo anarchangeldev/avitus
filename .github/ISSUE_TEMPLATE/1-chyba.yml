@@ -1,0 +1,47 @@
+name: Chyba / Bug
+description: Něco nefunguje nebo Claude špatně přečetl zápis. / Something doesn't work, or a record was misread.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Díky, že to hlásíš. Stačí vlastními slovy, česky nebo anglicky. **Hlášení je veřejné.** Jména a data z rodiny nahraď vymyšlenými.
+
+        Thanks for reporting. Your own words are enough, in Czech or English. **Issues are public.** Replace family names and dates with made-up ones.
+  - type: textarea
+    id: stalo
+    attributes:
+      label: Co se stalo / What happened
+      description: >-
+        Co jsi chtěl(a) udělat, co se stalo a co jsi čekal(a). U špatného čtení napiš, co je v zápisu a co z toho Claude přečetl.
+        / What you wanted to do, what happened and what you expected. For a misreading: what the record says and what Claude read.
+    validations:
+      required: true
+  - type: textarea
+    id: postup
+    attributes:
+      label: Jak to zopakovat / How to repeat it
+      description: Příkaz nebo věta, kterou jsi Claudovi napsal(a). / The command, or what you wrote to Claude.
+  - type: textarea
+    id: hlaska
+    attributes:
+      label: Chybová hláška / Error message
+      description: Zkopíruj ji z Terminálu a smaž z ní jména a cesty ke složkám. / Copy it from Terminal and delete names and folder paths.
+      render: text
+  - type: input
+    id: odkaz
+    attributes:
+      label: Odkaz na snímek v archivu / Link to the scan
+      description: Jen u špatného čtení a jen u starého zápisu, ve kterém nikdo žijící není. / Only for a misreading, and only for an old record with no living people in it.
+  - type: input
+    id: verze
+    attributes:
+      label: Verze a systém / Version and system
+      description: Co vypíše `avitus --text version`, a verze macOS nebo Linuxu. / The output of `avitus --text version`, and your macOS or Linux version.
+  - type: checkboxes
+    id: soukromi
+    attributes:
+      label: Soukromí / Privacy
+      options:
+        - label: V hlášení nejsou údaje žijících lidí ani můj rodokmen. / There are no details of living people here, and not my family tree.
+          required: true

@@ -58,7 +58,10 @@ from rodokmen.queries.facts import AnyFact, best_fact, shown_name, years_text
 from rodokmen.queries.kinship import KinGraph
 from rodokmen.queries.lineage import kekule
 from rodokmen.rules.living_names import NameWatch
+from rodokmen.rules.name_claims import Claims, NameOwners
 from rodokmen.rules.name_forms import fold
+from rodokmen.rules.name_text import without_marks
+from rodokmen.rules.old_people import Entities, everybody
 from rodokmen.rules.warnings.base import ReadOnce
 from rodokmen.site.exceptions import load_exceptions
 from rodokmen.site.model import ANONYMOUS, Edition, Html, PersonLink, SiteProblem
@@ -88,6 +91,7 @@ class SiteContext:
         self.problems: Final[list[SiteProblem]] = []  # any of them stops the release
         self.review: Final[list[SiteProblem]] = []  # for a reader to look at; they stop nothing
         self.checked: Final[set[tuple[str, str, str]]] = set()  # texts already searched, see `site.texts`
+        self.namesakes: Final[set[tuple[str, str, str]]] = set()  # with an exception for the name of somebody dead
         self.excused: Final[set[tuple[str, str, str]]] = set()  # of them those let through though they show a detail
         self.rendered: Final[dict[tuple[str, str, str, bool], Html]] = {}
 
@@ -108,6 +112,23 @@ class SiteContext:
             self.review.append(found)
 
     # ---------------------------------------------------------------- people
+
+    @cached_property
+    def _owners(self) -> NameOwners:
+        entities = Entities(
+            self.all(EntityKind.PERSON, Person),
+            [f for kind in (NameFact, EventFact, AttributeFact) for f in self.all(EntityKind.FACT, kind)],
+            self.all(EntityKind.COUPLE, Couple),
+            self.all(EntityKind.PARENT_CHILD, ParentChild),
+            self.all(EntityKind.IDENTIFICATION, Identification),
+            self.all(EntityKind.PERSONA, Persona),
+            self.all(EntityKind.RECORD, Record),
+        )
+        return NameOwners(everybody(entities, self.watch.private, self.today))
+
+    def claims(self, text: str) -> Claims:
+        """Which names in `text`, outside its marks, are of somebody born long ago."""
+        return self._owners.claims(without_marks(text)[0])
 
     @cached_property
     def root(self) -> PersonId:
@@ -428,7 +449,12 @@ class SiteContext:
         """Those that go on the website."""
         if not self.full:
             return ()
-        return tuple(i for i in ids if i not in self._withheld_media and self.store.get_as(MediaFile, i).publish)
+        files = (self.store.get_as(MediaFile, i) for i in ids if i not in self._withheld_media)
+        return tuple(f.id for f in files if f.publish and not self.is_elsewhere(f))
+
+    def is_elsewhere(self, file: MediaFile) -> bool:
+        """A scan that is not in git and not on this computer: the website does without it."""
+        return file.disk_only and not (self.project.root / file.path).exists()
 
     @cached_property
     def _withheld_media(self) -> frozenset[MediaId]:

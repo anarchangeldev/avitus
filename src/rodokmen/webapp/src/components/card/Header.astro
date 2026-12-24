@@ -37,7 +37,7 @@ const firstName = (id: string | null, name: string) => (id && person(id) ? name.
       <Fragment>
         {i > 0 && <span>→</span>}
         {slot.person.id === page.id || slot.person.id === null
-          ? <span>{slot.person.id === null && anonymous > 1 ? 'žijící osoby' : slot.person.name}</span>
+          ? <span data-os={slot.person.id}>{slot.person.id === null && anonymous > 1 ? 'žijící osoby' : slot.person.name}</span>
           : <a href={href.person(slot.person.id)}>{firstName(slot.person.id, slot.person.name)} {slot.person.years}</a>}
       </Fragment>
     ))}

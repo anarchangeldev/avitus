@@ -112,7 +112,11 @@ interface Label {
   text: string;
   size: number;
   attributes: string;
+  person?: string | null;
 }
+
+/** Čí jméno to je: kontrola vydání si to ověří (`data-os`). */
+const named = (id: string | null | undefined) => (id ? ` data-os="${escapeHtml(id)}"` : '');
 
 /** Vnitřní prstence: text po oblouku; dole se čte zevnitř ven, aby nestál na hlavě. */
 function arcLabels(chart: Chart, number: number, labels: Label[]): { defs: string[]; texts: string[] } {
@@ -133,7 +137,7 @@ function arcLabels(chart: Chart, number: number, labels: Label[]): { defs: strin
   const large = b1 - b0 > 180 ? 1 : 0;
   const defs: string[] = [];
   const texts: string[] = [];
-  labels.forEach(({ text, size, attributes }, i) => {
+  labels.forEach(({ text, size, attributes, person }, i) => {
     const radius = radii[i]!;
     const id = `${chart.prefix}${number}_${i}`;
     const length = (((b1 - b0) * Math.PI) / 180) * radius;
@@ -141,7 +145,7 @@ function arcLabels(chart: Chart, number: number, labels: Label[]): { defs: strin
     const [from, to, sweep] = bottom ? [b1, b0, 0] : [b0, b1, 1];
     defs.push(`<path id="${id}" d="M${point(radius, from)} A${radius.toFixed(1)},${radius.toFixed(1)} `
       + `0 ${large} ${sweep} ${point(radius, to)}" fill="none"/>`);
-    texts.push(`<text font-size="${fitted.toFixed(1)}" ${attributes}><textPath href="#${id}" startOffset="50%" `
+    texts.push(`<text font-size="${fitted.toFixed(1)}" ${attributes}${named(person)}><textPath href="#${id}" startOffset="50%" `
       + `text-anchor="middle">${escapeHtml(text)}</textPath></text>`);
   });
   return { defs, texts };
@@ -151,7 +155,7 @@ const fit = (text: string, space: number, max: number, min: number) =>
   Math.max(min, Math.min(max, space / (0.56 * Math.max(text.length, 1))));
 
 /** Vnější prstence: text po paprsku, roky pod jménem jen když se vejdou. */
-function rayLabel(number: number, name: string, years: string, style: string): string {
+function rayLabel(number: number, { id, name, years }: Slot['person'], style: string): string {
   const g = generation(number);
   const [r0, r1] = RINGS[g]!;
   const [a0, a1] = angles(number);
@@ -168,37 +172,37 @@ function rayLabel(number: number, name: string, years: string, style: string): s
   const line = (y: number, size: number, text: string, weight: string) =>
     `<text y="${y.toFixed(1)}" text-anchor="middle" font-size="${size.toFixed(1)}"${weight} ${style}>`
     + `${escapeHtml(text)}</text>`;
-  if (!two) return `<g ${at}>${line(first * 0.35, first, name, ' font-weight="600"')}</g>`;
+  if (!two) return `<g ${at}>${line(first * 0.35, first, name, ` font-weight="600"${named(id)}`)}</g>`;
   const height = (first + second) * 1.08;
-  return `<g ${at}>${line(-height / 2 + first * 0.85, first, name, ' font-weight="600"')}`
+  return `<g ${at}>${line(-height / 2 + first * 0.85, first, name, ` font-weight="600"${named(id)}`)}`
     + `${line(height / 2 - second * 0.15, second, years, '')}</g>`;
 }
 
 function labelsOf(chart: Chart, slot: Slot): { defs: string[]; texts: string[] } {
   const g = generation(slot.number);
-  const { name, years } = slot.person;
+  const { id, name, years } = slot.person;
   const italic = FADED.has(slot.certainty) || uncertain(chart, slot.number);
   const style = italic ? 'font-style="italic" fill="#2B2620"' : 'fill="#1F1A15"';
   if (g === 0) {
     const line = (dy: number, attributes: string, text: string) =>
       `<text x="${CENTER}" y="${CENTER + dy}" text-anchor="middle" ${attributes}>${escapeHtml(text)}</text>`;
     return { defs: [], texts: [
-      line(-8, 'font-size="44" font-weight="700" fill="#FFF8EE"', name),
+      line(-8, `font-size="44" font-weight="700" fill="#FFF8EE"${named(id)}`, name),
       line(46, 'font-size="34" fill="#F1E3CF"', years),
     ] };
   }
-  if (g > 4) return { defs: [], texts: [rayLabel(slot.number, name, years, style)] };
+  if (g > 4) return { defs: [], texts: [rayLabel(slot.number, slot.person, style)] };
   const labels: Label[] = [];
   const line = slot.line === null ? undefined : chart.lines.get(slot.line);
   // u jiného než hlavního člověka může celá třetí generace patřit k jednomu rodu: stačí ho napsat jednou
-  const named = [8, 9, 10, 11, 12, 13, 14, 15].find((number) => chart.slots.get(number)?.line === slot.line);
-  if (g === 3 && line?.label && named === slot.number) {
+  const first = [8, 9, 10, 11, 12, 13, 14, 15].find((number) => chart.slots.get(number)?.line === slot.line);
+  if (g === 3 && line?.label && first === slot.number) {
     labels.push({
       text: line.label.toLocaleUpperCase('cs'), size: 21,
       attributes: 'font-weight="700" letter-spacing="4" fill="#5A4632"',
     });
   }
-  labels.push({ text: name, size: ARC_NAME[g]!, attributes: `font-weight="600" ${style}` });
+  labels.push({ text: name, size: ARC_NAME[g]!, attributes: `font-weight="600" ${style}`, person: id });
   if (years) labels.push({ text: years, size: ARC_YEARS[g]!, attributes: style });
   return arcLabels(chart, slot.number, labels);
 }
@@ -225,7 +229,7 @@ export function fanSvg(slots: Slot[], lines: FanLine[], opts: FanOptions): strin
     if (!slot) continue;
     const { id, name, years } = slot.person;
     if (opts.link && id) {
-      links.push(`<a href="${escapeHtml(href.person(id))}"><title>${escapeHtml(`${name} ${years}`.trim())}</title>`
+      links.push(`<a href="${escapeHtml(href.person(id))}"><title${named(id)}>${escapeHtml(`${name} ${years}`.trim())}</title>`
         + `${shape(number)}</a>`);
     }
     const label = labelsOf(chart, slot);

@@ -36,7 +36,7 @@ const certainties = [...new Set(rows.map((person) => person.certainty))];
         {rows.map((person) => {
           const line = person.line ? lines.get(person.line) : undefined;
           return (
-            <tr data-id={person.id} data-name={person.name} data-years={person.years} data-line={person.line ?? ''}
+            <tr data-id={person.id} data-os={person.id} data-name={person.name} data-years={person.years} data-line={person.line ?? ''}
               data-certainty={person.certainty}>
               <td><a href={href.person(person.id)}>{person.name}</a>{person.surname_unknown && <span class="muted small"> (rodné příjmení neznáme)</span>}</td>
               <td class="years">{person.years}</td>

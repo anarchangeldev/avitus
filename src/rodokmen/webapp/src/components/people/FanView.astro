@@ -19,7 +19,7 @@ const colors = lines.map(({ id, color, label }) => ({ id, color, label }));
     <strong>Vějíř předků</strong>
     <form class="fan-search" autocomplete="off">
       <input list="fan-names" placeholder="Najít předka…" aria-label="Najít předka" />
-      <datalist id="fan-names">{fanNames(slots).map((name) => <option value={name} />)}</datalist>
+      <datalist id="fan-names">{fanNames(slots).map(({ id, name }) => <option value={name} data-os={id} />)}</datalist>
       <button type="submit">Najít</button>
     </form>
     <span class="fan-btns">

@@ -41,9 +41,10 @@ _UNFINISHED: Final = re.compile(rf"\.(?:{MEDIA_NAME.pattern})\.[0-9a-f]{{32}}\.t
 class Unfit(Exception):
     """Findings that stop the release."""
 
-    def __init__(self, problems: tuple[SiteProblem, ...]) -> None:
+    def __init__(self, problems: tuple[SiteProblem, ...], review: tuple[SiteProblem, ...] = ()) -> None:
         super().__init__("; ".join(f"{p.entity}: {p.message}" for p in problems))
         self.problems = problems
+        self.review = review
 
 
 class EditionContent(NamedTuple):
@@ -57,7 +58,12 @@ class Content(NamedTuple):
     media: frozenset[str]  # names of the files prepared in `media_folder`
 
 
-def bundle(project: Project, builds: Builds) -> ReleaseDir:
+class Bundled(NamedTuple):
+    release: ReleaseDir
+    review: tuple[SiteProblem, ...]  # what the check let through, for somebody to look at
+
+
+def bundle(project: Project, builds: Builds) -> Bundled:
     """The release of what was composed; `Unfit` when there is anything to stop it, before the build or after it."""
     if builds.problems:
         raise Unfit(builds.problems)
@@ -69,11 +75,19 @@ def bundle(project: Project, builds: Builds) -> ReleaseDir:
     full = builds.editions[Edition.VSE]
     accounts = TypeAdapter(tuple[AccountPerson, ...]).dump_json(full.accounts).decode()
 
+    review: list[SiteProblem] = []
+
     def check(made: ReleaseDir) -> tuple[SiteProblem, ...]:
         excused = {edition: b.excused for edition, b in builds.editions.items()}
-        return check_release(made, project, builds.watch, builds.exceptions, excused)
+        namesakes = builds.editions[Edition.PREHLED].namesakes
+        verdict = check_release(made, project, builds.watch, builds.exceptions, excused, namesakes)
+        review.extend(verdict.review)
+        if verdict.problems:
+            raise Unfit(verdict.problems, verdict.review)
+        return ()
 
-    return make_release(project.root, builds.release, Content(editions, accounts, full.media), check)
+    made = make_release(project.root, builds.release, Content(editions, accounts, full.media), check)
+    return Bundled(made, tuple(review))
 
 
 def make_release(root: Path, release: str, content: Content, check: Check) -> ReleaseDir:

@@ -83,6 +83,18 @@ def test_missing_picture_does_not_hide_other_findings(tmp_path: Path) -> None:
     assert {(p.rule, p.entity) for p in made.problems} == {("detail", "po-0001"), ("media_missing", "so-000001")}
 
 
+def test_scan_kept_elsewhere_is_left_out_and_said(tmp_path: Path) -> None:
+    """A clone without the scans that are not in git still makes the website."""
+    scan = sampled(MediaFile, MediaId("so-000003"), disk_only=True, origin="https://archiv.example/d/1/2")
+    project = site_project(tmp_path, scan)
+    (tmp_path / scan.path).unlink()
+    made = build_site(project, Edition.VSE, RELEASE, TODAY)
+    assert made.problems == () and made.data is not None
+    assert scan.id not in made.data.model_dump_json()
+    assert [p.entity for p in made.review if p.rule == "media_elsewhere"] == [scan.id]
+    assert not [p for p in made.review if p.rule == "media_unused"]
+
+
 def test_people_nobody_can_look_for_are_listed(tmp_path: Path) -> None:
     name = sampled(NameFact, "tv-000020", value=NameValue(name=PersonName(given="Eva")))
     made = build_both(site_project(tmp_path, name, note("Pekla Eva.")), RELEASE, TODAY)

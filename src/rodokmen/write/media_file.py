@@ -33,17 +33,27 @@ def media_facts(root: Path, path: Path) -> MediaFacts:
     check_media_path(root, path)
     if not target.is_file():
         raise _bad_path(f"{path} není soubor.")
-    digest, size = hashlib.sha256(), 0
-    with target.open("rb") as f:
-        while block := f.read(_BLOCK):
-            digest.update(block)
-            size += len(block)  # of the bytes hashed, even if the file changes meanwhile
+    digest, size = _hashed(target)
     return MediaFacts(
         path=rel.as_posix(),
-        sha256=digest.hexdigest(),
+        sha256=digest,
         size=size,
         mime=mimetypes.guess_type(target.name)[0] or "application/octet-stream",
     )
+
+
+def sha256_of(path: Path) -> str:
+    return _hashed(path)[0]
+
+
+def _hashed(path: Path) -> tuple[str, int]:
+    """The SHA-256 and the size of the bytes hashed, even if the file changes meanwhile."""
+    digest, size = hashlib.sha256(), 0
+    with path.open("rb") as f:
+        while block := f.read(_BLOCK):
+            digest.update(block)
+            size += len(block)
+    return digest.hexdigest(), size
 
 
 def check_media_path(root: Path, path: Path) -> None:

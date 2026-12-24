@@ -8,6 +8,7 @@ import NewsList from '../components/home/NewsList.astro';
 import QuestionCard from '../components/home/QuestionCard.astro';
 import WhoAreYou from '../components/home/WhoAreYou.astro';
 import Base from '../layouts/Base.astro';
+import { unlinked } from '../lib/card.ts';
 import { href, site } from '../lib/data.ts';
 
 const { intro_title: title, intro, intro_image: image } = site.site;
@@ -15,7 +16,7 @@ const photo = site.media.find((medium) => medium.id === image);
 const cards = site.articles.filter((article) => article.on_home);
 const [first, ...rest] = cards;
 // Texty jsou už escapované a jen s povolenými značkami; v kartě, která je celá odkaz, zbude text bez značek.
-const plain = (html: string) => html.replace(/<\/p>/g, ' ').replace(/<[^>]*>/g, '');
+const plain = (html: string) => unlinked(html).replace(/<\/p>/g, ' ').replace(/<(?!\/?span\b)[^>]*>/g, '');
 const stats = [
   [site.stats.ancestors, 'známých předků'], [site.stats.documented, 'doloženo matrikou'],
   [site.stats.generations, 'generací'], [site.stats.records, 'matričních zápisů'],

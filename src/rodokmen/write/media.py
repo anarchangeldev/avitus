@@ -13,13 +13,13 @@ from rodokmen.model.enums import MediaKind
 from rodokmen.model.ids import Agent, MediaId, SearchId
 from rodokmen.model.kinds import EntityKind
 from rodokmen.model.log import MediaLog
-from rodokmen.model.text import ProjectPath
+from rodokmen.model.text import ProjectPath, Url
 from rodokmen.model.values import Region
 from rodokmen.project import load_project
 from rodokmen.storage.log import append_log
 from rodokmen.storage.store import Store
 from rodokmen.write.finding import Draft, Finding
-from rodokmen.write.media_file import MediaFacts, check_media_path, media_facts, same_file
+from rodokmen.write.media_file import MediaFacts, check_media_path, file_identity, media_facts
 from rodokmen.write.problems import note_failure, note_unfinished
 from rodokmen.write.resolve import build_entities
 from rodokmen.write.search import named_search, running_search
@@ -38,10 +38,22 @@ def media_draft(
     derived_from: MediaId | None,
     region: Region | None,
     publish: bool,
+    origin: Url | None = None,
+    disk_only: bool = False,
 ) -> Draft:
     """A new `MediaFile` of the file. Whoever writes it runs `check_new_media` first."""
     facts = media_facts(root, path)
-    return _draft(facts, kind, found=found, why=why, derived_from=derived_from, region=region, publish=publish)
+    return _draft(
+        facts,
+        kind,
+        found=found,
+        why=why,
+        derived_from=derived_from,
+        region=region,
+        publish=publish,
+        origin=origin,
+        disk_only=disk_only,
+    )
 
 
 class AddedMedia(Frozen):
@@ -93,6 +105,8 @@ def store_media(
     by: Agent,
     now: AwareDatetime,
     search_id: SearchId | None = None,
+    origin: Url | None = None,
+    disk_only: bool = False,
 ) -> AddedMedia:
     """Store the file as a new `MediaFile`; the search `search_id` (also an ended one), or else the running current
     search, gets it and a line in the log.
@@ -100,7 +114,17 @@ def store_media(
     An unfinished write or a failed log is a `note`, not an error: the file is stored and adding it again
     would be refused."""
     facts = media_facts(store.root, path)  # hashing a big file outside the lock
-    draft = _draft(facts, kind, found=found, why=why, derived_from=derived_from, region=region, publish=publish)
+    draft = _draft(
+        facts,
+        kind,
+        found=found,
+        why=why,
+        derived_from=derived_from,
+        region=region,
+        publish=publish,
+        origin=origin,
+        disk_only=disk_only,
+    )
     notes: list[str] = []
     with note_unfinished(_DONE, notes), store.transaction() as tx:
         if derived_from is not None:
@@ -124,21 +148,22 @@ def store_media(
 
 
 def check_new_media(store: Store, new: Sequence[MediaFile]) -> None:
-    """None of the new files is private, stored yet or comes twice, and all files together keep the limit.
+    """None of the new files is private, stored yet or comes twice, and all files that go to git keep the
+    limit together.
 
     Call inside the transaction that puts them, before it does: the write lock keeps the answer true."""
     if not new:
         return  # nothing to read
     for media in new:
         check_media_path(store.root, Path(media.path))
-    records: list[MediaFile] = []
+    records: dict[tuple[int, int] | Path, MediaFile] = {}
     stored: dict[str, MediaFile] = {}
     total = 0
     for media in store.iter(EntityKind.MEDIA):
         assert isinstance(media, MediaFile)
-        records.append(media)
+        records.setdefault(file_identity(store.root / media.path), media)
         stored[media.sha256] = media
-        total += media.size
+        total += _in_git(media)
     paths: dict[str, str] = {}
     for media in new:
         if old := stored.get(media.sha256):
@@ -151,21 +176,27 @@ def check_new_media(store: Store, new: Sequence[MediaFile]) -> None:
                 f"Stejný soubor je v nálezu dvakrát: {paths[media.sha256]} a {media.path}.",
                 "nech jen jeden koncept; nic se nezapsalo",
             )
-        if old := next((m for m in records if same_file(store.root / m.path, store.root / media.path)), None):
+        if old := records.get(file_identity(store.root / media.path)):
             raise RodokmenError(
                 "media_exists",
                 f"Soubor {media.path} už v databázi je jako {old.id} ({old.path}), jen s jiným obsahem.",
                 f"uprav v záznamu {old.id} pole sha256 a size podle disku, nebo nový obsah ulož pod jiným jménem",
             )
         paths[media.sha256] = media.path
-        total += media.size
+        total += _in_git(media)
     limit_gb = load_project(store.root).config.media_limit_gb
     if total > limit_gb * _GB:
         raise RodokmenError(
             "media_limit",
             f"Soubory by dohromady měly {total / _GB:.2f} GB, limit je {limit_gb} GB.",
-            "zvyš media_limit_gb v rodokmen.toml (rozhoduje vlastník projektu)",
+            "celý snímek zapiš jen na disk (--disk-only --origin ODKAZ) a necommituj ho, nebo zvyš media_limit_gb "
+            "v rodokmen.toml (rozhoduje vlastník projektu)",
         )
+
+
+def _in_git(media: MediaFile) -> int:
+    """How many bytes of it go to git, which is what the limit is about."""
+    return 0 if media.disk_only else media.size
 
 
 def _draft(
@@ -177,8 +208,12 @@ def _draft(
     derived_from: MediaId | None,
     region: Region | None,
     publish: bool,
+    origin: Url | None,
+    disk_only: bool,
 ) -> Draft:
     optional = {
+        "origin": origin,
+        "disk_only": disk_only or None,
         "found": found,
         "why": why,
         "derived_from": None if derived_from is None else str(derived_from),

@@ -231,11 +231,29 @@ which is not part of the application.
 - If you want a backup on GitHub, create a **private** repository. The folders `soukrome/` and `pracovni/` are not saved to
   git, back them up in another way.
 
+## How to contribute
+
+You can help without programming. Most things start with
+[a report on GitHub](https://github.com/anarchangeldev/avitus/issues/new/choose) (an issue): you choose what it is about
+and fill in a few boxes, in Czech or English. You need an account, which is free.
+
+- **Something doesn't work.** Write which step failed, what happened and what should have happened. The error message from
+  Terminal helps too.
+- **Something is missing.** Describe the problem you met in your research. You don't need to know how to program it.
+- **You know an archive Avitus doesn't.** Send the address of the website, what it holds and what its terms say.
+- **Claude misread a record.** Write what it really says and what Claude read, and add a link to the scan in the archive.
+  Such mistakes help improve the reading guides.
+- **You want to change the code or a guide.** See [CONTRIBUTING_EN.md](CONTRIBUTING_EN.md).
+
+**Reports are public. Don't send details of living people or a whole family tree**, use made-up names instead. If Avitus
+showed something it should have hidden, write privately, see [SECURITY.md](SECURITY.md#security-and-privacy).
+
 ## License
 
 You may use, change and share the application **free of charge for noncommercial purposes** under
-[PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). Would you like to use it
-commercially, for example in paid genealogy research? Get in touch, my contact is at <https://www.anarchangel.cz>.
+[PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). In plain words: free for you and
+your family, and if you earn money with it, for example by paid genealogy research, get in touch with me first. My contact
+is at <https://www.anarchangel.cz>.
 
 ## Origin
 

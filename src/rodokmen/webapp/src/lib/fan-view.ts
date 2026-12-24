@@ -117,7 +117,7 @@ export function fanView(root: HTMLElement): FanView {
     show(slots) {
       stage.innerHTML = fanSvg(slots, lines, { link: true, compact: false });
       root.querySelector('datalist')!.innerHTML = fanNames(slots)
-        .map((name) => `<option value="${escapeHtml(name)}"></option>`).join('');
+        .map(({ name }) => `<option value="${escapeHtml(name)}"></option>`).join('');
       reset();
     },
   };
@@ -126,6 +126,8 @@ export function fanView(root: HTMLElement): FanView {
 }
 
 /** Jména do našeptávače: jen ti, na které jde kliknout, bez výchozí osoby. */
-export const fanNames = (slots: Slot[]): string[] => [...new Set(slots
+/** Každé jméno jednou, i s tím, čí je. */
+export const fanNames = (slots: Slot[]): { id: string; name: string }[] => [...new Map(slots
   .filter((slot) => slot.number > 1 && slot.person.id !== null)
-  .map((slot) => slot.person.name))].sort((a, b) => a.localeCompare(b, 'cs'));
+  .map((slot) => [slot.person.name, { id: slot.person.id!, name: slot.person.name }])).values()]
+  .sort((a, b) => a.name.localeCompare(b.name, 'cs'));

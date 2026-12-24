@@ -16,7 +16,7 @@ const known = site.persons.map((person) => person.id);
     <slot />
     {ladder && (
       <Fragment>
-        <p class="lead" data-ladder-text>{ladderText(ladder)}</p>
+        <p class="lead" data-os={ladder.oldest.id} data-ladder-text>{ladderText(ladder)}</p>
         <p><a class="btn" href="/cesta/">Vydat se na cestu časem</a></p>
       </Fragment>
     )}

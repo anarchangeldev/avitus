@@ -5,13 +5,15 @@ import { THEMES } from '../lib/theme.ts';
 
 interface Props {
   title: string;
+  /** Čí jména jsou v titulku (ID oddělená mezerou); kontrola vydání si to ověří. */
+  persons?: string;
   wide?: boolean;
   full?: boolean;
   /** Stránka jako film v noci, ve světlém i tmavém režimu. */
   night?: boolean;
 }
 
-const { title, wide = false, full = false, night = false } = Astro.props;
+const { title, persons, wide = false, full = false, night = false } = Astro.props;
 const { title: siteName, description, footer } = site.site;
 const path = Astro.url.pathname;
 const groups = [
@@ -28,7 +30,7 @@ const current = (url: string) => ((url === '/' ? path === '/' : path.startsWith(
     <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content={description || siteName} />
     <script is:inline src="/vzhled.js"></script>
-    <title>{title ? `${title} · ${siteName}` : siteName}</title>
+    <title data-os={persons || undefined}>{title ? `${title} · ${siteName}` : siteName}</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%2318203a'/><path d='M16 26V17M16 17c0-5-6-4-6-10M16 17c0-5 6-4 6-10M16 17V6' stroke='%23fbfcf9' stroke-width='2.4' stroke-linecap='round' fill='none'/></svg>" />
   </head>
   <body data-edition={site.edition} class:list={[night && 'night']}>

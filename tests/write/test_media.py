@@ -29,7 +29,7 @@ from rodokmen.storage.log import read_log
 from rodokmen.storage.store import Store
 from rodokmen.write.apply import apply_finding
 from rodokmen.write.finding import Draft, Finding
-from rodokmen.write.media import add_media, media_draft, media_facts
+from rodokmen.write.media import add_media, media_draft, media_facts, store_media
 from tests.factories import attr, search, source
 from tests.project import make_project, open_store
 
@@ -199,6 +199,37 @@ def full(tmp_path: Path) -> Iterator[Store]:
 def test_the_limit_counts_the_stored_files(full: Store) -> None:
     assert error_code(lambda: add(full, scan(full.root))) == "media_limit"
     assert len(list(full.iter(EntityKind.MEDIA))) == 1
+
+
+ORIGIN = "https://archiv.example/d/12/46"
+
+
+def add_disk_only(store: Store, path: Path, kind: MediaKind = MediaKind.SCAN, origin: str | None = ORIGIN) -> MediaId:
+    return store_media(
+        store,
+        path,
+        kind,
+        found=None,
+        why=None,
+        derived_from=None,
+        region=None,
+        publish=False,
+        origin=origin,
+        disk_only=True,
+        by=Agent("claude"),
+        now=NOW,
+    ).media
+
+
+def test_a_scan_kept_only_on_the_disk_does_not_count_to_the_limit(full: Store) -> None:
+    media = full.get_as(MediaFile, add_disk_only(full, scan(full.root)))
+    assert (media.disk_only, media.origin, media.sha256) == (True, ORIGIN, hashlib.sha256(CONTENT).hexdigest())
+    assert error_code(lambda: add(full, scan(full.root, "vyzkum/x/2.jpg", b"another"))) == "media_limit"
+
+
+def test_a_scan_kept_only_on_the_disk_needs_a_link_and_is_no_crop(root: Path, store: Store) -> None:
+    assert error_code(lambda: add_disk_only(store, scan(root), origin=None)) == "invalid_draft"
+    assert error_code(lambda: add_disk_only(store, scan(root), MediaKind.CROP)) == "invalid_draft"
 
 
 def finding(root: Path, *paths: Path) -> Finding:

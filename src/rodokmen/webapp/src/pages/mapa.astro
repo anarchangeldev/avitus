@@ -4,9 +4,10 @@ import Landscape from '../components/Landscape.astro';
 import PersonLink from '../components/PersonLink.astro';
 import Base from '../layouts/Base.astro';
 import { site } from '../lib/data.ts';
+import { href } from '../lib/format.ts';
 import { ROOT_LABEL } from '../lib/map.ts';
 
-const label = (line: string | null) => site.lines.find((one) => one.id === line)?.label ?? ROOT_LABEL;
+const lines = new Map(site.lines.map((line) => [line.id, line]));
 const places = site.places.map((place, index) => ({ ...place, index })).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
 ---
 <Base title="Mapa rodu" full>
@@ -30,7 +31,7 @@ const places = site.places.map((place, index) => ({ ...place, index })).sort((a,
             <h3>{place.name} <span class="muted small">{place.years}</span></h3>
             <button type="button" data-ls-visit={place.index} hidden aria-label={`Ukázat obec ${place.name} v krajině`}>Ukázat v krajině</button>
             {place.groups.map((group) => (
-              <p>{label(group.line)}: {group.persons.map((person, i) => <>{i > 0 && ', '}<PersonLink person={person} /></>)}</p>
+              <p><span data-pagefind-ignore>{lines.has(group.line ?? '') ? <a href={href.line(group.line!)}>{lines.get(group.line!)!.label}</a> : ROOT_LABEL}: </span>{group.persons.map((person, i) => <>{i > 0 && ', '}<PersonLink person={person} /></>)}</p>
             ))}
           </li>
         ))}

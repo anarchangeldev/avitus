@@ -101,7 +101,7 @@ function otherParentHtml(slot: Slot, slots: Slot[], stops: Stops): string {
   const other = slots.find((candidate) => candidate.number === (slot.number ^ 1));
   const stop = other?.person.id ? stops.get(other.person.id) : undefined;
   if (!other || !stop) return '';
-  return `<p class="j-other"><span>${slot.number % 2 ? 'Její protějšek' : 'Jeho protějšek'}: <strong>${e(stop.name)}</strong>${stop.years ? ` <span class="j-years">${e(stop.years)}</span>` : ''}</span>
+  return `<p class="j-other"><span>${slot.number % 2 ? 'Její protějšek' : 'Jeho protějšek'}: <strong data-os="${e(stop.id)}">${e(stop.name)}</strong>${stop.years ? ` <span class="j-years">${e(stop.years)}</span>` : ''}</span>
     <a class="btn quiet" href="${href.journey(stop.id)}" data-branch="${e(stop.id)}">Jít po této větvi</a></p>`;
 }
 
@@ -113,7 +113,7 @@ function sceneHtml(slot: Slot, stop: Stop, mark: Mark, slots: Slot[], stops: Sto
     ${yearHtml(mark)}
     <div class="j-body">
       <p class="j-kin">${e(kin(slot, stop, teller))}</p>
-      <h2 tabindex="-1">${e(stop.name)}</h2>
+      <h2 tabindex="-1" data-os="${e(stop.id)}">${e(stop.name)}</h2>
       ${stop.trade ? `<p class="j-trade">${e(stop.trade)}</p>` : ''}
       ${uncertain ? '<p class="j-doubt">Tady si ještě nejsme jistí, že patří do naší větve. Doklad hledáme.</p>' : ''}
       ${lifeHtml(stop)}
@@ -170,7 +170,7 @@ export function journeyHtml(slots: Slot[], stops: Stops, chosen: string | null, 
   const html = `<ol class="j-path">${todayHtml(path.filter((slot) => slot.person.living), teller, String(today))}${scenes.join('')}</ol>
     <section class="j-end">
       <h2 tabindex="-1">Dál zatím nevidíme</h2>
-      <p>${e(last.stop.name)} je na téhle větvi poslední, koho známe. Prošli jsme ${depth}${reach && ` a došli ${reach}`}.</p>
+      <p><span data-os="${e(last.stop.id)}">${e(last.stop.name)}</span> je na téhle větvi poslední, koho známe. Prošli jsme ${depth}${reach && ` a došli ${reach}`}.</p>
       ${others.length ? `<h3>Zkus jinou větev</h3>${branchesHtml(others, slots, stops, teller.lines, null)}` : ''}
       <p class="j-ends"><a class="btn" href="#g0">Zpátky do dneška</a>${teller.help ? ` <a class="btn quiet" href="${e(teller.help)}">Vím něco dalšího</a>` : ''}</p>
     </section>`;
@@ -206,7 +206,7 @@ export function ladderHtml(slots: Slot[], stops: Stops, viewer: boolean): Ladder
   const met = pathTo(slots, target).flatMap((slot) => (slot.person.id && stops.get(slot.person.id)) || []);
   if (!met.length) return null;
   const marks = timeline(met);
-  const rows = met.map((stop, i) => `<li style="--i:${i + 1}"><a href="${href.journey(stop.id)}"><span class="l-year">${markText(marks[i]!)}</span> <span class="l-name">${e(stop.name)}</span></a></li>`);
+  const rows = met.map((stop, i) => `<li style="--i:${i + 1}"><a href="${href.journey(stop.id)}"><span class="l-year">${markText(marks[i]!)}</span> <span class="l-name" data-os="${e(stop.id)}">${e(stop.name)}</span></a></li>`);
   return {
     html: `<ol class="ladder" style="--n:${met.length}" reversed>${rows.reverse().join('')}<li style="--i:0"><span class="l-year">dnes</span> <span class="l-name">${viewer ? 'ty' : 'my'}</span></li></ol>`,
     oldest: met.at(-1)!,

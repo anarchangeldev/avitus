@@ -75,10 +75,10 @@ def run_web_build(start: Path, *, detail: bool = False) -> WebOutput:
     with locked_web(project.root / WEB_FOLDER):  # composing makes the pictures that a deployment would remove
         builds = compose_now(project)
         try:
-            release = bundle(project, builds)
+            release, review = bundle(project, builds)
         except Unfit as unfit:
-            return found_output(builds, unfit.problems, detail=detail)
-    return found_output(builds, release=release, detail=detail)
+            return found_output(builds, unfit.problems, review=unfit.review, detail=detail)
+    return found_output(builds, release=release, review=review, detail=detail)
 
 
 def run_web_deploy(start: Path, runner: Runner, *, dry_run: bool, detail: bool = False) -> DeployOutput | WebOutput:
@@ -90,7 +90,7 @@ def run_web_deploy(start: Path, runner: Runner, *, dry_run: bool, detail: bool =
                                 "rodokmen check --integrity")  # fmt: skip
         builds = compose_now(project)
         composed.append(builds)
-        release = bundle(project, builds)
+        release, _ = bundle(project, builds)
         full = builds.editions[Edition.VSE]
         assert full.data is not None
 
@@ -102,7 +102,7 @@ def run_web_deploy(start: Path, runner: Runner, *, dry_run: bool, detail: bool =
     try:
         return deploy(load_project(start), runner=runner, dry_run=dry_run, make=make)
     except Unfit as unfit:
-        return found_output(composed[0], unfit.problems, detail=detail)
+        return found_output(composed[0], unfit.problems, review=unfit.review, detail=detail)
 
 
 def run_web_contributions(start: Path, folder: Path | None = None) -> ContributionsOutput:
@@ -121,9 +121,11 @@ def found_output(
     problems: Sequence[SiteProblem] | None = None,
     *,
     release: ReleaseDir | None = None,
+    review: Sequence[SiteProblem] = (),
     detail: bool,
 ) -> WebOutput:
-    """With the longest lists that keep `BUDGET`; everything with `detail`."""
+    """With the longest lists that keep `BUDGET`; everything with `detail`. `review` is of the finished release."""
+    to_read = (*review, *builds.review)
     found = builds.problems if problems is None else tuple(problems)
 
     def output(limit: int | None) -> WebOutput:
@@ -133,7 +135,7 @@ def found_output(
             pages={e.value: len(b.data.persons) for e, b in builds.editions.items() if b.data is not None},
             problems=dict(Counter(p.rule for p in found)),
             items=clip(found, limit),
-            review=clip(builds.review, limit),
+            review=clip(to_read, limit),
         )
 
     if detail:

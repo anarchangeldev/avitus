@@ -26,7 +26,7 @@ from rodokmen.site.personal import AccountPerson, PersonalFile, account_persons,
 from rodokmen.site.places import map_events, map_places
 from rodokmen.site.release import media_folder
 from rodokmen.site.research import questions, research
-from rodokmen.site.texts import captioned, excused_html
+from rodokmen.site.texts import captioned, excused_html, namesakes_html
 from rodokmen.site.tree import tree
 from rodokmen.storage.lists import read_ledger
 from rodokmen.storage.store import Store
@@ -40,6 +40,7 @@ class SiteBuild(NamedTuple):
     accounts: tuple[AccountPerson, ...]
     keys: tuple[str, ...]  # for the book of releases
     excused: tuple[Html, ...]  # texts the check of the release lets through
+    namesakes: tuple[Html, ...]  # of them those where somebody confirmed that the name is of a dead namesake
     media: frozenset[str]  # names of the files in `media_folder`
 
 
@@ -98,6 +99,7 @@ def _build(ctx: SiteContext, ledger: Ledger, release: str) -> SiteBuild:
         accounts=account_persons(ctx),
         keys=release_keys(ctx),
         excused=excused_html(ctx),
+        namesakes=namesakes_html(ctx),
         media=frozenset(names),
     )
 
@@ -176,7 +178,13 @@ def _pictures(ctx: SiteContext, parts: _Parts) -> tuple[tuple[MediaView, ...], t
         return (), ()
     shown = tuple(parts.media())
     for id in _published(ctx):
-        if id not in shown:
+        if ctx.is_elsewhere(ctx.store.get_as(MediaFile, id)):
+            ctx.to_review(
+                "media_elsewhere", id, "path",
+                "Snímek je jen na jiném disku, takže na webu nebude.",
+                "stav web na počítači, kde snímek je, nebo ho znovu ulož z odkazu v origin",
+            )  # fmt: skip
+        elif id not in shown:
             ctx.to_review(
                 "media_unused", id, "publish",
                 "Soubor je k zveřejnění, ale není u žádné osoby ani zápisu, takže na webu nebude.",

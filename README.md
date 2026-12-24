@@ -246,11 +246,28 @@ a ta součástí aplikace není.
 - Chceš-li mít zálohu na GitHubu, založ **soukromý** repozitář. Složky `soukrome/` a `pracovni/` se do gitu neukládají,
   zálohuj je jinak.
 
+## Jak přispět
+
+Pomoct můžeš i bez programování. Většina věcí začíná
+[hlášením na GitHubu](https://github.com/anarchangeldev/avitus/issues/new/choose) (issue): vybereš, čeho se týká, a vyplníš
+pár políček, česky nebo anglicky. Potřebuješ k tomu účet, který je zdarma.
+
+- **Něco nefunguje.** Napiš, jaký krok selhal, co se stalo a co se stát mělo. Pomůže i chybová hláška z Terminálu.
+- **Něco ti chybí.** Popiš, co při hledání předků řešíš. Jak to naprogramovat, vědět nemusíš.
+- **Znáš archiv, který Avitus nezná.** Pošli adresu webu, co v něm je a co říkají jeho podmínky.
+- **Claude špatně přečetl zápis.** Napiš, co v něm opravdu stojí a co z toho přečetl, a přidej odkaz na snímek v archivu.
+  Podle takových chyb se zlepšují návody na čtení.
+- **Chceš upravit kód nebo návod.** Jak na to, je v [CONTRIBUTING.md](CONTRIBUTING.md).
+
+**Hlášení jsou veřejná. Neposílej údaje žijících lidí ani celý rodokmen**, jména nahraď vymyšlenými. Když Avitus ukázal
+něco, co měl skrýt, napiš soukromě podle [SECURITY.md](SECURITY.md).
+
 ## Licence
 
 Aplikaci můžeš používat, upravovat a šířit **zdarma pro nekomerční účely** podle licence
-[PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). Chceš ji použít komerčně, třeba
-při placeném hledání předků? Ozvi se mi, kontakt je na <https://www.anarchangel.cz>.
+[PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). Lidsky řečeno: pro sebe a rodinu
+zdarma, a kdo na tom vydělává, třeba placeným hledáním předků, ať se mi napřed ozve. Kontakt je na
+<https://www.anarchangel.cz>.
 
 ## Původ
 

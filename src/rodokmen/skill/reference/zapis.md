@@ -103,3 +103,5 @@ Datum narození **vypočtené z věku** má skutečnou rezervu ±2 roky i u věk
 - `result`: `found`, `not_found`, `partial`, `unavailable` (online není; přidej `archive_request`).
 - `rodokmen media add` zapisuje soubory jeden po druhém. Ukládej je mimo `pracovni/`, ta se do gitu nedostane.
   Soubor ke staršímu hledání: `--search hl-…`.
+- Celý snímek, který nemá jít do gitu (je velký a v archivu zůstává): `media add … --disk-only --origin ODKAZ`
+  a necommituj ho. Výřezy do gitu patří. Víc snímků ze seznamu v README naráz: `media add-listed`.

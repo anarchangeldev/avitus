@@ -12,12 +12,13 @@ export function getStaticPaths() {
 
 const { family } = Astro.props as { family: FamilyPage };
 const title = family.partners.map((partner) => partner.name).join(' a ');
+const persons = family.partners.map((partner) => partner.id).filter(Boolean).join(' ');
 const records = (site.research?.records ?? []).filter((record) => family.records.includes(record.id));
 const partners = family.partners.map((link) => ({ link, page: link.id ? person(link.id) : undefined }));
 ---
-<Base title={`Rodina: ${title}`}>
+<Base title={`Rodina: ${title}`} persons={persons}>
   <p class="crumbs">Rodina</p>
-  <h1>{title}</h1>
+  <h1 data-os={persons}>{title}</h1>
 
   <div class="grid2">
     {partners.map(({ link, page }) => (
@@ -26,7 +27,7 @@ const partners = family.partners.map((link) => ({ link, page: link.id ? person(l
         {page && page.facts.length > 0 && (
           <ul class="facts small">
             {page.facts.filter((fact) => fact.date || fact.place || fact.text).map((fact) => (
-              <li>{fact.label}: {[fact.date, fact.place].filter(Boolean).join(' · ')}{fact.text && <Fragment>{' '}<span set:html={fact.text} /></Fragment>}</li>
+              <li>{fact.label}: {[fact.date, fact.place].filter(Boolean).join(' · ')}{fact.text && <Fragment>{' '}<span data-os={fact.kind === 'name' ? page.id : undefined} set:html={fact.text} /></Fragment>}</li>
             ))}
           </ul>
         )}

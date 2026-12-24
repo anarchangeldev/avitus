@@ -20,6 +20,7 @@ from rodokmen.model.ids import EntityId, FactId, PersonId, RelationshipId
 from rodokmen.model.kinds import EntityKind
 from rodokmen.model.values import PersonName
 from rodokmen.rules.kin_words import is_kin_word
+from rodokmen.rules.name_claims import Claims
 from rodokmen.rules.name_forms import (
     Gender,
     SurnameForm,
@@ -187,13 +188,14 @@ class NameWatch:
         nameless.sort(key=lambda id: id.number)
         return cls(private, names, all_givens, config.privacy_born_from, nameless, lone_surnames)
 
-    def find(self, text: str) -> tuple[Hit, ...]:
+    def find(self, text: str, claims: Claims | None = None) -> tuple[Hit, ...]:
         """Private people named in `text` outside its marks, in order. A blank line ends a sentence, so a caller who
-        joins texts that do not belong together puts one between them."""
+        joins texts that do not belong together puts one between them. `claims` say which names in `text`, marks and
+        all, are of somebody else."""
         plain, _ = without_marks(text)
-        return tuple(hit for hit, _ in self._hits(self._read(plain))) if self._may_name(plain) else ()
+        return tuple(hit for hit, _ in self._hits(self._read(plain), claims)) if self._may_name(plain) else ()
 
-    def details(self, text: str) -> tuple[Hit, ...]:
+    def details(self, text: str, claims: Claims | None = None) -> tuple[Hit, ...]:
         """Where `text` names a private person (also by a mark) in one sentence with a year they may have lived in, a
         day and month, an e-mail or a phone. A day of an older year is no detail."""
         plain, marks = without_marks(text)
@@ -202,7 +204,7 @@ class NameWatch:
         named = self._read(plain)
         read = named.text
         hits = [
-            *self._hits(named),
+            *self._hits(named, claims),
             *((Hit(person=id, start=start, end=end, namesake=False), sentence_at(read, start))
               for id, start, end in marks if id in self.private),
         ]  # fmt: skip
@@ -260,7 +262,7 @@ class NameWatch:
         pairs = list(self._pairs(read))
         return _Reading(read, [*pairs, *self._initials(read, {pair.surname for pair in pairs})])
 
-    def _hits(self, named: _Reading) -> list[tuple[Hit, int]]:
+    def _hits(self, named: _Reading, claims: Claims | None = None) -> list[tuple[Hit, int]]:
         """With the number of the sentence. Overlapping finds of one person are one hit, a namesake only if all are."""
         read, pairs = named
         taken = {p.surname for p in pairs if p.given == p.surname - 1}
@@ -276,6 +278,8 @@ class NameWatch:
         for pair in sorted(pairs, key=lambda p: min(p.given, p.surname)):
             given, surname = pair.name
             words = read.words[pair.given], read.words[pair.surname]
+            if claims is not None and claims.owner(*((w.start, w.end) for w in words)) is not None:
+                continue
             shared = (given, surname.text) in self._same_names or (
                 # „Jan Novák, Karel Dvořák“ is not Karel Novák
                 pair.surname < pair.given and pair.surname in ends and pair.given in starts

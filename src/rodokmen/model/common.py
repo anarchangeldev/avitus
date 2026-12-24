@@ -1,8 +1,8 @@
 """Common entities (typy.md 5.3): places, surname register, misreadings, media."""
 
-from typing import Annotated
+from typing import Annotated, Self
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from rodokmen.model.base import Frozen
 from rodokmen.model.dates import Period
@@ -79,6 +79,7 @@ class MediaFile(Frozen):
     region: Region | None = None
     side: MediaSide | None = None
     origin: Url | None = None
+    disk_only: bool = False  # a whole scan that does not go to git: `origin` says where to get it again
     license: str | None = None
     author: str | None = None
     publish: bool = False
@@ -87,3 +88,11 @@ class MediaFile(Frozen):
     found: str | None = None
     why: str | None = None
     attribution: Attribution
+
+    @model_validator(mode="after")
+    def _can_be_got_again(self) -> Self:
+        if self.disk_only and self.kind in (MediaKind.CROP, MediaKind.FRAME):
+            raise ValueError("výřez patří do gitu, jen na disku (disk_only) smí být celý snímek")
+        if self.disk_only and self.origin is None:
+            raise ValueError("soubor jen na disku (disk_only) potřebuje origin, odkaz na snímek v archivu")
+        return self

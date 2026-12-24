@@ -7,8 +7,9 @@ from pathlib import Path
 import pytest
 from typer.testing import Result
 
+from rodokmen.model.common import MediaFile
 from rodokmen.model.enums import SearchResult
-from rodokmen.model.ids import SearchId
+from rodokmen.model.ids import MediaId, SearchId
 from rodokmen.model.log import LogEntry
 from rodokmen.model.research import Search
 from rodokmen.project import load_project
@@ -112,3 +113,27 @@ def test_errors(cli: Callable[[list[str]], Result], root: Path, args: list[str],
     r = cli(["media", "add", *args])
     assert r.exit_code == 2, r.stdout
     assert json.loads(r.stdout)["error"] == error
+
+
+def test_add_a_scan_kept_only_on_the_disk(cli: Callable[[list[str]], Result], root: Path) -> None:
+    link = "https://archiv.example/d/12/46"
+    r = cli(["media", "add", "x/1.jpg", "--kind", "scan", "--disk-only", "--origin", link])
+    assert r.exit_code == 0, r.stdout
+    with Store.open(load_project(root)) as store, store.read():
+        media = store.get(MediaId(json.loads(r.stdout)["media"]))
+    assert isinstance(media, MediaFile) and media.disk_only and media.origin == link
+
+
+def test_add_listed_writes_only_when_told(cli: Callable[[list[str]], Result], root: Path) -> None:
+    text = "## Čeká na registraci\n- Lhota, https://archiv.example/d/12/46: `1.jpg`, `9.jpg`\n"
+    (root / "vyzkum/x/README.md").write_text(text, encoding="utf-8")
+    stored = lambda: list((root / "data/media").glob("*.json"))  # noqa: E731
+
+    dry = cli(["media", "add-listed", "x/README.md"])
+    assert dry.exit_code == 0, dry.stdout
+    out = json.loads(dry.stdout)
+    assert (out["count"], out["written"], len(out["skipped"])) == (1, False, 1) and stored() == []
+
+    done = cli(["--text", "media", "add-listed", "x/README.md", "--write"])
+    assert done.exit_code == 0, done.stdout
+    assert len(stored()) == 1 and "9.jpg" in done.stdout

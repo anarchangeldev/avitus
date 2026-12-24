@@ -164,6 +164,11 @@ def media_add(
         str | None, typer.Option("--search", help="Ke kterému hledání (hl-…), i skončenému; jinak k běžícímu.")
     ] = None,
     publish: Annotated[bool, typer.Option("--publish", help="Smí na web.")] = False,
+    origin: Annotated[str | None, typer.Option("--origin", help="Odkaz na snímek v archivu (https://…).")] = None,
+    disk_only: Annotated[
+        bool,
+        typer.Option("--disk-only", help="Celý snímek, který nepůjde do gitu: nepočítá se do limitu, chce --origin."),
+    ] = False,
     by: Annotated[Author, typer.Option("--by", help="Kdo zapisuje.")] = "claude",
 ) -> None:
     """Zapíše soubor a přidá ho k hledání."""
@@ -171,6 +176,32 @@ def media_add(
 
     run(
         lambda: run_media_add(
-            Path.cwd(), path, kind, found=found, derived_from=derived_from, publish=publish, search=search, by=by
+            Path.cwd(),
+            path,
+            kind,
+            found=found,
+            derived_from=derived_from,
+            publish=publish,
+            search=search,
+            origin=origin,
+            disk_only=disk_only,
+            by=by,
         )
     )
+
+
+@media_app.command("add-listed")
+def media_add_listed(
+    readmes: Annotated[list[Path], typer.Argument(metavar="README…", help="README s oddílem „Čeká na registraci“.")],
+    write: Annotated[
+        bool, typer.Option("--write", help="Opravdu zapsat; bez něj jen ukáže, co by se zapsalo.")
+    ] = False,
+    by: Annotated[Author, typer.Option("--by", help="Kdo zapisuje.")] = "claude",
+) -> None:
+    """Zapíše naráz snímky ze seznamů „Čeká na registraci“ jako soubory, které jsou jen na disku.
+
+    Řádek seznamu: `- Kniha, odkaz: vzory jmen v obrácených apostrofech`, nebo `- **Kniha** (ID): čísla snímků`
+    pod adresou s ID a SNÍMEK. K hledání je nepřidává."""
+    from rodokmen.commands.media import run_media_add_listed
+
+    run(lambda: run_media_add_listed(Path.cwd(), readmes, write=write, by=by))

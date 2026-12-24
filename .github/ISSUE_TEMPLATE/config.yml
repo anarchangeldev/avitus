@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Únik osobních údajů / Personal data leak
+    url: https://github.com/anarchangeldev/avitus/blob/main/SECURITY.md
+    about: Nepiš to sem, issue je veřejné. Tady je, kam napsat soukromě. / Issues are public. This page says where to write privately.

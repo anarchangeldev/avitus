@@ -106,7 +106,7 @@ test('two fans on one page do not share the ids of their arcs', () => {
 test('search suggests each linkable ancestor once, without the root', () => {
   const twice = (number: number) => slot(number, 'Žofie', 'documented', 'os-0009');
   const slots = [slot(1, 'Kořen'), slot(2, 'Zdeněk'), slot(3, 'žijící osoba', 'documented', null), twice(4), twice(6)];
-  assert.deepEqual(fanNames(slots), ['Zdeněk', 'Žofie']);
+  assert.deepEqual(fanNames(slots).map((one) => one.name), ['Zdeněk', 'Žofie']);
 });
 
 test('one line on more places of the third generation is named once', () => {

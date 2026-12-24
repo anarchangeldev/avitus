@@ -1,0 +1,27 @@
+name: Nápad / Idea
+description: Co by měl Avitus umět nebo dělat jinak. / What Avitus should do, or do differently.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Nemusíš vědět, jak to naprogramovat. Nejvíc pomůže popis toho, co při hledání předků řešíš. **Hlášení je veřejné.**
+
+        You don't need to know how to program it. What helps most is the problem you met in your research. **Issues are public.**
+  - type: textarea
+    id: potreba
+    attributes:
+      label: Co ti chybí nebo zdržuje / What is missing or slows you down
+    validations:
+      required: true
+  - type: textarea
+    id: predstava
+    attributes:
+      label: Jak by to mělo fungovat / How it should work
+  - type: checkboxes
+    id: soukromi
+    attributes:
+      label: Soukromí / Privacy
+      options:
+        - label: V textu nejsou údaje žijících lidí ani můj rodokmen. / There are no details of living people here, and not my family tree.
+          required: true
