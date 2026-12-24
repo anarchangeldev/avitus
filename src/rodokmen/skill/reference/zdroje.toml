@@ -2,41 +2,6 @@
 # Bez access = prohlížeč. about = "místo": nejmenuje lidi. checked: kdy se web naposled otevřel, false = neověřeno.
 checked = 2026-12-24
 
-# Kým byl → co ještě zkusit. Vždy platí i matriky a noviny.
-roles = [
-  { who = "rytíř", tips = [
-    { find = "erbovní listina a povýšení do stavu", sources = ["nobilitace", "hofadel", "libriregii"] },
-    { find = "statky a příbuzní v zemských deskách", sources = ["zemskedesky", "cms"] } ] },
-  { who = "voják", tips = [
-    { find = "kmenový list podle domovské obce a ročníku", sources = ["vha"] },
-    { find = "padlý: kartotéka, matrika pluku, seznam ztrát", sources = ["vha", "studovnamo", "anno"] },
-    { find = "jméno na pomníku nebo hrob", sources = ["vets", "valecnehroby"] } ] },
-  { who = "mistr", tips = [
-    { find = "přijetí mezi mistry, učni, výuční list", sources = ["cechy"] },
-    { find = "dílna a dům", sources = ["gruntovnice", "katastr", "kramerius"] } ] },
-  { who = "sedlák", tips = [
-    { find = "komu a za kolik předal grunt, výplaty sourozencům", sources = ["gruntovnice", "portafontium", "trebon", "zaopava"] },
-    { find = "kde ležel dům a pole", sources = ["katastr"] },
-    { find = "rodina roku 1651", sources = ["soupis1651"] } ] },
-  { who = "rychtář", tips = [
-    { find = "městské a gruntovní knihy, kde vystupuje jako svědek", sources = ["gruntovnice", "portafontium", "ebadatelna"] },
-    { find = "zmínka v kronice obce", sources = ["portafontium", "ebadatelna", "trebon", "zaopava"] } ] },
-  { who = "učitel", tips = [
-    { find = "jmenování, přeložení, nekrolog", sources = ["kramerius", "anno"] },
-    { find = "školní kronika", sources = ["portafontium", "ebadatelna", "trebon"] },
-    { find = "zkoušky na univerzitě", sources = ["studenti"] } ] },
-  { who = "umělec", tips = [
-    { find = "heslo ve slovníku", sources = ["biograficky", "oebl", "hudebni", "hbl"] },
-    { find = "dílo na domě nebo v kostele", sources = ["pamatky"] },
-    { find = "kritiky a výstavy", sources = ["kramerius", "anno"] } ] },
-  { who = "železničář", tips = [
-    { find = "jmenování, přeložení a nehody v novinách", sources = ["kramerius", "anno"] },
-    { find = "kam se rodina stěhovala", sources = ["prihlasky", "lehmann"] } ] },
-  { who = "nádeník", tips = [
-    { find = "s kým a v čím domě bydlel", sources = ["aron", "trebon", "mza", "prihlasky"] },
-    { find = "nehoda, soud nebo úmrtí v novinách", sources = ["kramerius"] } ] },
-]
-
 [sources]
 matriky = [
   { id = "aron", name = "SOA Zámrsk (ARON)", url = "https://aron.vychodoceskearchivy.cz", holds = "východní Čechy; i sčítání, kroniky, část gruntovních knih", access = "příkaz", guide = "archivy/aron.md", checked = 2026-12-19 },
@@ -53,38 +18,39 @@ matriky = [
   { id = "geneteka", name = "Geneteka", url = "https://geneteka.genealodzy.pl", holds = "Polsko, jen index", guide = "archivy/geneteka.md", checked = 2026-12-19 },
 ]
 "sčítání" = [
-  { id = "prihlasky", name = "Pražské policejní přihlášky", url = "https://digi.nacr.cz/prihlasky2/", holds = "Praha 1850–1914, celé rodiny", access = "příkaz", guide = "archivy/nacr.md", checked = 2026-12-19 },
-  { id = "soupis1651", name = "Soupis poddaných podle víry 1651", url = "https://www.nacr.cz", holds = "Čechy, celé rodiny s věkem podle panství, edice v PDF", care = "umístění PDF neověřené; jména bez diakritiky, dlouhé ſ jako f", checked = false },
+  { id = "prihlasky", lands = ["Česko"], name = "Pražské policejní přihlášky", url = "https://digi.nacr.cz/prihlasky2/", holds = "Praha 1850–1914, celé rodiny", access = "příkaz", guide = "archivy/nacr.md", checked = 2026-12-19 },
+  { id = "soupis1651", lands = ["Česko"], name = "Soupis poddaných podle víry 1651", url = "https://www.nacr.cz", holds = "Čechy, celé rodiny s věkem podle panství, edice v PDF", care = "umístění PDF neověřené; jména bez diakritiky, dlouhé ſ jako f", checked = false },
 ]
 noviny = [
-  { id = "kramerius", name = "Kramerius", url = "https://www.digitalniknihovna.cz", holds = "české noviny, adresáře, ročenky, školní zprávy, berní rula, místní dějiny", access = "příkaz", guide = "archivy/kramerius.md" },
+  { id = "kramerius", lands = ["Česko"], name = "Kramerius", url = "https://www.digitalniknihovna.cz", holds = "české noviny, adresáře, ročenky, školní zprávy, berní rula, místní dějiny", access = "příkaz", guide = "archivy/kramerius.md" },
   { id = "anno", name = "ANNO", url = "https://anno.onb.ac.at", holds = "rakouské noviny 1700–1950, seznamy ztrát 1914–1919", access = "příkaz", guide = "archivy/anno.md", checked = 2026-12-19 },
   { id = "genteam", name = "GenTeam", url = "https://www.genteam.at", holds = "rejstříky: parte z pražských, brněnských a vídeňských novin, vídeňské matriky, měšťané Prešpurku", care = "zdarma, po registraci uživatele" },
   { id = "dikda", name = "DIKDA", url = "https://dikda.snk.sk", holds = "slovenské noviny a knihy", care = "při ověření byla odstávka, obsah neověřený", checked = false },
 ]
 "adresáře" = [
-  { id = "lehmann", name = "Lehmann", url = "https://www.digital.wienbibliothek.at/wbrobv/periodical/titleinfo/5311", holds = "adresář Vídně 1859–1922: jméno, povolání, byt" },
+  { id = "lehmann", lands = ["Rakousko"], name = "Lehmann", url = "https://www.digital.wienbibliothek.at/wbrobv/periodical/titleinfo/5311", holds = "adresář Vídně 1859–1922: jméno, povolání, byt" },
   { id = "sudety1939", name = "Sudetendeutsches Adressbuch", url = "https://www.zanikleobce.cz", holds = "podnikatelé a živnostníci v pohraničí 1939" },
 ]
 "školy" = [
   { id = "studenti", name = "Studenti pražských univerzit", url = "https://is.cuni.cz/webapps/archiv/public/?lang=cs", holds = "matriky doktorů a zkoušky 1882–1945, česká i německá univerzita" },
 ]
 erby = [
-  { id = "nobilitace", name = "Národní archiv, Česká dvorská kancelář", url = "https://vademecum.nacr.cz", holds = "spisy o povýšení do stavu a erbech, české země", access = "badatelna", care = "snímky online nenalezeny; erbovní listiny archivu vydala edice Litterae armorum (2011)" },
+  { id = "nobilitace", lands = ["Česko"], name = "Národní archiv, Česká dvorská kancelář", url = "https://vademecum.nacr.cz", holds = "spisy o povýšení do stavu a erbech, české země", access = "badatelna", care = "snímky online nenalezeny; erbovní listiny archivu vydala edice Litterae armorum (2011)" },
   { id = "hofadel", name = "Rakouský státní archiv, Adelsakten", url = "https://www.archivinformationssystem.at", holds = "povýšení a erby: říšské asi 1500–1806, dědičné země 1600–1918", access = "badatelna", care = "online jen katalog podle příjmení" },
-  { id = "libriregii", name = "Libri Regii", url = "https://archives.hungaricana.hu/en/libriregii/", holds = "královské knihy Uher od 1527 (i Slovensko a Chorvatsko): privilegia, šlechtictví" },
-  { id = "zemskedesky", name = "Moravské zemské desky", url = "https://commons.wikimedia.org/wiki/Category:Moravsk%C3%A9_zemsk%C3%A9_desky", holds = "majetek šlechty od 1348, snímky desek", care = "edice v Krameriu" },
-  { id = "cms", name = "Czech Medieval Sources", url = "https://sources.cms.flu.cas.cz", holds = "vydané středověké listiny a desky, hledání v textu" },
+  { id = "libriregii", lands = ["Slovensko", "Chorvatsko", "Maďarsko"], name = "Libri Regii", url = "https://archives.hungaricana.hu/en/libriregii/", holds = "královské knihy Uher od 1527 (i Slovensko a Chorvatsko): privilegia, šlechtictví" },
+  { id = "zemskedesky", lands = ["Česko"], name = "Moravské zemské desky", url = "https://commons.wikimedia.org/wiki/Category:Moravsk%C3%A9_zemsk%C3%A9_desky", holds = "majetek šlechty od 1348, snímky desek", care = "edice v Krameriu" },
+  { id = "cms", lands = ["Česko"], name = "Czech Medieval Sources", url = "https://sources.cms.flu.cas.cz", holds = "vydané středověké listiny a desky, hledání v textu" },
 ]
 vojsko = [
   { id = "vha", name = "Vojenský historický archiv", url = "https://www.vuapraha.cz/vojensky-historicky-archiv/", holds = "kartotéka padlých 1914–1918, legionáři, padlí a zahraniční vojáci 2. světové války, vojenské matriky", care = "kmenové listy jen v badatelně; matriky útvarů ze Slovenska má VHA Bratislava" },
+  { id = "kriegsarchiv", name = "Rakouský státní archiv, Kriegsarchiv", url = "https://www.archivinformationssystem.at", holds = "odvodní listiny 1740–1820, kmenové listy 1820–1918, matriky pluků", access = "badatelna", care = "online jen katalog, vše německy" },
   { id = "studovnamo", name = "Digitální studovna Ministerstva obrany", url = "https://digitalnistudovna.army.cz", holds = "úmrtní matriky pluků a nemocnic 1914–1918, hledání v rejstřících" },
-  { id = "vets", name = "Spolek pro vojenská pietní místa", url = "https://www.vets.cz", holds = "jména z pomníků, Česko i Slovensko" },
+  { id = "vets", lands = ["Česko", "Slovensko"], name = "Spolek pro vojenská pietní místa", url = "https://www.vets.cz", holds = "jména z pomníků, Česko i Slovensko" },
   { id = "valecnehroby", name = "Evidence válečných hrobů", url = "https://valecnehroby.mo.gov.cz/evidence-valecnych-hrobu", holds = "hroby a pietní místa s jmény" },
 ]
 majetek = [
-  { id = "gruntovnice", name = "Gruntovní knihy", url = "https://www.familysearch.org", holds = "převody domů, často z otce na syna; část Čech a Moravy 1450–1889 („Czech Republic, Land Records“)", guide = "archivy/familysearch.md", care = "nejdřív archiv oblasti; jinak badatelna, fond „Velkostatek PANSTVÍ“", checked = 2026-12-19 },
-  { id = "katastr", name = "Archiv ČÚZK", url = "https://ags.cuzk.gov.cz/archiv/", holds = "stabilní katastr 1824–43: dům, u pozemků i majitel; letecké snímky", guide = "archivy/katastr.md" },
+  { id = "gruntovnice", lands = ["Česko"], name = "Gruntovní knihy", url = "https://www.familysearch.org", holds = "převody domů, často z otce na syna; část Čech a Moravy 1450–1889 („Czech Republic, Land Records“)", guide = "archivy/familysearch.md", care = "nejdřív archiv oblasti; jinak badatelna, fond „Velkostatek PANSTVÍ“", checked = 2026-12-19 },
+  { id = "katastr", lands = ["Česko"], name = "Archiv ČÚZK", url = "https://ags.cuzk.gov.cz/archiv/", holds = "stabilní katastr 1824–43: dům, u pozemků i majitel; letecké snímky", guide = "archivy/katastr.md" },
 ]
 mapy = [
   { id = "geolab", name = "Staré mapy (GEOLAB)", url = "https://geolab.cz/stare-mapy", holds = "vojenská mapování a Müllerova mapa, české země", about = "místo" },
@@ -92,15 +58,15 @@ mapy = [
   { id = "arcanum", name = "Arcanum Maps", url = "https://maps.arcanum.com", holds = "Rakousko-Uhersko, i Slovensko a Chorvatsko", about = "místo", care = "plný přístup za předplatné" },
 ]
 "řemesla" = [
-  { id = "cechy", name = "Cechovní knihy", url = "https://www.manuscriptorium.com", holds = "jen některé knihy a listiny z muzeí: mistři, učni, artikule", care = "většina leží v okresním archivu města, jen badatelna" },
+  { id = "cechy", lands = ["Česko"], name = "Cechovní knihy", url = "https://www.manuscriptorium.com", holds = "jen některé knihy a listiny z muzeí: mistři, učni, artikule", care = "většina leží v okresním archivu města, jen badatelna" },
 ]
 "umělci" = [
-  { id = "biograficky", name = "Biografický slovník českých zemí", url = "https://biography.hiu.cas.cz", holds = "známější lidé všech profesí, s literaturou" },
+  { id = "biograficky", lands = ["Česko"], name = "Biografický slovník českých zemí", url = "https://biography.hiu.cas.cz", holds = "známější lidé všech profesí, s literaturou" },
   { id = "oebl", name = "Österreichisches Biographisches Lexikon", url = "https://www.biographien.ac.at", holds = "známější lidé Rakouska-Uherska", care = "web běží, obsah neověřený", checked = false },
-  { id = "hbl", name = "Hrvatski biografski leksikon", url = "https://hbl.lzmk.hr", holds = "známější lidé Chorvatska" },
-  { id = "hudebni", name = "Český hudební slovník", url = "https://www.ceskyhudebnislovnik.cz", holds = "hudebníci a kapelníci" },
+  { id = "hbl", lands = ["Chorvatsko"], name = "Hrvatski biografski leksikon", url = "https://hbl.lzmk.hr", holds = "známější lidé Chorvatska" },
+  { id = "hudebni", lands = ["Česko"], name = "Český hudební slovník", url = "https://www.ceskyhudebnislovnik.cz", holds = "hudebníci a kapelníci" },
   { id = "brno", name = "Encyklopedie dějin Brna", url = "https://encyklopedie.brna.cz", holds = "osobnosti, domy a ulice Brna" },
-  { id = "pamatky", name = "Památkový katalog", url = "https://www.pamatkovykatalog.cz", holds = "domy, sochy a kostely s popisem", about = "místo" },
+  { id = "pamatky", lands = ["Česko"], name = "Památkový katalog", url = "https://www.pamatkovykatalog.cz", holds = "domy, sochy a kostely s popisem", about = "místo" },
 ]
 hroby = [
   { id = "ceskehrbitovy", name = "České a moravské hřbitovy", url = "https://www.ceskehrbitovy.cz/vyhledavani", holds = "zesnulí podle jména, jen zmapované hřbitovy", care = "jinak web města nebo správa hřbitova" },

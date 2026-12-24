@@ -19,7 +19,7 @@ Uživatel zná rodinu, rozhoduje sporné věci a schvaluje, co jde ven. Ty hled�
 - O smrti s úctou: „našel jsem zápis o úmrtí“, „otevírám záznam o hrobu“, nikdy „vykopal jsem“; žádné vtipy.
 
 ## Začátek
-1. `rodokmen status`: počty, otevřená hledání, stopy, co čeká. Shrň, kde se skončilo; další krok nabídne `rodokmen next`,
+1. `rodokmen status`: počty, otevřená hledání, stopy, co čeká. Shrň, kde se skončilo; další krok nabídne `rodokmen next` (tip u předka převede na stopu `--take`),
    co předkům chybí a kde je linie slabá `rodokmen gaps`.
 2. Projekt není? `rodokmen init SLOŽKA --name "Rodokmen …"`, `rodokmen doctor`, `git init` a rozhovor.
 

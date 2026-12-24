@@ -14,6 +14,9 @@ REFERENCE = PACKAGED / "reference"
 PAGES = sorted(PACKAGED.rglob("*.md"))
 SOURCE = {"id": "a", "topic": "noviny", "name": "A", "url": "https://a.cz", "holds": "x", "about": "člověk"}
 
+TIP = {"id": "pluk", "find": "Pluk", "seen": "pluk", "sources": ["a"]}
+ROLE = {"who": "voják", "words": "voj", "tips": [TIP]}
+
 
 def test_the_signpost_is_complete() -> None:
     signpost = load_signpost()
@@ -42,7 +45,9 @@ def test_access_agrees_with_the_archive_rules() -> None:
     ("change", "words"),
     [
         ({"sources": [SOURCE | {"checked": "2026-12-24"}] * 2}, "dvakrát"),
-        ({"roles": [{"who": "voják", "tips": [{"find": "pluk", "sources": ["b"]}]}]}, "neznámý zdroj"),
+        ({"roles": [ROLE | {"tips": [TIP | {"sources": ["b"]}]}]}, "neznámý zdroj"),
+        ({"roles": [ROLE | {"tips": [TIP, TIP]}]}, "tip je v rozcestníku dvakrát"),
+        ({"roles": [ROLE | {"tips": [TIP | {"seen": "erb"}]}]}, "seen nenajde vlastní find"),
         ({"sources": [SOURCE | {"checked": None}]}, "neověřený"),
         ({"sources": [SOURCE | {"url": "http://"}]}, "url"),
     ],

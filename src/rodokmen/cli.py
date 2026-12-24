@@ -153,12 +153,16 @@ def status(detail: Annotated[bool, typer.Option("--detail", help="Celé seznamy.
 @app.command("next")
 def next_command(
     family: Annotated[str | None, typer.Option("--family", help="Jen stopy rodu této osoby (os-…).")] = None,
+    take: Annotated[str | None, typer.Option("--take", help="Z nápovědy OSOBA:TIP založí stopu.")] = None,
     detail: Annotated[bool, typer.Option("--detail", help="Celé seznamy.")] = False,
 ) -> None:
-    """Kde dál: otevřené cesty stop, na řadě a čekající."""
-    from rodokmen.commands.next import run_next
+    """Kde dál: otevřené cesty stop, na řadě a čekající, a co se dá u předků zkusit podle toho, kým byli."""
+    from rodokmen.commands.next import run_next, run_take
 
-    run(lambda: run_next(Path.cwd(), family, detail))
+    if take is not None:
+        run(lambda: run_take(Path.cwd(), take))
+    else:
+        run(lambda: run_next(Path.cwd(), family, detail))
 
 
 @app.command("gaps")

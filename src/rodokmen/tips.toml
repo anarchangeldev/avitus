@@ -1,0 +1,41 @@
+# Kým byl → co ještě zkusit, role i tipy od nejlepší; nabízí to `person show` a `next`. words: podle čeho se role pozná v zapsaných
+# faktech, seen: slova stopy, která tip už řeší. years: kdy mohl dospělý žít, born, died. "archiv" = odkud má zápisy,
+# ostatní zdroje jsou v skill/reference/zdroje.toml.
+roles = [
+  { who = "voják", words = "voj[áí]|důstojn|kapitán|poručík|setník", tips = [
+    { id = "padly", find = "kartotéka padlých, matrika pluku a seznam ztrát", seen = "kartoték|matri\\w+ pluku|seznam\\w* ztrát", died = [1914, 1919], sources = ["vha", "studovnamo", "anno"] },
+    { id = "pomnik", find = "jméno na pomníku nebo válečný hrob", seen = "pomník|válečn\\w+ hrob", died = [1914, 1919], sources = ["vets", "valecnehroby"] },
+    { id = "kmenovy-list", find = "kmenový list podle domovské obce a ročníku", seen = "kmenov", born = [1865, 1886], sources = ["vha"] },
+    { id = "kmenovy-list-viden", find = "kmenový list podle pluku", seen = "kmenov", born = [1800, 1864], sources = ["kriegsarchiv"] },
+    { id = "odvodni-listina", find = "odvodní listina pluku: věk, původ a rodina", seen = "odvodní|muster", years = [1740, 1820], sources = ["kriegsarchiv"] } ] },
+  { who = "rytíř", words = "rytíř|šlechti|baron|svobodn\\w+ pán", tips = [
+    { id = "erb", find = "erbovní listina a povýšení do stavu", seen = "erb|nobilit|povýšení", sources = ["nobilitace", "hofadel", "libriregii"] },
+    { id = "zemske-desky", find = "statky a příbuzní v zemských deskách", seen = "zemsk\\w+ des", years = [1348, 1850], sources = ["zemskedesky", "cms"] } ] },
+  { who = "rychtář", words = "rychtář|konšel|purkmistr", tips = [
+    { id = "mestske-knihy", find = "městské a gruntovní knihy, kde vystupuje jako svědek", seen = "městsk\\w+ kni|gruntovn", years = [1450, 1850], sources = ["archiv", "gruntovnice"] },
+    { id = "kronika", find = "zmínka v kronice obce", seen = "kroni", sources = ["archiv"] } ] },
+  { who = "umělec", words = "sochař|řezbář|malíř", tips = [
+    { id = "slovnik", find = "heslo ve slovníku", seen = "slovník|lexikon", sources = ["biograficky", "oebl", "hbl"] },
+    { id = "dilo", find = "dílo na domě nebo v kostele", seen = "díl[oa]|památkov", sources = ["pamatky"] },
+    { id = "kritiky", find = "kritiky a výstavy v novinách", seen = "kritik|výstav|novin", years = [1850, 1950], sources = ["kramerius", "anno"] } ] },
+  { who = "hudebník", words = "hudebník|kapelník|skladatel", tips = [
+    { id = "hudebni-slovnik", find = "heslo v hudebním slovníku", seen = "slovník", sources = ["hudebni"] } ] },
+  { who = "učitel", words = "učitel|kantor", tips = [
+    { id = "skolni-noviny", find = "jmenování, přeložení a nekrolog v novinách", seen = "novin|nekrolog", years = [1850, 1950], sources = ["kramerius", "anno"] },
+    { id = "skolni-kronika", find = "školní kronika", seen = "školní kronik", years = [1870, 1950], sources = ["archiv"] },
+    { id = "univerzita", find = "zkoušky na pražské univerzitě", seen = "univerzit", years = [1882, 1945], sources = ["studenti"] } ] },
+  { who = "železničář", words = "drá[hz]|železni|vlakvedoucí|konduktér|průvodčí|strojvedoucí", tips = [
+    { id = "drazni-noviny", find = "jmenování, přeložení a nehody v novinách", seen = "novin", years = [1845, 1950], sources = ["kramerius", "anno"] },
+    { id = "prihlaska", find = "policejní přihláška nebo adresář, pokud žil v Praze nebo ve Vídni", seen = "přihlášk|lehmann", years = [1850, 1922], sources = ["prihlasky", "lehmann"] } ] },
+  { who = "mistr", words = "mistr|tovaryš|švec|obuvník|tkadlec|soukeník|punčochář|zámečník|klempíř|kovář|truhlář|tesař|zedník|řezník|pekař", tips = [
+    { id = "cech", find = "přijetí mezi mistry, učni a výuční list v cechovních knihách", seen = "cech|výuční", years = [1500, 1859], sources = ["cechy"] },
+    { id = "dilna", find = "dům a dílna v gruntovní knize", seen = "gruntovn", years = [1450, 1889], sources = ["archiv", "gruntovnice"] },
+    { id = "adresar", find = "živnost v adresářích a inzerátech", seen = "adresář|inzerát", years = [1860, 1950], sources = ["kramerius"] } ] },
+  { who = "sedlák", words = "sedlák|rolník|domkář|chalupník|výmě|familiant|dominikalist", tips = [
+    { id = "grunt", find = "gruntovní kniha: komu a za kolik předal dům, výplaty sourozencům", seen = "gruntovn", years = [1450, 1889], sources = ["archiv", "gruntovnice"] },
+    { id = "dum-a-pole", find = "dům a pole ve stabilním katastru", seen = "katastr", years = [1824, 1843], sources = ["katastr"] },
+    { id = "soupis", find = "celá rodina v soupisu roku 1651", seen = "1651", years = [1651, 1651], sources = ["soupis1651"] } ] },
+  { who = "nádeník", words = "nádeni|dělni|podruh|čeled|děveč", tips = [
+    { id = "scitani", find = "sčítání: s kým a v čím domě bydlel", seen = "sčítá|sčítac", years = [1857, 1921], sources = ["archiv"] },
+    { id = "nehoda", find = "nehoda, soud nebo úmrtí v novinách", seen = "novin", years = [1850, 1950], sources = ["kramerius"] } ] },
+]

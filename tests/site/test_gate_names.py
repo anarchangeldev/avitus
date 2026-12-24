@@ -1,6 +1,8 @@
 """Whose name it is, in the check of a finished release: people born more than a hundred years ago must not stop it only
 because somebody living is called alike, and the living must not hide behind them. Everybody is invented."""
 
+import gzip
+import json
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -264,6 +266,28 @@ def test_a_mark_of_the_page_holds_in_its_search(malin: Family, release: ReleaseD
     assert proved.problems == ()
     other = verdict(malin, release, name, fragment("Karel Malini je programátor"))
     assert rules(other) == {"living_name"}
+
+
+def test_the_search_knows_the_owner_of_its_page_also_when_only_a_record_names_the_living(
+    tmp_path: Path, release: ReleaseDir
+) -> None:
+    """os-0920 was born in 1806 and has a page; os-0910 lives and only a record calls her the same."""
+    family = family_with(tmp_path / "project", *someone(920, "Olga", "Růžičková", DEAD, "3. 10. 1806", sex=Sex.F))
+    card, search = "osoba/os-0920/index.html", "pagefind/fragment/cs_2.pf_fragment"
+
+    def found(more: str = "", *, shown: str = "", title: str = "Olga Růžičková") -> set[str]:
+        put(release.edition(Edition.PREHLED) / card, page("Olga Růžičková", f"<p>* 1806</p><p>doloženo</p>{more}"))
+        content = {"content": f"Olga Růžičková. * 1806. doloženo.{shown}", "meta": {"title": title}}
+        data = json.dumps({"url": "/osoba/os-0920/", **content}, ensure_ascii=False).encode()
+        return rules(verdict(family, release, search, gzip.compress(b"pagefind_dcd" + data, mtime=0)))
+
+    assert found() == set()
+    living = " Vnučka Olga Růžičková je lékařka."
+    assert found(shown=living) == {"living_name"}  # only in the search
+    assert found(f"<p>{living}</p>", shown=living) == {"living_name"}
+    assert found(shown=" Vnuk Jan Malini.") == {"living_name"}
+    assert found("<p>Vnuk Jan Malini</p>", shown=" Vnuk Jan Malini.") == {"living_name"}
+    assert found(title="Eva Malini") == {"living_name"}
 
 
 def test_the_message_says_whose_name_it_might_be_and_why_not(malin: Family, release: ReleaseDir) -> None:

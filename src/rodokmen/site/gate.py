@@ -225,7 +225,8 @@ class _Gate:
     def _as_on_page(self, content: FileText, folder: Path) -> FileText:
         """What the search says of a page, with the proofs of names the page has."""
         blocks = content.blocks
-        if not any(self._watch.find(b.texts[0]) for b in blocks) or not isinstance(content.data[0], dict):
+        named = any(self._watch.find(b.texts[0]) or self._may_be_in_records(b.texts[0]) for b in blocks)
+        if not named or not isinstance(content.data[0], dict):
             return content
         url = cast(dict[str, object], content.data[0]).get("url")
         path = folder / str(url).split("#")[0].strip("/") / "index.html"
@@ -282,7 +283,7 @@ class _Gate:
 
     def _by_records(self, block: Block, text: str) -> list[Claim]:
         """The living under a name that only a record has: a married one, which `NameWatch` does not know."""
-        if not any(given.search(text) and surname.search(text) for given, surname in self._in_records):
+        if not self._may_be_in_records(text):
             return []
         claims = self._claims_in(text, placed(block, text))
         watched = {h.person for h in self._watch.find(text)}
@@ -294,6 +295,9 @@ class _Gate:
             if not self._confirmed(text, c.span) and not (is_shared and self._edition_now is Edition.VSE):
                 found.append(c)
         return found
+
+    def _may_be_in_records(self, text: str) -> bool:
+        return any(given.search(text) and surname.search(text) for given, surname in self._in_records)
 
     def _claims_in(self, text: str, marks: tuple[Mark, ...]) -> Claims:
         place = text, marks

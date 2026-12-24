@@ -6,7 +6,10 @@ from rodokmen.model.enums import Effort, LeadState, PathMode, PathOwner, PathSta
 from rodokmen.model.ids import LeadId, PersonId
 from rodokmen.model.research import Lead, ResearchPath
 from rodokmen.output import Output
-from rodokmen.queries.views import Clipped, LeadRef, clip, lead_ref
+from rodokmen.project import Project
+from rodokmen.queries.resolve import resolve_id
+from rodokmen.queries.tips import SHOWN, PersonTip, tips_of, tips_on_line
+from rodokmen.queries.views import Clipped, LeadRef, clip, lead_ref, person_ref
 from rodokmen.rules.integrity import id_key
 from rodokmen.rules.warnings.base import find
 from rodokmen.storage.store import Store
@@ -31,10 +34,14 @@ class NextPath(Frozen):
 class NextOutput(Output):
     ready: Clipped[NextPath]
     waiting: Clipped[NextPath]  # for the user or the family, or an answer to a letter
+    tips: Clipped[PersonTip] = Clipped(items=())  # what no lead deals with yet
 
     def as_text(self) -> str:
         sections = (("Na řadě:", self.ready), ("Čeká na jiné:", self.waiting))
         blocks = [_section(title, lines) for title, lines in sections if lines.items or lines.more]
+        if self.tips.items:
+            blocks += ["Zatím bez stopy (založí ji rodokmen next --take OSOBA:TIP):", *map(_tip_text, self.tips.items)]
+            blocks += [f"… a {self.tips.more} další (--detail)"] if self.tips.more else []
         return "\n".join(blocks) if blocks else "Žádné otevřené cesty."
 
 
@@ -55,6 +62,20 @@ def next_paths(store: Store, family: PersonId | None, limit: int | None) -> Next
     ready = [_line(store, *p, finished) for p in paths if not _waits(p[2])]
     waiting = [_line(store, *p, finished) for p in paths if _waits(p[2])]
     return NextOutput(ready=clip(ready, limit), waiting=clip(waiting, limit))
+
+
+def next_tips(store: Store, project: Project, person: PersonId | None, *, detail: bool) -> Clipped[PersonTip]:
+    """Of the person, else the best one of every ancestor of the root person."""
+    root = person or project.config.root_person
+    if root is None:
+        return Clipped(items=())
+    who = resolve_id(store, root).id
+    assert isinstance(who, PersonId)
+    if person:
+        found = [PersonTip(person=person_ref(store, who), tip=tip) for tip in tips_of(store, project, who)]
+    else:
+        found = tips_on_line(store, project, who)
+    return clip(found, None if detail else SHOWN)
 
 
 def open_leads(store: Store) -> list[Lead]:
@@ -96,6 +117,10 @@ def _section(title: str, lines: Clipped[NextPath]) -> str:
     if lines.more:
         out.append(f"… a {lines.more} další (--detail)")
     return "\n".join(out)
+
+
+def _tip_text(line: PersonTip) -> str:
+    return f"- {line.person.name} ({line.person.years}) {line.person.id}:{line.tip.as_text()}"
 
 
 def _text(line: NextPath) -> str:

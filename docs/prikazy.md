@@ -97,10 +97,11 @@ integrita.
 
 - `rodokmen status` — začátek práce: počty, aktuální a otevřená hledání, stopy, kde dál, upozornění.
 - `rodokmen next [--family OS]` — otevřené cesty stop: na řadě a čekající na jiné; `searches` jsou hledání cesty,
-  `lead_searches` ostatní ukončená hledání její stopy.
+  `lead_searches` ostatní ukončená hledání její stopy. `tips` je, co se dá u předků ještě zkusit podle povolání, doby
+  a země (`tips.toml`) a co nemá stopu, hledání ani žádost. `rodokmen next --take OS:TIP` z toho založí stopu.
 - `rodokmen check [--rule PRAVIDLO]` — integrita a upozornění k výzkumu; upozornění návratový kód nemění.
 - `rodokmen person find "jméno příjmení" [--personas]` — osoby (a persony) podle jména, i přes varianty příjmení. Najde i podle části víceslovného příjmení.
-- `rodokmen person show OS` — karta osoby: jména, fakta, rozpory, rodina (u dětí druh vztahu), persony, stopy, poznámky, úvahy.
+- `rodokmen person show OS` — karta osoby: jména, fakta, rozpory, rodina (u dětí druh vztahu), persony, stopy, poznámky, úvahy a nejvýš tři tipy, co se dá podle povolání ještě najít.
 - `rodokmen person era OS` — války, epidemie, hladomory a reformy v letech života osoby i s věkem, z vestavěného kalendáře.
 - `rodokmen persona candidates VY [--propose]` — kdo by persona mohla být a jaká ztotožnění už má; `--propose` zapíše
   silné kandidáty, nebo řekne, proč nic nenavrhl (`not_proposed`).

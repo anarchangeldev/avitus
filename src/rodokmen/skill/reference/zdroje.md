@@ -1,7 +1,8 @@
 # Kde hledat: archivy a všechny ostatní zdroje
 
-**Seznam je v `zdroje.toml`.** Najdi v něm téma (`matriky` podle oblasti, `noviny`, `erby`, `vojsko`, `majetek`, `řemesla`, `hroby`…)
-nebo v `roles`, kým člověk byl. Pak přečti návod z `guide`. Tempo a zákazy archivů řekne `rodokmen archive list`.
+**Seznam je v `zdroje.toml`.** Najdi v něm téma (`matriky` podle oblasti, `noviny`, `erby`, `vojsko`, `majetek`, `řemesla`, `hroby`…),
+pak přečti návod z `guide`. Co zkusit podle toho, kým předek byl, nabídne
+`person show` a `next`. Tempo a zákazy archivů řekne `rodokmen archive list`.
 
 - **Pořadí:** matriky, pak zdroje, které člověka jmenují. `about = "místo"` říká, jak se tam žilo, o člověku nic nedokazuje.
 - **Jmenovec bez další shody (dům, řemeslo, příbuzný, datum) je stopa** (`lead`), ne doklad. Slovníky a databáze jsou opis,

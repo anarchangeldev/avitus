@@ -25,6 +25,7 @@ from rodokmen.project import Project
 from rodokmen.queries.facts import AnyFact, Conflict, conflicts, name_text, preferred_fact
 from rodokmen.queries.lineage import kekule
 from rodokmen.queries.resolve import resolve_id
+from rodokmen.queries.tips import SHOWN, TipLine, tips_of
 from rodokmen.queries.views import (
     Clipped,
     FactLine,
@@ -89,6 +90,7 @@ class PersonCard(Output):
     leads: Clipped[LeadRef]
     notes: Clipped[NoteRef]
     reasonings: Clipped[ReasoningRef]  # valid ones only
+    tips: Clipped[TipLine] = Clipped(items=())  # what may still be found of them by who they were
 
     def as_text(self) -> str:
         who = self.person
@@ -111,6 +113,7 @@ class PersonCard(Output):
         lines += _section("Stopy", self.leads, lambda x: f"{x.id} {x.title} ({label(x.state)})")
         lines += _section("Poznámky", self.notes, lambda x: f"{x.id} {x.text}")
         lines += _section("Úvahy", self.reasonings, lambda x: f"{x.id} {x.text}")
+        lines += _section("Možná se dá najít (stopa: rodokmen next --take OSOBA:TIP)", self.tips, TipLine.as_text)
         return "\n".join(lines)
 
 
@@ -187,6 +190,7 @@ def person_card(store: Store, project: Project, id: PersonId, limit: int | None)
         leads=_clipped(_about(store, who, EntityKind.LEAD, LeadId), limit, lambda i: lead_ref(store, i)),
         notes=_clipped(_about(store, who, EntityKind.NOTE, NoteId), limit, lambda i: note_ref(store, i)),
         reasonings=_clipped(_valid_reasonings(store, who), limit, lambda i: reasoning_ref(store, i)),
+        tips=clip(tips_of(store, project, who), None if limit is None else SHOWN),
     )
 
 
