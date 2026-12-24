@@ -1,5 +1,5 @@
 // Výpočty pro kartu osoby, rodinu a rod. Jen nad předanými daty, ať jdou zkoušet bez sestavení.
-import type { FactRow, MediaView, Slot } from '../generated/site-data';
+import type { FactRow, MediaView, PersonLink, PersonPage, Slot } from '../generated/site-data';
 
 export interface CardFact extends FactRow {
   missing: boolean;
@@ -85,3 +85,36 @@ export const byDate = (a: string, b: string): number => dateKey(a) - dateKey(b);
 
 /** Html bez odkazů, na místa, kde je celý kus sám odkazem. */
 export const unlinked = (html: string): string => html.replace(/<\/?a\b[^>]*>/g, '');
+
+export interface LifeEvent {
+  year: number;
+  label: string;
+  /** Věk osoby v tom roce; null bez známého roku narození. */
+  age: number | null;
+  child: PersonLink | null;
+  partner: PersonLink | null;
+}
+
+const yearOf = (text: string): number | null => Number(text.match(/\b1\d{3}\b|\b20\d{2}\b/)?.[0]) || null;
+/** Rok narození z „1740–1820“ nebo „* 1703“; „asi“, „před“ ani samotné úmrtí nestačí. */
+const bornIn = (years: string): number | null => Number(years.match(/^(?:\*\s*)?(\d{4})(?!\d)/)?.[1]) || null;
+
+/** Život po letech: narození, svatby, děti, úmrtí. Prázdný, když by neřekl víc než řádky faktů. */
+export function lifeline(page: Pick<PersonPage, 'facts' | 'couples' | 'years' | 'sex'>): LifeEvent[] {
+  const born = bornIn(page.years);
+  const at = (year: number | null, label: string, who: Partial<Pick<LifeEvent, 'child' | 'partner'>> = {}): LifeEvent[] =>
+    (year ? [{ year, label, age: born && year > born ? year - born : null, child: null, partner: null, ...who }] : []);
+  const children = page.couples.flatMap((couple) => couple.children)
+    .filter((child) => !child.living)
+    .flatMap((child) => at(bornIn(child.years), 'narodilo se dítě', { child }));
+  const weddings = page.couples.flatMap((couple) =>
+    (couple.marriage && !couple.partner?.living ? at(yearOf(couple.marriage), 'svatba', { partner: couple.partner }) : []));
+  if (children.length + weddings.length < 2) return [];
+  const death = page.facts.find((fact) => fact.kind === 'death' || fact.kind === 'burial');
+  const exactDeath = death && !/před|po |mezi|asi/.test(death.date) ? yearOf(death.date) : null;
+  return [
+    ...at(born, 'narození'),
+    ...[...weddings, ...children].sort((a, b) => a.year - b.year),
+    ...at(exactDeath, 'úmrtí'),
+  ];
+}

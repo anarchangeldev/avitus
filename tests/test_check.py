@@ -102,8 +102,9 @@ def test_check_runs_both(cli: Callable[[list[str]], Result], project_with_data: 
     r = cli(["check"])
     out = json.loads(r.stdout)
     assert r.exit_code == 0 and out["integrity"] == {"items": [], "more": 0}
-    assert list(out["warnings"].items()) == [("K17", 1), ("debt_open_search", 1), ("lead_no_path", 2)]
-    assert [w["ids"][0] for w in out["items"]["items"]] == ["tv-000001", "hl-0001", "st-0001", "st-0002"]
+    expected = [("K17", 1), ("debt_open_search", 1), ("lead_no_path", 2), ("source_incomplete", 1)]
+    assert list(out["warnings"].items()) == expected
+    assert [w["ids"][0] for w in out["items"]["items"]] == ["tv-000001", "hl-0001", "st-0001", "st-0002", "zd-0001"]
     assert out["items"]["more"] == 0
 
 

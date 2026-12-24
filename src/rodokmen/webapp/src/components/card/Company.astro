@@ -1,0 +1,40 @@
+---
+// Kmotři a svědci u vlastního křtu a svatby. Příjmení, které se vrací jinde, bývá příbuzný nebo soused.
+import type { PersonPage } from '../../generated/site-data';
+import { site } from '../../lib/data.ts';
+import { href } from '../../lib/format.ts';
+
+interface Props {
+  page: PersonPage;
+}
+
+const { page } = Astro.props;
+const titles = new Map((site.research?.records ?? []).map((record) => [record.id, record.title]));
+---
+{page.company.length > 0 && (
+  <section class="part">
+    <h2>Kdo u toho stál</h2>
+    {page.company.map((event) => (
+      <div class="event">
+        <h3><a href={href.record(event.record)}>{event.title}</a></h3>
+        <ul>
+          {event.sponsors.map((sponsor) => (
+            <li>
+              {sponsor.name}{' '}<span class="small muted">{[sponsor.role, sponsor.about].filter(Boolean).join(' · ')}</span>
+              {sponsor.again.length > 0 && (
+                <div class="small">Stejné příjmení je i tady:{' '}
+                  {sponsor.again.map((id, i) => <Fragment>{i > 0 && ', '}<a href={href.record(id)}>{titles.get(id) ?? id}</a></Fragment>)}</div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+)}
+
+<style>
+  h3 { font: 600 1.05rem var(--sans); letter-spacing: 0; margin: 0.6rem 0 0.2rem; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { padding: 0.3rem 0; }
+</style>

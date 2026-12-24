@@ -141,6 +141,23 @@ class Mention(Frozen):
     role: str
     as_written: str
     certainty: Certainty
+    reason: Html  # why we think it is the person; empty unless there is a doubt
+
+
+class Sponsor(Frozen):
+    """A godparent or a witness at the person's own baptism or wedding."""
+
+    name: str  # as the scribe wrote it
+    role: str
+    about: str  # occupation; empty when the record says none
+    again: tuple[RecordId, ...]  # the other records where the surname sponsors somebody
+
+
+class Company(Frozen):
+    record: RecordId
+    date: str
+    title: str
+    sponsors: tuple[Sponsor, ...]
 
 
 class PersonResearch(Frozen):
@@ -171,6 +188,7 @@ class PersonPage(Frozen):
     articles: tuple[ArticleId, ...]
     media: tuple[MediaId, ...]
     mentions: tuple[Mention, ...]
+    company: tuple[Company, ...]
     research: PersonResearch | None
 
 

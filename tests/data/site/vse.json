@@ -303,6 +303,7 @@
     "so-000002"
    ],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -486,6 +487,7 @@
    "articles": [],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -709,9 +711,11 @@
      "title": "Narození – Marie Hájková",
      "role": "dítě",
      "as_written": "Marie Hájková",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
     }
    ],
+   "company": [],
    "research": null
   },
   {
@@ -906,7 +910,8 @@
      "title": "Narození – Jan Novák",
      "role": "dítě",
      "as_written": "Jan Novák",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
     },
     {
      "record": "ci-000103",
@@ -914,9 +919,11 @@
      "title": "Fotka před dílnou",
      "role": "na snímku",
      "as_written": "Jan Novák",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
     }
    ],
+   "company": [],
    "research": null
   },
   {
@@ -1051,9 +1058,11 @@
      "title": "Narození – Anna Dvořáčková",
      "role": "dítě",
      "as_written": "Anna Dvořáčková",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
     }
    ],
+   "company": [],
    "research": null
   },
   {
@@ -1228,9 +1237,11 @@
      "title": "Narození – Karel Hájek",
      "role": "dítě",
      "as_written": "Karel Hájek",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
     }
    ],
+   "company": [],
    "research": null
   },
   {
@@ -1318,6 +1329,7 @@
    "articles": [],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -1482,7 +1494,8 @@
      "title": "Narození – František Novák",
      "role": "dítě",
      "as_written": "František Novák",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
     },
     {
      "record": "ci-000101",
@@ -1490,7 +1503,8 @@
      "title": "Sňatek v Testově",
      "role": "ženich",
      "as_written": "František Novák",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
     },
     {
      "record": "ci-000104",
@@ -1498,7 +1512,23 @@
      "title": "Vyprávění o mlýně",
      "role": "hlavní osoba",
      "as_written": "František Novák",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
+    }
+   ],
+   "company": [
+    {
+     "record": "ci-000101",
+     "date": "11. 2. 1919",
+     "title": "Sňatek v Testově",
+     "sponsors": [
+      {
+       "name": "Šimon Mlynář",
+       "role": "svědek",
+       "about": "",
+       "again": []
+      }
+     ]
     }
    ],
    "research": {
@@ -1646,7 +1676,8 @@
      "title": "Narození – Kateřina Kolářová",
      "role": "dítě",
      "as_written": "Kateřina Kolářová",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
     },
     {
      "record": "ci-000101",
@@ -1654,7 +1685,23 @@
      "title": "Sňatek v Testově",
      "role": "nevěsta",
      "as_written": "Kateřina Hájková",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
+    }
+   ],
+   "company": [
+    {
+     "record": "ci-000101",
+     "date": "11. 2. 1919",
+     "title": "Sňatek v Testově",
+     "sponsors": [
+      {
+       "name": "Šimon Mlynář",
+       "role": "svědek",
+       "about": "",
+       "again": []
+      }
+     ]
     }
    ],
    "research": {
@@ -1759,9 +1806,11 @@
      "title": "Narození – Vojtěch Dvořáček",
      "role": "dítě",
      "as_written": "Vojtěch Dvořáček",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
     }
    ],
+   "company": [],
    "research": null
   },
   {
@@ -1858,9 +1907,11 @@
      "title": "Narození – Rozálie Vlková",
      "role": "dítě",
      "as_written": "Rozálie Vlková",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
     }
    ],
+   "company": [],
    "research": null
   },
   {
@@ -1992,7 +2043,8 @@
      "title": "Narození – Josef Hájek",
      "role": "dítě",
      "as_written": "Josef Hájek",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
     },
     {
      "record": "ci-000102",
@@ -2000,9 +2052,11 @@
      "title": "Padl na frontě",
      "role": "voják",
      "as_written": "Josef Hájek",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
     }
    ],
+   "company": [],
    "research": {
     "leads": [
      "st-0001",
@@ -2111,9 +2165,11 @@
      "title": "Narození – Matěj Veselý",
      "role": "dítě",
      "as_written": "Matěj Veselý",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
     }
    ],
+   "company": [],
    "research": null
   },
   {
@@ -2210,9 +2266,11 @@
      "title": "Narození – Barbora Růžičková",
      "role": "dítě",
      "as_written": "Barbora Růžičková",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
     }
    ],
+   "company": [],
    "research": null
   },
   {
@@ -2330,9 +2388,11 @@
      "title": "Narození – Václav Novák",
      "role": "dítě",
      "as_written": "Václav Novák",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
     }
    ],
+   "company": [],
    "research": {
     "leads": [
      "st-0003"
@@ -2429,9 +2489,11 @@
      "title": "Narození – Alžběta Malá",
      "role": "dítě",
      "as_written": "Alžběta Malá",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
     }
    ],
+   "company": [],
    "research": null
   },
   {
@@ -2523,9 +2585,11 @@
      "title": "Narození – Tomáš Hájek",
      "role": "dítě",
      "as_written": "Tomáš Hájek",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
     }
    ],
+   "company": [],
    "research": null
   },
   {
@@ -2603,9 +2667,11 @@
      "title": "Narození – Jakub Hájek",
      "role": "dítě",
      "as_written": "Jakub Hájek",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
     }
    ],
+   "company": [],
    "research": null
   },
   {
@@ -2721,9 +2787,11 @@
      "title": "Narození – Adam Kolář",
      "role": "dítě",
      "as_written": "Adam Kolář",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
     }
    ],
+   "company": [],
    "research": {
     "leads": [],
     "searches": [
@@ -2999,6 +3067,7 @@
    "articles": [],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -3267,6 +3336,7 @@
    "articles": [],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -3460,9 +3530,11 @@
      "title": "Narození – Věra Nováková",
      "role": "dítě",
      "as_written": "Věra Nováková",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
     }
    ],
+   "company": [],
    "research": null
   },
   {
@@ -3534,6 +3606,7 @@
    "articles": [],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -3822,6 +3895,7 @@
    "articles": [],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -3913,9 +3987,11 @@
      "title": "Narození – Oldřich Hrubý",
      "role": "dítě",
      "as_written": "Oldřich Hrubý",
-     "certainty": "probable"
+     "certainty": "probable",
+     "reason": "shoda jména a místa"
     }
    ],
+   "company": [],
    "research": null
   }
  ],

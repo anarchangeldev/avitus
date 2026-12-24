@@ -24,6 +24,7 @@ from rodokmen.model.text import replace_marks
 from rodokmen.site.media import picture_stem
 from rodokmen.site.model import (
     ANONYMOUS,
+    Company,
     ConflictView,
     Edition,
     Html,
@@ -39,6 +40,7 @@ from rodokmen.site.model import (
     Research,
     SearchView,
     SourceView,
+    Sponsor,
 )
 from tests.site.entities import sample_entities
 from tests.site.family import (
@@ -114,6 +116,14 @@ class ResearchSample:
 
     # ------------------------------------------------------------ only in the full edition
 
+    def company(self, n: int) -> tuple[Company, ...]:
+        """The one wedding with a witness."""
+        if n not in (8, 9):
+            return ()
+        witness = Sponsor(name="Šimon Mlynář", role="svědek", about="", again=())
+        record = RecordId("ci-000101")
+        return (Company(record=record, date="11. 2. 1919", title="Sňatek v Testově", sponsors=(witness,)),)
+
     def media(self) -> Iterable[MediaView]:
         for m in self.all(MediaFile):
             if m.publish:
@@ -168,6 +178,7 @@ class ResearchSample:
                 role=ROLES[p.role],
                 as_written=p.names[0].original,
                 certainty=Certainty.PROBABLE,
+                reason="shoda jména a místa",
             )
             for p in self.personas
             if self.person_of.get(p.id) == n and p.record in with_page

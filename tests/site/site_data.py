@@ -143,6 +143,7 @@ class _Builder(ResearchSample):
             articles=tuple(a.id for a in self.all(Article) if a.public and about in mark_targets(a.text)),
             media=tuple(MediaId(id) for id in PERSON_MEDIA.get(n, ())) if self.full else (),
             mentions=self.mentions(n) if self.full and dead else (),
+            company=self.company(n) if self.full and dead else (),
             research=self.person_research(about) if self.full and dead else None,
         )
 

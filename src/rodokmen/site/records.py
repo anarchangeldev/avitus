@@ -3,12 +3,15 @@
 from typing import Final
 
 from rodokmen.labels import czech, label
-from rodokmen.model.enums import PersonaRole
-from rodokmen.model.ids import PersonId
+from rodokmen.model.conclusions import Identification
+from rodokmen.model.enums import Certainty, DetailKind, PersonaRole
+from rodokmen.model.ids import PersonId, RecordId
 from rodokmen.model.sources import Persona, Record
+from rodokmen.model.values import TextDetail
+from rodokmen.queries.godparents import SPONSOR_ROLE
 from rodokmen.site.context import SiteContext, date_text
-from rodokmen.site.model import Mention
-from rodokmen.site.texts import check, plain
+from rodokmen.site.model import Company, Html, Mention, Sponsor
+from rodokmen.site.texts import check, plain, to_inline
 
 # whom a record without a title is named by, the first found
 _MAIN: Final = (
@@ -24,6 +27,12 @@ _MAIN: Final = (
     PersonaRole.BUYER,
     PersonaRole.HEIR,
 )
+
+# whose baptism or wedding it is; a parent's or a witness's is somebody else's
+_OWN: Final = frozenset({PersonaRole.CHILD, PersonaRole.GROOM, PersonaRole.BRIDE})
+_SPONSORS: Final = frozenset({PersonaRole.GODPARENT, PersonaRole.PROXY_GODPARENT, PersonaRole.WITNESS})
+
+_DOUBTFUL: Final = frozenset({Certainty.PROBABLE, Certainty.DISPUTED})
 
 
 def record_date(ctx: SiteContext, record: Record) -> str:
@@ -58,6 +67,12 @@ def as_written(ctx: SiteContext, persona: Persona, record: Record) -> str:
     return plain(ctx, persona.names[0].original, entity=persona.id, field="names", recorded=record.date)
 
 
+def _reason(ctx: SiteContext, identification: Identification) -> Html:
+    if identification.certainty not in _DOUBTFUL:
+        return ""
+    return to_inline(ctx, identification.reason, entity=identification.id, field="reason")
+
+
 def mentions_of(ctx: SiteContext, person: PersonId) -> tuple[Mention, ...]:
     """Where the sources name the person; the records of a foreign tree have no page to lead to."""
     found: list[tuple[Record, Mention]] = []
@@ -73,6 +88,41 @@ def mentions_of(ctx: SiteContext, person: PersonId) -> tuple[Mention, ...]:
             role=label(persona.role),
             as_written=as_written(ctx, persona, record),
             certainty=identification.certainty,
+            reason=_reason(ctx, identification),
         )
         found.append((record, mention))
     return tuple(mention for _, mention in sorted(found, key=lambda t: ctx.record_order(t[0])))
+
+
+def company_of(ctx: SiteContext, person: PersonId) -> tuple[Company, ...]:
+    """Who stood by the person at the font and at the altar, and where else a sponsor of that surname comes."""
+    own = {p.record for p in ctx.personas_of.get(person, ()) if p.role in _OWN and p.record in ctx.records}
+    records = sorted((ctx.records[r] for r in own if not ctx.is_private_record(r)), key=ctx.record_order)
+    found: list[Company] = []
+    for record in records:
+        sponsors = tuple(_sponsor(ctx, p, record) for p in _sponsors(ctx) if p.record == record.id)
+        if sponsors:
+            title, date = record_title(ctx, record), record_date(ctx, record)
+            found.append(Company(record=record.id, date=date, title=title, sponsors=sponsors))
+    return tuple(found)
+
+
+def _sponsors(ctx: SiteContext) -> list[Persona]:
+    return [p for p in ctx.personas if p.role in _SPONSORS and p.record in ctx.records and not ctx.may_be_living(p.id)]
+
+
+def _sponsor(ctx: SiteContext, persona: Persona, record: Record) -> Sponsor:
+    jobs = [d.value for d in persona.details if isinstance(d, TextDetail) and d.kind is DetailKind.OCCUPATION]
+    about = plain(ctx, ", ".join(jobs), entity=persona.id, field="details") if jobs else ""
+    surnames = {n.surname_id for n in persona.names if n.surname_id is not None}
+    again: set[RecordId] = {
+        p.record
+        for p in _sponsors(ctx)
+        if p.record != record.id and not ctx.is_private_record(p.record) and surnames & {n.surname_id for n in p.names}
+    }
+    return Sponsor(
+        name=as_written(ctx, persona, record),
+        role=SPONSOR_ROLE[persona.role],
+        about=about,
+        again=tuple(r.id for r in sorted((ctx.records[r] for r in again), key=ctx.record_order)),
+    )

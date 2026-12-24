@@ -10,7 +10,9 @@ from rodokmen.model.common import MediaFile
 from rodokmen.model.conclusions import Identification
 from rodokmen.model.ids import Agent, SearchId
 from rodokmen.model.kinds import Entity, entity_key, id_class, kind_of
+from rodokmen.model.research import Lead
 from rodokmen.output import Output, with_note
+from rodokmen.rules.warnings.forgotten import reminders
 from rodokmen.storage.layout import entity_path
 from rodokmen.storage.store import Store, Transaction
 from rodokmen.write.checks import check_preference, check_reason
@@ -34,6 +36,7 @@ class FindingResult(Output):
     search: SearchId | None
     written: int  # files
     note: str | None = None  # the data are written, but something after them failed
+    reminders: tuple[str, ...] = ()  # what is easily forgotten; nothing has to be done
 
     def as_text(self) -> str:
         lines = [f"Zapsáno souborů: {self.written}"]
@@ -43,6 +46,7 @@ class FindingResult(Output):
             lines.append(f"Upravené: {', '.join(self.updated)}")
         if self.search:
             lines.append(f"Hledání: {self.search}")
+        lines += [f"Připomínka: {reminder}" for reminder in self.reminders]
         return with_note("\n".join(lines), self.note)
 
 
@@ -110,12 +114,19 @@ def apply_finding(
     if finding.search and search:
         with note_failure(_DONE, notes):
             finish_search_step(store.root, finding.search, search, now, redirects)
+    touched = [*entities, *updates]
     return FindingResult(
         created={key: str(id) for key, id in ids.items()},
         updated=tuple(dict.fromkeys(entity_key(e) for e in updates if _path(e) in written)),
         search=search,
         written=len(written),
         note="\n".join(notes) or None,
+        reminders=reminders(
+            store,
+            touched,
+            search_ended=finding.search is not None and finding.search.end is not None,
+            lead_written=any(isinstance(e, Lead) for e in touched),
+        ),
     )
 
 

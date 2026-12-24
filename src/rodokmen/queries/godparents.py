@@ -20,7 +20,7 @@ from rodokmen.rules.warnings.base import each, find
 from rodokmen.storage.store import Store
 
 _SPONSORS: Final = (PersonaRole.GODPARENT, PersonaRole.PROXY_GODPARENT, PersonaRole.WITNESS)
-_ROLE: Final = {
+SPONSOR_ROLE: Final = {
     PersonaRole.GODPARENT: "kmotr(a)",
     PersonaRole.PROXY_GODPARENT: "zástupce kmotra",
     PersonaRole.WITNESS: "svědek",
@@ -54,7 +54,9 @@ class GodparentsOutput(Output):
             lines.append(f"{found.name} ({found.surname}): {len(found.appearances)}×{family}")
             for a in found.appearances:
                 about = f", {a.about}" if a.about else ""
-                lines.append(f"- {a.date or '?'} {_ROLE[a.role]} {a.name}{about}: {a.title or a.record} ({a.record})")
+                lines.append(
+                    f"- {a.date or '?'} {SPONSOR_ROLE[a.role]} {a.name}{about}: {a.title or a.record} ({a.record})"
+                )
         if self.names.more:
             lines.append(f"… a {self.names.more} dalších příjmení (--detail)")
         return "\n".join(lines) or "Žádný kmotr ani svědek se nevrací a nenese příjmení rodiny."

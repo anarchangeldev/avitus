@@ -33,7 +33,7 @@ def hrefs(dist: Path, address: str) -> list[str]:
 
 def test_card_of_an_ancestor_has_its_parts_in_order(built_site: dict[str, Path]) -> None:
     found = sections(built_site["vse"], "/osoba/os-0008/")
-    assert found == ["Život", "Rodina", "Předci", "Prameny", "Ve výzkumu"]
+    assert found == ["Život", "Rodina", "Život po letech", "Kdo u toho stál", "Předci", "Prameny", "Ve výzkumu"]
 
 
 def test_claim_button_is_hidden_on_the_card_of_the_living_only(built_site: dict[str, Path]) -> None:

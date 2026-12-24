@@ -98,7 +98,8 @@ Linie končí, když matriky mlčí nebo jsi v 17. století. Zkus náhradní pra
 zapiš slepou uličku (`reasoning`, `dead_end`), stopu odlož a jdi na jinou větev.
 
 ## Kolo hotovo
-1. `rodokmen check`: integrita bez nálezu, u upozornění doplň, co chybí (`debt_…` = nezapsaná práce).
+1. `rodokmen check`: integrita bez nálezu, u upozornění doplň, co chybí (`debt_…` = nezapsaná práce, `record_no_sponsors` = nezapsaní kmotři a svědci, `source_incomplete` = kniha
+   bez místa, období nebo obsahu). Na totéž upozorní `reminders` hned po `rodokmen write`; nic nevynucuje.
 2. **Jeden commit** se všemi soubory kola (`git add` s vyjmenovanými cestami, nic ze `soukrome/`).
 3. Řekni, kolik přibylo, co zůstalo otevřené a 2–4 slibné větve. Námět na příběh dá `rodokmen ideas`.
 

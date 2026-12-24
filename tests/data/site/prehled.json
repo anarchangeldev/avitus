@@ -216,6 +216,7 @@
    "articles": [],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -401,6 +402,7 @@
    "articles": [],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -529,6 +531,7 @@
    "articles": [],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -697,6 +700,7 @@
    "articles": [],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -855,6 +859,7 @@
    ],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -983,6 +988,7 @@
    "articles": [],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -1073,6 +1079,7 @@
    "articles": [],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -1163,6 +1170,7 @@
    "articles": [],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -1288,6 +1296,7 @@
    ],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -1378,6 +1387,7 @@
    "articles": [],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -1468,6 +1478,7 @@
    "articles": [],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -1577,6 +1588,7 @@
    ],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -1659,6 +1671,7 @@
    "articles": [],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -1744,6 +1757,7 @@
    "articles": [],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -1815,6 +1829,7 @@
    "articles": [],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -1924,6 +1939,7 @@
    "articles": [],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -2111,6 +2127,7 @@
    "articles": [],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   },
   {
@@ -2196,6 +2213,7 @@
    "articles": [],
    "media": [],
    "mentions": [],
+   "company": [],
    "research": null
   }
  ],

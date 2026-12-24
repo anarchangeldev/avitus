@@ -6,15 +6,16 @@ from rodokmen.labels import czech
 from rodokmen.model.base import evolve
 from rodokmen.model.conclusions import AttributeFact, AttributeValue, EventFact, EventValue, NameValue, Person
 from rodokmen.model.dates_cs import parse_cs
-from rodokmen.model.enums import Certainty, FactKind, Restriction
+from rodokmen.model.enums import Certainty, DetailKind, FactKind, PersonaRole, Restriction
 from rodokmen.model.ids import PersonaId, PersonId, PlaceId, RecordId
 from rodokmen.model.kinds import Entity
 from rodokmen.model.refs import EvidenceRef
-from rodokmen.model.values import PersonName, PlaceRef
+from rodokmen.model.sources import Persona
+from rodokmen.model.values import PersonName, PlaceRef, TextDetail
 from rodokmen.site.families import ancestor_slots
 from rodokmen.site.model import ANONYMOUS, CoupleView, Edition, PersonPage
 from rodokmen.site.people import person_pages
-from tests.factories import fact
+from tests.factories import fact, persona
 from tests.site.family import PEOPLE, pid
 from tests.site.project import note, sampled, site_context
 from tests.site.sample import sample_site
@@ -172,3 +173,23 @@ def test_other_source_fills_what_the_best_one_leaves_out(tmp_path: Path) -> None
 def test_words_in_brackets_follow_without_a_semicolon(tmp_path: Path) -> None:
     job = sampled(AttributeFact, "tv-000308", description="(podle vnučky)")
     assert pages(tmp_path, FULL, job)[pid(8)].facts[1].text == "mlynář (podle vnučky)"
+
+
+def test_who_stood_by_and_where_the_surname_comes_back(tmp_path: Path) -> None:
+    def sponsor(id: str, record: str, name: str) -> Persona:
+        made = evolve(persona(id, record, name, "pj-0001"), role=PersonaRole.GODPARENT)
+        return evolve(made, details=(TextDetail(kind=DetailKind.OCCUPATION, value="sládek"),))
+
+    one, other = sponsor("vy-000901", "ci-000008", "Novák"), sponsor("vy-000902", "ci-000009", "Novák")
+    made = pages(tmp_path, FULL, one, other)
+    (baptism, wedding) = made[pid(8)].company
+    assert [(s.name, s.role, s.about, s.again) for s in baptism.sponsors] == [
+        ("Jan Novák", "kmotr(a)", "sládek", (RecordId("ci-000009"),))
+    ]
+    assert wedding.record == "ci-000101"
+    assert all(page.company == () for page in pages(tmp_path, OVERVIEW, one, other).values())
+
+
+def test_no_company_from_a_record_with_a_living_person(tmp_path: Path) -> None:
+    for id, page in pages(tmp_path, FULL).items():
+        assert not page.living or page.company == (), id

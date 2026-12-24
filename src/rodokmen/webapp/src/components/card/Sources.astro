@@ -39,6 +39,7 @@ const spellings = [...new Set(mentions.map((mention) => mention.as_written))];
                   <span class={`chip st-${certaintyClass(mention.certainty)}`}>ztotožnění {certaintyLabel(mention.certainty)}</span>
                 )}
               </div>
+              {mention.reason && <div class="small">Proč si myslíme, že jde o tuto osobu: <Fragment set:html={mention.reason} /></div>}
               {record?.summary && <div class="small" set:html={record.summary} />}
             </div>
             {media.map((group) => <Picture media={group} />)}

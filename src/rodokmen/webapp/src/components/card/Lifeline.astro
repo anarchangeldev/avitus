@@ -1,0 +1,41 @@
+---
+// Život po letech: svatby a děti mezi narozením a úmrtím, s věkem.
+import type { PersonPage } from '../../generated/site-data';
+import { lifeline } from '../../lib/card.ts';
+import PersonLink from '../PersonLink.astro';
+
+interface Props {
+  page: PersonPage;
+}
+
+const { page } = Astro.props;
+const events = page.living ? [] : lifeline(page);
+---
+{events.length > 0 && (
+  <section class="part">
+    <h2>Život po letech</h2>
+    <ol class="lifeline">
+      {events.map((event) => (
+        <li>
+          <span class="year">{event.year}</span>
+          <span>
+            {event.label}{(event.child ?? event.partner) && ': '}
+            {event.child && <PersonLink person={event.child} />}
+            {event.partner && <PersonLink person={event.partner} />}
+            {event.age !== null && <span class="small muted"> · asi {event.age} let</span>}
+          </span>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}
+
+<style>
+  .lifeline { list-style: none; margin: 0; padding: 0; }
+  .lifeline li { position: relative; display: grid; grid-template-columns: 3.2rem 1fr; gap: 1.8rem; padding: 0.45rem 0; }
+  .lifeline li::before { content: ''; position: absolute; left: 4.05rem; top: 0; bottom: 0; width: 1px; background: var(--line); }
+  .lifeline li:first-child::before { top: 1.1rem; }
+  .lifeline li:last-child::before { bottom: calc(100% - 1.1rem); }
+  .lifeline li::after { content: ''; position: absolute; left: 3.8rem; top: 0.95rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent); }
+  .year { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+</style>

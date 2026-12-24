@@ -120,6 +120,7 @@ _MENTION = {
     "role": "dítě",
     "as_written": "Franz",
     "certainty": "documented",
+    "reason": "",
 }
 
 

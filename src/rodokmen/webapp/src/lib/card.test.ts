@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { FactRow, MediaView, Slot } from '../generated/site-data';
-import { byDate, generationName, lineGenerations, mediaGroups, pathToRoot, portraitOf, withMissing } from './card.ts';
+import type { CoupleView, FactRow, MediaView, PersonLink, Slot } from '../generated/site-data';
+import { byDate, generationName, lifeline, lineGenerations, mediaGroups, pathToRoot, portraitOf, withMissing } from './card.ts';
 
 const fact = (kind: FactRow['kind']): FactRow =>
   ({ kind, label: kind, date: '', place: '', text: '', sources: [], others: [] });
@@ -58,4 +58,28 @@ test('the first portrait of the person stands beside the name, photos and pictur
 test('dates sort by year, month and day, unknown last', () => {
   const dates = ['', '12. 9. 1916', 'asi 1890', '1888', '4. 10. 1885', '2. 1916'];
   assert.deepEqual([...dates].sort(byDate), ['4. 10. 1885', '1888', 'asi 1890', '2. 1916', '12. 9. 1916', '']);
+});
+
+const kin = (name: string, years: string, living = false): PersonLink => ({ id: `os-${name}`, name, years, living });
+const couple = (marriage: string, children: PersonLink[]): CoupleView =>
+  ({ family: null, partner: kin('Žena', '1750–1800'), marriage, children });
+
+test('the lifeline goes by years and tells the age', () => {
+  const death = { ...fact('death'), date: '3. 2. 1790' };
+  const events = lifeline({ years: '1740–1790', sex: 'M', facts: [death],
+    couples: [couple('10. 8. 1770, Lhota', [kin('B', '* 1775'), kin('A', '1771–1772')])] });
+  assert.deepEqual(events.map((event) => [event.year, event.label, event.age]), [
+    [1740, 'narození', null], [1770, 'svatba', 30], [1771, 'narodilo se dítě', 31], [1775, 'narodilo se dítě', 35], [1790, 'úmrtí', 50],
+  ]);
+});
+
+test('the lifeline leaves out the living and what is only estimated', () => {
+  const death = { ...fact('death'), date: 'před 7. 2. 1820' };
+  const events = lifeline({ years: 'asi 1740–před 1820', sex: 'M', facts: [death],
+    couples: [couple('1770', [kin('A', '1771'), kin('B', '1990', true), kin('C', '† 1772')])] });
+  assert.deepEqual(events.map((event) => [event.year, event.age]), [[1770, null], [1771, null]]);
+});
+
+test('no lifeline when it would say nothing new', () => {
+  assert.deepEqual(lifeline({ years: '1740–1790', sex: 'M', facts: [], couples: [couple('1770', [])] }), []);
 });

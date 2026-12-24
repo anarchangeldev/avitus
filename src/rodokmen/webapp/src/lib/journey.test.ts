@@ -13,12 +13,12 @@ const fact = (kind: FactRow['kind'], date = '', text = '', place = ''): FactRow 
 const page = (id: string, facts: FactRow[] = [], more: Partial<PersonPage> = {}): PersonPage => ({
   id, name: id, surname_unknown: false, sex: 'M', years: '', living: false, line: null, certainty: 'documented', also: [], uncertain: null, facts,
   notes: [], father: null, mother: null, parents_family: null, couples: [], siblings: [], ancestors: [], articles: [],
-  media: [], mentions: [], research: null, ...more,
+  media: [], mentions: [], company: [], research: null, ...more,
 });
 const slot = (number: number, more: Partial<Slot> = {}): Slot =>
   ({ number, person: { id: `os-${number}`, name: `N${number}`, years: '', living: false }, certainty: 'documented', line: null, ...more });
 const mention = (record: string, role: string, as_written = ''): Mention =>
-  ({ record, date: '', title: record, role, as_written, certainty: 'documented' });
+  ({ record, date: '', title: record, role, as_written, certainty: 'documented', reason: '' });
 const record = (id: string, kind: RecordView['kind'], original: string, czech = '', media: string[] = []): RecordView => ({
   id, kind, date: '', title: id, source: 'zd-1', where: '', url: null, summary: '', original, czech, persons: [], media, annotates: null,
 });

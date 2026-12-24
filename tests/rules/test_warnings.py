@@ -896,6 +896,7 @@ def test_warnings_come_in_the_order_of_rules_and_ids(tmp_path: Path) -> None:
         ("K15", "os-0005"),
         ("parent_sex_unknown", "os-9999"),
         ("parent_sex_unknown", "os-10000"),
+        ("source_incomplete", "zd-0001"),
     ]
 
 
@@ -922,8 +923,8 @@ def test_the_check_sees_a_change(tmp_path: Path) -> None:
     """Entities are kept for one check only."""
     project = make_project(tmp_path, *shown_as("Jan z mlýna"))
     with open_store(project) as store:
-        assert [w.rule for w in check_warnings(store, project)] == ["K15"]
+        assert [w.rule for w in check_warnings(store, project)] == ["K15", "source_incomplete"]
         with store.transaction() as tx:
             tx.put(person(P))
         assert store.get_as(Person, PersonId(P)).display_name is None
-        assert check_warnings(store, project) == ()
+        assert [w.rule for w in check_warnings(store, project)] == ["source_incomplete"]

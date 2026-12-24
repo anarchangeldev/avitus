@@ -139,6 +139,7 @@ export interface PersonPage {
   articles: string[];
   media: string[];
   mentions: Mention[];
+  company: Company[];
   research: PersonResearch | null;
 }
 export interface FactRow {
@@ -188,6 +189,22 @@ export interface Mention {
   role: string;
   as_written: string;
   certainty: Certainty;
+  reason: Html;
+}
+export interface Company {
+  record: string;
+  date: string;
+  title: string;
+  sponsors: Sponsor[];
+}
+/**
+ * A godparent or a witness at the person's own baptism or wedding.
+ */
+export interface Sponsor {
+  name: string;
+  role: string;
+  about: string;
+  again: string[];
 }
 export interface PersonResearch {
   leads: string[];

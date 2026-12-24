@@ -7,7 +7,7 @@ from rodokmen.site.context import SiteContext
 from rodokmen.site.fact_rows import fact_rows
 from rodokmen.site.families import ancestor_slots, couple_views, parents_family
 from rodokmen.site.model import Html, PersonPage, PersonResearch
-from rodokmen.site.records import mentions_of
+from rodokmen.site.records import company_of, mentions_of
 from rodokmen.site.texts import to_html, to_inline
 
 
@@ -40,6 +40,7 @@ def _page(ctx: SiteContext, id: PersonId) -> PersonPage:
         articles=_articles(ctx, id),
         media=ctx.media(ctx.persons[id].media),
         mentions=mentions_of(ctx, id) if ctx.full and not living else (),
+        company=company_of(ctx, id) if ctx.full and not living else (),
         research=_research(ctx, id) if ctx.full and not living else None,
     )
 
