@@ -1,5 +1,6 @@
 """Warnings about unfinished research on invented data: for each rule a project where it fires and ones where not."""
 
+import gzip
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
@@ -138,6 +139,19 @@ def test_log_quiet(tmp_path: Path) -> None:
     append_log(tmp_path, request(datetime(2026, 5, 29, 23, 59, tzinfo=NOW.tzinfo)))
     append_log(tmp_path, SearchStartLog(event="search_start", at=NOW, goal="Cíl"))
     assert found(project, "debt_log") == []
+
+
+def test_log_finds_yesterday_in_a_packed_month(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    project = make_project(tmp_path)
+    for day in (30, 31):
+        append_log(tmp_path, request(datetime(2026, 5, day, 12, tzinfo=NOW.tzinfo)))
+    days = sorted((tmp_path / "log").glob("2026-05-*.jsonl"))
+    (tmp_path / "log" / "2026-05.jsonl.gz").write_bytes(gzip.compress(b"".join(d.read_bytes() for d in days)))
+    for d in days:
+        d.unlink()
+    monkeypatch.setattr(clock, "now", lambda: datetime(2026, 6, 1, 12, tzinfo=NOW.tzinfo))
+    (warning,) = found(project, "debt_log")
+    assert "1" in warning.message
 
 
 def test_log_skips_a_broken_line(tmp_path: Path) -> None:

@@ -1,8 +1,15 @@
-"""Append-only log: one JSON line per event in log/<YYYY-MM-DD>.jsonl (typy.md 5.4)."""
+"""Append-only log: one JSON line per event in log/<YYYY-MM-DD>.jsonl (typy.md 5.4).
+
+An old month may be packed as log/<YYYY-MM>.jsonl.gz: its days one after another, their own files gone. Packed files are
+only read, nothing here makes them.
+"""
 
 import fcntl
+import gzip
 import os
+import zlib
 from collections.abc import Iterator
+from datetime import date
 from pathlib import Path, PurePosixPath
 from zoneinfo import ZoneInfo
 
@@ -12,6 +19,7 @@ from rodokmen.errors import RodokmenError
 from rodokmen.model.log import LogEntry
 
 LOG_DIR = "log"
+_PLAIN, _PACKED = ".jsonl", ".jsonl.gz"
 _ZONE = ZoneInfo("Europe/Prague")
 _ENTRY: TypeAdapter[LogEntry] = TypeAdapter(LogEntry)
 
@@ -65,15 +73,37 @@ def read_log(root: Path) -> Iterator[LogEntry]:
     folder = root / LOG_DIR
     if not folder.is_dir():
         return
-    for file in sorted(folder.glob("*.jsonl")):
-        with file.open("rb") as f:
-            for number, line in enumerate(f, start=1):
-                if not line.endswith(b"\n") and not _is_entry(line):
-                    break
-                try:
-                    yield _ENTRY.validate_json(line)
-                except ValidationError as exc:
-                    where = f"{LOG_DIR}/{file.name}:{number}"
-                    raise RodokmenError(
-                        "log_invalid", f"{where} není platný záznam deníku: {exc}", f"oprav {where}"
-                    ) from exc
+    files = [*folder.glob(f"*{_PLAIN}"), *folder.glob(f"*{_PACKED}")]
+    for file in sorted(files, key=lambda f: f.name.split(".")[0]):
+        for number, line in enumerate(_lines(file), start=1):
+            if not line.endswith(b"\n") and not _is_entry(line):
+                break
+            try:
+                yield _ENTRY.validate_json(line)
+            except ValidationError as exc:
+                where = f"{LOG_DIR}/{file.name}:{number}"
+                raise RodokmenError(
+                    "log_invalid", f"{where} není platný záznam deníku: {exc}", f"oprav {where}"
+                ) from exc
+
+
+def day_lines(root: Path, day: date) -> list[bytes]:
+    """The lines of the file of the day, or of its month when that is packed."""
+    folder = root / LOG_DIR
+    for file in (folder / f"{day.isoformat()}{_PLAIN}", folder / f"{day:%Y-%m}{_PACKED}"):
+        if file.is_file():
+            return _read(file).splitlines()
+    return []
+
+
+def _lines(file: Path) -> list[bytes]:
+    try:
+        return _read(file).splitlines(keepends=True)
+    except (gzip.BadGzipFile, EOFError, zlib.error) as exc:
+        where = f"{LOG_DIR}/{file.name}"
+        raise RodokmenError("log_invalid", f"{where} nejde rozbalit: {exc}", f"obnov {where} z gitu") from exc
+
+
+def _read(file: Path) -> bytes:
+    data = file.read_bytes()
+    return gzip.decompress(data) if file.name.endswith(_PACKED) else data

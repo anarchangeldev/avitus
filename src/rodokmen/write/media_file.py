@@ -64,6 +64,15 @@ def same_file(first: Path, second: Path) -> bool:
     return first.resolve() == second.resolve()
 
 
+def file_identity(path: Path) -> tuple[int, int] | Path:
+    """Equal for two paths exactly when `same_file` holds, to compare many of them at once."""
+    try:
+        stat = path.stat()
+    except FileNotFoundError:
+        return path.resolve()
+    return stat.st_dev, stat.st_ino
+
+
 def check_media_file(root: Path, media: MediaFile) -> None:
     """The file is there, may be stored, and has the content the record says."""
     facts = media_facts(root, Path(media.path))

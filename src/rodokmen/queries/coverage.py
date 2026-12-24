@@ -45,6 +45,7 @@ class Searched:
                 for c in search.coverage:
                     self._of[c.source].append((search, c))
         self._sought: dict[str, Sought] = {}
+        self._registry: list[Surname] | None = None
 
     def covered(
         self, source: SourceId, years: YearRange | None, surname: str | None, kind: RecordKind | None
@@ -56,7 +57,9 @@ class Searched:
         if not found:
             return ()
         if surname is not None and surname not in self._sought:
-            self._sought[surname] = sought(self._store, surname)
+            if self._registry is None:
+                self._registry = _surnames(self._store)
+            self._sought[surname] = _sought(self._store, self._registry, surname)
         family = None if surname is None else self._sought[surname]
         hits = [
             CoverageHit(
@@ -106,7 +109,14 @@ def _aims_at(target: SearchTarget | None, sought: Sought | None, kind: RecordKin
 
 def sought(store: Store, surname: str) -> Sought:
     """The surname with what the surname register puts to it, as `person find` does."""
-    registry = [s for s in store.iter(EntityKind.SURNAME) if isinstance(s, Surname)]
+    return _sought(store, _surnames(store), surname)
+
+
+def _surnames(store: Store) -> list[Surname]:
+    return [s for s in store.iter(EntityKind.SURNAME) if isinstance(s, Surname)]
+
+
+def _sought(store: Store, registry: list[Surname], surname: str) -> Sought:
     stems, feminines = registry_forms(store, registry, normalize(surname))
     return Sought(keys=stems | {_key(surname)}, feminines=feminines)
 

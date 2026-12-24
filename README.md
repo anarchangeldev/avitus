@@ -47,8 +47,9 @@ Co neumí: číst bez chyb. Staré písmo je těžké a Claude se plete. Sporná
 <p align="center">
   <img alt="Úvod rodinného webu s řadou předků od roku 1850 po dnešek" src="assets/web-uvod.png" width="49%">
   <img alt="Řeka času: rody jako barevné proudy, které se svatbami spojují" src="assets/web-reka.png" width="49%">
+  <img alt="Mapa rodu: krajina s obcemi předků a čárou, která je spojuje" src="assets/web-mapa.jpg" width="98%">
 </p>
-<p align="center"><sub>Rodinný web, který z nálezů vznikne. Rodina na obrázcích je vymyšlená.</sub></p>
+<p align="center"><sub>Rodinný web, který z nálezů vznikne. Rodina na obrázcích je vymyšlená. Podklad mapy: © OpenStreetMap, ČÚZK, Copernicus, ESA.</sub></p>
 
 ## Na čem stojí
 

@@ -54,8 +54,9 @@ show you doubtful places together with the crop.
 <p align="center">
   <img alt="Home page of a family website with a line of ancestors from 1850 to today" src="assets/web-uvod.png" width="49%">
   <img alt="River of time: families as coloured streams that marriages join" src="assets/web-reka.png" width="49%">
+  <img alt="Family map: a landscape with the villages of the ancestors and a line joining them" src="assets/web-mapa.jpg" width="98%">
 </p>
-<p align="center"><sub>The family website made from the findings. The family in the pictures is invented.</sub></p>
+<p align="center"><sub>The family website made from the findings. The family in the pictures is invented. Map data: © OpenStreetMap, ČÚZK, Copernicus, ESA.</sub></p>
 
 ## What it stands on
 

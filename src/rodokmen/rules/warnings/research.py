@@ -1,6 +1,7 @@
 """Warnings about research: what was not written down, leads without a way on, privacy and checked records."""
 
 import os
+import zlib
 from collections.abc import Callable, Iterator
 from datetime import date, datetime, timedelta
 from pathlib import Path, PurePosixPath
@@ -25,9 +26,9 @@ from rodokmen.queries.resolve import resolve_id
 from rodokmen.research.current import SEARCH_ENV, current_search, stored_search
 from rodokmen.rules.living_names import NameWatch
 from rodokmen.rules.warnings.base import ResearchWarning, WarningRule, each
-from rodokmen.storage.log import LOG_DIR
+from rodokmen.storage.log import day_lines
 from rodokmen.storage.store import Store
-from rodokmen.write.media_file import same_file
+from rodokmen.write.media_file import file_identity
 
 _ZONE = ZoneInfo("Europe/Prague")
 _LOG_ENTRY: TypeAdapter[LogEntry] = TypeAdapter(LogEntry)
@@ -88,27 +89,29 @@ def _debt_log(_: Store, project: Project) -> Iterator[ResearchWarning]:
 
 def _requests_without_search(root: Path, day: date) -> int:
     try:
-        lines = (root / LOG_DIR / f"{day.isoformat()}.jsonl").read_bytes().splitlines()
-    except OSError:  # mostly: no log that day
+        lines = day_lines(root, day)
+    except (OSError, EOFError, zlib.error):  # unreadable; a day without a log has no lines
         return 0
-    return sum(_is_request_without_search(line) for line in lines)
+    return sum(_is_request_without_search(line, day) for line in lines)
 
 
-def _is_request_without_search(line: bytes) -> bool:
+def _is_request_without_search(line: bytes, day: date) -> bool:
     try:
         entry = _LOG_ENTRY.validate_json(line)
     except ValidationError:  # broken, or just being appended
         return False
-    return isinstance(entry, NetworkLog) and entry.search is None
+    if not isinstance(entry, NetworkLog) or entry.search is not None:
+        return False
+    return entry.at.astimezone(_ZONE).date() == day  # a packed month has all its days
 
 
 def _debt_media(store: Store, project: Project) -> Iterator[ResearchWarning]:
     """A file among the research files that the database does not know."""
     known = {m.path for m in each(store, EntityKind.MEDIA, MediaFile)}
     files = list(_research_files(project.root))
-    other_spelling = known.difference(files)  # only these need asking the disk, each is a `stat` per file
+    other_spelling = {file_identity(project.root / k) for k in known.difference(files)}
     for path in files:
-        if path not in known and not any(same_file(project.root / k, project.root / path) for k in other_spelling):
+        if path not in known and file_identity(project.root / path) not in other_spelling:
             yield ResearchWarning(
                 rule="debt_media",
                 ids=(path,),

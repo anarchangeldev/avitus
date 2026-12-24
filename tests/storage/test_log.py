@@ -1,4 +1,5 @@
 import fcntl
+import gzip
 import os
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
@@ -29,6 +30,27 @@ def test_read_log_orders_files_by_date(tmp_path: Path) -> None:
     append_log(tmp_path, NetworkLog(event="network", at=early, url="https://example.org/early"))
     urls = [e.url for e in read_log(tmp_path) if isinstance(e, NetworkLog)]
     assert urls == ["https://example.org/early", "https://example.org/late"]
+
+
+def test_a_packed_month_is_read_before_the_days_after_it(tmp_path: Path) -> None:
+    for month, day in ((11, 3), (11, 28), (12, 1)):
+        at = datetime(2026, month, day, 10, tzinfo=UTC)
+        append_log(tmp_path, NetworkLog(event="network", at=at, url=f"https://example.org/{month}-{day}"))
+    before = list(read_log(tmp_path))
+    days = sorted((tmp_path / "log").glob("2026-11-*.jsonl"))
+    (tmp_path / "log" / "2026-11.jsonl.gz").write_bytes(gzip.compress(b"".join(d.read_bytes() for d in days)))
+    for d in days:
+        d.unlink()
+    assert list(read_log(tmp_path)) == before and len(before) == 3
+
+
+@pytest.mark.parametrize("data", [b"not gzip", gzip.compress(b"{}", mtime=0)[:-6]], ids=["other", "cut"])
+def test_a_broken_packed_month_names_the_file(tmp_path: Path, data: bytes) -> None:
+    (tmp_path / "log").mkdir()
+    (tmp_path / "log" / "2026-11.jsonl.gz").write_bytes(data)
+    with pytest.raises(RodokmenError) as exc:
+        list(read_log(tmp_path))
+    assert exc.value.code == "log_invalid" and "2026-11.jsonl.gz" in exc.value.message
 
 
 def test_read_log_empty(tmp_path: Path) -> None:
