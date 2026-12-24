@@ -350,6 +350,21 @@ def person_merge(
     run(lambda: run_person_merge(Path.cwd(), keep, drop))
 
 
+@person_app.command("split")
+def person_split(
+    person: Annotated[str, typer.Argument(metavar="OSOBA", help="Osoba, ve které jsou dva lidé (os-…).")],
+    entries: Annotated[
+        list[str], typer.Argument(metavar="ZÁPISY...", help="Co patří tomu druhému: persony vy-… nebo zápisy ci-….")
+    ],
+    reason: Annotated[str, typer.Option("--reason", help="Proč to jsou dva lidé.")],
+    by: Annotated[Author, typer.Option("--by", help="Kdo zapisuje.")] = "claude",
+) -> None:
+    """Rozdělí osobu na dvě; tvrzení a příbuzní jdou za svými doklady."""
+    from rodokmen.commands.person_split import run_person_split
+
+    run(lambda: run_person_split(Path.cwd(), person, entries, reason, by))
+
+
 @person_app.command("era")
 def person_era(id: Annotated[str, typer.Argument(metavar="ID", help="ID osoby (os-0001).")]) -> None:
     """Doba, ve které osoba žila: války, epidemie, hladomory a reformy podle let života, i s věkem."""

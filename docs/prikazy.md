@@ -46,6 +46,10 @@ Aplikace data nikdy necommituje do gitu; git jen čte a instaluje hooky.
   jsou pak u jedné a staré ID na ni vede. Vypíše tvrzení, která říkají totéž (`fact merge`), a údaje s víc hodnotami
   (`prefer`). Odmítne, co jeden člověk být nemůže: rodiče a dítě, partnery, dva lidi z jednoho zápisu, dva různé
   doložené dny narození.
+- `rodokmen person split OSOBA ZÁPISY... --reason "…"` — opak: v jedné osobě jsou dva lidé. Vybrané persony (`vy-…`) nebo
+  zápisy (`ci-…`) dostane nová osoba a s nimi tvrzení a příbuzné, které na nich stojí. Co dokládají zápisy obou, mají
+  obě, každá se svým dokladem. Důvod se zapíše jako odmítnuté ztotožnění. Vypíše, co má kdo ještě rozhodnout a které
+  texty osobu zmiňují.
 - `rodokmen record ask ci-… [--language němčina]` — text žádosti o přečtení na genealogické fórum: předmět, kniha, odkaz,
   vlastní pokus a nejistá místa. Nic neposílá a zápis, ve kterém může být někdo živý, odmítne.
 - `rodokmen report OSOBA|HLEDÁNÍ [--branch] [--out zprava.md|zprava.html]` — zpráva o výzkumu: zadání, co je zjištěné
