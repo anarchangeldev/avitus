@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 
 import { site } from './data.ts';
 import { livesOf } from './lives.ts';
-import type { MapData } from './map.ts';
+import { type MapData, storyPins } from './map.ts';
 import type { StoryEvent } from './story.ts';
 
 const sexes = new Map(site.persons.map((person) => [person.id, person.sex]));
@@ -17,7 +17,8 @@ const known = Object.values(files)[0] ?? {};
 const middle = ({ lat, lon }: { lat: number; lon: number }) => (known[`${lat.toFixed(4)},${lon.toFixed(4)}`] ?? [lat, lon]) as [number, number];
 
 const lives = livesOf(site.persons, (lat, lon) => middle({ lat, lon }));
-const data: MapData = { lives, places: site.places, towns: site.places.map(middle), events, lines: site.lines.map(({ id, label, color }) => ({ id, label, color })) };
+const pins = storyPins(site.articles).map((pin) => ({ ...pin, at: middle({ lat: pin.at[0], lon: pin.at[1] }) }));
+const data: MapData = { lives, pins, places: site.places, towns: site.places.map(middle), events, lines: site.lines.map(({ id, label, color }) => ({ id, label, color })) };
 
 export const mapJson = JSON.stringify(data);
 export const mapHash = createHash('sha256').update(mapJson).digest('hex').slice(0, 12);

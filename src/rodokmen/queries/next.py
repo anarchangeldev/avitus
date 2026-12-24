@@ -120,7 +120,8 @@ def _section(title: str, lines: Clipped[NextPath]) -> str:
 
 
 def _tip_text(line: PersonTip) -> str:
-    return f"- {line.person.name} ({line.person.years}) {line.person.id}:{line.tip.as_text()}"
+    others = f"; může v ní být i {', '.join(f'{p.name} ({p.id})' for p in line.others)}" if line.others else ""
+    return f"- {line.person.name} ({line.person.years}) {line.person.id}:{line.tip.as_text()}{others}"
 
 
 def _text(line: NextPath) -> str:

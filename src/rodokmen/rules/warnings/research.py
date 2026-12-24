@@ -14,7 +14,7 @@ from rodokmen import clock
 from rodokmen.errors import RodokmenError
 from rodokmen.labels import label
 from rodokmen.model.common import MediaFile
-from rodokmen.model.enums import LeadState, PathState, ReasoningState, SiteTextKey
+from rodokmen.model.enums import LeadState, PathState, ReasoningState, SearchResult, SiteTextKey
 from rodokmen.model.family import Article, Note, SiteText
 from rodokmen.model.ids import AnyId, EntityId, PersonId, SearchId
 from rodokmen.model.kinds import EntityKind
@@ -76,9 +76,9 @@ def _current(store: Store, read: Callable[[Path], SearchId | None], root: Path) 
 
 
 def _debt_no_coverage(store: Store, _: Project) -> Iterator[ResearchWarning]:
-    """An ended search that does not say what was gone through."""
+    """An ended search that does not say what was gone through; where nothing could be read, there is nothing to say."""
     for search in each(store, EntityKind.SEARCH, Search):
-        if search.result is not None and not search.coverage:
+        if search.result not in (None, SearchResult.UNAVAILABLE) and not search.coverage:
             yield ResearchWarning(
                 rule="debt_no_coverage",
                 ids=(search.id,),

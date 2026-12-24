@@ -299,6 +299,14 @@ class CitedSource(Frozen):
     url: Url | None
 
 
+class StoryPlace(Frozen):
+    """Where a story takes place; whether an ancestor lived there does not matter."""
+
+    name: str
+    lat: float
+    lon: float
+
+
 class ArticlePage(Frozen):
     id: ArticleId
     title: str
@@ -307,6 +315,8 @@ class ArticlePage(Frozen):
     on_home: bool
     persons: tuple[PersonLink, ...]
     sources: tuple[CitedSource, ...]
+    places: tuple[StoryPlace, ...]
+    copies: bool  # the confidential part has copies of what it cites
 
 
 class NewsItem(Frozen):

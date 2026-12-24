@@ -1,0 +1,13 @@
+{
+ "id": "za-0001",
+ "title": "Zajímavost",
+ "text": "Text",
+ "order": 1,
+ "places": [
+  "mi-9999",
+  "mi-10000"
+ ],
+ "attribution": {
+  "by": "claude"
+ }
+}

@@ -104,7 +104,9 @@ integrita.
 - `rodokmen status` — začátek práce: počty, aktuální a otevřená hledání, stopy, kde dál, upozornění.
 - `rodokmen next [--family OS]` — otevřené cesty stop: na řadě a čekající na jiné; `searches` jsou hledání cesty,
   `lead_searches` ostatní ukončená hledání její stopy. `tips` je, co se dá u předků ještě zkusit podle povolání, doby
-  a země (`tips.toml`) a co nemá stopu, hledání ani žádost. `rodokmen next --take OS:TIP` z toho založí stopu.
+  a země (`tips.toml`) a co nemá stopu, hledání ani žádost. Kniha celé obce (cechovní, gruntovní, kronika) je tam jednou za obec, `others` jsou
+  další předci, kterých se týká; jedna stopa nebo hledání ji vyřídí pro celou obec. Čím se u role někdo začal zabývat,
+  to další tip téže role nenabídne, zbytek ukáže karta osoby. `rodokmen next --take OS:TIP` z toho založí stopu.
 - `rodokmen check [--rule PRAVIDLO]` — integrita a upozornění k výzkumu; upozornění návratový kód nemění. Stejná upozornění
   jsou na jednom řádku s počtem, soukromí a změněné soubory první; jednotlivě je vypíše `--rule`, úplně všechna `--detail`.
 - `rodokmen person find "jméno příjmení" [--personas]` — osoby (a persony) podle jména, i přes varianty příjmení. Najde i podle části víceslovného příjmení.
@@ -290,7 +292,8 @@ z generace, jejich datum se nečte.
   umět hlídat. Má stránku pro každého žijícího se vším, co o něm víme, a pro zemřelé, u kterých je něco s omezením
   `confidential`. Co má `privacy`, není ani tam. Jsou to obyčejné stránky bez skriptů ve složce `duverne/` vydání, kterou
   na serveru čte jen přihlašovací služba. Obě běžná vydání o jejím obsahu nevědí, na kartě žijícího je jen skrytý odkaz,
-  u všech stejný. Složku má vždy jen poslední vydání. Omezíš-li soubor, který už na webu byl, příští nasazení ho ze
+  u všech stejný. Důvěrný dokument (`kind: document`) u zápisu, který má veřejný příběh v `sources`, je na úvodu důvěrné
+  části jako kopie článku a pod příběhem na ni vede skrytý odkaz. Složku má vždy jen poslední vydání. Omezíš-li soubor, který už na webu byl, příští nasazení ho ze
   serveru smaže. Vzhled jí dává až server (`/ucet-web/styl.css`), v `web preview` je bez něj.
 - **Krajina na mapě:** podrobná okolí obcí si mapa načítá při prohlížení z otevřených dat. Kdo je chce mít přímo na svém
   webu, uloží je do složky `krajina/` v projektu: `uv run --with rasterio --with shapely python

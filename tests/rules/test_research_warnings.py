@@ -129,6 +129,10 @@ def test_no_coverage_quiet(tmp_path: Path) -> None:
     assert fired(tmp_path, "debt_no_coverage", source("zd-0001"), covered, search("hl-0002")) == []
 
 
+def test_no_coverage_quiet_when_nothing_could_be_read(tmp_path: Path) -> None:
+    assert fired(tmp_path, "debt_no_coverage", search("hl-0001", SearchResult.UNAVAILABLE)) == []
+
+
 # --- debt_log ---
 
 

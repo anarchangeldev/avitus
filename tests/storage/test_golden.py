@@ -154,6 +154,7 @@ def golden_entities() -> dict[str, Entity]:
     out["contribution.sets"] = evolve(
         s[EntityKind.CONTRIBUTION], processed=True, produced=(PersonId("os-0001"), ContributionId("pr-000002"))
     )
+    out["article.sets"] = evolve(s[EntityKind.ARTICLE], places=(PlaceId("mi-10000"), PlaceId("mi-9999")))
     out["note.sets"] = evolve(s[EntityKind.NOTE], about=(PersonId("os-10000"), PersonId("os-9999")))
     out["search.sets"] = evolve(
         s[EntityKind.SEARCH],

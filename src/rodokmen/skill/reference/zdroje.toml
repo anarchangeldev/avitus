@@ -19,7 +19,7 @@ matriky = [
 ]
 "sčítání" = [
   { id = "prihlasky", lands = ["Česko"], name = "Pražské policejní přihlášky", url = "https://digi.nacr.cz/prihlasky2/", holds = "Praha 1850–1914, celé rodiny", access = "příkaz", guide = "archivy/nacr.md", checked = 2026-12-19 },
-  { id = "soupis1651", lands = ["Česko"], name = "Soupis poddaných podle víry 1651", url = "https://www.nacr.cz", holds = "Čechy, celé rodiny s věkem podle panství, edice v PDF", care = "umístění PDF neověřené; jména bez diakritiky, dlouhé ſ jako f", checked = false },
+  { id = "soupis1651", lands = ["Česko"], name = "Soupis poddaných podle víry 1651", url = "https://www.nacr.cz/vyzkum-publikace-odborne-akce/publikace/e-knihy", holds = "Čechy, celé rodiny s věkem podle panství, edice v PDF", care = "svazky po krajích; některá panství a obce chybí, nenalezené jméno tam nic nedokazuje; text z pdftotext převeď z latin1 do cp1250, pak jde hledat i s diakritikou", checked = 2026-12-24 },
 ]
 noviny = [
   { id = "kramerius", lands = ["Česko"], name = "Kramerius", url = "https://www.digitalniknihovna.cz", holds = "české noviny, adresáře, ročenky, školní zprávy, berní rula, místní dějiny", access = "příkaz", guide = "archivy/kramerius.md" },
@@ -58,7 +58,7 @@ mapy = [
   { id = "arcanum", name = "Arcanum Maps", url = "https://maps.arcanum.com", holds = "Rakousko-Uhersko, i Slovensko a Chorvatsko", about = "místo", care = "plný přístup za předplatné" },
 ]
 "řemesla" = [
-  { id = "cechy", lands = ["Česko"], name = "Cechovní knihy", url = "https://www.manuscriptorium.com", holds = "jen některé knihy a listiny z muzeí: mistři, učni, artikule", care = "většina leží v okresním archivu města, jen badatelna" },
+  { id = "cechy", lands = ["Česko"], towns = ["Chomutov", "Jirkov", "Krnov", "Most"], name = "Cechovní knihy", url = "https://www.manuscriptorium.com", holds = "naskenované cechovní knihy a výuční listy jen z měst v towns, jinak tištěné artikule beze jmen", care = "hledej formulářem na stránce, odkaz s dotazem ukáže 0; ostatní města mají knihy v okresním archivu, jen badatelna" },
 ]
 "umělci" = [
   { id = "biograficky", lands = ["Česko"], name = "Biografický slovník českých zemí", url = "https://biography.hiu.cas.cz", holds = "známější lidé všech profesí, s literaturou" },

@@ -4478,7 +4478,15 @@
      "record": null,
      "url": null
     }
-   ]
+   ],
+   "places": [
+    {
+     "name": "Smyšlenec",
+     "lat": 49.43,
+     "lon": 16.1
+    }
+   ],
+   "copies": false
   },
   {
    "id": "za-0002",
@@ -4494,7 +4502,15 @@
      "living": false
     }
    ],
-   "sources": []
+   "sources": [],
+   "places": [
+    {
+     "name": "Testov",
+     "lat": 49.21,
+     "lon": 15.52
+    }
+   ],
+   "copies": false
   }
  ],
  "news": [

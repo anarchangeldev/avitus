@@ -140,6 +140,9 @@ def _living_elsewhere(content: _Content) -> _Found:
         event = n.kind not in (NewsKind.PERSON, NewsKind.ARTICLE)
         if n.person is not None and n.person.living and (event or content.overview):
             yield f"news[{i}]", "žijící v novinkách"
+    for i, article in enumerate(content.data.articles):
+        if content.overview and article.copies:
+            yield f"articles[{i}]", "důvěrné kopie u příběhu"
     for path, conflict in content.each(ConflictView):
         if conflict.person.living:
             yield path, "neshodné údaje žijícího"

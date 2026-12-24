@@ -4,13 +4,15 @@ from pathlib import Path
 import pytest
 
 from rodokmen.model.base import evolve
+from rodokmen.model.common import Place, PlaceName
 from rodokmen.model.config import ContactConfig, SiteConfig
 from rodokmen.model.family import SiteText
-from rodokmen.model.ids import MediaId, RecordId, SourceId
+from rodokmen.model.ids import MediaId, PlaceId, RecordId, SourceId
 from rodokmen.model.kinds import Entity
 from rodokmen.model.sources import Source
 from rodokmen.site.home import articles, site_info, stats
-from rodokmen.site.model import CitedSource, Edition
+from rodokmen.site.model import CitedSource, Edition, StoryPlace
+from rodokmen.site.places import map_places
 from tests.site.project import article, sampled, site_context
 from tests.site.sample import sample_config, sample_site
 
@@ -30,6 +32,26 @@ def test_home_comes_to_the_sample(tmp_path: Path, edition: Edition) -> None:
     assert made[0].teaser == expected.articles[0].teaser and made[0].persons == expected.articles[0].persons
     assert made[0].html == expected.articles[0].html
     assert [a.sources for a in made] == [a.sources for a in expected.articles]
+    assert [a.places for a in made] == [a.places for a in expected.articles]
+
+
+@pytest.mark.parametrize("edition", list(Edition))
+def test_story_is_where_it_says_even_when_no_ancestor_lived_there(tmp_path: Path, edition: Edition) -> None:
+    island = evolve(sampled(Place, "mi-0003"), id=PlaceId("mi-0099"), names=(PlaceName(text="Ostrůvek"),))
+    story = evolve(article("Text."), places=(island.id,))
+    with site_context(tmp_path, edition, island, story) as ctx:
+        assert island.coords is not None
+        [place] = articles(ctx)[0].places
+        assert place == StoryPlace(name="Ostrůvek", lat=island.coords.lat, lon=island.coords.lon)
+        assert ctx.problems == [] and ctx.review == []
+        assert "Ostrůvek" not in {p.name for p in map_places(ctx)}
+
+
+def test_story_at_a_place_nobody_has_found_is_only_reported(tmp_path: Path) -> None:
+    lost = evolve(sampled(Place, "mi-0003"), id=PlaceId("mi-0099"), coords=None, parents=())
+    with site_context(tmp_path, FULL, lost, evolve(article("Text."), places=(lost.id,))) as ctx:
+        assert articles(ctx)[0].places == ()
+        assert [(p.rule, p.entity) for p in ctx.review] == [("story_place_nowhere", "za-0001")]
 
 
 def _cited(tmp_path: Path, edition: Edition, *ids: str, extra: tuple[Entity, ...] = ()) -> tuple[CitedSource, ...]:

@@ -1,7 +1,8 @@
 // Obsah mapy: co ukáže kulička jedné obce a jednoho rodu. Jména jsou z dat (i z importu), do HTML jen escapovaná.
-import type { MapGroup, MapPlace } from '../generated/site-data';
+import type { ArticlePage, MapGroup, MapPlace } from '../generated/site-data';
 import { escapeHtml, href } from './format.ts';
 import type { Life } from './lives.ts';
+import { plural } from './labels.ts';
 import type { StoryEvent } from './story.ts';
 
 export interface MapLine {
@@ -10,11 +11,19 @@ export interface MapLine {
   color: string;
 }
 
+/** Místo, kde se odehrává příběh. Do filmu ani do cest předků nepatří. */
+export interface StoryPin {
+  name: string;
+  at: [lat: number, lon: number];
+  stories: { id: string; title: string }[];
+}
+
 export interface MapData {
   places: MapPlace[];
   towns: [lat: number, lon: number][]; // kde ve které obci stojí domy, v pořadí places
   events: StoryEvent[];
   lines: MapLine[];
+  pins: StoryPin[];
   lives: Record<string, Life>; // kde žil kdo, i mimo předky
 }
 
@@ -34,6 +43,27 @@ export function popupHtml(place: MapPlace, group: MapGroup, lines: MapLine[]): s
   return `<strong>${escapeHtml(place.name)}</strong>`
     + (place.years ? ` <span class="y">${escapeHtml(place.years)}</span>` : '')
     + `<br><span class="pl" style="--c:${escapeHtml(line?.color ?? ROOT_COLOR)}">${head}</span><br>${persons.join('<br>')}`;
+}
+
+/** Jeden špendlík na místo, i když se tam odehrává víc příběhů. */
+export function storyPins(articles: Pick<ArticlePage, 'id' | 'title' | 'places'>[]): StoryPin[] {
+  const pins = new Map<string, StoryPin>();
+  for (const { id, title, places } of articles) {
+    for (const { name, lat, lon } of places) {
+      const key = `${name}|${lat}|${lon}`;
+      const pin = pins.get(key) ?? { name, at: [lat, lon], stories: [] };
+      pin.stories.push({ id, title });
+      pins.set(key, pin);
+    }
+  }
+  return [...pins.values()];
+}
+
+export const pinTitle = ({ stories }: StoryPin) => (stories.length === 1 ? stories[0]!.title : plural(stories.length, ['příběh', 'příběhy', 'příběhů']));
+
+export function pinHtml(pin: StoryPin): string {
+  const links = pin.stories.map(({ id, title }) => `<a href="${escapeHtml(href.article(id))}">${escapeHtml(title)}</a>`);
+  return `<strong>${escapeHtml(pin.name)}</strong><br>Příběh: ${links.join('<br>')}`;
 }
 
 /** Leaflet bere popisek jako HTML. */

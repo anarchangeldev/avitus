@@ -29,6 +29,9 @@ to, co má `"public": true`; `article` s `"on_home": true` je i na úvodu.
 **Příběh bez zdrojů není hotový:** do `sources` dej zápisy (`ci-…`) a prameny (`zd-…`), ze kterých je, web pod ním sám
 vypíše „Zdroje“ s odkazy; do textu je nepiš.
 
+**Kde se to stalo:** odehrává-li se příběh na konkrétním místě, dej ho do `places` (`["mi-0012"]`) a na mapě tam bude
+špendlík s odkazem na příběh. Jen místo, o kterém příběh je, ne každou zmíněnou obec.
+
 **Značky místo jmen:** `{os-0012}` vypíše jméno a odkaz, `{os-0012|dědu Karla}` tvar podle věty, `{os-0012:roky}` roky života.
 Jméno pak platí i po opravě a web pozná žijícího. Jiný odkaz do textu nepiš.
 

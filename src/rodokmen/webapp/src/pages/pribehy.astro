@@ -28,6 +28,7 @@ import { site } from '../lib/data.ts';
               <ul>{article.sources.map((source) => <li><Cited source={source} /></li>)}</ul>
             </section>
           )}
+          {article.copies && <p data-pagefind-ignore><a class="btn quiet" href="/duverne/" data-confidential hidden>Kopie článků</a></p>}
         </article>
       ))}
     </div>

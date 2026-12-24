@@ -3,7 +3,7 @@
 import 'leaflet/dist/leaflet.css';
 import { site } from '../lib/data.ts';
 import { mapUrl } from '../lib/map-data.ts';
-import { legend } from '../lib/map.ts';
+import { legend, storyPins } from '../lib/map.ts';
 
 interface Props {
   height?: string;
@@ -20,14 +20,16 @@ const { height = '70vh', compact = false, lazy = false } = Astro.props;
       {legend(site.places, site.lines).map((entry) => (
         <label><input type="checkbox" data-line={entry.key} checked /><span class="dot" style={`background:${entry.color}`}></span>{entry.label}</label>
       ))}
+      {storyPins(site.articles).length > 0 && <label><input type="checkbox" data-line="pribehy" checked /><span class="fmap-story"></span>místa z příběhů</label>}
     </div>
   )}
 </div>
 
 <script>
   import L from 'leaflet';
+  import { escapeHtml } from '../lib/format.ts';
   import { GUESS, lifeFrom } from '../lib/lives.ts';
-  import { type MapData, markerPosition, popupHtml, ROOT_COLOR, tooltipText } from '../lib/map.ts';
+  import { type MapData, markerPosition, pinHtml, pinTitle, popupHtml, ROOT_COLOR, tooltipText } from '../lib/map.ts';
 
   async function draw(el: HTMLElement): Promise<void> {
     const compact = el.dataset.compact === 'true';
@@ -86,6 +88,11 @@ const { height = '70vh', compact = false, lazy = false } = Astro.props;
         points.push(position);
       });
     }
+    for (const pin of data.pins) {
+      const icon = L.divIcon({ className: 'fmap-story', iconSize: [18, 18], iconAnchor: [9, -8] }); // pod kuličkami rodů
+      const marker = L.marker(pin.at, { icon, alt: `Příběh: ${pinTitle(pin)}` }).bindPopup(pinHtml(pin)).bindTooltip(escapeHtml(pinTitle(pin)));
+      (layers.pribehy ??= L.layerGroup().addTo(map)).addLayer(marker);
+    }
     const asked = compact ? null : lifeFrom(data.lives, location.search);
     if (asked) {
       const chosen = asked.spot === null ? null : asked.life.spots[asked.spot]!;
@@ -124,6 +131,7 @@ const { height = '70vh', compact = false, lazy = false } = Astro.props;
   .fmap-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0.6rem 0; font-size: 0.9rem; }
   .fmap-legend label { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; }
   .fmap-legend .dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 1px solid #3b2e22; }
+  .fmap-story { width: 18px; height: 18px; background: #b4452f; border: 2px solid #fff; border-radius: 3px; box-shadow: 0 0 0 1px #3b2e22; }
   .leaflet-popup-content { font-size: 0.85rem; line-height: 1.4; }
   .leaflet-popup-content .y { color: #6e6153; }
   .leaflet-popup-content .pl { border-left: 4px solid var(--c); padding-left: 0.35rem; }

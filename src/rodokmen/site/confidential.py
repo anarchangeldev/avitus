@@ -14,9 +14,10 @@ from typing import Final, NamedTuple
 from rodokmen.labels import czech
 from rodokmen.model.common import MediaFile
 from rodokmen.model.conclusions import Couple
-from rodokmen.model.enums import Certainty
-from rodokmen.model.family import Note
+from rodokmen.model.enums import Certainty, MediaKind, Restriction
+from rodokmen.model.family import Article, Note
 from rodokmen.model.ids import MediaId, PersonId, RecordId
+from rodokmen.model.sources import Record
 from rodokmen.queries.facts import name_text
 from rodokmen.rules.name_forms import fold
 from rodokmen.site.context import SiteContext, date_text
@@ -60,7 +61,9 @@ def confidential_part(ctx: SiteContext, full: SiteContext) -> ConfidentialPart:
     """`ctx` is made with `confidential`, `full` is the full edition over the same state of the database."""
     assert ctx.confidential and full.full and not full.confidential
     cards = [card for id in ctx.persons if (card := _card(ctx, full, id)) is not None]
-    shown = dict.fromkeys(id for card in cards for id in card.files)
+    stories = [(a, files) for a in ctx.articles.values() if (files := ctx.media(copies_of(ctx, a)))]
+    copies = [id for _, files in stories for id in files]
+    shown = dict.fromkeys((*(id for card in cards for id in card.files), *copies))
     views: dict[MediaId, MediaView] = {}
     problems: tuple[SiteProblem, ...] = ()
     try:
@@ -71,10 +74,10 @@ def confidential_part(ctx: SiteContext, full: SiteContext) -> ConfidentialPart:
         problems = exc.problems
     pages = {f"osoba/{card.person}/index.html": _person_page(ctx, full, card, views) for card in cards}
     return ConfidentialPart(
-        pages={"index.html": _list_page(ctx, cards), **pages},
+        pages={"index.html": _list_page(ctx, cards, _stories(ctx, stories, views)), **pages},
         files=frozenset(PurePosixPath(u).name for v in views.values() for u in (v.url, v.thumb) if u is not None),
         problems=problems,
-        review=tuple(_unused(ctx, full, cards)),
+        review=tuple(_unused(ctx, full, cards, copies)),
     )
 
 
@@ -102,14 +105,27 @@ def _files(ctx: SiteContext, full: SiteContext, person: PersonId) -> tuple[Media
     return tuple(dict.fromkeys(id for id in ctx.media(ids) if id not in full.published))
 
 
-def _unused(ctx: SiteContext, full: SiteContext, cards: Sequence[_Card]) -> Iterator[SiteProblem]:
+def copies_of(ctx: SiteContext, article: Article) -> tuple[MediaId, ...]:
+    """The confidential documents in the records a story cites: what somebody else wrote, in case it vanishes."""
+    records = (ctx.store.get_as(Record, id) for id in article.sources if isinstance(id, RecordId))
+    files = (ctx.store.get_as(MediaFile, id) for r in records if r.id not in ctx.restricted.records for id in r.media)
+    return tuple(dict.fromkeys(
+        f.id for f in files
+        if f.publish and f.kind is MediaKind.DOCUMENT and f.restriction is Restriction.CONFIDENTIAL
+    ))  # fmt: skip
+
+
+def _unused(
+    ctx: SiteContext, full: SiteContext, cards: Sequence[_Card], copies: Iterable[MediaId]
+) -> Iterator[SiteProblem]:
     shown = {str(id) for card in cards for id in (*card.files, *(n.id for n in card.notes))}
+    shown |= {str(id) for id in copies}
     open_ones = {str(id) for id in (*full.published, *(n.id for n in full.notes))}
     for id in (*ctx.published, *(n.id for n in ctx.notes)):
         if str(id) not in shown and str(id) not in open_ones:
             yield SiteProblem(
                 rule="confidential_unused", entity=id, field="",
-                message="Důvěrný soubor nebo poznámka není u žádné osoby, takže ani v důvěrné části nebude.",
+                message="Důvěrný soubor či poznámka není u žádné osoby ani příběhu, takže ani v důvěrné části nebude.",
                 hint="přidej ho k osobě",
             )  # fmt: skip
 
@@ -142,7 +158,19 @@ def _weddings(ctx: SiteContext, couple: Couple, person: PersonId) -> Iterator[_R
 # ---------------------------------------------------------------- pages
 
 
-def _list_page(ctx: SiteContext, cards: Sequence[_Card]) -> Html:
+def _stories(
+    ctx: SiteContext, stories: Sequence[tuple[Article, tuple[MediaId, ...]]], views: Mapping[MediaId, MediaView]
+) -> Html:
+    told = "".join(
+        f'<p>K příběhu <a href="/pribehy/#{a.id}">{_plain(a.title)}</a>:</p>'
+        + "".join(_figure(views[id]) for id in files if id in views)
+        for a, files in stories
+    )
+    why = "<p>Cizí texty, ze kterých příběhy čerpají, uložené pro případ, že z webu zmizí. Jen pro nás.</p>"
+    return f"<h2>Kopie článků</h2>{why}{told}" if told else ""
+
+
+def _list_page(ctx: SiteContext, cards: Sequence[_Card], stories: Html) -> Html:
     def people(title: str, found: Iterable[_Card]) -> Html:
         rows = "".join(
             f'<li><a href="{_address(c.person)}">{_plain(ctx.name(c.person))}</a> '
@@ -155,6 +183,7 @@ def _list_page(ctx: SiteContext, cards: Sequence[_Card]) -> Html:
     return _page("Důvěrné", (
         "<p>Podrobnosti, které na rodinném webu nejsou. Vidí je jen ten, komu to správce povolil. "
         "Prosím, neposílej je dál.</p>"
+        + stories
         + people("Žijící", (c for c in living if c.has_something))
         + people("Zemřelí", (c for c in cards if c not in living))
         + people("Žijící, o kterých tu zatím nic není", (c for c in living if not c.has_something))

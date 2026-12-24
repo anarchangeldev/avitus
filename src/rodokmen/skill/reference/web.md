@@ -27,3 +27,4 @@ Sám neuvolňuj nic. U dávno narozených vydání nestojí.
 **Důvěrná část** (`confidential = true` v `[site]`) ukáže podrobnosti o žijících a věci s omezením `confidential` jen lidem,
 kterým to správce na webu povolí. Zapíná se jen na pokyn uživatele a jen se serverem, který ji umí hlídat. Co nesmí na server
 vůbec, dostane omezení `privacy`. Vyzkoušení: `rodokmen web preview --level vse --confidential`.
+Kopii cizího článku ulož jako `document` s `publish` a omezením `confidential` k zápisu, který příběh cituje: uvidí ji jen oni.

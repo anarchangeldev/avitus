@@ -70,7 +70,7 @@ const current = (url: string) => ((url === '/' ? path === '/' : path.startsWith(
       </footer>
     )}
     <script>
-      import { adminPending, fillRelations, getPersonal, getViewer } from '../lib/viewer.ts';
+      import { adminPending, fillRelations, getPersonal, getViewer, showConfidential } from '../lib/viewer.ts';
 
       const button = document.querySelector<HTMLButtonElement>('.menu-btn');
       const menu = (open: boolean) => {
@@ -95,6 +95,7 @@ const current = (url: string) => ((url === '/' ? path === '/' : path.startsWith(
       // Dotaz na diváka posílá každá stránka: prodlužuje přihlášení zařízení.
       async function personalize(): Promise<void> {
         const viewer = await getViewer();
+        showConfidential(document.querySelectorAll<HTMLElement>('[data-confidential]'), viewer);
         const pending = adminPending(viewer);
         const link = document.querySelector<HTMLAnchorElement>('[data-admin]');
         if (link && pending !== null) {

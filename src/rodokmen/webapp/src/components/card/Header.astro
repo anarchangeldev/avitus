@@ -98,10 +98,7 @@ const firstName = (id: string | null, name: string) => (id && person(id) ? name.
 <script>
   import { claimPerson, freePersons } from '../../lib/claim.ts';
   import { offerContribution } from '../../lib/send-box.ts';
-  import { getViewer, showConfidential } from '../../lib/viewer.ts';
-
-  const confidential = document.querySelectorAll<HTMLElement>('[data-confidential]');
-  if (confidential.length) void getViewer().then((viewer) => showConfidential(confidential, viewer));
+  import { getViewer } from '../../lib/viewer.ts';
 
   async function offer(box: HTMLElement): Promise<void> {
     const viewer = await getViewer();

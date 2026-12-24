@@ -303,6 +303,8 @@ export interface ArticlePage {
   on_home: boolean;
   persons: PersonLink[];
   sources: CitedSource[];
+  places: StoryPlace[];
+  copies: boolean;
 }
 /**
  * What a story stands on; in the overview only the word for it, as at a fact.
@@ -312,6 +314,14 @@ export interface CitedSource {
   detail: string | null;
   record: string | null;
   url: string | null;
+}
+/**
+ * Where a story takes place; whether an ancestor lived there does not matter.
+ */
+export interface StoryPlace {
+  name: string;
+  lat: number;
+  lon: number;
 }
 export interface NewsItem {
   date: string;

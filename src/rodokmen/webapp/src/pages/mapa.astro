@@ -5,10 +5,11 @@ import PersonLink from '../components/PersonLink.astro';
 import Base from '../layouts/Base.astro';
 import { site } from '../lib/data.ts';
 import { href } from '../lib/format.ts';
-import { ROOT_LABEL } from '../lib/map.ts';
+import { ROOT_LABEL, storyPins } from '../lib/map.ts';
 
 const lines = new Map(site.lines.map((line) => [line.id, line]));
 const places = site.places.map((place, index) => ({ ...place, index })).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+const pins = storyPins(site.articles);
 ---
 <Base title="Mapa rodu" full>
   <Landscape />
@@ -36,6 +37,12 @@ const places = site.places.map((place, index) => ({ ...place, index })).sort((a,
           </li>
         ))}
       </ul>
+      {pins.length > 0 && (
+        <>
+          <h2>Místa z příběhů</h2>
+          <ul>{pins.map((pin) => pin.stories.map(({ id, title }) => <li>{pin.name}: <a href={href.article(id)}>{title}</a></li>))}</ul>
+        </>
+      )}
     </section>
   </div>
 </Base>

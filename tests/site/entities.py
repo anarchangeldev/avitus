@@ -419,6 +419,7 @@ def _texts() -> Iterator[Entity]:
             public=public,
             on_home=n == 1,
             sources=(RecordId("ci-000008"), SourceId("zd-0001")) if n == 1 else (),
+            places=(_place(3 if n == 1 else 1),),
             attribution=attr(),
         )
     notes = (

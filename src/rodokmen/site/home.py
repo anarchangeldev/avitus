@@ -1,14 +1,16 @@
 """The home page and the stories."""
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from typing import Final
 
 from rodokmen.model.enums import Certainty, RecordKind, SiteTextKey
-from rodokmen.model.family import SiteText
+from rodokmen.model.family import Article, SiteText
 from rodokmen.model.ids import MediaId
 from rodokmen.site.citations import cited_sources
+from rodokmen.site.confidential import copies_of
 from rodokmen.site.context import SiteContext
-from rodokmen.site.model import ArticlePage, Html, SiteInfo, Stats
+from rodokmen.site.coords import coords_of
+from rodokmen.site.model import ArticlePage, Html, SiteInfo, Stats, StoryPlace
 from rodokmen.site.texts import plain, to_html
 
 # what the home page calls the records of registers
@@ -28,9 +30,25 @@ def articles(ctx: SiteContext) -> tuple[ArticlePage, ...]:
                 on_home=a.on_home,
                 persons=ctx.links(ctx.named_in(a.text)),
                 sources=cited_sources(ctx, a.sources),
+                places=tuple(_story_places(ctx, a)),
+                copies=ctx.full and bool(copies_of(ctx, a)),
             )
         )
     return tuple(pages)
+
+
+def _story_places(ctx: SiteContext, article: Article) -> Iterator[StoryPlace]:
+    for id in article.places:
+        name = plain(ctx, ctx.place(id).current_name, entity=id, field="names")
+        coords = coords_of(ctx, id)
+        if coords is None:
+            ctx.to_review(
+                "story_place_nowhere", article.id, "places",
+                f"Místo příběhu {name} ({id}) nemá polohu, takže na mapě nebude.",
+                f"doplň polohu: rodokmen place geocode --place {id}",
+            )  # fmt: skip
+        else:
+            yield StoryPlace(name=name, lat=coords.lat, lon=coords.lon)
 
 
 def site_info(ctx: SiteContext, media: Iterable[MediaId]) -> SiteInfo:

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { MapPlace } from '../generated/site-data';
-import { legend, markerPosition, popupHtml, ROOT_COLOR, tooltipText } from './map.ts';
+import { legend, markerPosition, pinHtml, pinTitle, popupHtml, ROOT_COLOR, storyPins, tooltipText } from './map.ts';
 
 const place: MapPlace = {
   name: '<b>Lhota</b>', lat: 49, lon: 15, years: '1850–1900',
@@ -36,6 +36,23 @@ test('group without a line has its own name and colour, and no line link', () =>
   assert.match(html, /rodiče a prarodiče/);
   assert.doesNotMatch(html, /href="\/rod\//);
   assert.match(html, new RegExp(ROOT_COLOR));
+});
+
+const island = { name: 'Dvorec', lat: 50.4, lon: 14.6 };
+
+test('stories of one place share a pin, a story without a place has none', () => {
+  const pins = storyPins([
+    { id: 'za-0001', title: 'Mlýn', places: [island] },
+    { id: 'za-0002', title: 'Koncept', places: [] },
+    { id: 'za-0003', title: 'Tvrz', places: [island, { name: 'Lhota', lat: 49, lon: 15 }] },
+  ]);
+  assert.deepEqual(pins.map((pin) => [pin.name, pinTitle(pin)]), [['Dvorec', '2 příběhy'], ['Lhota', 'Tvrz']]);
+  assert.deepEqual(pins[0]!.at, [50.4, 14.6]);
+});
+
+test('a pin leads to its story and escapes the title', () => {
+  const [pin] = storyPins([{ id: 'za-0001', title: '<i>Tvrz</i>', places: [island] }]);
+  assert.match(pinHtml(pin!), /<a href="\/pribehy\/#za-0001">&lt;i&gt;Tvrz&lt;\/i&gt;<\/a>/);
 });
 
 test('the legend lists only lines that are on the map', () => {

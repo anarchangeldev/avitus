@@ -2,7 +2,7 @@
 import { certaintyLabel, href } from '../format.ts';
 import { freeLabels, tiltFor } from '../flight.ts';
 import { GUESS, type Life, lifeFrom } from '../lives.ts';
-import { type MapData, ROOT_COLOR, ROOT_LABEL } from '../map.ts';
+import { type MapData, pinTitle, ROOT_COLOR, ROOT_LABEL, type StoryPin } from '../map.ts';
 import { plane } from '../relief.ts';
 import { arrivals, type Move, moves, type Season, seasonOf, sentence, stories, type Story, type StoryEvent, yearsOf } from '../story.ts';
 import { Landscape } from './scene.ts';
@@ -81,6 +81,18 @@ class Screen {
 
   private makeLabels(): void {
     const box = $(this.root, 'labels');
+    for (const pin of this.data.pins) {
+      const button = node('button', 'ls-pin story', pinTitle(pin));
+      const at = plane(pin.at[1], pin.at[0]);
+      button.type = 'button';
+      button.setAttribute('aria-label', `Příběh ${pinTitle(pin)}, ${pin.name}: přiletět k místu`);
+      button.addEventListener('click', () => {
+        this.look(at);
+        this.storyCard(pin);
+      });
+      box.append(button);
+      this.labels.push({ element: button, at, place: null, width: 0 });
+    }
     const weight = (index: number) => this.data.places[index]!.groups.reduce((sum, group) => sum + group.persons.length, 0);
     const order = this.data.places.map((_, index) => index).sort((a, b) => weight(b) - weight(a));
     for (const index of order) {
@@ -123,15 +135,17 @@ class Screen {
     const sorted = chosen === null && !this.life ? this.labels : [...this.labels].sort((a, b) => first(b) - first(a));
     const spots = sorted.map((label) => this.land.spot(...label.at));
     const far = this.land.view.dist > 60;
-    const useful = sorted.map((label, i) => spots[i]!.seen && (label.element.classList.contains('ls-pin') || far));
+    const told = this.story !== null || this.life !== null; // film a cesta jednoho člověka jsou o předcích
+    const isStory = ({ element }: { element: HTMLElement }) => element.classList.contains('story');
+    const useful = sorted.map((label, i) => spots[i]!.seen && (isStory(label) ? !told : label.element.classList.contains('ls-pin') || far));
     const free = freeLabels(sorted.map((label, i) => useful[i]
-      ? { x: spots[i]!.x, y: spots[i]!.y - (label.element.classList.contains('ls-pin') ? 34 : 0), width: label.width + 6, height: 34 }
+      ? { x: spots[i]!.x, y: spots[i]!.y + (isStory(label) ? 34 : label.element.classList.contains('ls-pin') ? -34 : 0), width: label.width + 6, height: 34 }
       : { x: -1e6 * (i + 1), y: 0, width: 0, height: 0 }));
     sorted.forEach((label, i) => {
       const on = useful[i]! && free[i]!;
       label.element.classList.toggle('on', on);
       label.element.classList.toggle('chosen', (label.place !== null && label.place === chosen) || label.element.classList.contains('now'));
-      if (on) label.element.style.transform = `translate(${spots[i]!.x.toFixed(1)}px, ${spots[i]!.y.toFixed(1)}px) translate(-50%, -100%)`;
+      if (on) label.element.style.transform = `translate(${spots[i]!.x.toFixed(1)}px, ${spots[i]!.y.toFixed(1)}px) translate(-50%, ${isStory(label) ? 0 : -100}%)`;
     });
     $(this.root, 'compass').style.setProperty('--turn', `${-this.land.view.turn}rad`);
   }
@@ -151,13 +165,30 @@ class Screen {
     void this.arrive(index).then((there) => there && this.land.drift(true));
   }
 
-  /** Město, které s rodem nic nemá: jen se podívat. */
+  /** Místo mimo obce předků: jen se podívat. */
   private look([x, y]: [number, number]): void {
     this.endFilm();
+    this.endLife();
     this.choose(null);
     this.show('');
     const dist = 3;
     void this.land.fly({ x, y, dist, tilt: tiltFor(dist), turn: 0.3 });
+  }
+
+  private storyCard({ name, stories: told }: StoryPin): void {
+    const title = node('h2', '', name);
+    title.tabIndex = -1;
+    const list = node('ul');
+    for (const { id, title: called } of told) {
+      const link = node('a', '', called);
+      link.href = href.article(id);
+      const item = node('li', '', 'Příběh: ');
+      item.append(link);
+      list.append(item);
+    }
+    $(this.root, 'card-body').replaceChildren(title, list);
+    this.show('card');
+    title.focus({ preventScroll: true });
   }
 
   // ------------------------------------------------------------ jeden život

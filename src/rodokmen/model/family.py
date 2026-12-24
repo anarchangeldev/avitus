@@ -14,6 +14,7 @@ from rodokmen.model.ids import (
     MediaId,
     NoteId,
     PersonId,
+    PlaceId,
     QuestionId,
     RecordId,
     SourceId,
@@ -77,6 +78,7 @@ class Article(Frozen):
     public: bool = False
     on_home: bool = False
     sources: tuple[RecordId | SourceId, ...] = ()  # what it stands on; the website writes it out under the story
+    places: IdSet[PlaceId] = ()  # where it takes place; the map of the website marks them
     attribution: Attribution
 
 

@@ -1,6 +1,7 @@
 """The confidential part: what is in it, that the editions never get it, and that its check finds what must not be
 there."""
 
+import re
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path
@@ -16,6 +17,7 @@ from rodokmen.model.family import Note
 from rodokmen.model.ids import NoteId, PersonId, RecordId
 from rodokmen.model.kinds import Entity
 from rodokmen.model.refs import EvidenceRef
+from rodokmen.model.sources import Record
 from rodokmen.project import Project
 from rodokmen.rules.living_names import NameWatch
 from rodokmen.site.build import Builds, build_both
@@ -63,6 +65,12 @@ CHANGED: tuple[Entity, ...] = (
     PICTURE,
     evolve(sampled(Person, LIVING), media=("so-000005",)),
 )
+
+COPY = sampled(MediaFile, "so-000004", restriction=SECRET, caption="Novinový článek o mlýnu")
+COPIED: tuple[Entity, ...] = (
+    COPY,
+    sampled(Record, "ci-000008", media=("so-000004",)),
+)  # the story of the mill cites it
 
 
 def built(folder: Path, *changed: Entity) -> tuple[Project, Builds]:
@@ -179,6 +187,42 @@ def test_birth_kept_from_everybody_is_not_told_by_the_baptism(tmp_path: Path) ->
     assert "1985" not in said
 
 
+# ---------------------------------------------------------------- copies of articles
+
+
+def copy_names(builds: Builds) -> set[str]:
+    return {name for name in part_of(builds).files if name.endswith(".pdf")}
+
+
+def test_copy_of_an_article_is_listed_with_its_story(tmp_path: Path) -> None:
+    _, builds = built(tmp_path, *COPIED)
+    listed = part_of(builds).pages["index.html"]
+    [name] = copy_names(builds)
+    copies = listed.partition("Kopie článků")[2].partition("Žijící")[0]
+    assert '<a href="/pribehy/#za-0001">Mlýn u potoka</a>' in copies
+    assert f'<a href="/duverne/soubory/{name}">Novinový článek o mlýnu</a>' in copies
+    assert "confidential_unused" not in {p.rule for p in builds.review}
+
+
+def test_editions_have_no_copy_only_the_full_one_knows_of_it(tmp_path: Path) -> None:
+    project, builds = built(tmp_path, *COPIED)
+    [name] = copy_names(builds)
+    assert not (media_folder(project.root) / name).exists()
+    for edition, made in builds.editions.items():
+        assert made.data is not None
+        said = made.data.model_dump_json()
+        assert name not in made.media and name not in said and "Novinový článek" not in said and "so-000004" not in said
+        assert [a.id for a in made.data.articles if a.copies] == (["za-0001"] if edition is Edition.VSE else [])
+
+
+@pytest.mark.parametrize("change", [{"restriction": NOWHERE}, {"restriction": None}, {"publish": False}])
+def test_only_a_confidential_published_file_is_a_copy(change: dict[str, object], tmp_path: Path) -> None:
+    _, builds = built(tmp_path, evolve(COPY, **change), COPIED[1])
+    assert "Kopie článků" not in part_of(builds).pages["index.html"]
+    full = builds.editions[Edition.VSE].data
+    assert full is not None and not any(a.copies for a in full.articles)
+
+
 # ---------------------------------------------------------------- the check
 
 
@@ -287,10 +331,17 @@ def test_release_has_the_folder_only_in_the_last_one(tmp_path: Path) -> None:
     """From the database to the finished release, checked, twice; then a file is withheld from everybody."""
     from tests.site.web_tools import installed
 
-    project, builds = built(tmp_path, *CHANGED)
+    project, builds = built(tmp_path, *CHANGED, *COPIED)
     installed(project.root)
     first = bundle(project, builds).release
     assert {p.name for p in (first.confidential / "soubory").iterdir()} == part_of(builds).files
     assert "data-confidential hidden" in (first.path / "vse" / PAGE).read_text(encoding="utf-8")
+    [copy] = copy_names(builds)
+    outside = [p for p in first.path.rglob("*") if p.is_file() and not p.is_relative_to(first.confidential)]
+    assert outside and copy not in {p.name for p in outside} | {p.name for p in first.media.iterdir()}
+    assert not [p for p in outside if copy.encode() in (data := p.read_bytes()) or COPY.sha256.encode() in data]
+    stories = {e: (first.path / e / "pribehy/index.html").read_text(encoding="utf-8") for e in ("vse", "prehled")}
+    assert re.search(r'<a[^>]*href="/duverne/"[^>]*data-confidential[^>]*hidden[^>]*>Kopie článků</a>', stories["vse"])
+    assert "/duverne/" not in stories["prehled"]
     second = bundle(project, build_both(project, "20261223T181800Z", date(2026, 12, 23))).release
     assert second.confidential.is_dir() and not first.confidential.exists() and first.path.is_dir()

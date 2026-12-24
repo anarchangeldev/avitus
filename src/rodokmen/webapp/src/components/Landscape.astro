@@ -113,6 +113,10 @@ const facts = [
     font-family: var(--serif) !important; font-size: 1rem !important; }
   .ls-pin::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 1.15rem; margin-left: -1px; background: var(--button); }
   .ls-pin:hover, .ls-pin.chosen { background: var(--button); color: var(--on-button); }
+  /* Příběh visí pod svým místem, aby nezakryl cedulku obce předků. */
+  .ls-pin.story { margin-top: 1.15rem; background: var(--button); color: var(--on-button); border-color: var(--button); border-radius: 6px; }
+  .ls-pin.story::after { top: auto; bottom: 100%; }
+  .ls-pin.story:hover { background: var(--glass); color: var(--ink); }
   .ls-city.open.on { pointer-events: auto; cursor: pointer; }
   .ls-city { font-size: 0.8rem; color: #4b4033; letter-spacing: 0.02em; text-shadow: 0 0 4px #f6ecd8, 0 0 4px #f6ecd8, 0 0 2px #f6ecd8; }
   .ls-dots { display: inline-flex; gap: 2px; }

@@ -40,6 +40,7 @@ from rodokmen.site.model import (
     SourceLabel,
     Spot,
     Stats,
+    StoryPlace,
     Tree,
     TreeCouple,
     TreeParent,
@@ -360,6 +361,11 @@ class _Builder(ResearchSample):
             on_home=a.on_home,
             persons=self.links(named),
             sources=self.cited() if a.sources else (),
+            places=tuple(
+                StoryPlace(name=PLACES[p.number].name, lat=PLACES[p.number].lat, lon=PLACES[p.number].lon)
+                for p in a.places
+            ),
+            copies=False,
         )
 
     def cited(self) -> tuple[CitedSource, ...]:
