@@ -1,7 +1,11 @@
 """rodokmen edit: change one existing entity."""
 
+import os
+import select
+import stat
 import sys
 from pathlib import Path
+from typing import Final
 
 from rodokmen import clock
 from rodokmen.errors import RodokmenError
@@ -11,6 +15,8 @@ from rodokmen.project import load_project
 from rodokmen.storage.store import Store, id_hint, id_hint_for
 from rodokmen.write.edit import apply_update, parse_update
 from rodokmen.write.problems import note_unfinished
+
+_WAIT_S: Final = 10.0  # for the first byte from a socket
 
 
 class EditOutput(Output):
@@ -27,6 +33,8 @@ class EditOutput(Output):
 def read_input(source: str) -> bytes:
     """The content of a file; `-` = standard input."""
     if source == "-":
+        if _nobody_writes():
+            raise RodokmenError("no_input", "Na vstup nic nepřišlo.", "zadej soubor, nebo JSON pošli přes | či <<")
         return sys.stdin.buffer.read()
     try:
         return Path(source).read_bytes()
@@ -34,6 +42,17 @@ def read_input(source: str) -> bytes:
         raise RodokmenError(
             "input_unreadable", f"Vstup {source} nejde přečíst: {exc.strerror}", hint="zkontroluj cestu; - čte stdin"
         ) from exc
+
+
+def _nobody_writes() -> bool:
+    """An agent's shell leaves a socket open as the input of a command that was given none: reading it would never
+    end. A pipe is waited for, whoever is at its other end may take long."""
+    try:
+        stdin = sys.stdin.fileno()
+        is_socket = stat.S_ISSOCK(os.fstat(stdin).st_mode)
+    except (OSError, ValueError):  # not a real file
+        return False
+    return is_socket and not select.select([stdin], [], [], _WAIT_S)[0]
 
 
 def run_edit(start: Path, id: str, data: bytes, by: str) -> EditOutput:
