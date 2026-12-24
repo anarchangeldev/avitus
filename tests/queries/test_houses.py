@@ -74,6 +74,7 @@ def test_people_of_a_house_come_by_the_year(tmp_path: Path) -> None:
     assert house.surnames == ("Hrnčíř", "Novák")
     text = ask(project, "testov", "čp. 4").as_text()
     assert text.index("Jan Hrnčíř") < text.index("Jan Novák = os-0001, otec (ci-000001, vy-000001)")
+    assert "- Lhotka č. 4: 1× zápis 1790, Pekař" in ask(project, "Lhotka").as_text()
     assert ask(project, "Lhotka", "4").houses.items[0].records == 1
     assert ask(project, number="9").as_text() == "Žádný takový dům v zápisech není."
     with pytest.raises(RodokmenError, match="Nikdeov"):

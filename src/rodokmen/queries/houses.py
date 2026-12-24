@@ -113,14 +113,15 @@ def _line(o: Occupant) -> str:
 def houses(
     store: Store, place: str | None, number: str | None, limit: int | None, *, surname: str | None, unsure: bool
 ) -> HousesOutput:
-    """The houses of a village (its ID or name) or of all. Without a `number`, a `surname` or `unsure` only those with
-    more records than one. `surname`: only where somebody of that family is; `unsure`: only people whose village is
+    """The houses of a village (its ID or name) or of all; when nothing narrows them, only those with more
+    records than one. `surname`: only where somebody of that family is; `unsure`: only people whose village is
     supposed."""
     asked = None if number is None else house_key(number)
     names = {p.id: p.current_name for p in each(store, EntityKind.PLACE, Place)}
     found = _Reader(store).read()
     wanted = None if place is None else _villages(store, place, found)
     family = None if surname is None else _of_family(store, surname)
+    everything = wanted is None and asked is None and family is None and not unsure
     shown: list[House] = []
     for (village, key), occupants in found.items():
         if (wanted is not None and village not in wanted) or (asked is not None and key != asked):
@@ -129,7 +130,7 @@ def houses(
             continue
         kept = [o for o in occupants if o.village_from is VillageFrom.SUPPOSED] if unsure else occupants
         records = len({o.record for o in kept})
-        if not kept or (records < _SEVERAL and asked is None and family is None and not unsure):
+        if not kept or (records < _SEVERAL and everything):
             continue
         id = village if isinstance(village, PlaceId) else None
         shown.append(_house(store, id, names.get(id, str(id)) if id else str(village or "obec neznámá"), key, kept))
