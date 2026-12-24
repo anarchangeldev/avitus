@@ -281,12 +281,18 @@ export interface MapGroup {
 export interface MapEvent {
   person: PersonLink;
   line: string | null;
-  kind: FactKind;
+  partner: MapPartner | null;
+  kind: FactKind | 'marriage';
   year: number | null;
+  month: number | null;
   order: number | null;
   place: string;
   at: number | null;
   certainty: Certainty;
+}
+export interface MapPartner {
+  person: PersonLink;
+  line: string | null;
 }
 export interface ArticlePage {
   id: string;

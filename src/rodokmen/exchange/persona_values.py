@@ -96,7 +96,7 @@ def person_values(
 
     A living person (see `is_living`) keeps only names, sex and the year of birth, a restricted one not even the year:
     an old one would make them look long dead. `event_place` stands right after
-    the date of its event; when the event has no date, it stands before all dates and the note says whose it is.
+    the date of its event; a baptism, death or burial without a date has a place of its own kind.
     What no detail can carry goes to the note as `<typ>: <hodnota>, <datum>, <místo>`. Events of a couple (a marriage,
     a divorce…) written at the person are left out with their notes unless every partner is in the file and not living.
     """
@@ -174,7 +174,14 @@ type _DateKind = Literal[
     DetailKind.BURIAL_DATE,
     DetailKind.MARRIAGE_DATE,
 ]
-type _PlaceKind = Literal[DetailKind.BIRTH_PLACE, DetailKind.EVENT_PLACE, DetailKind.RESIDENCE]
+type _PlaceKind = Literal[
+    DetailKind.BIRTH_PLACE,
+    DetailKind.EVENT_PLACE,
+    DetailKind.RESIDENCE,
+    DetailKind.BAPTISM_PLACE,
+    DetailKind.DEATH_PLACE,
+    DetailKind.BURIAL_PLACE,
+]
 type _TextKind = Literal[DetailKind.OCCUPATION, DetailKind.RELIGION, DetailKind.OTHER]
 
 
@@ -210,9 +217,16 @@ _TARGETS: Final[dict[str, _Target]] = {
     "FACT": _Target("Údaj"),
 }
 
+_UNDATED_PLACES: Final[dict[str, _PlaceKind]] = {
+    "CHR": DetailKind.BAPTISM_PLACE,
+    "BAPM": DetailKind.BAPTISM_PLACE,
+    "DEAT": DetailKind.DEATH_PLACE,
+    "BURI": DetailKind.BURIAL_PLACE,
+}  # an event_place without a date before it could be of any event
+
 
 def _events(events: Iterable[GedEvent]) -> tuple[list[PersonaDetail], list[str]]:
-    """Details and note lines of the events in their order; places of undated events stand first."""
+    """Details and note lines of the events in their order; the place of an undated marriage stands first."""
     undated: list[PersonaDetail] = []
     details: list[PersonaDetail] = []
     lines: list[str] = []
@@ -241,11 +255,11 @@ def _event_details(event: GedEvent, target: _Target) -> tuple[list[PersonaDetail
             complete = False
     place = _place(event)
     if place is not None:
-        if target.place is not None:
-            details.append(PlaceDetail(kind=target.place, value=place))
-        # an undated event_place could be of any event; in a family record it is always the marriage
-        ambiguous = target.place is DetailKind.EVENT_PLACE and event.date is None and event.tag != "MARR"
-        complete = complete and target.place is not None and not ambiguous
+        undated = _UNDATED_PLACES.get(event.tag) if event.date is None else None
+        kind = undated or target.place
+        if kind is not None:
+            details.append(PlaceDetail(kind=kind, value=place))
+        complete = complete and kind is not None
     value = _value(event)
     if value is not None:
         if target.text is not None:

@@ -251,11 +251,11 @@ def _birth_place(persona: Persona) -> PlaceRef | None:
 
 
 def _death_place(persona: Persona) -> PlaceRef | None:
-    """The import puts the place of an event right after its date."""
+    """The import puts the place of an event right after its date; without one it has a kind of its own."""
     for before, detail in zip(persona.details, persona.details[1:], strict=False):
         if before.kind is DetailKind.DEATH_DATE:
             return _words(detail) if detail.kind is DetailKind.EVENT_PLACE else None
-    return None
+    return next((_words(d) for d in persona.details if d.kind is DetailKind.DEATH_PLACE), None)
 
 
 def _words(detail: PersonaDetail) -> PlaceRef | None:

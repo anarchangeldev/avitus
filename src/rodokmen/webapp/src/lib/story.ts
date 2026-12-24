@@ -6,6 +6,8 @@ export interface StoryEvent extends MapEvent {
   sex: Sex;
 }
 
+export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
+
 export interface Stop {
   at: number | null; // pořadí v places; null = polohu neznáme
   place: string;
@@ -26,13 +28,18 @@ export interface Move {
   to: number;
 }
 
+/** Kdo všechno u události byl: u svatby oba, jinak ten jeden. */
+const peopleOf = ({ person, line, partner }: MapEvent) => [{ person, line }, ...(partner ? [partner] : [])];
+
+export const isOfLine = (event: MapEvent, line: string): boolean => peopleOf(event).some((one) => one.line === line);
+
 const FITS = 3; // tolik událostí se vejde na telefon najednou
 
 /** Celý rod a pak rody, které byly aspoň na dvou místech. */
 export function stories(events: StoryEvent[], lines: MapLine[]): Story[] {
   const known = told(events);
   const one = lines
-    .map((line) => ({ key: line.id, label: line.label, stops: stops(known.filter((event) => event.line === line.id)) }))
+    .map((line) => ({ key: line.id, label: line.label, stops: stops(known.filter((event) => isOfLine(event, line.id))) }))
     .filter((story) => new Set(story.stops.map((stop) => stop.at).filter((at) => at !== null)).size > 1);
   const all: Story = { key: 'all', label: 'Celý rod', stops: stops(known) };
   if (!all.stops.length) return [];
@@ -52,11 +59,27 @@ function stops(events: StoryEvent[]): Stop[] {
   const found: Stop[] = [];
   for (const event of events) {
     const last = found.at(-1);
-    if (last && last.at === event.at && last.place === event.place && last.events.length < FITS) last.events.push(event);
+    if (last && last.at === event.at && last.place === event.place && last.events.length < FITS && sameSeason(last.events, event)) last.events.push(event);
     else found.push({ at: event.at, place: event.place, events: [event] });
   }
   return found;
 }
+
+const SEASONS: Season[] = ['winter', 'spring', 'summer', 'autumn'];
+
+const seasonOfMonth = (month: number | null): Season | null => (month === null ? null : SEASONS[Math.floor((month % 12) / 3)]!);
+
+/** Zastávka má jedno roční období: co se stalo v jiném, má svoji. Bez měsíce se nic nedomýšlí a přidá se kamkoli. */
+const sameSeason = (events: MapEvent[], event: MapEvent): boolean => {
+  const mine = seasonOfMonth(event.month);
+  return mine === null || events.every((one) => one.month === null || seasonOfMonth(one.month) === mine);
+};
+
+export const seasonOf = (stop: Stop): Season | null => seasonOfMonth(stop.events.find((event) => event.month !== null)?.month ?? null);
+
+/** Koho událost dovedla na místo: podle toho se kreslí čáry přesunů. */
+export const arrivals = (stops: Stop[]): Set<string> =>
+  new Set(stops.flatMap((stop) => stop.events.flatMap((event) => peopleOf(event).map(({ person }) => `${person.id}-${event.at}`))));
 
 export function yearsOf(stop: Stop): string {
   const years = stop.events.map((event) => event.year).filter((year) => year !== null);
@@ -66,6 +89,7 @@ export function yearsOf(stop: Stop): string {
 }
 
 const VERBS: Partial<Record<MapEvent['kind'], [string, string, string]>> = {
+  marriage: ['se oženil', 'se vdala', '– svatba'],
   birth: ['se narodil', 'se narodila', '– narození'],
   baptism: ['byl pokřtěn', 'byla pokřtěna', '– křest'],
   death: ['zemřel', 'zemřela', '– úmrtí'],
@@ -76,8 +100,9 @@ const VERBS: Partial<Record<MapEvent['kind'], [string, string, string]>> = {
   domicile: ['tu měl domovské právo', 'tu měla domovské právo', '– domovské právo'],
 };
 
-/** Co se stalo, za jméno. */
+/** Co se stalo, za jméno; u svatby známého páru za obě jména. */
 export function sentence(event: StoryEvent): string {
+  if (event.kind === 'marriage' && event.partner) return 'měli svatbu';
   const [he, she, thing] = VERBS[event.kind] ?? ['– zmínka', '– zmínka', '– zmínka'];
   return event.sex === 'M' ? he : event.sex === 'F' ? she : thing;
 }
@@ -87,7 +112,9 @@ const END = ['death', 'burial'];
 
 export function moves(events: StoryEvent[]): Move[] {
   const lives = new Map<string, StoryEvent[]>();
-  for (const event of events) if (event.person.id !== null) lives.set(event.person.id, [...(lives.get(event.person.id) ?? []), event]);
+  for (const event of events) for (const { person, line } of peopleOf(event)) {
+    if (person.id !== null) lives.set(person.id, [...(lives.get(person.id) ?? []), { ...event, person, line }]);
+  }
   const part = (event: StoryEvent) => (LIFE.includes(event.kind) ? 0 : END.includes(event.kind) ? 2 : 1);
   const found: Move[] = [];
   for (const life of lives.values()) {

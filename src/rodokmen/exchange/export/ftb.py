@@ -21,17 +21,15 @@ from rodokmen.exchange.export.sources import SourceWriter
 from rodokmen.gedcom.lines import GedNode
 from rodokmen.gedcom.version import GedcomVersion
 from rodokmen.model.base import Frozen
-from rodokmen.model.enums import Certainty
+from rodokmen.model.enums import Certainty, MediaKind
 from rodokmen.model.ids import MediaId, PersonId, RecordId
 from rodokmen.model.refs import EvidenceRef
 from rodokmen.model.sources import Record
 from rodokmen.model.text import ProjectPath
 from rodokmen.model.uids import entity_uid
 from rodokmen.model.values import Region
-from rodokmen.text_norm import normalize
 
 FIRST_PHOTO: Final = 500_001
-_PORTRAIT: Final = "portret"
 _AFTER_PICTURES: Final = ("OBJE", "REFN", "EXID", "_UID", "FAMC", "FAMS")
 
 
@@ -142,7 +140,7 @@ class PictureNumbers:
 
 
 def _portraits(files: Mapping[str, ProjectPath], data: ExportData, bare: Set[PersonId]) -> dict[str, str]:
-    """xref of a person -> path of their portrait: the first picture called one that belongs to nobody else."""
+    """xref of a person -> path of their portrait: the first picture marked as one that belongs to nobody else."""
     owners: dict[MediaId, int] = {}
     for person in data.everyone.values():
         for media in set(person.media):
@@ -153,8 +151,7 @@ def _portraits(files: Mapping[str, ProjectPath], data: ExportData, bare: Set[Per
         for media in person.media:
             if media not in exported or owners[media] != 1 or not data.is_public(person.id):
                 continue
-            file = data.media[media]
-            if _PORTRAIT in normalize(f"{file.caption or ''} {PurePosixPath(file.path).name}"):
+            if data.media[media].kind is MediaKind.PORTRAIT:
                 found[xref_of("I", person.id)] = exported[media]
                 break
     return found

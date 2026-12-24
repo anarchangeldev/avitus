@@ -13,7 +13,20 @@ export const shared = {
   fogTo: { value: 2 },
   fog: { value: new THREE.Color('#efe3cb') },
   sun: { value: new THREE.Vector3(-0.58, 0.62, -0.53).normalize() },
+  season: { value: new THREE.Vector3() }, // kolik je jara, podzimu a zimy; samé nuly = léto
 };
+
+/** Barva podle ročního období. Mění se jen zelené a zem pod sněhem, voda zůstává. */
+export const SEASONED = /* glsl */ `
+  uniform vec3 season;
+  vec3 seasoned(vec3 color, float snow) {
+    float green = smoothstep(0.0, 0.1, color.g - max(color.r, color.b));
+    float water = smoothstep(0.02, 0.1, color.b - color.r);
+    float light = dot(color, vec3(0.3, 0.59, 0.11));
+    color = mix(color, vec3(0.66, 0.84, 0.42) * (0.5 + light * 0.75), season.x * green * 0.5);
+    color = mix(color, vec3(0.9, 0.56, 0.26) * (0.45 + light), season.y * green * 0.7);
+    return mix(color, vec3(0.94, 0.96, 0.99) * (0.78 + light * 0.28), season.z * snow * (1.0 - water));
+  }`;
 
 /** Tolik podrobnějších čtverců může ležet v jednom hrubším. */
 export const HOLES = 16;
@@ -170,6 +183,7 @@ const FRAGMENT = /* glsl */ `
   uniform float exaggeration, fogFrom, fogTo, isBase;
   varying vec2 vUv, vParentUv, vPlace;
   varying float vOwn, vFar;
+  ${SEASONED}
   float chance(vec2 p) { return fract(sin(dot(mod(p, 289.0), vec2(12.9898, 78.233))) * 43758.5453); }
   float grain(vec2 p) {
     vec2 i = floor(p), f = fract(p);
@@ -187,6 +201,7 @@ const FRAGMENT = /* glsl */ `
       color = mix(texture2D(parentMap, vParentUv).rgb, color, vOwn);
       lean = mix(texture2D(parentSlope, vParentUv).rg, lean, vOwn);
     }
+    color = seasoned(color, 0.85 - 0.4 * smoothstep(0.05, 0.12, color.g - max(color.r, color.b))); // v lese prosvítají stromy
     float close = 1.0 - smoothstep(4.0, 14.0, vFar); // zblízka tráva, ne rozmazaný obrázek
     if (close > 0.0) color *= 1.0 + close * ((grain(vPlace * 45.0) - 0.5) * 0.1 + (grain(vPlace * 190.0) - 0.5) * 0.1 * (1.0 - smoothstep(1.0, 4.0, vFar)));
     float light = dot(normalize(vec3(-lean.x * exaggeration, 1.0, -lean.y * exaggeration)), sun) / sun.y;

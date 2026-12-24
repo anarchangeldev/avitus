@@ -2,19 +2,24 @@
 
 from collections import defaultdict
 from collections.abc import Iterator, Sequence
-from typing import Final
+from typing import Final, Literal
 
-from rodokmen.model.conclusions import EventFact, NameFact
-from rodokmen.model.enums import SINGLE_FACTS, FactKind
+from rodokmen.model.conclusions import Couple, CoupleEvent, EventFact, NameFact
+from rodokmen.model.dates import GenDate
+from rodokmen.model.enums import SINGLE_FACTS, Certainty, CoupleEventKind, DateModifier, FactKind
 from rodokmen.model.ids import PersonId, PlaceId, SurnameId
+from rodokmen.queries.person import marriage_of
 from rodokmen.site.context import SiteContext
 from rodokmen.site.coords import coords_of
-from rodokmen.site.fact_rows import is_of_the_living
-from rodokmen.site.model import MapEvent, MapGroup, MapPlace
+from rodokmen.site.fact_rows import is_date_of_the_living, is_of_the_living
+from rodokmen.site.families import is_living_couple, partner_of
+from rodokmen.site.model import MapEvent, MapGroup, MapPartner, MapPlace, PersonLink
 from rodokmen.site.texts import plain
 from rodokmen.storage.layout import id_key
 
 GENERATION: Final = 25  # years between a parent and the first child, only to guess an order
+_LAST: Final = (FactKind.DEATH, FactKind.BURIAL)
+_KINDS: Final = (*FactKind, CoupleEventKind.MARRIAGE)
 
 
 def map_places(ctx: SiteContext) -> tuple[MapPlace, ...]:
@@ -43,10 +48,37 @@ def map_places(ctx: SiteContext) -> tuple[MapPlace, ...]:
 
 
 def map_events(ctx: SiteContext, places: Sequence[MapPlace]) -> tuple[MapEvent, ...]:
-    """What the facts of the ancestors tell with a place, in the order of time. What is known only from the birth of a
-    living child is left out whole: it would lead to where the child was born."""
+    """What the facts and weddings of the ancestors tell with a place, in the order of time. What is known only from the
+    birth of a living child is left out whole: it would lead to where the child was born."""
     index = {(p.name, p.lat, p.lon): i for i, p in enumerate(places)}
     found: dict[MapEvent, None] = {}
+
+    def add(
+        person: PersonId,
+        partner: PersonLink | None,
+        kind: FactKind | Literal[CoupleEventKind.MARRIAGE],
+        when: GenDate | None,
+        where: PlaceId,
+        certainty: Certainty,
+    ) -> None:
+        name = plain(ctx, ctx.place(where).current_name, entity=where, field="names")
+        coords = coords_of(ctx, where)
+        year = when.start.year if when is not None and when.start is not None else None
+        line = ctx.line_of(partner.id) if partner is not None and partner.id is not None else None
+        event = MapEvent(
+            person=ctx.link(person),
+            line=ctx.line_of(person),
+            partner=MapPartner(person=partner, line=line) if partner is not None else None,
+            kind=kind,
+            year=year,
+            month=_month(when),
+            order=year if year is not None or kind is not FactKind.BIRTH else _birth_guess(ctx, person),
+            place=name,
+            at=index.get((name, coords.lat, coords.lon)) if coords is not None else None,
+            certainty=certainty,
+        )
+        found[event] = None
+
     for id in ctx.numbers:
         if ctx.is_living(id):
             continue
@@ -55,28 +87,42 @@ def map_events(ctx: SiteContext, places: Sequence[MapPlace]) -> tuple[MapEvent, 
                 continue
             if is_of_the_living(ctx, fact) or (fact.kind in SINGLE_FACTS and fact != ctx.fact(id, fact.kind)):
                 continue
-            place, date = fact.value.place.place, fact.value.date
-            name = plain(ctx, ctx.place(place).current_name, entity=place, field="names")
-            coords = coords_of(ctx, place)
-            year = date.start.year if date is not None and date.start is not None else None
-            event = MapEvent(
-                person=ctx.link(id),
-                line=ctx.line_of(id),
-                kind=fact.kind,
-                year=year,
-                order=year if year is not None or fact.kind is not FactKind.BIRTH else _birth_guess(ctx, id),
-                place=name,
-                at=index.get((name, coords.lat, coords.lon)) if coords is not None else None,
-                certainty=fact.certainty,
-            )
-            found[event] = None
+            add(id, None, fact.kind, fact.value.date, fact.value.place.place, fact.certainty)
+    for couple, wedding, place in _weddings(ctx):
+        first = next(p for p in couple.partners if p in ctx.numbers)
+        add(first, partner_of(ctx, couple, first), CoupleEventKind.MARRIAGE, wedding.date, place, wedding.certainty)
     return tuple(sorted(found, key=_event_key))
 
 
-def _event_key(event: MapEvent) -> tuple[bool, int, tuple[object, ...], int, str]:
+def _weddings(ctx: SiteContext) -> Iterator[tuple[Couple, CoupleEvent, PlaceId]]:
+    """Of the ancestors, with a place. A wedding is a detail of both, so none where one of them may live."""
+    for couple in ctx.couples:
+        wedding = marriage_of(couple)
+        if wedding is None or wedding.place is None or wedding.place.place is None:
+            continue
+        if not any(p in ctx.numbers for p in couple.partners) or is_living_couple(ctx, couple):
+            continue
+        if not is_date_of_the_living(ctx, wedding.evidence, (wedding.date,)):
+            yield couple, wedding, wedding.place.place
+
+
+def _month(when: GenDate | None) -> int | None:
+    if when is None or when.modifier is not DateModifier.EXACT or when.start is None:
+        return None
+    return when.start.month
+
+
+def _event_key(event: MapEvent) -> tuple[bool, int, int, tuple[object, ...], int, str]:
     order = event.order if event.order is not None else 0
     who = id_key(event.person.id or "")
-    return event.order is None, order, who, list(FactKind).index(event.kind), event.place
+    return event.order is None, order, _month_guess(event), who, _KINDS.index(event.kind), event.place
+
+
+def _month_guess(event: MapEvent) -> int:
+    """Within one year a birth without a month stays first and a death last."""
+    if event.month is not None:
+        return event.month
+    return 0 if event.kind in (FactKind.BIRTH, FactKind.BAPTISM) else 13 if event.kind in _LAST else 6
 
 
 def _birth_guess(ctx: SiteContext, person: PersonId) -> int | None:
@@ -103,6 +149,12 @@ def _stays(ctx: SiteContext, person: PersonId) -> Iterator[tuple[PlaceId, int | 
         if fact.kind not in SINGLE_FACTS or fact == ctx.fact(person, fact.kind):
             date = fact.value.date if not is_of_the_living(ctx, fact) else None
             yield fact.value.place.place, date.start.year if date is not None and date.start is not None else None
+    for couple, wedding, place in _weddings(ctx):
+        if person in couple.partners:
+            yield (
+                place,
+                wedding.date.start.year if wedding.date is not None and wedding.date.start is not None else None,
+            )
 
 
 def _groups(ctx: SiteContext, persons: list[PersonId]) -> tuple[MapGroup, ...]:

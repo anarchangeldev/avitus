@@ -1,7 +1,7 @@
 ---
 // Fakta po řádcích: co · kdy · kde · popis, vpravo pramen a jistota; pod faktem jiné údaje z dalších pramenů.
 import type { PersonPage } from '../../generated/site-data';
-import { withMissing } from '../../lib/card.ts';
+import { textBeyond, withMissing } from '../../lib/card.ts';
 import { site } from '../../lib/data.ts';
 import { lifeUrl, spotOf } from '../../lib/lives.ts';
 import SourceMarks from './SourceMarks.astro';
@@ -12,7 +12,7 @@ interface Props {
 
 const { page } = Astro.props;
 const ancestor = site.ancestors.some((slot) => slot.person.id === page.id);
-const facts = withMissing(page.facts, ancestor && !page.living);
+const facts = withMissing(page.facts, ancestor && !page.living).map((fact) => ({ ...fact, text: textBeyond(fact) }));
 ---
 {facts.length > 0 && (
   <section class="part">

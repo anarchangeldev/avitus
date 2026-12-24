@@ -131,7 +131,7 @@ def _living_elsewhere(content: _Content) -> _Found:
         if any(p.living for p in group.persons):
             yield path, "žijící na mapě"
     for path, event in content.each(MapEvent):
-        if event.person.living:
+        if event.person.living or (event.partner is not None and event.partner.person.living):
             yield path, "žijící na mapě"
     for i, n in enumerate(content.data.news):
         event = n.kind not in (NewsKind.PERSON, NewsKind.ARTICLE)

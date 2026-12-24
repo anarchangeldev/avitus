@@ -6,6 +6,7 @@ from datetime import date
 from rodokmen.labels import czech
 from rodokmen.model.enums import (
     Certainty,
+    CoupleEventKind,
     FactKind,
     RecordKind,
     Sex,
@@ -25,6 +26,7 @@ from rodokmen.site.model import (
     LinePage,
     MapEvent,
     MapGroup,
+    MapPartner,
     MapPlace,
     NewsItem,
     NewsKind,
@@ -324,14 +326,24 @@ class _Builder(ResearchSample):
             for kind, when, place in ((FactKind.BIRTH, who.born, who.place), (FactKind.DEATH, who.died, 1)):
                 if when:
                     year = int(when[-4:])
+                    date = when.split(". ")
                     sure = who.certainty if kind is FactKind.BIRTH else Certainty.PROBABLE  # as the entities say
                     out.append(
                         MapEvent(
-                            person=self.link(n), line=line_of(n), kind=kind, year=year, order=year,
+                            person=self.link(n), line=line_of(n), partner=None, kind=kind, year=year,
+                            month=int(date[1]) if len(date) == 3 else None, order=year,
                             place=PLACES[place].name, at=list(PLACES).index(place), certainty=sure,
                         )
                     )  # fmt: skip
-        return tuple(sorted(out, key=lambda e: (e.year or 0, e.person.id or "")))
+        out.append(
+            MapEvent(
+                person=self.link(8), line=line_of(8), partner=MapPartner(person=self.link(9), line=line_of(9)),
+                kind=CoupleEventKind.MARRIAGE, year=1919, month=2, order=1919,
+                place=PLACES[1].name, at=0, certainty=Certainty.DOCUMENTED,
+            )
+        )  # fmt: skip
+        unknown: dict[str, int] = {FactKind.BIRTH: 0, FactKind.DEATH: 13}
+        return tuple(sorted(out, key=lambda e: (e.year or 0, e.month or unknown.get(e.kind, 6), e.person.id or "")))
 
     def article(self, a: Article) -> ArticlePage:
         named = dict.fromkeys(id.number for id in mark_targets(a.text))

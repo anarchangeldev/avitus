@@ -60,6 +60,9 @@ Aplikace data nikdy necommituje do gitu; git jen čte a instaluje hooky.
   Nic nespojuje. Dvojici, která jsou dva rody, umlčí poznámka u jednoho z nich s ID druhého.
 - `rodokmen surname merge PONECHAT ODSTRANIT` — totéž příjmení dvakrát, nebo založené omylem (třeba po opravě čtení):
   zbude jedno, odkazy se přepíší a staré ID na něj vede. Z podob zaniklého převezme jen ty, které má nějaký zápis.
+- `rodokmen letter add "KDO" "O ČEM" [--waiting "NA CO"] [--received] [--day RRRR-MM-DD] [--for os-…]`, `letter list`,
+  `letter done ČÍSLO "VÝSLEDEK"` — s kým se o rodokmenu píše a na co se čeká. Nic neposílá. Je jen
+  v `soukrome/korespondence.json`; když by ho git vzal, příkaz nic nezapíše.
 - `rodokmen watch add|check|remove` — hlídač nově zveřejněných knih: zopakuje uložená hledání (`hlidane.json`) a řekne, co přibylo.
 - `rodokmen reading add|show|export` — přepisy a překlady snímků v `prepisy/`. `archive image` u celého přečteného
   snímku vrátí přepis místo obrázku (`--fresh` dá obrázek). Export vynechá zápisy mladší než 110 let.
@@ -215,6 +218,7 @@ o žijících a nedávno zemřelých je pak v souboru jen „Žijící osoba“ 
   `--with-restricted`. Zamčené (`locked`) se vyvezou, jen se značkou.
 - `rodokmen export gedcom --target ftb` — složka `pracovni/rodokmen/` pro Family Tree Builder, jediná cesta na
   MyHeritage i s obrázky. Před importem ji nepřesouvej.
+  Hlavní fotkou osoby je její první snímek druhu `portrait`, na popisku nezáleží (druh změní `rodokmen edit so-…`).
 - `rodokmen export gedcom --diff ZD` — jen co importovaný strom nemá: nové osoby a kotvy, ke kterým se připojí. Vedle
   je přehled `rozdil_zmeny.md` s postupem a dvojicemi ke spojení; nejdřív vyřeš, co je v něm pod POZOR a Zkontroluj.
   `--with-changed` přidá i osoby ze stromu, u kterých máme něco nového. Co je nové: u stromu

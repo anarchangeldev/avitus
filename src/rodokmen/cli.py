@@ -14,6 +14,7 @@ from rodokmen.cli_run import Author, run, state
 from rodokmen.commands.archive_cli import archive_app, cache_app, reading_app, watch_app
 from rodokmen.commands.brake_cli import brake_app
 from rodokmen.commands.image_cli import image_app, media_app
+from rodokmen.commands.letters_cli import register as register_letter
 from rodokmen.commands.place_cli import register as register_place
 from rodokmen.commands.record_cli import register as register_record
 from rodokmen.commands.report_cli import register as register_report
@@ -441,6 +442,7 @@ def lineage(
     run(lambda: run_lineage(Path.cwd(), person, generations, detail))
 
 
+register_letter(app, run)
 register_place(app, run)
 register_record(app, run)
 register_report(app, run)

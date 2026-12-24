@@ -201,7 +201,13 @@ def is_of_the_living(ctx: SiteContext, fact: AnyFact) -> bool:
             dates = (attribute.date, *_ends(attribute.period))
         case NameFact(value=value):
             dates = _ends(value.name.period)
-    records = (ctx.store.get_as(Record, e.record) for e in fact.evidence if isinstance(e, EvidenceRef))
+    return is_date_of_the_living(ctx, (e for e in fact.evidence if isinstance(e, EvidenceRef)), dates)
+
+
+def is_date_of_the_living(ctx: SiteContext, evidence: Iterable[EvidenceRef], dates: Iterable[GenDate | None]) -> bool:
+    """A record of a living person proves it and one of the dates may be of that record."""
+    dates = tuple(dates)
+    records = (ctx.store.get_as(Record, e.record) for e in evidence)
     private = [r.date for r in records if ctx.is_private_record(r.id)]
     return any(_may_be_one_year(when, date) for when in private for date in dates)
 

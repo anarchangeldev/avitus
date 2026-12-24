@@ -5,17 +5,20 @@ import '../styles/journey.css';
 import Base from '../layouts/Base.astro';
 import { isFull, site } from '../lib/data.ts';
 import { branches } from '../lib/journey.ts';
-import { journeyUrl, lines, stops } from '../lib/journey-data.ts';
+import { journeyUrl, land, lines, map, stops } from '../lib/journey-data.ts';
 import { branchesHtml, journeyHtml } from '../lib/journey-view.ts';
 
 const today = Number(site.built.slice(0, 4));
 const help = isFull ? '/pomozte/' : null;
-const told = journeyHtml(site.ancestors, stops, null, { lines, relations: null, full: isFull, help }, today);
+const told = journeyHtml(site.ancestors, stops, null, { lines, relations: null, full: isFull, help, map }, today);
 const found = branches(site.ancestors, stops);
 ---
 <Base title="Cesta časem" full night>
   {told ? (
-    <div class="journey" data-pagefind-ignore data-src={journeyUrl} data-lines={JSON.stringify(lines)} data-today={today} data-full={String(isFull)} data-help={help}>
+    <div class="journey" data-pagefind-ignore data-src={journeyUrl} data-lines={JSON.stringify(lines)} data-map={JSON.stringify(map)} data-today={today} data-full={String(isFull)} data-help={help}>
+      <svg class="j-land" width="0" height="0" aria-hidden="true">
+        <g id="j-land"><path class="rivers" d={land.rivers} /><path class="borders" d={land.borders} /></g>
+      </svg>
       <header class="j-start">
         <h1>Cesta časem</h1>
         <p class="j-reach">{told.title}</p>

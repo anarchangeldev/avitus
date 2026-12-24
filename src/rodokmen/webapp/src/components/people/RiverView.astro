@@ -49,9 +49,27 @@ import riverData from '#river-data?url';
         všechny, Enter otevře kartu, Escape výběr zruší.</li>
     </ul>
   </details>
+  <details class="river-legend small">
+    <summary>Vytisknout jako plakát</summary>
+    <p>Kresba zůstane ostrá v každé velikosti. V okně tisku vyber papír, nebo „Uložit jako PDF“ a soubor dej vytisknout v copycentru.
+      Předci se přečtou na A3, celý rod až na A1.</p>
+    <p class="river-print"><button type="button" data-act="print-line">Jen předci</button> <button type="button" data-act="print-all">Celý rod</button></p>
+  </details>
 </div>
 
 <style is:global>
+  .river-poster { display: none; }
+  .river-print { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  @page rekaSirka { size: A3 landscape; margin: 8mm; }
+  @page rekaVyska { size: A3 portrait; margin: 8mm; }
+  @media print {
+    html.river-printing body > :not(.river-poster) { display: none !important; }
+    html.river-printing, html.river-printing body { margin: 0; padding: 0; background: #fff; }
+    html.river-printing .river-poster { display: block; break-inside: avoid; }
+    .river-poster.wide { page: rekaSirka; }
+    .river-poster.tall { page: rekaVyska; }
+    .river-poster svg { display: block; width: 100%; height: auto; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
   .river { --river-gap: 0.5rem; }
   .river [hidden] { display: none; }
   .river button { font: inherit; min-height: 2.5rem; padding: 0.35rem 0.8rem; border: 1px solid var(--muted); border-radius: 8px; background: var(--paper); color: var(--ink); cursor: pointer; }

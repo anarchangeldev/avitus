@@ -3,6 +3,7 @@
 import type { Certainty, FactRow, MediaView, PersonPage, RecordView, Sex, Slot } from '../generated/site-data';
 import { generationOf } from './card.ts';
 import { fold } from './format.ts';
+import { NOWHERE, placesOf, type Places, type ToMap } from './journey-map.ts';
 
 export interface Event {
   date: string;
@@ -37,6 +38,7 @@ export interface Stop {
   approx: boolean;
   born: Event | null;
   died: Event | null;
+  places: Places;
   trade: string;
   signs: Sign[];
   quote: Quote | null;
@@ -190,7 +192,7 @@ function pictureOf(page: PersonPage, records: ReadonlyMap<string, RecordView>, m
   return PICTURES.map((kind) => own.find((medium) => medium.kind === kind)).find((medium) => medium !== undefined) ?? null;
 }
 
-export function stopOf(page: PersonPage, records: ReadonlyMap<string, RecordView>, media: MediaView[]): Stop {
+export function stopOf(page: PersonPage, records: ReadonlyMap<string, RecordView>, media: MediaView[], toMap: ToMap | null = null): Stop {
   const facts = page.living ? [] : page.facts;
   return {
     id: page.id,
@@ -200,6 +202,7 @@ export function stopOf(page: PersonPage, records: ReadonlyMap<string, RecordView
     ...bornIn(facts),
     born: eventOf(facts, 'birth', 'baptism'),
     died: eventOf(facts, 'death', 'burial'),
+    places: toMap ? placesOf(facts, toMap) : NOWHERE,
     trade: tradeOf(facts),
     signs: signs(facts),
     quote: page.living ? null : quoteOf(page, records),
@@ -215,7 +218,7 @@ export function stopsFromSlots(slots: Slot[], approx: ReadonlySet<string> = new 
     const born = person.years.match(/^(asi |\* asi |\* )?(\d{4})/);
     stops.set(person.id, {
       id: person.id, name: person.name, sex: 'U', years: person.years, year: born ? Number(born[2]) : null,
-      approx: approx.has(person.id) || (born?.[1]?.includes('asi') ?? false), born: null, died: null, trade: '', signs: [], quote: null, picture: null,
+      approx: approx.has(person.id) || (born?.[1]?.includes('asi') ?? false), born: null, died: null, places: NOWHERE, trade: '', signs: [], quote: null, picture: null,
     });
   }
   return stops;

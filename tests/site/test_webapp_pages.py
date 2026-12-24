@@ -134,6 +134,19 @@ def test_journey_data_are_a_hashed_file_that_knows_nothing_of_the_living(
     assert data["stops"] and not living & {stop["id"] for stop in data["stops"]}
 
 
+@pytest.mark.parametrize("edition", ["prehled", "vse"])
+def test_little_maps_of_the_journey_show_only_villages_of_the_dead(built_site: dict[str, Path], edition: str) -> None:
+    dist = built_site[edition]
+    journey = main(dist, "/cesta/")
+    today, *scenes = re.split(r'<li class="j-scene', journey)[1:]
+    assert "j-map" not in today and any('class="j-map"' in scene for scene in scenes)
+    assert journey.count('id="j-land"') == 1
+    [path] = dist.glob("_astro/cesta-*.json")
+    stops = json.loads(path.read_text(encoding="utf-8"))["stops"]
+    names = {place["name"] for stop in stops for place in stop["places"].values() if place}
+    assert names and names <= {"Testov", "Lhotka", "Smyšlenec"}
+
+
 def test_overview_journey_leads_to_no_record_or_medium(built_site: dict[str, Path]) -> None:
     dist = built_site["prehled"]
     texts = [main(dist, "/cesta/"), *(path.read_text(encoding="utf-8") for path in dist.glob("_astro/cesta-*.json"))]
@@ -153,7 +166,8 @@ def test_map_reads_its_data_from_a_hashed_file(built_site: dict[str, Path], edit
     assert found
     data = json.loads((dist / found[1].lstrip("/")).read_text(encoding="utf-8"))
     assert [place["name"] for place in data["places"]] == ["Testov", "Lhotka", "Smyšlenec"]
-    assert data["events"] and not any(event["person"]["living"] for event in data["events"])
+    people = [x["person"] for event in data["events"] for x in (event, event["partner"]) if x is not None]
+    assert len(people) > len(data["events"]) and not any(person["living"] for person in people)
     assert {event["sex"] for event in data["events"]} == {"M", "F"}
 
 

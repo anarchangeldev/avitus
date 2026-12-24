@@ -6,6 +6,7 @@ import {
   ancestorWord, branches, continueFrom, epochsBetween, isUncertain, oldestOf, pathTo, timeline,
   type Branch, type Mark, type Quote, type Stop, type Stops,
 } from './journey.ts';
+import { journeyMapHtml, type MapBase, type Place } from './journey-map.ts';
 import { plural } from './labels.ts';
 
 export interface Line {
@@ -29,6 +30,8 @@ export interface Teller {
   full: boolean;
   /** Kam napsat, co kdo ví; „přehled“ takovou stránku nemá a adresu nesmí obsahovat ani v kódu. */
   help: string | null;
+  /** Výřez malé mapy; obrys k němu je ve stránce. */
+  map: MapBase;
 }
 
 const e = escapeHtml;
@@ -102,7 +105,7 @@ function otherParentHtml(slot: Slot, slots: Slot[], stops: Stops): string {
     <a class="btn quiet" href="${href.journey(stop.id)}" data-branch="${e(stop.id)}">Jít po této větvi</a></p>`;
 }
 
-function sceneHtml(slot: Slot, stop: Stop, mark: Mark, slots: Slot[], stops: Stops, teller: Teller): string {
+function sceneHtml(slot: Slot, stop: Stop, mark: Mark, slots: Slot[], stops: Stops, teller: Teller, before: Place[]): string {
   const color = teller.lines.find((line) => line.id === slot.line)?.color ?? COLOR;
   const uncertain = isUncertain(slot.certainty);
   return `<li class="j-scene${uncertain ? ' is-uncertain' : ''}" id="g${generationOf(slot.number)}" style="--c:${e(color)}"
@@ -114,6 +117,7 @@ function sceneHtml(slot: Slot, stop: Stop, mark: Mark, slots: Slot[], stops: Sto
       ${stop.trade ? `<p class="j-trade">${e(stop.trade)}</p>` : ''}
       ${uncertain ? '<p class="j-doubt">Tady si ještě nejsme jistí, že patří do naší větve. Doklad hledáme.</p>' : ''}
       ${lifeHtml(stop)}
+      ${journeyMapHtml(stop.id, stop.sex === 'F', stop.places, before, teller.map)}
       ${pictureHtml(stop)}
       ${stop.quote ? quoteHtml(stop.quote) : ''}
       <p class="j-more"><a href="${href.person(stop.id)}">Všechno, co o ${stop.sex === 'F' ? 'ní' : 'něm'} víme</a></p>
@@ -156,7 +160,8 @@ export function journeyHtml(slots: Slot[], stops: Stops, chosen: string | null, 
   if (!met.length) return null;
   const marks = timeline(met.map(({ stop }) => stop));
   const start: Mark = { value: today, prefix: '' };
-  const scenes = met.map(({ slot, stop }, i) => gapHtml(marks[i - 1] ?? start, marks[i]!) + sceneHtml(slot, stop, marks[i]!, slots, stops, teller));
+  const scenes = met.map(({ slot, stop }, i) => gapHtml(marks[i - 1] ?? start, marks[i]!) + sceneHtml(slot, stop, marks[i]!, slots, stops, teller,
+    met.slice(0, i).flatMap(({ stop: { places } }) => (places.born ? [places.born] : []))));
   const last = met.at(-1)!;
   const depth = generations(generationOf(target));
   const end = marks.at(-1)!;

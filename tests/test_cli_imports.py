@@ -25,6 +25,7 @@ REGISTRATION = {
     "rodokmen.commands.archive_cli",
     "rodokmen.commands.brake_cli",
     "rodokmen.commands.image_cli",
+    "rodokmen.commands.letters_cli",
     "rodokmen.commands.place_cli",
     "rodokmen.commands.record_cli",
     "rodokmen.commands.report_cli",

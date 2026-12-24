@@ -4,13 +4,20 @@ import { createHash } from 'node:crypto';
 
 import { site } from './data.ts';
 import { stopOf } from './journey.ts';
+import { mapBase, mapper, outline, widened } from './journey-map.ts';
 import type { JourneyFile } from './journey-view.ts';
+import type { ReliefFile } from './relief.ts';
 
 const records = new Map((site.research?.records ?? []).map((record) => [record.id, record]));
 
+const base = Object.values(import.meta.glob<ReliefFile>('../relief/base.json', { import: 'default', eager: true }))[0]!;
+const toMap = mapper(base);
+
 export const stops = new Map(
-  site.persons.filter((page) => !page.living).map((page) => [page.id, stopOf(page, records, site.media)]),
+  site.persons.filter((page) => !page.living).map((page) => [page.id, stopOf(page, records, site.media, toMap)]),
 );
+export const map = mapBase(toMap);
+export const land = outline(base, widened(map.frame, [...stops.values()].flatMap(({ places: { born, died } }) => [born, died].filter((place) => place !== null))));
 export const lines = site.lines.map(({ id, label, color }) => ({ id, label, color }));
 
 export const journeyJson = JSON.stringify({

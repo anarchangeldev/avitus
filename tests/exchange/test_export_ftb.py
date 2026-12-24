@@ -51,7 +51,7 @@ def root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 @pytest.fixture
 def store(root: Path) -> Iterator[Store]:
     with open_store(load_project(root)) as store:
-        put(store, fx.picture(9, "Portrét Jana Vzorného", kind=MediaKind.PHOTO))
+        put(store, fx.picture(9, "Portrét Jana Vzorného", kind=MediaKind.PORTRAIT))
         put(store, evolve(entity(fx.GRANDFATHER), media=("so-000009", "so-000005", "so-000006", "so-000003")))
         yield store
 
@@ -161,6 +161,11 @@ def test_portrait_goes_before_the_other_photos(store: Store, tmp_path: Path) -> 
     assert names == ["so-000001.jpg", "so-000009.jpg", "so-000009_cutout.jpg", "so-000005.jpg"]
 
 
+def test_caption_makes_no_portrait(store: Store, tmp_path: Path) -> None:
+    put(store, fx.picture(9, "Portrét Jana Vzorného", kind=MediaKind.PHOTO))
+    assert "_CUTOUT" not in written(store, tmp_path / "ven").ged.read_text(encoding="utf-8")
+
+
 def test_portrait_of_two_people_is_an_ordinary_picture(store: Store, tmp_path: Path) -> None:
     put(store, evolve(entity(fx.GRANDMOTHER), media=("so-000009",)))
     assert "_CUTOUT" not in written(store, tmp_path / "ven").ged.read_text(encoding="utf-8")
@@ -213,7 +218,7 @@ def test_marriage_record_with_a_private_partner_is_nowhere(store: Store, tmp_pat
 
 
 def test_portrait_whose_caption_names_a_private_person(store: Store, tmp_path: Path) -> None:
-    put(store, fx.picture(9, "Portrét, fotila TAJ-Marie TAJ-Vzorná", kind=MediaKind.PHOTO))
+    put(store, fx.picture(9, "Fotila TAJ-Marie TAJ-Vzorná", kind=MediaKind.PORTRAIT))
     out = tmp_path / "ven"
     pictures = people(written(store, out).ged)["@I1@"].all("OBJE")
     portrait, cutout = [p for p in pictures if "so-000009" in (p.text("FILE") or "")]

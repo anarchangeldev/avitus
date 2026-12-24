@@ -57,7 +57,7 @@ def couple_views(ctx: SiteContext, person: PersonId) -> tuple[CoupleView, ...]:
         views.append(
             CoupleView(
                 family=couple.id if couple.id in ctx.family_ids else None,
-                partner=_partner(ctx, couple, person),
+                partner=partner_of(ctx, couple, person),
                 marriage=marriage_text(ctx, couple),
                 children=ctx.links(children),
             )
@@ -110,7 +110,7 @@ def parents_family(ctx: SiteContext, child: PersonId) -> RelationshipId | None:
     return family if family in ctx.family_ids else None
 
 
-def _partner(ctx: SiteContext, couple: Couple, person: PersonId) -> PersonLink | None:
+def partner_of(ctx: SiteContext, couple: Couple, person: PersonId) -> PersonLink | None:
     other = next((p for p in couple.partners if p != person), None)
     return ctx.link(other) if other is not None else _partner_by_name(ctx, couple)
 

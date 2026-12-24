@@ -212,7 +212,13 @@ def test_birth_date_detail_wins_over_age(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     ("kind", "score"),
-    [(DetailKind.EVENT_PLACE, 5), (DetailKind.RESIDENCE, 5), (DetailKind.BIRTH_PLACE, 5), (DetailKind.ORIGIN, 3)],
+    [
+        (DetailKind.EVENT_PLACE, 5),
+        (DetailKind.RESIDENCE, 5),
+        (DetailKind.BIRTH_PLACE, 5),
+        (DetailKind.DEATH_PLACE, 5),
+        (DetailKind.ORIGIN, 3),
+    ],
 )
 def test_place_of_a_persona_detail(tmp_path: Path, kind: DetailKind, score: int) -> None:
     found = candidates(tmp_path, *asked(age=None, details=(placed(kind),)), *known("os-0001", birth_place=HERE))

@@ -204,7 +204,15 @@ class DateDetail(Frozen):
 
 
 class PlaceDetail(Frozen):
-    kind: Literal[DetailKind.EVENT_PLACE, DetailKind.RESIDENCE, DetailKind.ORIGIN, DetailKind.BIRTH_PLACE]
+    kind: Literal[
+        DetailKind.EVENT_PLACE,
+        DetailKind.RESIDENCE,
+        DetailKind.ORIGIN,
+        DetailKind.BIRTH_PLACE,
+        DetailKind.BAPTISM_PLACE,
+        DetailKind.DEATH_PLACE,
+        DetailKind.BURIAL_PLACE,
+    ]
     value: PlaceRef
     information: InformationQuality | None = None
 

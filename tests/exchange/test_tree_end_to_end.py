@@ -267,14 +267,13 @@ def test_every_event_finds_its_own_date_and_place(tmp_path: Path) -> None:
     assert (death_date, death_place, cause) == ("1900", "Testov", "stari")
     assert age is not None and "50" in age
     ((_, born_at, *_),), ((_, christened_at, *_),) = found["birth"], found["baptism"]
-    assert (born_at, christened_at, found["burial"]) == ("Horni Testov", "Dolni Testov", [])
+    assert (born_at, christened_at, found["burial"][0][1]) == ("Horni Testov", "Dolni Testov", "Zatestov")
     assert texts == {
         "occupation": [("mlynar", None, None)],
         "religion": [("katolicke", None, None)],
         "residence": [(None, None, "Podtestov")],
     }
-    (left_out,) = r.skipped  # the import says in the note whose place it is
-    assert "Zatestov" in left_out
+    assert r.skipped == ()
 
 
 # --- the diff export after the adoption ------------------------------------------------------------------------
@@ -303,7 +302,7 @@ def test_undated_death_survives_the_import(tmp_path: Path, event: str) -> None:
     adopted(project, source)
     with open_store(project) as store:
         who = PersonId("os-0001")
-        (death,) = candidate_facts(store, who, FactKind.DEATH)
+        (death,) = (f for k in (FactKind.DEATH, FactKind.BURIAL) for f in candidate_facts(store, who, k))
         assert isinstance(death, EventFact) and death.value.date is None
         assert candidate_facts(store, who, FactKind.OCCUPATION)
         assert not is_private_in(store, store.get_as(Person, who), LivingLimits(1915, date(2026, 12, 20)))

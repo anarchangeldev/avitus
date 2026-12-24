@@ -403,7 +403,7 @@ def test_portrait_of_an_anchor_stays_at_home(project: Project, tmp_path: Path) -
     """Even when the record of a new person has the same picture."""
     root = project(
         evolve(fx.human("os-0005", Sex.M), media=("so-000003",), privacy=PrivacyOverride.PUBLISH),
-        fx.picture(3, "Portrét", kind=MediaKind.PHOTO),
+        fx.picture(3, "Portrét", kind=MediaKind.PORTRAIT),
         fx.record(OURS + 2, 2, RecordKind.OTHER, title="Zápis", media=("so-000003",)),
         fx.attribute(900, "os-0010", FactKind.OCCUPATION, fx.ev(OURS + 2), AttributeValue(text="kovář")),
     )

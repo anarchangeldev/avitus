@@ -3898,8 +3898,10 @@
     "living": false
    },
    "line": "pj-0001",
+   "partner": null,
    "kind": "birth",
    "year": 1850,
+   "month": 9,
    "order": 1850,
    "place": "Testov",
    "at": 0,
@@ -3913,8 +3915,10 @@
     "living": false
    },
    "line": "pj-0001",
+   "partner": null,
    "kind": "birth",
    "year": 1855,
+   "month": null,
    "order": 1855,
    "place": "Testov",
    "at": 0,
@@ -3928,8 +3932,10 @@
     "living": false
    },
    "line": "pj-0005",
+   "partner": null,
    "kind": "birth",
    "year": 1860,
+   "month": null,
    "order": 1860,
    "place": "Lhotka",
    "at": 1,
@@ -3943,8 +3949,10 @@
     "living": false
    },
    "line": "pj-0002",
+   "partner": null,
    "kind": "birth",
    "year": 1861,
+   "month": null,
    "order": 1861,
    "place": "Lhotka",
    "at": 1,
@@ -3958,8 +3966,10 @@
     "living": false
    },
    "line": "pj-0001",
+   "partner": null,
    "kind": "birth",
    "year": 1885,
+   "month": 10,
    "order": 1885,
    "place": "Testov",
    "at": 0,
@@ -3973,8 +3983,10 @@
     "living": false
    },
    "line": "pj-0005",
+   "partner": null,
    "kind": "birth",
    "year": 1888,
+   "month": null,
    "order": 1888,
    "place": "Lhotka",
    "at": 1,
@@ -3988,8 +4000,10 @@
     "living": false
    },
    "line": "pj-0002",
+   "partner": null,
    "kind": "birth",
    "year": 1890,
+   "month": null,
    "order": 1890,
    "place": "Lhotka",
    "at": 1,
@@ -4003,8 +4017,10 @@
     "living": false
    },
    "line": "pj-0003",
+   "partner": null,
    "kind": "birth",
    "year": 1893,
+   "month": null,
    "order": 1893,
    "place": "Smyšlenec",
    "at": 2,
@@ -4018,8 +4034,10 @@
     "living": false
    },
    "line": "pj-0006",
+   "partner": null,
    "kind": "birth",
    "year": 1895,
+   "month": null,
    "order": 1895,
    "place": "Smyšlenec",
    "at": 2,
@@ -4033,8 +4051,10 @@
     "living": false
    },
    "line": "pj-0004",
+   "partner": null,
    "kind": "birth",
    "year": 1898,
+   "month": null,
    "order": 1898,
    "place": "Smyšlenec",
    "at": 2,
@@ -4048,8 +4068,10 @@
     "living": false
    },
    "line": "pj-0007",
+   "partner": null,
    "kind": "birth",
    "year": 1900,
+   "month": null,
    "order": 1900,
    "place": "Smyšlenec",
    "at": 2,
@@ -4063,8 +4085,10 @@
     "living": false
    },
    "line": null,
+   "partner": null,
    "kind": "birth",
    "year": 1912,
+   "month": 4,
    "order": 1912,
    "place": "Lhotka",
    "at": 1,
@@ -4078,8 +4102,10 @@
     "living": false
    },
    "line": "pj-0001",
+   "partner": null,
    "kind": "death",
    "year": 1915,
+   "month": null,
    "order": 1915,
    "place": "Testov",
    "at": 0,
@@ -4093,12 +4119,39 @@
     "living": false
    },
    "line": "pj-0005",
+   "partner": null,
    "kind": "death",
    "year": 1916,
+   "month": 9,
    "order": 1916,
    "place": "Testov",
    "at": 0,
    "certainty": "probable"
+  },
+  {
+   "person": {
+    "id": "os-0008",
+    "name": "František Novák",
+    "years": "1885–1960",
+    "living": false
+   },
+   "line": "pj-0001",
+   "partner": {
+    "person": {
+     "id": "os-0009",
+     "name": "Kateřina Kolářová",
+     "years": "asi 1890–1966",
+     "living": false
+    },
+    "line": "pj-0002"
+   },
+   "kind": "marriage",
+   "year": 1919,
+   "month": 2,
+   "order": 1919,
+   "place": "Testov",
+   "at": 0,
+   "certainty": "documented"
   },
   {
    "person": {
@@ -4108,8 +4161,10 @@
     "living": false
    },
    "line": null,
+   "partner": null,
    "kind": "birth",
    "year": 1920,
+   "month": 5,
    "order": 1920,
    "place": "Testov",
    "at": 0,
@@ -4123,8 +4178,10 @@
     "living": false
    },
    "line": null,
+   "partner": null,
    "kind": "birth",
    "year": 1925,
+   "month": null,
    "order": 1925,
    "place": "Smyšlenec",
    "at": 2,
@@ -4138,8 +4195,10 @@
     "living": false
    },
    "line": "pj-0002",
+   "partner": null,
    "kind": "death",
    "year": 1930,
+   "month": null,
    "order": 1930,
    "place": "Testov",
    "at": 0,
@@ -4153,8 +4212,10 @@
     "living": false
    },
    "line": "pj-0005",
+   "partner": null,
    "kind": "death",
    "year": 1931,
+   "month": null,
    "order": 1931,
    "place": "Testov",
    "at": 0,
@@ -4168,8 +4229,10 @@
     "living": false
    },
    "line": null,
+   "partner": null,
    "kind": "birth",
    "year": 1955,
+   "month": 2,
    "order": 1955,
    "place": "Smyšlenec",
    "at": 2,
@@ -4183,8 +4246,10 @@
     "living": false
    },
    "line": "pj-0001",
+   "partner": null,
    "kind": "death",
    "year": 1960,
+   "month": 1,
    "order": 1960,
    "place": "Testov",
    "at": 0,
@@ -4198,8 +4263,10 @@
     "living": false
    },
    "line": "pj-0002",
+   "partner": null,
    "kind": "death",
    "year": 1966,
+   "month": null,
    "order": 1966,
    "place": "Testov",
    "at": 0,
@@ -4213,8 +4280,10 @@
     "living": false
    },
    "line": "pj-0003",
+   "partner": null,
    "kind": "death",
    "year": 1970,
+   "month": null,
    "order": 1970,
    "place": "Testov",
    "at": 0,
@@ -4228,8 +4297,10 @@
     "living": false
    },
    "line": "pj-0006",
+   "partner": null,
    "kind": "death",
    "year": 1970,
+   "month": null,
    "order": 1970,
    "place": "Testov",
    "at": 0,
@@ -4243,8 +4314,10 @@
     "living": false
    },
    "line": "pj-0004",
+   "partner": null,
    "kind": "death",
    "year": 1980,
+   "month": null,
    "order": 1980,
    "place": "Testov",
    "at": 0,
@@ -4258,8 +4331,10 @@
     "living": false
    },
    "line": "pj-0007",
+   "partner": null,
    "kind": "death",
    "year": 1985,
+   "month": null,
    "order": 1985,
    "place": "Testov",
    "at": 0,
@@ -4273,8 +4348,10 @@
     "living": false
    },
    "line": null,
+   "partner": null,
    "kind": "death",
    "year": 1988,
+   "month": null,
    "order": 1988,
    "place": "Testov",
    "at": 0,
@@ -4288,8 +4365,10 @@
     "living": false
    },
    "line": null,
+   "partner": null,
    "kind": "death",
    "year": 1995,
+   "month": 11,
    "order": 1995,
    "place": "Testov",
    "at": 0,
@@ -4303,8 +4382,10 @@
     "living": false
    },
    "line": null,
+   "partner": null,
    "kind": "death",
    "year": 2001,
+   "month": null,
    "order": 2001,
    "place": "Testov",
    "at": 0,
@@ -4318,8 +4399,10 @@
     "living": false
    },
    "line": null,
+   "partner": null,
    "kind": "death",
    "year": 2015,
+   "month": 8,
    "order": 2015,
    "place": "Testov",
    "at": 0,

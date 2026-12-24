@@ -4,7 +4,7 @@ import { freeLabels, tiltFor } from '../flight.ts';
 import { type Life, lifeFrom } from '../lives.ts';
 import { type MapData, ROOT_COLOR, ROOT_LABEL } from '../map.ts';
 import { plane } from '../relief.ts';
-import { type Move, moves, sentence, stories, type Story, type StoryEvent, yearsOf } from '../story.ts';
+import { arrivals, type Move, moves, type Season, seasonOf, sentence, stories, type Story, type StoryEvent, yearsOf } from '../story.ts';
 import { Landscape } from './scene.ts';
 
 const CITIES: [string, number, number][] = [
@@ -14,6 +14,7 @@ const CITIES: [string, number, number][] = [
 ];
 const PAUSE = 3200; // ms na zastávce a k tomu na každou událost
 const PER_EVENT = 1900;
+const SEASON_NAMES: Record<Season, string> = { spring: 'jaro', summer: 'léto', autumn: 'podzim', winter: 'zima' };
 
 const $ = <E extends HTMLElement>(root: HTMLElement, name: string) => root.querySelector<E>(`[data-ls="${name}"]`)!;
 
@@ -351,7 +352,10 @@ class Screen {
     list.style.animation = 'none';
     void list.offsetWidth; // rozběhnout animaci řádků znovu
     list.style.animation = '';
-    const told = new Set(story.stops.slice(0, this.stop + 1).flatMap((one) => one.events.map((event) => `${event.person.id}-${event.at}`)));
+    const told = arrivals(story.stops.slice(0, this.stop + 1));
+    const season = seasonOf(stop);
+    this.land.setSeason(season);
+    $(this.root, 'season').textContent = season ? SEASON_NAMES[season] : '';
     this.showMoves(this.allMoves.filter((move) => told.has(`${move.person.id}-${move.to}`) && (story.key === 'all' || move.line === story.key)));
     const shown = this.stop;
     const arrived = stop.at === null
@@ -366,7 +370,8 @@ class Screen {
 
   private eventLine(event: StoryEvent, withYear: boolean): HTMLElement {
     const line = node('li');
-    line.append(this.dot(event.line), ...(withYear ? [node('b', '', event.year === null ? '?' : String(event.year)), ' '] : []), this.person(event.person), ` ${sentence(event)}`);
+    line.append(this.dot(event.line), ...(withYear ? [node('b', '', event.year === null ? '?' : String(event.year)), ' '] : []), this.person(event.person),
+      ...(event.partner ? [' a ', this.person(event.partner.person)] : []), ` ${sentence(event)}`);
     if (event.certainty !== 'documented') line.append(' ', node('span', 'ls-soft', `(${certaintyLabel(event.certainty)})`));
     return line;
   }
@@ -401,6 +406,7 @@ class Screen {
     clearTimeout(this.timer);
     this.playing = false;
     this.story = null;
+    this.land.setSeason(null);
   }
 
   /** Kdo na mapu sáhne, ten ji řídí. */

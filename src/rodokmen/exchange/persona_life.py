@@ -11,7 +11,12 @@ from rodokmen.rules.privacy import LifeDates, LivingLimits, may_be_living, state
 
 _BIRTHS: Final = (DetailKind.BIRTH_DATE, DetailKind.BAPTISM_DATE)
 _DEATHS: Final = (DetailKind.DEATH_DATE, DetailKind.BURIAL_DATE)
-_WITH_DEATH: Final = (DetailKind.AGE, DetailKind.CAUSE_OF_DEATH)  # a tree has the age only at a death
+_WITH_DEATH: Final = (
+    DetailKind.AGE,  # a tree has the age only at a death
+    DetailKind.CAUSE_OF_DEATH,
+    DetailKind.DEATH_PLACE,
+    DetailKind.BURIAL_PLACE,
+)
 
 
 def is_sign_of_death(detail: PersonaDetail) -> bool:

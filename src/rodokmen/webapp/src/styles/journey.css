@@ -48,6 +48,25 @@
 .j-life dt { color: var(--muted); font-size: 1rem; }
 .j-life dd { margin: 0.1rem 0 0; font-size: 1.2rem; line-height: 1.4; }
 
+/* Malá mapa: hranice, řeky a rodiště na cestě. Plný bod je rodiště, kroužek konec života. */
+.j-land { position: absolute; }
+#j-land path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+#j-land .borders { stroke: var(--muted); stroke-width: 1.2; opacity: 0.75; }
+#j-land .rivers { stroke: #7fa9cf; stroke-width: 1; opacity: 0.55; }
+.j-map { max-width: 30rem; margin: 2rem 0 2.4rem; }
+.j-map a { display: block; border-radius: 14px; background: color-mix(in srgb, var(--paper) 70%, transparent); color: var(--ink); }
+.j-map svg { display: block; width: 100%; height: auto; }
+.j-map :is(.way, .life) { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.j-map .way { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 1 5; }
+.j-map .life { stroke: var(--c); stroke-width: 2; }
+.j-map .old { fill: var(--muted); }
+.j-map .here { fill: var(--c); stroke: var(--bg); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.j-map .end { fill: var(--bg); stroke: var(--c); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.j-map text { fill: var(--ink); font-family: var(--sans); font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 4; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.j-map .city { fill: var(--muted); font-weight: 400; }
+.j-stay { margin: 1.2rem 0; color: var(--muted); }
+.j-map figcaption { margin-top: 0.7rem; font-size: 1rem; color: var(--muted); }
+
 /* Řádek z matriky: sloupce zápisu dělí červené linky, jako v knize. */
 .j-quote { margin: 2.4rem 0; }
 .j-quote blockquote { margin: 0; font: italic 300 clamp(1.45rem, 3.8vw, 2.1rem)/1.45 var(--serif); }

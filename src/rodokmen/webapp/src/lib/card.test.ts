@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { CoupleView, FactRow, MediaView, PersonLink, PersonPage, Slot } from '../generated/site-data';
-import { byDate, generationName, lifeline, lineGenerations, mediaGroups, pathToRoot, portraitOf, riverPhotos, withMissing } from './card.ts';
+import { byDate, generationName, lifeline, lineGenerations, mediaGroups, pathToRoot, portraitOf, riverPhotos, rootsOf, textBeyond, withMissing } from './card.ts';
 
 const fact = (kind: FactRow['kind']): FactRow =>
   ({ kind, label: kind, date: '', place: '', text: '', sources: [], others: [], spot: null });
@@ -89,4 +89,18 @@ test('portraits go to the river only in the full edition and only of the dead', 
   const persons = [{ id: 'os-1', living: false, media: ['so-1'] }, { id: 'os-2', living: true, media: ['so-1'] }, { id: 'os-3', living: false, media: [] }] as unknown as PersonPage[];
   assert.deepEqual(riverPhotos({ edition: 'vse', persons, media: [portrait] }), { 'os-1': '/media/a.webp' });
   assert.deepEqual(riverPhotos({ edition: 'prehled', persons, media: [portrait] }), {});
+});
+
+test('the home village stands under the name, each place once and only a known one', () => {
+  const row = (kind: FactRow['kind'], place: string): FactRow => ({ kind, label: '', date: '', place, text: '', sources: [], others: [], spot: null });
+  const facts = [row('birth', 'Praha'), row('domicile', 'Lhota'), row('origin', 'Lhota'), row('origin', ''), row('origin', 'Ves')];
+  assert.deepEqual(rootsOf(facts).map(({ kind, place }) => [kind, place]), [['domicile', 'Lhota'], ['origin', 'Ves']]);
+});
+
+test('a text that only repeats the label and the place is left out', () => {
+  const said = (text: string, place = 'Lhota') => textBeyond({ label: 'Domovská obec', place, text });
+  assert.equal(said('<p>domovská obec Lhota</p>'), '');
+  assert.equal(said('Lhota'), '');
+  assert.equal(said('domovská obec Lhota, okres Ves'), 'domovská obec Lhota, okres Ves');
+  assert.equal(said('domovská obec Lhota', ''), 'domovská obec Lhota');
 });

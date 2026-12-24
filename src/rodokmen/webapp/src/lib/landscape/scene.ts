@@ -6,6 +6,7 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 
 import { type Flight, flight, lowest, NEAR, settle, tiltFor, type View } from '../flight.ts';
 import { GRID, gridAround, gridSquare, type GridSquare, readRelief, type Relief, type ReliefFile, wanted } from '../relief.ts';
+import type { Season } from '../story.ts';
 import { baseUrl, type Square, squares } from './files.ts';
 import { dropGround, drawnHeight, type Ground, makeGround, shared } from './ground.ts';
 import { able, setTowns, squareAt } from './live/client.ts';
@@ -95,6 +96,13 @@ export class Landscape {
 
   // ------------------------------------------------------------ pohled
 
+  /** `null` = krajina, jak je: měsíc neznáme. */
+  setSeason(season: Season | null): void {
+    this.season.set(Number(season === 'spring'), Number(season === 'autumn'), Number(season === 'winter'));
+    if (this.still) shared.season.value.copy(this.season);
+    this.draw();
+  }
+
   /** Kolik px dole a vlevo zakrývá karta; střed pohledu se posune vedle ní. */
   setInset(bottom: number, left: number): void {
     if (Math.abs(bottom - this.inset) < 2 && Math.abs(left - this.aside) < 2) return;
@@ -132,6 +140,7 @@ export class Landscape {
   }
 
   private order = 0;
+  private readonly season = new THREE.Vector3();
   private goal: View | null = null; // kam se poletí
 
   stop(): void {
@@ -524,6 +533,11 @@ export class Landscape {
     shared.exaggeration.value = 1.6 + 7 * far * far;
     again = this.detail('mid', step) || again;
     again = this.detail('near', step) || again;
+    const { value: colors } = shared.season;
+    if (!colors.equals(this.season)) {
+      for (const part of ['x', 'y', 'z'] as const) colors[part] = towards(colors[part], this.season[part], step / 1.5);
+      again = true;
+    }
     for (const arc of this.arcs.values()) {
       arc.at = towards(arc.at, arc.goal, step / 1.6);
       again ||= arc.at !== arc.goal;

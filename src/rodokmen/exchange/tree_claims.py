@@ -1,7 +1,8 @@
 """What a persona of a foreign tree says, as values of our facts. Pure: reads nothing, writes nothing.
 
 The import stores the details of an event next to each other: the date, then the place, age and cause. The place of
-an undated event stands before them all and only the note says whose it is (`persona_values`)."""
+an undated baptism, death or burial has its own kind; in older imports it is an `event_place` before all the dates and
+only the note says whose it is (`persona_values`)."""
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -44,6 +45,11 @@ _TEXTS: Final[Mapping[DetailKind, FactKind]] = {
 _PLACES: Final[Mapping[DetailKind, FactKind]] = {
     DetailKind.RESIDENCE: FactKind.RESIDENCE,
     DetailKind.ORIGIN: FactKind.ORIGIN,
+}
+_UNDATED: Final[Mapping[DetailKind, FactKind]] = {
+    DetailKind.BAPTISM_PLACE: FactKind.BAPTISM,
+    DetailKind.DEATH_PLACE: FactKind.DEATH,
+    DetailKind.BURIAL_PLACE: FactKind.BURIAL,
 }
 _NO_FACT: Final = "u persony zůstává, fakt pro to není"
 
@@ -121,6 +127,8 @@ class _Details:
                     self._complete(place=place)
                 else:
                     self.claims.append(Claim(kind=FactKind.BIRTH, value=EventValue(place=place)))
+            case PlaceDetail(kind=kind, value=place) if kind in _UNDATED:
+                self.claims.append(Claim(kind=_UNDATED[kind], value=EventValue(place=place)))
             case PlaceDetail(kind=DetailKind.EVENT_PLACE, value=place):
                 if self._last in _EVENTS and self._last is not DetailKind.BIRTH_DATE:
                     self._complete(place=place)

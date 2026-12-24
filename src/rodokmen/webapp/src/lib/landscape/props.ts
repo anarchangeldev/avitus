@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 
 import { heightAt, seeded } from '../relief.ts';
-import { type Ground, shared } from './ground.ts';
+import { type Ground, SEASONED, shared } from './ground.ts';
 
 const REACH = 2.6; // km od středu, kde ještě rostou stromy
 const TREES = matchMedia('(pointer: coarse)').matches ? 7000 : 18000;
@@ -176,7 +176,7 @@ function instances(shape: THREE.BufferGeometry, items: Item[], ground: Ground, c
   return geometry;
 }
 
-// ------------------------------------------------------------ tvary: jednotkové, na zemi, `part` 0 = spodek, 1 = vršek
+// ------------------------------------------------------------ tvary: jednotkové, na zemi, `part` 0 = spodek, 1 = vršek, 2 = jehličí, 3 = listí
 
 function solid(faces: [part: number, ...corners: [number, number, number][]][]): THREE.BufferGeometry {
   const [position, part]: [number[], number[]] = [[], []];
@@ -222,8 +222,8 @@ function turnedShape(rings: [part: number, radius: number, height: number][], si
   }));
 }
 
-const fir = () => turnedShape([[0, 0.09, 0], [0, 0.09, 0.14], [1, 0.5, 0.15], [1, 0.22, 0.55], [1, 0.36, 0.55], [1, 0, 1]], 6);
-const leafy = () => turnedShape([[0, 0.07, 0], [0, 0.07, 0.25], [1, 0.4, 0.3], [1, 0.5, 0.58], [1, 0.33, 0.88], [1, 0, 1]], 6);
+const fir = () => turnedShape([[0, 0.09, 0], [0, 0.09, 0.14], [2, 0.5, 0.15], [2, 0.22, 0.55], [2, 0.36, 0.55], [2, 0, 1]], 6);
+const leafy = () => turnedShape([[0, 0.07, 0], [0, 0.07, 0.25], [3, 0.4, 0.3], [3, 0.5, 0.58], [3, 0.33, 0.88], [3, 0, 1]], 6);
 
 function material(grown: { value: number }, blend: { value: number }, shadow: boolean): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
@@ -243,6 +243,7 @@ const VERTEX = /* glsl */ `
   uniform vec3 sun;
   varying vec3 vColor;
   varying float vFar;
+  ${SEASONED}
   void main() {
     float turn = size.w, up = clamp(grown * 1.7 - high.w * 0.7, 0.0, 1.0);
     up = up * up * (3.0 - 2.0 * up);
@@ -254,7 +255,10 @@ const VERTEX = /* glsl */ `
     if (shadow > 0.5) at = vec3(at.x - sun.x / sun.y * tall, ground + 0.0008, at.z - sun.z / sun.y * tall);
     vec3 face = normalize(normal / max(size.xyz, vec3(1e-6)));
     face.xz = spin * face.xz;
-    vec3 color = mix(low, high.rgb, part);
+    vec3 color = mix(low, high.rgb, min(part, 1.0));
+    if (part > 2.5) color = mix(color, vec3(0.55, 0.47, 0.4), season.z * 0.8); // holé větve
+    float snow = min(part, 1.0) * (0.25 + 0.6 * max(face.y, 0.0));
+    color = part > 1.5 && part < 2.5 ? mix(color, vec3(0.94, 0.96, 0.99), season.z * snow) : seasoned(color, snow); // jehličí nemění barvu
     vColor = color * mix(vec3(0.6, 0.62, 0.72), vec3(1.1, 1.06, 0.98), clamp(dot(face, sun) * 0.7 + 0.4, 0.0, 1.0));
     vec4 seen = modelViewMatrix * vec4(at, 1.0);
     vFar = length(seen.xyz);

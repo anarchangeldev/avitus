@@ -50,7 +50,7 @@ const facts = [
       <button type="button" class="ls-close" data-ls-act="close" aria-label="Ukončit příběh">×</button>
       <div aria-live="polite">
         <p class="ls-name" data-ls="film-name"></p>
-        <div class="ls-when"><p class="ls-year" data-ls="year"></p><h2 data-ls="where"></h2></div>
+        <div class="ls-when"><p class="ls-year" data-ls="year"></p><h2 data-ls="where"></h2><span class="ls-soft" data-ls="season"></span></div>
         <ul data-ls="events"></ul>
       </div>
       <input type="range" min="0" max="0" value="0" step="1" data-ls="range" aria-label="Zastávka příběhu" />
@@ -73,7 +73,7 @@ const facts = [
     <ul>
       {SOURCES.map((source) => <li><a href={source.url} rel="noreferrer">{source.name}</a>: {source.note}</li>)}
     </ul>
-    <p>Barevné čáry spojují dvě místa jednoho života, cestu neukazují. Hory jsou převýšené; políčka, stromy a vzhled domů jsou ilustrace.</p>
+    <p>Barevné čáry spojují dvě místa jednoho života, cestu neukazují. Roční období v příběhu je podle měsíce události, počasí toho dne neznáme. Hory jsou převýšené; políčka, stromy a vzhled domů jsou ilustrace.</p>
   </details>
 </section>
 

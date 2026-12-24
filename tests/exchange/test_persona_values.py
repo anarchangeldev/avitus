@@ -167,7 +167,7 @@ def test_death_age_and_cause() -> None:
     age = Age(original="70y", years=70)
     p = dead(GedEvent(tag="DEAT", age=age, cause="souchotiny", house_number="5"))
     assert p.details == (
-        PlaceDetail(kind=DetailKind.EVENT_PLACE, value=PlaceRef(house_number="5")),
+        PlaceDetail(kind=DetailKind.DEATH_PLACE, value=PlaceRef(house_number="5")),
         AgeDetail(kind=DetailKind.AGE, value=age),
         TextDetail(kind=DetailKind.CAUSE_OF_DEATH, value="souchotiny"),
     )
@@ -175,11 +175,18 @@ def test_death_age_and_cause() -> None:
     assert other.note == "Vystěhování: Testov, č. 5, věk 70y, příčina: hlad"
 
 
-def test_undated_event_place_says_whose_it_is() -> None:
-    """It stands before every date, so it is never read as the place of another event."""
-    p = values(GedEvent(tag="CHR", date=D), GedEvent(tag="BURI", place="Testov"))
-    assert p.details == (EVENT_PLACE, date_detail(DetailKind.BAPTISM_DATE))
-    assert p.note == "Pohřeb: Testov"
+@pytest.mark.parametrize(
+    ("tag", "kind"),
+    [
+        ("CHR", DetailKind.BAPTISM_PLACE),
+        ("BAPM", DetailKind.BAPTISM_PLACE),
+        ("DEAT", DetailKind.DEATH_PLACE),
+        ("BURI", DetailKind.BURIAL_PLACE),
+    ],
+)
+def test_place_of_an_undated_event_says_whose_it_is(tag: str, kind: DetailKind) -> None:
+    p = dead(GedEvent(tag=tag, place="Testov"))
+    assert p.details[0] == place_detail(kind) and "Testov" not in (p.note or "")
 
 
 def test_event_without_data() -> None:
@@ -337,12 +344,12 @@ def test_who_is_living(events: tuple[GedEvent, ...], living: bool) -> None:
     ("events", "died"),
     [
         ((GedEvent(tag="DEAT", value="Y"),), True),
-        ((GedEvent(tag="DEAT", place="Testov"),), True),
-        ((GedEvent(tag="BURI", place="Testov"),), True),
+        ((GedEvent(tag="DEAT", place="Testov"),), False),
+        ((GedEvent(tag="BURI", place="Testov"),), False),
         ((year(1800), GedEvent(tag="DEAT")), False),
         ((year(1800), GedEvent(tag="DEAT", negated=True)), False),
         ((year(1800),), False),
-        ((GedEvent(tag="DEAT", date=day(1850)),), False),  # the date says it
+        ((GedEvent(tag="DEAT", date=day(1850)),), False),  # the date says it, as the place does
         ((GedEvent(tag="DEAT", cause="stáří"),), False),
         ((GedEvent(tag="DEAT", value="Y", date=GenDate(original="?")),), True),  # the date alone would not say it
         ((GedEvent(tag="DEAT", place="Testov", date=GenDate(original="?")),), True),

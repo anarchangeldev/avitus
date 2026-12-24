@@ -339,6 +339,30 @@ def test_events_get_their_place_age_and_cause(tmp_path: Path) -> None:
         assert r.skipped == ("event_place „Nikde“: u persony není vidět, ke které události patří",)
 
 
+def test_places_of_events_without_a_date_become_facts(tmp_path: Path) -> None:
+    details = (
+        born("1850"),
+        at(DetailKind.BAPTISM_PLACE, "Křtinov"),
+        at(DetailKind.DEATH_PLACE, "Umrlov"),
+        aged(50),
+        at(DetailKind.BURIAL_PLACE, "Hrobov"),
+    )
+    entities = (*in_tree(1, "Karel", "Veselý", *details), *ours(1, "Karel", "Veselý"), linked(1, vy(1), 1))
+    with opened(tmp_path, *entities) as store:
+        assert adopt(store, zt(1)).skipped == ()
+        found = {
+            f.kind: f.value
+            for kind in (FactKind.BIRTH, FactKind.BAPTISM, FactKind.DEATH, FactKind.BURIAL)
+            for f in facts(store, kind)
+            if isinstance(f, EventFact)
+        }
+    assert found[FactKind.BIRTH].place is None
+    assert found[FactKind.BAPTISM] == EventValue(place=PlaceRef(original="Křtinov"))
+    death = found[FactKind.DEATH]
+    assert death.place == PlaceRef(original="Umrlov") and death.age is not None and death.date is None
+    assert found[FactKind.BURIAL] == EventValue(place=PlaceRef(original="Hrobov"))
+
+
 def test_two_births_in_the_tree_give_one_preferred(tmp_path: Path) -> None:
     entities = (*in_tree(1, "Karel", "Novotný", born("1850"), born("1852")), *ours(1, "Karel", "Novotný"))
     with opened(tmp_path, *entities, linked(1, vy(1), 1)) as store:

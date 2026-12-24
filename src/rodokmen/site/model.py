@@ -21,6 +21,7 @@ from rodokmen.model.base import Frozen
 from rodokmen.model.dates import YearRange
 from rodokmen.model.enums import (
     Certainty,
+    CoupleEventKind,
     FactKind,
     IdentificationState,
     LeadKind,
@@ -265,13 +266,20 @@ class MapPlace(Frozen):
     groups: tuple[MapGroup, ...]
 
 
+class MapPartner(Frozen):
+    person: PersonLink
+    line: SurnameId | None
+
+
 class MapEvent(Frozen):
     """Something that happened to an ancestor at a place; what the story of the map is told from."""
 
     person: PersonLink
     line: SurnameId | None
-    kind: FactKind
+    partner: MapPartner | None  # at a wedding, when somebody knows who it was
+    kind: FactKind | Literal[CoupleEventKind.MARRIAGE]
     year: int | None
+    month: Annotated[int, Field(ge=1, le=12)] | None  # only when the date says it for sure
     order: int | None  # to sort by: the year, or a guess from the children where nobody knows it; None = no idea
     place: str
     at: int | None  # index into `SiteData.places`; None = nobody has found where it lies

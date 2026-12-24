@@ -20,6 +20,18 @@ export function withMissing(facts: FactRow[], deadAncestor: boolean): CardFact[]
   ];
 }
 
+/** Odkud rod byl: domovská obec a původ patří hned pod jméno, v dlouhé kartě by zapadly. */
+export function rootsOf(facts: FactRow[]): FactRow[] {
+  const roots = facts.filter((fact) => fact.place && (fact.kind === 'domicile' || fact.kind === 'origin'));
+  return roots.filter((fact, i) => roots.findIndex((other) => other.place === fact.place) === i);
+}
+
+/** Popis, který jen opakuje název řádku a místo („domovská obec Lhota“ u obce Lhota), nic nepřidá. */
+export function textBeyond({ label, place, text }: Pick<FactRow, 'label' | 'place' | 'text'>): string {
+  const said = text.replace(/<\/?p>/g, '').trim().toLowerCase();
+  return place && [place, `${label} ${place}`].some((known) => known.toLowerCase() === said) ? '' : text;
+}
+
 /** Generace podle Kekulého čísla: 1 = 0, rodiče 1… */
 export const generationOf = (number: number): number => Math.floor(Math.log2(number));
 

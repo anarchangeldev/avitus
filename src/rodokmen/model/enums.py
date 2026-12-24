@@ -233,6 +233,9 @@ class DetailKind(StrEnum):
     RESIDENCE = "residence"
     ORIGIN = "origin"
     BIRTH_PLACE = "birth_place"
+    BAPTISM_PLACE = "baptism_place"  # this one and the two below: the event has no date to stand after
+    DEATH_PLACE = "death_place"
+    BURIAL_PLACE = "burial_place"
     AGE = "age"
     LEGITIMACY = "legitimacy"
     OCCUPATION = "occupation"

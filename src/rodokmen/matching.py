@@ -50,7 +50,14 @@ _FEMALE_ROLES = (
 _MALE_ROLES = (PersonaRole.FATHER, PersonaRole.GROOM, PersonaRole.HUSBAND, PersonaRole.GRANDFATHER, PersonaRole.PRIEST)
 _SAME_YEARS, _NEAR_YEARS = 2, 10  # the gap between the two ranges of the birth year
 _WORD = re.compile(r"[^\W\d_]+")
-_PLACE_DETAILS = (DetailKind.EVENT_PLACE, DetailKind.RESIDENCE, DetailKind.BIRTH_PLACE)
+_PLACE_DETAILS = (
+    DetailKind.EVENT_PLACE,
+    DetailKind.RESIDENCE,
+    DetailKind.BIRTH_PLACE,
+    DetailKind.BAPTISM_PLACE,
+    DetailKind.DEATH_PLACE,
+    DetailKind.BURIAL_PLACE,
+)
 
 
 class CandidateScore(Frozen):

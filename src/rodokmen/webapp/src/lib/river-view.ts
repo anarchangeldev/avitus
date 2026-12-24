@@ -4,11 +4,12 @@ import type { Tree, TreePerson } from '../generated/site-data';
 import { escapeHtml as esc, fold, href } from './format.ts';
 import { bloodline, kinGraph, type KinPath, kinPath } from './kin-path.ts';
 import { ancestorIds, ownAncestors } from './personal.ts';
-import type { River, RiverStream } from './river.ts';
+import { type River, riverLayout, type RiverStream } from './river.ts';
 import {
   type Bounds, type Camera, type Direction, type Era, eraOf, fitCamera, flight, moveCamera, nearestPoint, neighbor,
   placeLabels, stretchFor, toScreen, zoomCamera,
 } from './river-camera.ts';
+import { type PosterPerson, posterSvg, treeOf } from './river-poster.ts';
 import type { Personal, Viewer } from './viewer.ts';
 
 const CELL = 72; // šířka člověka v řece; výška roku je zvolená tak, aby se pod kolečko vešlo celé jméno
@@ -588,6 +589,32 @@ ${self && p.id !== self ? `<button type="button" data-way="${esc(self)}">Jak sou
     take(found.querySelectorAll<HTMLElement>('[data-id]')[marked]?.dataset.id);
   });
 
+  // --- plakát -------------------------------------------------------------------------------------------------------
+  const POSTER_TRIES = 300; // předků je málo, uspořádají se hned v prohlížeči
+  /** Nakreslí plakát mimo obrazovku a otevře tisk; papír vybere člověk, nebo z toho udělá PDF. */
+  async function print(whom: 'all' | 'line'): Promise<void> {
+    const chosen = whom === 'all' ? all : all.filter((p) => line.has(p.id));
+    const part = whom === 'all' ? tree : treeOf(tree, new Set(chosen.map((p) => p.id)), start);
+    const spots = new Map((whom === 'all' ? river : riverLayout(part, [], POSTER_TRIES)).points.map((point) => [point.id, point]));
+    const posterPeople = chosen.map((p): PosterPerson => ({
+      id: p.id, sex: p.sex, years: p.years, living: p.living, short: p.short, color: p.color, line: p.stream.label,
+      x: spots.get(p.id)!.x, year: spots.get(p.id)!.y, flow: flow.get(p.id)!, photo: river.photos[p.id] ?? null,
+    }));
+    const { svg, wide } = posterSvg(posterPeople, part, whom === 'all' ? 'Řeka rodu' : 'Řeka předků',
+      `${posterPeople.length} lidí, první kolem roku ${Math.min(...posterPeople.map((p) => p.year))} · vytištěno ${today}`);
+    document.querySelector('.river-poster')?.remove();
+    const sheet = document.createElement('div');
+    sheet.className = `river-poster ${wide ? 'wide' : 'tall'}`;
+    sheet.setAttribute('aria-hidden', 'true');
+    sheet.innerHTML = svg;
+    document.body.append(sheet);
+    document.documentElement.classList.add('river-printing');
+    addEventListener('afterprint', () => document.documentElement.classList.remove('river-printing'), { once: true });
+    const portraits = posterPeople.flatMap(({ id }) => photos.get(id)?.decode() ?? []); // bez nich by v plakátu byly díry
+    await Promise.race([Promise.allSettled(portraits), new Promise((done) => setTimeout(done, 2000))]);
+    window.print();
+  }
+
   // --- čas ----------------------------------------------------------------------------------------------------------
   const slider = find<HTMLInputElement>('.river-time input'), told = find<HTMLOutputElement>('.river-time output');
   const play = find('[data-act="play"]');
@@ -640,6 +667,8 @@ ${self && p.id !== self ? `<button type="button" data-way="${esc(self)}">Jak sou
     out: () => flyTo(moveCamera(zoomCamera(camera, 1 / 1.6, view.width / 2, view.height / 2, [least * 0.9, MOST], stretch), 0, 0, bounds, view)),
     close: () => { select(null); stage.focus({ preventScroll: true }); },
     play: togglePlay,
+    'print-all': () => void print('all'),
+    'print-line': () => void print('line'),
     pick: () => {
       picking = selected;
       card.hidden = true;

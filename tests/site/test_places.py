@@ -3,9 +3,9 @@ from pathlib import Path
 import pytest
 
 from rodokmen.model.common import Place
-from rodokmen.model.conclusions import AttributeValue, EventFact, EventValue
+from rodokmen.model.conclusions import AttributeValue, Couple, CoupleEvent, EventFact, EventValue
 from rodokmen.model.dates_cs import parse_cs
-from rodokmen.model.enums import CoordsSource, FactKind, PlaceKind
+from rodokmen.model.enums import Certainty, CoordsSource, CoupleEventKind, FactKind, PlaceKind
 from rodokmen.model.ids import PlaceId, RecordId
 from rodokmen.model.kinds import Entity
 from rodokmen.model.refs import EvidenceRef
@@ -87,6 +87,55 @@ def test_event_known_only_from_the_birth_of_a_living_child_is_left_out(tmp_path:
     changed = fact(FactKind.RESIDENCE, "tv-000900", pid(3), value=lived, evidence=proof)
     events = _events(tmp_path, edition, child, changed)
     assert not [e for e in events if e.kind is FactKind.RESIDENCE or e.year == 2016]
+
+
+def _wedding(couple: str, record: str = "ci-000008", date: str = "11. 2. 1919") -> Couple:
+    event = CoupleEvent(
+        kind=CoupleEventKind.MARRIAGE,
+        date=parse_cs(date),
+        place=PlaceRef(place=PlaceId("mi-0003")),
+        certainty=Certainty.DOCUMENTED,
+        evidence=(EvidenceRef(record=RecordId(record)),),
+    )
+    return sampled(Couple, couple, events=(event,))
+
+
+def _weddings(events: tuple[MapEvent, ...]) -> list[MapEvent]:
+    return [e for e in events if e.kind is CoupleEventKind.MARRIAGE]
+
+
+@pytest.mark.parametrize("edition", list(Edition))
+def test_wedding_names_both_and_its_village_is_on_the_map(tmp_path: Path, edition: Edition) -> None:
+    with site_context(tmp_path, edition, _wedding("vz-000105")) as ctx:
+        places = map_places(ctx)
+        [wedding] = _weddings(map_events(ctx, places))
+    assert wedding.partner is not None and {wedding.person.id, wedding.partner.person.id} == {pid(8), pid(9)}
+    assert (wedding.year, wedding.month) == (1919, 2)
+    assert wedding.at is not None
+    assert {pid(8), pid(9)} <= {p.id for g in places[wedding.at].groups for p in g.persons}
+
+
+@pytest.mark.parametrize("edition", list(Edition))
+@pytest.mark.parametrize("couple", ["vz-000101", "vz-000102", "vz-000104"])
+def test_wedding_of_somebody_living_is_not_on_the_map(tmp_path: Path, edition: Edition, couple: str) -> None:
+    """The dead partner does not matter: the date and the place are of the living one too."""
+    with site_context(tmp_path, edition, _wedding(couple, date="26. 10. 1951")) as ctx:
+        places = map_places(ctx)
+        events = map_events(ctx, places)
+    assert len(_weddings(events)) == 1 and not [e for e in events if e.year == 1951]
+    assert not [p for p in places if "1951" in p.years]
+
+
+def test_wedding_known_only_from_the_birth_of_a_living_child_is_left_out(tmp_path: Path) -> None:
+    child = sampled(Record, "ci-000020", date=parse_cs("2016"))
+    events = _events(tmp_path, Edition.VSE, child, _wedding("vz-000105", "ci-000020", "2016"))
+    assert not _weddings(events)
+
+
+@pytest.mark.parametrize(("date", "month"), [("11. 2. 1919", 2), ("1919", None), ("před 3. 1919", None)])
+def test_month_is_told_only_when_the_date_says_it(tmp_path: Path, date: str, month: int | None) -> None:
+    [wedding] = _weddings(_events(tmp_path, Edition.PREHLED, _wedding("vz-000105", date=date)))
+    assert wedding.month == month
 
 
 def test_event_at_a_place_without_coordinates_keeps_the_name(tmp_path: Path) -> None:
