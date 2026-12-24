@@ -10,7 +10,6 @@ from pydantic import ValidationError
 
 from rodokmen.model.common import MediaFile
 from rodokmen.model.ids import MediaId
-from rodokmen.model.kinds import EntityKind
 from rodokmen.model.lists import Ledger
 from rodokmen.project import Project
 from rodokmen.rules.living_names import NameWatch
@@ -81,7 +80,7 @@ def _build_all(project: Project, release: str, today: date, editions: Iterable[E
 
 
 def _build(ctx: SiteContext, ledger: Ledger, release: str) -> SiteBuild:
-    parts = _Parts(site_info(ctx, _published(ctx)), person_pages(ctx), research(ctx))
+    parts = _Parts(site_info(ctx, ctx.published), person_pages(ctx), research(ctx))
     views, problems = _pictures(ctx, parts)
     views = captioned(ctx, views)
     _review_nameless(ctx)
@@ -168,16 +167,12 @@ def _refused(edition: Edition, message: str) -> SiteProblem:
 # ---------------------------------------------------------------- pictures
 
 
-def _published(ctx: SiteContext) -> tuple[MediaId, ...]:
-    return tuple(m.id for m in ctx.all(EntityKind.MEDIA, MediaFile) if m.publish) if ctx.full else ()
-
-
 def _pictures(ctx: SiteContext, parts: _Parts) -> tuple[tuple[MediaView, ...], tuple[SiteProblem, ...]]:
     """The files the pages show, prepared for them. One no page shows does not go out."""
     if not ctx.full:
         return (), ()
     shown = tuple(parts.media())
-    for id in _published(ctx):
+    for id in ctx.published:
         if ctx.is_elsewhere(ctx.store.get_as(MediaFile, id)):
             ctx.to_review(
                 "media_elsewhere", id, "path",

@@ -5,7 +5,7 @@ from typing import Self
 from pydantic import model_validator
 
 from rodokmen.model.base import Frozen
-from rodokmen.model.enums import ContributionKind, NoteKind, QuestionState, SiteTextKey
+from rodokmen.model.enums import ContributionKind, NoteKind, QuestionState, Restriction, SiteTextKey
 from rodokmen.model.ids import AnyId, ArticleId, ContributionId, LeadId, MediaId, NoteId, PersonId, QuestionId
 from rodokmen.model.sets import IdSet
 from rodokmen.model.text import MarkedText, Timestamp
@@ -29,6 +29,7 @@ class Contribution(Frozen):
     at: Timestamp
     author: str
     author_person: PersonId | None = None
+    about: PersonId | None = None  # at whose card it was sent
     text: str | None = None
     question: QuestionId | None = None
     media: tuple[MediaId, ...] = ()
@@ -52,6 +53,7 @@ class Note(Frozen):
     text: MarkedText
     about: IdSet[AnyId] = ()
     public: bool = False
+    restriction: Restriction | None = None  # a withheld note is in neither edition of the website, whatever `public`
     attribution: Attribution
 
 

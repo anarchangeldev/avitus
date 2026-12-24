@@ -33,6 +33,7 @@ from rodokmen.site.gate_text import (
     tells_when,
     with_count,
 )
+from rodokmen.site.leaks import find_leaks, secrets_of
 from rodokmen.site.model import ANONYMOUS, Edition, SiteProblem
 from rodokmen.site.release import (
     ACCOUNTS,
@@ -105,7 +106,7 @@ def check_release(
     confirmed = Allowed(Exceptions(), namesakes, private, people.known)
     gate = _Gate(release, watch, private, people, allowed, confirmed)
     gate.compare(people.private)
-    return Verdict(gate.run(), gate.review())
+    return Verdict((*gate.run(), *find_leaks(release, secrets_of(project), watch)), gate.review())
 
 
 class _Gate:

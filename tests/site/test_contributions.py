@@ -12,7 +12,7 @@ from pydantic import JsonValue
 
 from rodokmen.model.base import evolve
 from rodokmen.model.common import MediaFile
-from rodokmen.model.enums import ContributionKind, MediaKind, QuestionState
+from rodokmen.model.enums import ContributionKind, LifeStatus, MediaKind, QuestionState, Restriction
 from rodokmen.model.family import Contribution, FamilyQuestion
 from rodokmen.model.ids import Agent, ContributionId, MediaId, PersonId, QuestionId
 from rodokmen.model.kinds import EntityKind
@@ -373,3 +373,70 @@ def test_interrupt_after_the_commit_keeps_the_file(project: Project, monkeypatch
     monkeypatch.undo()
     (file,) = media(project)
     assert (project.root / file.path).read_bytes() == PICTURE
+
+
+# ---------------------------------------------------------------- about somebody living
+
+LIVING, DEAD = "os-0001", "os-0002"
+
+
+@pytest.fixture
+def guarded(project: Project) -> Project:
+    """Where confidential files have their folder outside git; os-0001 may be living and os-0002 is dead."""
+    (project.root / ".gitignore").write_text("/dokumenty/duverne/\n", encoding="utf-8")
+    write_entity(project.root, evolve(person(LIVING), life=LifeStatus.UNKNOWN))
+    return project
+
+
+def about(project: Project, **changes: JsonValue) -> dict[str, JsonValue]:
+    sent: dict[str, JsonValue] = {"kind": "file", "text": "", "caption": "U moře", "file": stored_file(project)}
+    return row() | sent | changes
+
+
+@pytest.mark.parametrize(
+    "said",
+    (
+        {"about": LIVING, "confidential": True},
+        {"about": LIVING, "confidential": False},  # the server was wrong, or the person was not living for it
+        {"about": DEAD, "confidential": True},
+        {"about": "os-9999", "confidential": False},  # nobody knows about whom
+        {"about": None, "confidential": True},
+    ),
+)
+def test_file_about_the_living_is_confidential(guarded: Project, said: dict[str, JsonValue]) -> None:
+    out = run(guarded, about(guarded, **said))
+    assert out.problems == ()
+    (c,), (m,) = contributions(guarded), media(guarded)
+    assert (m.restriction, m.publish) == (Restriction.CONFIDENTIAL, False)
+    assert m.path == f"dokumenty/duverne/{c.id}.jpg" and (guarded.root / m.path).read_bytes() == PICTURE
+    assert c.about == (said["about"] if said["about"] in (LIVING, DEAD) else None)
+
+
+def test_file_about_the_dead_is_an_ordinary_one(guarded: Project) -> None:
+    run(guarded, about(guarded, about=DEAD, confidential=False))
+    (m,) = media(guarded)
+    assert m.restriction is None and m.path.startswith("dokumenty/prispevky/")
+
+
+def test_confidential_file_does_not_get_into_git(guarded: Project) -> None:
+    """Without the line in .gitignore nothing is written, and the row waits for the next time."""
+    (guarded.root / ".gitignore").write_text("pracovni/\n", encoding="utf-8")
+    line = about(guarded, about=LIVING, confidential=True)
+    out = run(guarded, line)
+    assert out.created == () and ".gitignore" in out.problems[0].message
+    assert media(guarded) == [] and not (guarded.root / "dokumenty").exists()
+    (guarded.root / ".gitignore").write_text("dokumenty/duverne/\n", encoding="utf-8")
+    assert len(run(guarded, line).created) == 1
+
+
+def test_known_file_keeps_its_restriction(guarded: Project) -> None:
+    run(guarded, about(guarded, about=LIVING, confidential=True))
+    run(guarded, about(guarded, id="bbbb", about=DEAD, confidential=False))
+    (m,) = media(guarded)
+    assert m.restriction is Restriction.CONFIDENTIAL
+
+
+def test_message_about_somebody_says_about_whom(guarded: Project) -> None:
+    run(guarded, row(about=LIVING, confidential=True))
+    (c,) = contributions(guarded)
+    assert c.about == LIVING

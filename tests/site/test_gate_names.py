@@ -90,7 +90,7 @@ def verdict(family: Family, release: ReleaseDir, name: str, content: str | bytes
 
 
 def rules(found: Verdict) -> set[str]:
-    return {p.rule for p in found.problems}
+    return {p.rule for p in found.problems} - {"secret_leaked"}  # the other lock, tried in test_leaks
 
 
 def body(main: str) -> str:

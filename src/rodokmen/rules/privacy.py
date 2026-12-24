@@ -19,10 +19,12 @@ from datetime import date
 from typing import Final, NamedTuple
 
 from rodokmen import clock
+from rodokmen.model.common import MediaFile
 from rodokmen.model.conclusions import Couple, EventFact, EventValue, FactBase, Person
 from rodokmen.model.config import ProjectConfig
 from rodokmen.model.dates import GenDate, known_bounds
 from rodokmen.model.enums import Certainty, FactKind, LifeStatus, PrivacyOverride, Restriction
+from rodokmen.model.family import Note
 from rodokmen.model.ids import PersonId, parse_id
 from rodokmen.queries.facts import AnyFact
 from rodokmen.storage.store import Store
@@ -74,9 +76,9 @@ def says_died(value: EventValue) -> bool:
     return states_death(value.date, value.place, value.age, value.cause)
 
 
-def is_withheld(fact: FactBase) -> bool:
-    """`locked` is not: it only says that the fact must not be changed."""
-    return fact.restriction in _WITHHELD
+def is_withheld(entity: FactBase | MediaFile | Note) -> bool:
+    """`locked` is not: it only says that the entity must not be changed."""
+    return entity.restriction in _WITHHELD
 
 
 def may_be_living(

@@ -18,8 +18,9 @@ from rodokmen.model.base import evolve
 from rodokmen.model.common import Surname
 from rodokmen.model.conclusions import EventFact, EventValue
 from rodokmen.model.dates_cs import parse_cs
-from rodokmen.model.enums import Certainty, FactKind, LifeStatus, PrivacyOverride
-from rodokmen.model.ids import RecordId, SurnameId
+from rodokmen.model.enums import Certainty, FactKind, LifeStatus, PrivacyOverride, Restriction
+from rodokmen.model.family import Note
+from rodokmen.model.ids import NoteId, RecordId, SurnameId
 from rodokmen.model.kinds import Entity
 from rodokmen.model.refs import EvidenceRef
 from rodokmen.project import Project
@@ -46,6 +47,7 @@ from tests.site.tiny_release import (
 )
 
 BIRTH = FactKind.BIRTH
+OF_LEAKS = {"secret_leaked", "leak_unreadable"}  # the other lock, tried in test_leaks
 EVA = "Eva Nováková"  # os-0020, living, and nobody else has the name
 JAN = "Jan Novák"  # os-0001 lives, os-0004 does not
 
@@ -56,7 +58,11 @@ class Family(NamedTuple):
 
     def check(self, release: ReleaseDir, exceptions: Exceptions | None = None,
               excused: dict[Edition, list[str]] | None = None) -> tuple[SiteProblem, ...]:  # fmt: skip
-        return check_release(release, self.project, self.watch, exceptions, excused).problems
+        found = check_release(release, self.project, self.watch, exceptions, excused).problems
+        return tuple(p for p in found if p.rule not in OF_LEAKS)
+
+    def leaks(self, release: ReleaseDir) -> set[str]:
+        return {p.rule for p in check_release(release, self.project, self.watch).problems} & OF_LEAKS
 
 
 @pytest.fixture(scope="module")
@@ -568,3 +574,11 @@ def test_folder_that_is_not_a_release_stops(spoil: Callable[[ReleaseDir], None],
                                             family: Family) -> None:  # fmt: skip
     spoil(release)
     assert "layout" in {p.rule for p in problems(release, family)}
+
+
+def test_confidential_note_stops_the_release(release: ReleaseDir, tmp_path: Path) -> None:
+    said = "Od podzimu se léčí v sanatoriu na kraji lesa."
+    secret = sampled(Note, NoteId("po-0001"), text=said, restriction=Restriction.CONFIDENTIAL)
+    put(release.path / "vse/novinky/index.html", page("Novinky", f"<p>{said}</p>"))
+    list_files(release)
+    assert family_of(tmp_path / "secret", secret).leaks(release) == {"secret_leaked"}

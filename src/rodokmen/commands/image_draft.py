@@ -31,7 +31,7 @@ from rodokmen.write.media import media_draft
 from rodokmen.write.media_file import same_file
 
 _CUTS = (MediaKind.CROP, MediaKind.FRAME)  # only these may be overwritten: anything else is evidence of its own
-_KEPT = ("origin", "author", "license", "caption", "found", "why", "publish", "publish_to_server")
+_KEPT = ("origin", "author", "license", "caption", "found", "why", "publish", "publish_to_server", "restriction")
 
 
 def media_concept(

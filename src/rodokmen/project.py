@@ -21,7 +21,7 @@ from rodokmen.output import Output
 CONFIG_FILE = "rodokmen.toml"
 LAYOUT = ("data", "log", "soukrome", ".rodokmen")
 # the index; exports, which may have data of living people; contacts and backups of accounts; what the family wrote
-GITIGNORE_ENTRIES = (".rodokmen/", "pracovni/", "soukrome/", "data/contribution/")
+GITIGNORE_ENTRIES = (".rodokmen/", "pracovni/", "soukrome/", "data/contribution/", "dokumenty/duverne/")
 DATA_FORMAT: Final = 1
 
 
@@ -49,6 +49,15 @@ def is_inside(path: Path, folder: Path) -> bool:
     if folder.exists():
         return any(p.exists() and p.samefile(folder) for p in (path, *path.parents))
     return any(str(p).casefold() == str(folder).casefold() for p in (path, *path.parents))
+
+
+def is_kept_from_git(root: Path, folder: str) -> bool:
+    """Whether .gitignore of the project has the line for `folder` („dokumenty/duverne/“); nothing cleverer."""
+    try:
+        lines = (root / ".gitignore").read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError):
+        return False
+    return folder in {line.strip().removeprefix("/") for line in lines}
 
 
 def reserved_part(root: Path, path: Path) -> str | None:

@@ -1,8 +1,6 @@
 # Metodika – spojování záznamů, ztotožnění, mrtvé body, prameny mimo ČR
 
-Čti podle potřeby: když nevíš, jestli jde o tutéž osobu, když se hledání zasekne (mrtvý bod), nebo když stopa vede
-mimo ČR (Slovensko, Rakousko, Polsko, Německo, Maďarsko). Čtení matrik a slovníček: `matriky.md`, weby archivů:
-`archivy/`, zápis do dat: `zapis.md`.
+Čtení matrik a slovníček: `matriky.md`, weby: `zdroje.md`, zápis do dat: `zapis.md`.
 
 ## Spojování záznamů – čím propojit generace
 - **Číslo popisné.** Jan Novák v čp. 12 v úmrtí 1820 (70 let) a Jan Novák v čp. 12 v oddacím zápisu 1788 = nejspíš
@@ -24,7 +22,7 @@ mimo ČR (Slovensko, Rakousko, Polsko, Německo, Maďarsko). Čtení matrik a sl
   v městských knihách, ne jen v knihách panství.
 - **Pozůstalosti (po 1850 u soudního okresu)** jmenují dědice i v jiných okresech a ve Vídni. Fondy bývají
   vybírkové nebo skartované.
-- **Pojmenování:** první syn často po dědovi. Samo o sobě slabý doklad.
+- První syn často po dědovi: jen slabý doklad.
 - **Pomaďarštění a poněmčení jmen osob i míst:** Kováč → Kovács, Šimek → Schimek, Bytča = Nagybiccse; v maďarských
   pramenech příjmení před křestním jménem, v polských -owa místo -ová. Hledej všechny jazykové tvary.
 - **Místopisné slovníky:** Retrospektivní lexikon obcí, Historický lexikon obcí (ČR), Helységnévtár 1877/1913
@@ -46,7 +44,6 @@ mimo ČR (Slovensko, Rakousko, Polsko, Německo, Maďarsko). Čtení matrik a sl
 - **Rozpor mezi prameny:** originál má přednost před opisem; váž, kdo údaj oznámil a jak dlouho po události
   (datum narození v úmrtním zápisu, které hlásil soused, je slabší než křestní zápis). Zapiš obě hodnoty s jejich doklady,
   lepší označ `rodokmen prefer` a důvod dej do úvahy (`reasoning`).
-- **Nevlastní rodiny:** výměnkář může být nevlastní rodič; vztah uvádí gruntovní kniha.
 - **Nalezenci:** bez rodičů – spoj přes číslo nalezince (vídeňský nalezinec, Findelhaus) a obec kojné.
 - **Vojáci:** dva znaky jsou **pluk a domovská obec** (z kmenového listu), ne jen místo narození.
 - Před zápisem „tatáž osoba“ vyjmenuj **ostatní kandidáty** stejného jména ve farnosti a u každého, proč nesedí
@@ -54,35 +51,24 @@ mimo ČR (Slovensko, Rakousko, Polsko, Německo, Maďarsko). Čtení matrik a sl
   zapiš `identify --reject`, ať se příště nehledají znovu. A napiš, jaký nový doklad by závěr vyvrátil.
 
 ## Chyby, na které si dát pozor
-(Doplněk k „Typickým pastem“ v `matriky.md`.)
 - **Dva muži stejného jména slití v jednoho** – poznáš podle dětí „téhož“ páru narozených 10 měsíců po sobě. Rozhodnou oddací zápisy obou a čísla domů.
 - **Otec nemanželského dítěte domyšlený** bez legitimační poznámky – hledej poznámku, pozdější sňatek matky, kmotry.
 - **Špatná fara kvůli reorganizaci far po 1784** (nové lokálie a fary) – ves v očekávané knize chybí; ověř rok
   založení fary a starší zápisy hledej v mateřské faře.
-- **Přečíslovaný dům** – stejná rodina, jiné čp.
-- **Věk při úmrtí bez tolerance** – „křest nenalezen“; rozšiř okno, starým lidem věk spíš přibývá. Věk v letech,
-  měsících a dnech bývá přesnější.
 - **Místo sňatku = původ nevěsty** se nepředpokládá napevno – ohlášky (poznámka o ohláškách v jiné faře) a
   gruntovní kniha ukážou, odkud byla.
-- **Latinské jméno špatně převedené** (Joannes ≠ Joachim).
-- **Maďarský název obce nenapárovaný** – ves „na Slovensku neexistuje“; najdi ji v Helységnévtáru.
-- **Kmotr považovaný za příbuzného, výměnkář za otce** – viz výše.
-- **Místo narození vojáka zaměněné za domovskou obec.**
 - **Židovská příjmení:** povinná od 1787, dřív jen otcovská jména (patronymika). Familiantské knihy.
 - **Konvertita:** dřívější totožnost zmizí; křest dospělého mívá poznámku o konverzi → hledej v židovské matrice.
-- **Evangelík hledaný jen v evangelické matrice:** i po toleranci zapisoval narození, sňatky a úmrtí nekatolíků
-  zhruba do roku 1849 i katolický farář – zkus obě.
-- **Starokatolíci** (státně uznaní 1877) – po tomto roce mohou v katolické knize chybět; ve Vídni jsou druhopisy
-  starokatolických matrik v městském archivu (WStLA).
-- **Úmrtí ve Vídni hledané v domovské faře** – zápis je ve vídeňské farnosti (nebo v protokolech ohledání mrtvol).
+- **Starokatolíci** (státně uznaní 1877) mohou v katolické knize chybět; druhopisy z Vídně má WStLA.
+- **Úmrtí ve Vídni** je ve vídeňské farnosti, ne v domovské.
 - **Jméno poangličtěné v USA** – v českých knihách „neexistuje“; původní tvar dají lodní seznamy a naturalizace.
-- **Dítě vojáka „chybí“** – mohlo být zapsané ve vojenské matrice pluku, ne ve farní.
-- **Dvojí započtení:** druhopis a originál nejsou dva nezávislé prameny – jeden je opis druhého.
+- **Dítě vojáka** bývá v matrice pluku, ne ve farní.
+- **Druhopis a originál** nejsou dva nezávislé prameny.
 
 ## Mrtvé body – co zkusit, v tomto pořadí
-- **Před 1784 (staré matriky chybí nebo nestačí):** 1. starší společné knihy N/O/Z přečíst celé (nejen rejstřík)
+- **Před 1784:** 1. starší společné knihy N/O/Z přečíst celé (nejen rejstřík)
   → 2. gruntovní knihy panství → 3. sirotčí knihy, svatební smlouvy → 4. tereziánský katastr (1713–57) → 5. soupis
-  poddaných 1651, berní rula 1654 (Morava: lánové rejstříky 1669–79). Spojuje **grunt/dům a posloupnost držitelů**.
+  poddaných 1651 (celé rodiny), berní rula 1654 (jen hospodáři s půdou; Morava: lánové rejstříky 1669–79). Spojuje **grunt/dům a posloupnost držitelů**.
   U sedláků se zachovanými gruntovními knihami je reálné dno **kolem roku 1650**.
 - **Kniha se nedochovala:** druhopisy a samostatné rejstříky, gruntovní knihy, soupisy (konskripce), u mužů
   vojenské odvodní listiny (Musterlisten). Spojuje číslo domu.
@@ -94,33 +80,23 @@ mimo ČR (Slovensko, Rakousko, Polsko, Německo, Maďarsko). Čtení matrik a sl
   domovská obec.
 - **Vystěhoval se do USA:** lodní seznamy → naturalizace → církevní a krajanské spolky → poznámky na okraji
   v domovské faře. Spojuje **název obce v původním pravopisu**.
-- **Voják:** nejdřív **pluk** (podle domovské obce; doplňovací okrsky pluků uvádí Wredeho přehled) → do 1820
-  odvodní listiny (Musterlisten, po plucích a letech) / od 1820 kmenové listy (Grundbuchblätter) → vojenské matriky
-  pluku (ve Vídni, uzavřené 100 let) → seznamy ztrát 1914–18 (`archivy/anno.md`, `archivy/kramerius.md`) a kartotéka ztrát ve Vídni.
-  Kmenové listy mužů s domovskou obcí v Čechách, na Moravě a ve Slezsku: ročníky asi 1865–1886 ve VÚA–VHA Praha
-  (Kriegsarchiv uvádí totéž), starší ročníky ve Vídni (Kriegsarchiv, asi 1820–1864 i na mikrofilmech FamilySearch),
-  **ročníky 1887–1898 z velké části skartované** – tam hledej v seznamech ztrát a matrikách.
-- **Nalezenec:** záznamy nalezince → fara kojné. Spojuje číslo nalezince.
-- **Zápis 20. století ještě neveřejný:** matriční úřad (ČR: zápisy starší lhůty kdokoli, mladší rodina; SK: jen
-  rodina), Standesamt (DE, AT),
-  kartotéka HOK (sudetští Němci), policejní přihlášky. Zapiš žádost (`archive_request`).
-- **Sudetoněmecká rodina po 1945:** Heimatortskartei (HOK) → spisy Lastenausgleich → obecní seznamy obyvatel a
-  pohřešovaných (vše Bundesarchiv Bayreuth, níže). Spojuje bydliště k 1. 9. 1939.
-- **Změna jména, jazykové tvary:** všechny tvary osoby i místa (výše).
+- **Voják:** nejdřív **pluk** (podle domovské obce; okrsky uvádí Wredeho přehled) → do 1820 odvodní listiny (Musterlisten) / od 1820
+  kmenové listy (Grundbuchblätter) → matriky pluku → seznamy ztrát a kartotéky padlých (`zdroje.toml`, vojsko). Kmenové listy
+  mužů s domovskou obcí v českých zemích: ročníky asi 1865–1886 VHA Praha, starší Kriegsarchiv ve Vídni, **1887–1898 z velké části skartované**.
+- **Zápis 20. století ještě neveřejný:** matriční úřad (`matriky.md`, Lhůty), Standesamt (DE, AT), policejní přihlášky. Zapiš žádost.
+- **Sudetoněmecká rodina po 1945:** kartotéky v Bayreuthu (níže). Spojuje bydliště k 1. 9. 1939.
 
 ## Prameny mimo ČR
-Matricula, Geneteka a FamilySearch: `archivy/`.
-Ostatní archivy jsou většinou jen na písemnou žádost – zapiš je jako `archive_request`.
+Weby jsou v `zdroje.toml`. Ostatní archivy jen na písemnou žádost (`archive_request`).
 
 **Slovensko**
 - **Církevní matriky** (řkt., evangelické, reformované, židovské) od 1592, dnes ve státních archivech
-  (Zbierka cirkevných matrík). Snímky a neúplný index (hlavně křty) na FamilySearch, zpravidla do ~1895. Zápisy
-  po roce 1895 v církevních knihách (některé sahají do 1935) jsou v archivu přístupné po 90 letech.
+  (Zbierka cirkevných matrík). Snímky a neúplný index (hlavně křty) na FamilySearch, zpravidla do ~1895.
 - **Civilní (štátne) matriky** od 1. 10. 1895 (uherský zákon), na matričním úřadě; do archivu až po 100 letech.
 - **Sčítání 1869** na FamilySearch („Slovakia, Census, 1869“): celé domácnosti s roky a místy narození, náboženstvím
   a povoláním; jen snímky bez jmenného rejstříku a jen z archivů Bytča, Banská Bystrica a Nitra. Dobrá náhrada za
   neindexované matriky.
-- **Matriční úřad:** dokud je kniha na úřadě (100 let od posledního zápisu), výpis dostane jen osoba, které se zápis
+- **Matriční úřad:** dokud je kniha na úřadě, výpis dostane jen osoba, které se zápis
   týká, nebo člen rodiny (manžel, rodiče, děti, vnuci, pravnuci, prapravnuci, sourozenci a jejich děti) – bez ohledu
   na stáří zápisu (zákon 154/1994 Z. z., § 18). Doslovný výpis jen pro úřady; soukromá osoba může v přítomnosti
   matrikáře nahlédnout do knihy a udělat si výpis.
@@ -129,16 +105,13 @@ Ostatní archivy jsou většinou jen na písemnou žádost – zapiš je jako `a
 **Rakousko (i Vídeň, Burgenland)**
 - **Katolické matriky do 1938** v diecézních archivech, snímky na Matricule (Vídeň, Linec, St. Pölten, Štýrský
   Hradec, Tyrolsko, Korutany, Salcburk, Vorarlbersko). Burgenland (Eisenstadt) má vlastní portál matriken.at
-  (zatím neúplný). Matricula nemá hledání podle jmen.
+  (zatím neúplný).
 - **Evangelické matriky** (a. v., h. v.) od 1783, část také na Matricule.
 - **Od 1. 1. 1939 civilní matriky** (Standesamt); církevní knihy po 1938 jsou jen církevní, bez práva nahlížet.
-- **Kriegsarchiv (Vídeň), vše offline:** vojenské matriky 1633–1938 (podle pluku, 100 let uzavřené), kmenové listy
-  1820–1918 (ročníky asi 1790–1900; ročníky do ~1864 jsou i na mikrofilmech FamilySearch), odvodní listiny
-  1740–1820 (podle pluku a roku), kartotéky ztrát 1914–18 (asi 40 milionů karet vč. zajatců a padlých, písemná žádost).
-  Přes 90 % písemností je německy – čtení kurentu je nutnost.
-- **Wiener Stadt- und Landesarchiv (WStLA):** policejní přihlášky asi 1904–1975 (jen žádostí, originály nepůjčuje;
-  starší pro narozené před 1897 na FamilySearch, viz Mrtvé body → Vídeň),
-  protokoly ohledání mrtvol (Totenbeschauprotokolle), pozůstalosti (Verlassenschaften), druhopisy starokatolických matrik.
+- **Kriegsarchiv (Vídeň), vše offline a německy:** vojenské matriky 1633–1938 (podle pluku, 100 let uzavřené), kmenové listy
+  1820–1918 (ročníky do ~1864 i na mikrofilmech FamilySearch), odvodní listiny 1740–1820, kartotéky ztrát 1914–18 (písemná žádost).
+- **Wiener Stadt- und Landesarchiv (WStLA):** přihlášky (Mrtvé body → Vídeň), protokoly ohledání mrtvol (Totenbeschauprotokolle),
+  pozůstalosti (Verlassenschaften), druhopisy starokatolických matrik.
 
 **Polsko (Těšínsko, Horní Slezsko, Halič)**
 - **Farní matriky (metryki)** v diecézních a státních archivech (AP), část snímků na Matricule a FamilySearch,
@@ -151,8 +124,7 @@ Ostatní archivy jsou většinou jen na písemnou žádost – zapiš je jako `a
 - **Heimatortskartei Sudetendeutsche (HOK)** – kartotéka podle bydliště k 1. 9. 1939 s poválečnou adresou;
   dnes Bundesarchiv Bayreuth (fond B 530), jen písemnou žádostí. Tamtéž **spisy Lastenausgleich** (odškodnění
   vysídlených, od 1949) a **Gemeindeseelenlisten / Gemeindevermisstenlisten** (seznamy obyvatel a pohřešovaných obcí,
-  50. léta, i Sudety a Protektorát). Kirchlicher Suchdienst (Pasov, Regensburg) skončil 2015 – starší návody,
-  které tam posílají, neplatí.
+  50. léta, i Sudety a Protektorát). Kirchlicher Suchdienst skončil 2015.
 
 **Maďarsko (vedlo matriky i pro Slovensko do 1918)**
 - **Státní civilní matriky** od 1. 10. 1895; druhopisy do 31. 12. 1980 v župních archivech MNL, jinak matriční úřad
@@ -160,33 +132,23 @@ Ostatní archivy jsou většinou jen na písemnou žádost – zapiš je jako `a
 - **Církevní matriky** v církevních archivech – každý má vlastní lhůty (např. 90 let od založení knihy).
 
 ## Lhůty přístupu mimo ČR
-(ČR viz `matriky.md`.) Počty let narození / sňatky / úmrtí:
+Počty let narození / sňatky / úmrtí:
 | země | lhůta | počítá se od | poznámka |
 |---|---|---|---|
-| **Slovensko** | státní matriky (od 1895): 100 / 100 / 100 | posledního zápisu | do té doby na matričním úřadě, jen pro rodinu; **církevní knihy ve státním archivu** jsou archiválie – osobní údaje přístupné 90 let od zápisu, dřív se souhlasem nebo pro historický výzkum s čestným prohlášením (zákon 395/2002 Z. z., § 13) |
+| **Slovensko** | státní matriky (od 1895): 100 / 100 / 100 | posledního zápisu | **církevní knihy ve státním archivu** jsou archiválie – osobní údaje přístupné 90 let od zápisu, dřív se souhlasem nebo pro historický výzkum s čestným prohlášením (zákon 395/2002 Z. z., § 13) |
 | **Rakousko** | 100 / 75 / 30 | zápisu (zákon) – diecézní archiv Vídeň počítá od uzavření knihy | 100 a 75 let jen pokud zápis netýká žijící osoby; po 1938 Standesamt |
 | **Německo** | 110 / 80 / 30 | roku registru | úmrtí Sonderstandesamt Bad Arolsen 80 let; dřív jen přímí příbuzní nebo právní zájem |
 | **Polsko** | 100 / 80 / 80 | uzavření knihy | do státního archivu do 2 let po lhůtě – online dostupnost se zpožďuje |
 | **Maďarsko** | 110 / 86 / 30 | roku po založení registru | starší stránky archivů MNL uvádějí neplatné lhůty z 2014; zvláštní údaje (náboženství, nemanželský původ, příčina smrti) až 60 let po smrti |
 
-Lhůty počítané od roku registru nebo uzavření knihy (DE, PL) se posouvají jednou ročně. Citlivé údaje (náboženství,
-nemanželský původ, příčina smrti) u nedávno zemřelých nezveřejňuj – viz `soukromi.md`.
+Citlivé údaje (náboženství, nemanželský původ, příčina smrti) nedávno zemřelých nezveřejňuj (`soukromi.md`).
 
 ## Milníky vedení záznamů
 | rok | co se změnilo | co to znamená pro hledání |
 |---|---|---|
-| 1651 | soupis poddaných podle víry (Čechy) | celé rodiny s věkem; neúplný, bez rejstříku jmen |
-| 1654 | berní rula (Čechy) | jen hospodáři s půdou; kotva posloupnosti na gruntu |
-| 1740–1820 | vojenské odvodní listiny (Musterlisten) | věk, původ, rodina vojáka – potřebuješ pluk |
 | 1770/71 | konskripce a číslování domů (Čechy, Morava) | čp. se stává klíčem k propojení; pozor na pozdější přečíslování |
 | 1781 | toleranční patent | vznikají evangelické sbory, nekatolíky ale dál zapisuje i katolický farář |
-| 1784 | josefínský patent: oddělené knihy N/O/Z s předepsanými sloupci | jednotné sloupce; dál viz `matriky.md` (Druhy knih) |
 | 1785–89 | josefský katastr | majitelé pozemků po obcích (ne po domech) – Národní archiv (Čechy), MZA (Morava), jen badatelna |
-| 1820 | kmenové listy vojáků (Grundbuchblätter) | osobní list s civilním povoláním, sňatkem a dětmi |
 | 1850 | konec panství, vznik okresních hejtmanství a soudních okresů | pozemkové a sirotčí záznamy přecházejí z fondů velkostatků do soudních fondů |
 | 1871 | nové pozemkové knihy u soudů | do 1950/64 u katastrálních úřadů, jen badatelna |
-| 1895 | civilní matriky v Uhrách (i Slovensko) | souběžná státní řada, církevní knihy pokračují |
-| 1914–18 | seznamy ztrát, kartotéky ztrát | hlavní náhrada za ztracené kmenové listy |
-| 1919 | kmenové listy ročníků 1865–1900 s domovem v nástupnických státech zůstaly tam | listy Čechů ve VHA Praha, mladší ročníky z velké části zničené |
-| 1939 | Rakousko: civilní matriky | církevní knihy po 1938 bez práva nahlížet |
 | 1950 | Československo: státní matriky | farní knihy přestávají být úředními záznamy |

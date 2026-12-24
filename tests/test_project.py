@@ -27,7 +27,7 @@ def test_init_keeps_existing_gitignore(tmp_path: Path) -> None:
     (tmp_path / ".gitignore").write_text("node_modules/\n")
     init_project(tmp_path, "Test")
     assert (tmp_path / ".gitignore").read_text() == (
-        "node_modules/\n.rodokmen/\npracovni/\nsoukrome/\ndata/contribution/\n"
+        "node_modules/\n.rodokmen/\npracovni/\nsoukrome/\ndata/contribution/\ndokumenty/duverne/\n"
     )
 
 

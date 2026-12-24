@@ -28,9 +28,11 @@ from PIL import Image, ImageCms
 
 from rodokmen.errors import RodokmenError
 from rodokmen.images import ops
+from rodokmen.labels import label
 from rodokmen.model.common import MediaFile
 from rodokmen.model.enums import MediaKind, MediaSide
 from rodokmen.project import Project
+from rodokmen.rules.privacy import is_withheld
 from rodokmen.site.model import MediaView, SiteProblem
 from rodokmen.write.media_file import media_facts
 
@@ -43,6 +45,7 @@ _HEIF: Final = frozenset({b"heic", b"heix", b"hevc", b"hevx", b"heim", b"heis", 
 _FORMATS: Final = ("JPEG", "PNG", "WEBP", "TIFF", "GIF")  # no other decoder sees a file, e.g. EPS runs Ghostscript
 _PDF: Final = b"%PDF-"
 _HINTS: Final = {
+    "media_restricted": "soubor s omezením na web nepatří; má-li tam být, zruš mu restriction",
     "media_missing": "vrať soubor na místo, nebo mu vypni publish",
     "media_private": "ulož soubor mezi dokumenty/ nebo vyzkum/, nebo mu vypni publish",
     "media_mismatch": "oprav sha256 a size v záznamu, je-li nový obsah správně",
@@ -91,6 +94,8 @@ def prepare_media(project: Project, files: Sequence[MediaFile], out: Path) -> tu
 
 
 def _prepare(root: Path, file: MediaFile, out: Path, side: MediaSide | None) -> MediaView:
+    if file.restriction is not None and is_withheld(file):
+        raise _Unfit("media_restricted", f"{file.path} má omezení ({label(file.restriction)}).")
     source = root / file.path
     try:
         facts = media_facts(root, Path(file.path))
@@ -123,7 +128,16 @@ def _prepare(root: Path, file: MediaFile, out: Path, side: MediaSide | None) -> 
 
 def picture_stem(file: MediaFile) -> str:
     """Of the shape of a SHA-256, as the server expects it."""
-    how = (file.sha256, file.kind is MediaKind.SCAN, _SIDE, _THUMB, _QUALITY, _CONVERSION)
+    return _stem(file.sha256, scan=file.kind is MediaKind.SCAN)
+
+
+def picture_stems(file: MediaFile) -> tuple[str, str]:
+    """All its pictures can be named, also those made before its kind was corrected."""
+    return _stem(file.sha256, scan=True), _stem(file.sha256, scan=False)
+
+
+def _stem(sha256: str, *, scan: bool) -> str:
+    how = (sha256, scan, _SIDE, _THUMB, _QUALITY, _CONVERSION)
     return hashlib.sha256(":".join(map(str, how)).encode()).hexdigest()
 
 

@@ -32,8 +32,7 @@ s nejstaršími příbuznými. **Příbuzenství ber doslova**, neopravuj ho pod
 ## Hledání
 Začni **nejmladší událostí** předka bez dokladu: úmrtí, pak sňatek, z nich teprve křest. Křest nikdy naslepo po
 stovkách snímků. Není-li online, zkus rejstřík, druhopis nebo křty sourozenců.
-1. Obec → farnost → archiv (`reference/matriky.md`). Přečti `reference/archivy/` pro ten web; `rodokmen archive list`
-   řekne, co smí skript a co jen prohlížeč.
+1. Obec → farnost (`reference/matriky.md`) → archiv nebo jiný zdroj: `reference/zdroje.md`, jeden vstup pro všechny weby.
 2. Je to nové? `rodokmen person find "Jméno Příjmení" --personas`, `rodokmen search covered --source zd-…`.
    Které roky obce známe a které nikdo nečetl: `rodokmen coverage OBEC --surname RODU`.
 3. `rodokmen search start "cíl" --person os-… --lead st-…`
@@ -107,4 +106,4 @@ zapiš slepou uličku (`reasoning`, `dead_end`), stopu odlož a jdi na jinou vě
 
 ## Podrobnosti (čti, až je potřebuješ)
 `reference/`: `zapis.md` (nález v JSON), `matriky.md` (hledání a čtení), `metodika.md` (ztotožnění, mrtvé body, cizina),
-`archivy/` (weby), `pribehy.md`, `soukromi.md`, `gedcom.md`, `web.md`.
+`zdroje.md` (kde co hledat), `pribehy.md`, `soukromi.md`, `gedcom.md`, `web.md`.

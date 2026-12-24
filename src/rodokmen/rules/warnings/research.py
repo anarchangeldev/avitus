@@ -25,6 +25,7 @@ from rodokmen.project import Project
 from rodokmen.queries.resolve import resolve_id
 from rodokmen.research.current import SEARCH_ENV, current_search, stored_search
 from rodokmen.rules.living_names import NameWatch
+from rodokmen.rules.privacy import is_withheld
 from rodokmen.rules.warnings.base import ResearchWarning, WarningRule, each
 from rodokmen.storage.log import day_lines
 from rodokmen.storage.store import Store
@@ -217,7 +218,7 @@ def _names_private(id: str, who: EntityId, what: str) -> ResearchWarning:
 def _published(store: Store) -> Iterator[tuple[str, tuple[AnyId, ...], list[str]]]:
     """What goes to the website: the key, whom a note is about and the texts."""
     for note in each(store, EntityKind.NOTE, Note):
-        if note.public:
+        if note.public and not is_withheld(note):
             yield note.id, note.about, [note.text]
     for lead in each(store, EntityKind.LEAD, Lead):
         if lead.public:
@@ -232,7 +233,7 @@ def _published(store: Store) -> Iterator[tuple[str, tuple[AnyId, ...], list[str]
         if text is not None:
             yield key.value, (), _given(text.title, *text.paragraphs, text.caption)
     for file in each(store, EntityKind.MEDIA, MediaFile):
-        if file.publish:
+        if file.publish and not is_withheld(file):
             yield file.id, (), _given(file.caption, file.found)
 
 

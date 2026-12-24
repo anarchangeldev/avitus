@@ -9,8 +9,7 @@ u sedláků a řemeslníků na vsi. Nejdřív matriky. České noviny: `krameriu
   Výřez místa: `rodokmen archive image anno "ID:Johann Nowak" 0`, celá strana `--overview`.
 - **Seznamy ztrát 1914–1919:** `rodokmen archive search anno '"Příjmení Jméno"' --opt from=1914 --opt to=1919 --opt losses=1 --opt snip=1`.
   Záznam má hodnost, pluk, **domovskou obec a ročník**. Pořadí „Příjmení Jméno“, německy, zkus i bez háčků; shodu potvrď
-  obcí a ročníkem. Padlí na frontě v domovské matrice často nejsou. Kartotéka padlých je v Digitální badatelně
-  Ministerstva obrany po registraci.
+  obcí a ročníkem. Padlí na frontě v domovské matrice často nejsou. Kartotéky padlých: `../zdroje.toml`, vojsko.
 - Vojenské schematismy mají plný text na archive.org. ALEX a annoshow mají ochranu proti robotům, neobcházej ji.
 - **Rizika:** jména se opakují a plný text šumí (Winter = zima, Novák = nový obyvatel). Ztotožni jen při shodě víc údajů.
   Je to vodítko a příběh, ne náhrada matriky. Výstřižek ulož do `dokumenty/noviny/`.

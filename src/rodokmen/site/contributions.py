@@ -20,14 +20,16 @@ from rodokmen import clock
 from rodokmen.errors import RodokmenError
 from rodokmen.model.base import Frozen
 from rodokmen.model.common import MediaFile
-from rodokmen.model.enums import ContributionKind, MediaKind
+from rodokmen.model.conclusions import Person
+from rodokmen.model.enums import ContributionKind, MediaKind, Restriction
 from rodokmen.model.family import Contribution
 from rodokmen.model.ids import Agent, ContributionId, EntityId, MediaId, PersonId, QuestionId
 from rodokmen.model.kinds import EntityKind, entity_key
 from rodokmen.model.text import replace_marks
 from rodokmen.model.values import Attribution
 from rodokmen.output import Output
-from rodokmen.project import Project
+from rodokmen.project import Project, is_kept_from_git
+from rodokmen.rules.privacy import LivingLimits, is_private_in, limits_of
 from rodokmen.storage.journal import JOURNAL
 from rodokmen.storage.store import WRITE_UNFINISHED, Store, Transaction
 from rodokmen.write.edit import Update, apply_update
@@ -38,6 +40,7 @@ from rodokmen.write.redirects import follow
 _MAX_LINE: Final = 256 * 1024  # the service takes 20 000 characters of text; escaped they still fit
 _MAX_FILE: Final = 64 * 1024 * 1024  # the service takes 30 MB
 _TARGET: Final = "dokumenty/prispevky"
+_CONFIDENTIAL: Final = "dokumenty/duverne"  # not in git
 _TYPES: Final[Mapping[str, tuple[str, MediaKind]]] = {
     "image/jpeg": ("jpg", MediaKind.PHOTO),
     "image/png": ("png", MediaKind.PHOTO),
@@ -88,6 +91,8 @@ class _Row(Frozen):
     name: str  # of the file, as the person named it; never a part of a path
     not_relevant: bool
     file: _File | None
+    about: str | None = None  # at whose card it was sent
+    confidential: bool = False
 
 
 class _Refused(Exception):
@@ -102,13 +107,14 @@ def import_contributions(project: Project, folder: Path | None = None) -> Contri
     if not source.is_file():
         return ContributionsOutput()
     with Store.open(project) as store:
-        return _Import(store, folder).run(source)
+        return _Import(store, folder, limits_of(project.config)).run(source)
 
 
 class _Import:
-    def __init__(self, store: Store, folder: Path) -> None:
+    def __init__(self, store: Store, folder: Path, limits: LivingLimits) -> None:
         self._store = store
         self._folder = folder
+        self._limits = limits
         self._known = self._stored()
         self._created: list[str] = []
         self._updated: list[str] = []
@@ -231,7 +237,12 @@ class _Import:
             if stored.sha256 == file.sha256:
                 return stored.id, None
         suffix, kind = _TYPES[file.mime]
-        rel = f"{_TARGET}/{owner}.{suffix}"
+        confidential = _is_confidential(tx, self._store, row, self._limits)
+        if confidential and not is_kept_from_git(tx.root, f"{_CONFIDENTIAL}/"):
+            raise _Refused(
+                f"Soubor je důvěrný a složka pro něj by šla do gitu. Přidej do .gitignore: /{_CONFIDENTIAL}/"
+            )
+        rel = f"{_CONFIDENTIAL if confidential else _TARGET}/{owner}.{suffix}"
         check_media_path(tx.root, Path(rel))
         name = f", soubor „{_plain(row.name)}“" if row.name else ""
         media = MediaFile(
@@ -244,6 +255,7 @@ class _Import:
             caption=_plain(row.caption) or None,
             found=f"příspěvek {owner}{name}",
             publish=False,
+            restriction=Restriction.CONFIDENTIAL if confidential else None,
             attribution=attribution,
         )
         check_new_media(self._store, (media,))
@@ -253,14 +265,28 @@ class _Import:
         return media.id, target
 
 
+def _is_confidential(tx: Transaction, store: Store, row: _Row, limits: LivingLimits) -> bool:
+    """What the server says, or the database: about somebody living, or about somebody it does not know."""
+    if row.confidential:
+        return True
+    if row.about is None:
+        return False
+    about = _find(tx, PersonId, row.about)
+    person = None if about is None else tx.get(about)
+    return not isinstance(person, Person) or is_private_in(store, person, limits)
+
+
 def _contribution(
     tx: Transaction, id: ContributionId, row: _Row, media: tuple[MediaId, ...], attribution: Attribution
 ) -> Contribution:
     person = _find(tx, PersonId, row.person)
+    about = _find(tx, PersonId, row.about)
     question = _find(tx, QuestionId, row.question)
     notes: list[str] = []
     if row.person is not None and person is None:
         notes.append(_unknown("Neznámá osoba", PersonId, row.person))
+    if row.about is not None and about is None:
+        notes.append(_unknown("K neznámé osobě", PersonId, row.about))
     if row.question is not None and question is None:
         notes.append(_unknown("Neznámá otázka", QuestionId, row.question))
     return Contribution(
@@ -269,6 +295,7 @@ def _contribution(
         at=row.at,
         author=_plain(row.author),
         author_person=person,
+        about=about,
         text=_plain(row.text or row.caption) or None,  # a caption would be lost with a file stored before
         question=question,
         media=media,

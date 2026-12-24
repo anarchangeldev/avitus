@@ -75,7 +75,8 @@ from rodokmen.model.kinds import Entity, EntityKind
 from rodokmen.model.refs import EvidenceRef
 from rodokmen.model.sources import Persona, Record, Repository, Source
 from rodokmen.queries.facts import AnyFact, best_fact
-from rodokmen.rules.privacy import LivingLimits, is_late, is_recent, known_birth, unknown_partner_may_live
+from rodokmen.rules.privacy import LivingLimits, is_late, is_recent, is_withheld, known_birth, unknown_partner_may_live
+from rodokmen.rules.withheld_media import with_cuttings
 from rodokmen.storage.store import Store
 
 LABELS: Final[Mapping[ExportPrivacy, str]] = {
@@ -242,10 +243,11 @@ def load(store: Store, opts: ExportOptions, *, born_from: int) -> ExportData:
     named_sources |= {r.source for r in records.values() if r.id in labels and _names_people(sources[r.source])}
     title_only = _deaths(identifications, personas, records, facts, recent)
     title_only |= _notes_on(records, title_only)
-    hidden_media = _hidden_media(media, [everyone[p] for p in private], records, {*labels, *title_only})
+    withheld = [] if opts.restricted else [m.id for m in media.values() if is_withheld(m)]
+    hidden_media = _hidden_media(media, [everyone[p] for p in private], records, {*labels, *title_only}, withheld)
     labels.update((m, "obrázek") for m in hidden_media)
 
-    notes, skipped = _notes(store, labels, recent)
+    notes, skipped = _notes(store, labels, recent, restricted=opts.restricted)
     return ExportData(
         persons=tuple(p for p in shown.values() if p.id in selected),
         privacy=privacy,
@@ -406,26 +408,15 @@ def _hidden_media(
     private: list[Person],
     records: Mapping[RecordId, Record],
     closed: Set[EntityId],
+    own: list[MediaId],
 ) -> Set[MediaId]:
-    pending = [m for p in private for m in p.media] + [
-        m for r in closed if isinstance(r, RecordId) for m in records[r].media
-    ]
-    cuttings: dict[MediaId, list[MediaId]] = {}
-    for file in media.values():
-        if file.derived_from is not None:
-            cuttings.setdefault(file.derived_from, []).append(file.id)
-    hidden: set[MediaId] = set()
-    while pending:
-        this = pending.pop()
-        if this not in hidden:
-            hidden.add(this)
-            pending.extend(cuttings.get(this, ()))
-    for this in tuple(hidden):  # what they were cut out of, without its other cuttings
-        origin = media[this].derived_from
-        while origin is not None and origin not in hidden:
-            hidden.add(origin)
-            origin = media[origin].derived_from
-    return hidden
+    """`own` are those with a restriction of their own."""
+    pending = (
+        own
+        + [m for p in private for m in p.media]
+        + [m for r in closed if isinstance(r, RecordId) for m in records[r].media]
+    )
+    return with_cuttings(media, pending)
 
 
 def _preferred(store: Store, facts: Mapping[PersonId, list[AnyFact]]) -> Set[FactId]:
@@ -457,9 +448,10 @@ def _accepted(identifications: list[Identification]) -> Mapping[PersonId, tuple[
 
 
 def _notes(
-    store: Store, labels: Mapping[EntityId, str], recent: Set[PersonId]
+    store: Store, labels: Mapping[EntityId, str], recent: Set[PersonId], *, restricted: bool
 ) -> tuple[Mapping[PersonId, tuple[Note, ...]], Mapping[PersonId, int]]:
-    """Public notes about people; one that is also about somebody private or recent is only counted."""
+    """Public notes about people; one that is also about somebody private or recent, or has a
+    restriction, is only counted."""
     notes: dict[PersonId, tuple[Note, ...]] = {}
     skipped: dict[PersonId, int] = {}
     for note in _all(store, EntityKind.NOTE, Note):
@@ -467,6 +459,7 @@ def _notes(
             continue
         people = [i for i in note.about if isinstance(i, PersonId)]
         closed = any(i in labels for i in note.about) or any(p in recent for p in people)
+        closed = closed or (is_withheld(note) and not restricted)
         for person in people:
             if closed:
                 skipped[person] = skipped.get(person, 0) + 1

@@ -7,15 +7,25 @@ import pytest
 from pydantic import ValidationError
 
 from rodokmen import labels
-from rodokmen.model.common import Place, PlaceName
+from rodokmen.model.base import evolve
+from rodokmen.model.common import MediaFile, Place, PlaceName
 from rodokmen.model.dates import GenDate, PartialDate, Period
-from rodokmen.model.enums import HouseNumberKind, PersonaRole, PlaceKind, PlaceNameKind, RecordKind, SourceKind
-from rodokmen.model.ids import PlaceId, RecordId
+from rodokmen.model.enums import (
+    HouseNumberKind,
+    MediaKind,
+    PersonaRole,
+    PlaceKind,
+    PlaceNameKind,
+    RecordKind,
+    Restriction,
+    SourceKind,
+)
+from rodokmen.model.ids import MediaId, PlaceId, RecordId
 from rodokmen.model.kinds import EntityKind, decode_entity, encode_entity
 from rodokmen.model.sources import Record, Source, SourcePlace
 from rodokmen.model.values import PlaceRef
 from rodokmen.rules.integrity import check_integrity
-from tests.factories import attr, index_of, place, record, source
+from tests.factories import attr, index_of, note, place, record, source
 
 _NEW = ("house_number_kind", "sub_location", "fond", "inventory_number", "place_periods", "annotates")
 
@@ -117,3 +127,14 @@ def test_annotated_record_must_exist(tmp_path: Path) -> None:
 
 def _until(year: int) -> Period:
     return Period(end=GenDate(original=str(year), start=PartialDate(year=year)))
+
+
+def test_restriction_of_a_file_and_a_note_is_written_only_when_there_is_one() -> None:
+    file = MediaFile(
+        id=MediaId("so-000001"), kind=MediaKind.PHOTO, path="dokumenty/a.jpg", sha256="a" * 64, size=1,
+        mime="image/jpeg", attribution=attr(),
+    )  # fmt: skip
+    for kind, entity in ((EntityKind.MEDIA, file), (EntityKind.NOTE, note("po-0001", "Text."))):
+        assert b"restriction" not in encode_entity(entity)
+        closed = evolve(entity, restriction=Restriction.CONFIDENTIAL)
+        assert decode_entity(kind, encode_entity(closed)) == closed

@@ -62,7 +62,9 @@ from rodokmen.rules.name_claims import Claims, NameOwners
 from rodokmen.rules.name_forms import fold
 from rodokmen.rules.name_text import without_marks
 from rodokmen.rules.old_people import Entities, everybody
+from rodokmen.rules.privacy import is_withheld
 from rodokmen.rules.warnings.base import ReadOnce
+from rodokmen.rules.withheld_media import with_cuttings
 from rodokmen.site.exceptions import load_exceptions
 from rodokmen.site.model import ANONYMOUS, Edition, Html, PersonLink, SiteProblem
 from rodokmen.storage.layout import id_key
@@ -452,14 +454,23 @@ class SiteContext:
         files = (self.store.get_as(MediaFile, i) for i in ids if i not in self._withheld_media)
         return tuple(f.id for f in files if f.publish and not self.is_elsewhere(f))
 
+    @cached_property
+    def published(self) -> tuple[MediaId, ...]:
+        """All that may go on the website, wherever they are."""
+        files = self.all(EntityKind.MEDIA, MediaFile) if self.full else []
+        return tuple(m.id for m in files if m.publish and m.id not in self._withheld_media)
+
     def is_elsewhere(self, file: MediaFile) -> bool:
         """A scan that is not in git and not on this computer: the website does without it."""
         return file.disk_only and not (self.project.root / file.path).exists()
 
     @cached_property
     def _withheld_media(self) -> frozenset[MediaId]:
-        withheld = self.restricted.records
-        return frozenset(m for id in withheld for m in self.store.get_as(Record, id).media)
+        """With a restriction of their own or of a record, and what was cut out of them."""
+        files = {m.id: m for m in self.all(EntityKind.MEDIA, MediaFile)}
+        own = [m.id for m in files.values() if is_withheld(m)]
+        of_records = [m for id in self.restricted.records for m in self.store.get_as(Record, id).media]
+        return frozenset(with_cuttings(files, [*own, *of_records]))
 
     @cached_property
     def articles(self) -> dict[ArticleId, Article]:
@@ -470,7 +481,7 @@ class SiteContext:
     @cached_property
     def notes(self) -> tuple[Note, ...]:
         found = self.all(EntityKind.NOTE, Note)
-        return tuple(n for n in found if n.public and n.kind is not NoteKind.WORKING)
+        return tuple(n for n in found if n.public and n.kind is not NoteKind.WORKING and not is_withheld(n))
 
     @cached_property
     def leads(self) -> dict[LeadId, Lead]:

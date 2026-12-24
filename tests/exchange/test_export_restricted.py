@@ -19,12 +19,15 @@ from rodokmen.model.enums import (
     LifeStatus,
     MediaKind,
     NameKind,
+    NoteKind,
     ParentKind,
     PersonaRole,
     RecordKind,
     Restriction,
     Sex,
 )
+from rodokmen.model.family import Note
+from rodokmen.model.ids import MediaId, NoteId, PersonId
 from rodokmen.model.kinds import Entity
 from rodokmen.model.sources import Record
 from rodokmen.model.values import Age, SourceLocator, Transcript
@@ -32,6 +35,7 @@ from rodokmen.project import load_project
 from rodokmen.rules.privacy import DEATHS
 from rodokmen.storage.store import Store
 from tests.exchange import export_project as fx
+from tests.factories import attr
 from tests.project import open_store
 
 V551, V7 = GedcomVersion.V551, GedcomVersion.V7
@@ -309,3 +313,22 @@ def test_date_counted_through_a_hidden_fact_is_hidden_too(store: Store) -> None:
     build, text = built(store)
     assert not any(year in text for year in ("1843", "1857", "1869"))
     assert (build.stats.facts_withheld, build.stats.facts_beside) == (1, 3)
+
+
+@pytest.mark.parametrize("version", [V551, V7])
+@pytest.mark.parametrize("restriction", WITHHELD)
+def test_restricted_picture_and_note_stay_at_home(
+    store: Store, version: GedcomVersion, restriction: Restriction
+) -> None:
+    file = evolve(fx.picture(20, "TAJ-Výřez", kind=MediaKind.PHOTO), restriction=restriction)
+    pictured = evolve(store.get_as(Person, PersonId(MAN)), media=(MediaId("so-000020"),))
+    said = Note(
+        id=NoteId("po-0901"), kind=NoteKind.CONTEXT, text="TAJ-Poznámka", about=(PersonId(MAN),), public=True,
+        restriction=restriction, attribution=attr(),
+    )  # fmt: skip
+    put(store, file, pictured, said)
+    build, text = built(store, version)
+    assert SECRET not in text and "so-000020" not in str(build.media)
+
+    build, text = built(store, version, restricted=True)
+    assert "TAJ-Výřez" in text and "TAJ-Poznámka" in text and "so-000020" in str(build.media)

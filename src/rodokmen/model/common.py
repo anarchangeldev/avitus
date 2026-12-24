@@ -6,7 +6,15 @@ from pydantic import Field, model_validator
 
 from rodokmen.model.base import Frozen
 from rodokmen.model.dates import Period
-from rodokmen.model.enums import Hierarchy, MediaKind, MediaSide, MisreadingField, PlaceKind, PlaceNameKind
+from rodokmen.model.enums import (
+    Hierarchy,
+    MediaKind,
+    MediaSide,
+    MisreadingField,
+    PlaceKind,
+    PlaceNameKind,
+    Restriction,
+)
 from rodokmen.model.ids import MediaId, MisreadingId, PersonaId, PersonId, PlaceId, ReasoningId, RecordId, SurnameId
 from rodokmen.model.sets import IdSet, StrSet
 from rodokmen.model.text import ProjectPath, Url
@@ -84,6 +92,7 @@ class MediaFile(Frozen):
     author: str | None = None
     publish: bool = False
     publish_to_server: bool = False
+    restriction: Restriction | None = None  # a withheld file is in neither edition of the website, whatever `publish`
     caption: str | None = None
     found: str | None = None
     why: str | None = None

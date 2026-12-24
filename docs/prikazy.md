@@ -228,8 +228,8 @@ o žijících a nedávno zemřelých je pak v souboru jen „Žijící osoba“ 
   a dokumenty; snímky celých stránek přidá `--with-scans`. Předchozí export přepíše jen `--overwrite`.
   Kopie obrázků jdou ven bez metadat (poloha, komentáře, náhled) a správně otočené, originály se nemění. Co vyčistit
   neumím (HEIC, víc snímků, PDF s autorem, názvem, předmětem nebo klíčovými slovy), vynechám a napíšu to.
-  Fakty označené jako důvěrné nebo soukromé (`restriction`) zůstanou doma i s tím, co by je prozradilo; vyveze je jen
-  `--with-restricted`. Zamčené (`locked`) se vyvezou, jen se značkou.
+  Fakty, soubory a poznámky označené jako důvěrné nebo soukromé (`restriction`) zůstanou doma
+  i s tím, co by je prozradilo; vyveze je jen `--with-restricted`. Zamčené (`locked`) se vyvezou, jen se značkou.
 - `rodokmen export gedcom --target ftb` — složka `pracovni/rodokmen/` pro Family Tree Builder, jediná cesta na
   MyHeritage i s obrázky. Před importem ji nepřesouvej.
   Hlavní fotkou osoby je její první snímek druhu `portrait`, na popisku nezáleží (druh změní `rodokmen edit so-…`).
@@ -278,7 +278,8 @@ z generace, jejich datum se nečte.
 - Fotky HEIC se na web převádějí jen na macOS (`sips`), jinde je potřeba převést je předem na JPEG. PDF s autorem,
   názvem nebo s polohou či autorem v metadatech vloženého obrázku vydání zastaví.
 - `rodokmen web contributions [--folder SLOŽKA]` — příspěvky stažené z webu (`soukrome/prispevky/`) zapíše do databáze;
-  podruhé nic nezdvojí. Řádky, které nejdou zapsat, vypíše a skončí kódem 3.
+  podruhé nic nezdvojí. Řádky, které nejdou zapsat, vypíše a skončí kódem 3. Soubor poslaný ke kartě žijícího (nebo
+  neznámé osoby) uloží jako důvěrný do `dokumenty/duverne/`; bez řádku `/dokumenty/duverne/` v `.gitignore` ho nevezme.
 
 **Nález v textu** — nejlíp místo jména žijícího napsat značku `{os-…}`. Když nejde o žijícího (jmenovec) nebo údaj není
 jeho, přidej do `web_exceptions.toml` hotový blok, který nález vypíše, a doplň `reason`. Výjimka platí jen pro ten jeden
