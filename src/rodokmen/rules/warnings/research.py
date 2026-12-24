@@ -3,7 +3,7 @@
 import contextlib
 import os
 import zlib
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Collection, Iterator
 from datetime import date, datetime, timedelta
 from pathlib import Path, PurePosixPath
 from zoneinfo import ZoneInfo
@@ -30,7 +30,7 @@ from rodokmen.rules.privacy import is_withheld
 from rodokmen.rules.warnings.base import ResearchWarning, WarningRule, each
 from rodokmen.storage.log import day_lines
 from rodokmen.storage.store import Store
-from rodokmen.write.media_file import file_identity
+from rodokmen.write.media_file import file_identity, sha256_of
 
 _ZONE = ZoneInfo("Europe/Prague")
 _LOG_ENTRY: TypeAdapter[LogEntry] = TypeAdapter(LogEntry)
@@ -119,18 +119,31 @@ def _is_request_without_search(line: bytes, day: date) -> bool:
 
 
 def _debt_media(store: Store, project: Project) -> Iterator[ResearchWarning]:
-    """A file among the research files that the database does not know."""
-    known = {m.path for m in each(store, EntityKind.MEDIA, MediaFile)}
+    """A file among the research files that the database does not know, neither its path nor its content."""
+    stored = list(each(store, EntityKind.MEDIA, MediaFile))
+    known, contents = {m.path for m in stored}, {(m.size, m.sha256) for m in stored}
+    sizes = {m.size for m in stored}
     files = list(_research_files(project.root))
     other_spelling = {file_identity(project.root / k) for k in known.difference(files)}
     for path in files:
-        if path not in known and file_identity(project.root / path) not in other_spelling:
+        if path in known or file_identity(project.root / path) in other_spelling:
+            continue
+        if not _is_copy(project.root / path, sizes, contents):
             yield ResearchWarning(
                 rule="debt_media",
                 ids=(path,),
                 message=f"soubor {path} není v databázi",
                 hint="rodokmen media add",
             )
+
+
+def _is_copy(file: Path, sizes: Collection[int], contents: Collection[tuple[int, str]]) -> bool:
+    """Of a stored file: `media add` refuses it. Only a file as long as a stored one has to be read."""
+    try:
+        size = file.stat().st_size
+        return size in sizes and (size, sha256_of(file)) in contents
+    except OSError:  # unreadable
+        return False
 
 
 def _research_files(root: Path) -> Iterator[str]:

@@ -102,7 +102,8 @@ def load_project(start: Path, *, check_format: bool = True) -> Project:
     if check_format and found != DATA_FORMAT:
         raise _format_mismatch(path, found)
     if isinstance(site := raw.get("site"), dict):
-        cast(dict[str, object], site).pop("login", None)  # retired: projects converted before plan 6 still have it
+        for retired in ("login", "story"):  # an older project may still have them; nothing reads them
+            cast(dict[str, object], site).pop(retired, None)
     try:
         config = ProjectConfig.model_validate(raw)
     except ValidationError as exc:
@@ -161,14 +162,6 @@ def _site_toml(site: SiteConfig) -> list[str]:
         lines.append("confidential = true")
     if site.contact is not None:
         lines += ["", "[site.contact]", f"name = {_q(site.contact.name)}", *_optional("email", site.contact.email)]
-    if site.story is not None:
-        lines += [
-            "",
-            "[site.story]",
-            f"family = {_q(site.story.family)}",
-            *_optional("menu_label", site.story.menu_label),
-            *_optional("button_label", site.story.button_label),
-        ]
     if site.deploy is not None:
         deploy = site.deploy
         lines += [

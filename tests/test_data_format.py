@@ -4,7 +4,7 @@ import pytest
 
 from rodokmen.errors import RodokmenError
 from rodokmen.model.config import ProjectConfig, SiteConfig
-from rodokmen.project import DATA_FORMAT, init_project, load_project
+from rodokmen.project import DATA_FORMAT, init_project, load_project, set_site_title
 
 
 def _write(tmp_path: Path, text: str) -> None:
@@ -48,12 +48,23 @@ def test_full_site_config(tmp_path: Path) -> None:
     _write(
         tmp_path,
         'data_format = 1\nname = "T"\nroot_person = "os-0001"\nmedia_limit_gb = 5\n'
-        '[site]\ntitle = "Web"\n[site.contact]\nname = "N"\n[site.story]\nfamily = "os-0002"\n',
+        '[site]\ntitle = "Web"\n[site.contact]\nname = "N"\n',
     )
     cfg = load_project(tmp_path).config
     assert isinstance(cfg, ProjectConfig) and isinstance(cfg.site, SiteConfig)
     assert cfg.root_person == "os-0001" and cfg.media_limit_gb == 5
-    assert cfg.site.story is not None and cfg.site.story.family == "os-0002"
+
+
+def test_retired_story_section_is_ignored(tmp_path: Path) -> None:
+    head, tail = 'data_format = 1\nname = "T"\n[site]\ntitle = "Web"\n', '[site.contact]\nname = "N"\n'
+    _write(tmp_path, head + tail)
+    without = load_project(tmp_path).config
+    _write(tmp_path, f'{head}[site.story]\nfamily = "os-0002"\nmenu_label = "Rod"\nbutton_label = "Číst"\n{tail}')
+    assert load_project(tmp_path).config == without
+    set_site_title(tmp_path, "Jiný")  # a change of the file leaves the section alone
+    site = load_project(tmp_path).config.site
+    assert site is not None and site.title == "Jiný"
+    assert "[site.story]" in (tmp_path / "rodokmen.toml").read_text(encoding="utf-8")
 
 
 def test_bad_root_person_is_invalid(tmp_path: Path) -> None:

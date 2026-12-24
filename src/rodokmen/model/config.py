@@ -77,12 +77,6 @@ class ContactConfig(Frozen):
     email: str | None = None
 
 
-class StoryConfig(Frozen):
-    family: PersonId
-    menu_label: str | None = None
-    button_label: str | None = None
-
-
 def _server_path(path: str) -> str:
     parts = path.split("/")
     if not path.startswith("/") or ".." in parts or not any(p.strip(". ") for p in parts) or not path.isprintable():
@@ -102,7 +96,6 @@ class SiteConfig(Frozen):
     title: str
     description: str | None = None
     contact: ContactConfig | None = None
-    story: StoryConfig | None = None
     confidential: bool = False  # also make the confidential part; the server has to know who may see it
     deploy: DeployConfig | None = None
 

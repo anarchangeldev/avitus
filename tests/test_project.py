@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from rodokmen.errors import RodokmenError
 from rodokmen.model.base import evolve
-from rodokmen.model.config import ContactConfig, DeployConfig, ProjectConfig, SiteConfig, StoryConfig
+from rodokmen.model.config import ContactConfig, DeployConfig, ProjectConfig, SiteConfig
 from rodokmen.model.ids import PersonId
 from rodokmen.project import DATA_FORMAT, config_toml, ensure_uid_namespace, init_project, load_project
 
@@ -105,7 +105,6 @@ def test_config_toml_round_trip_with_site() -> None:
             title="Web \\ rodu",
             description="Popis",
             contact=ContactConfig(name="Kontakt", email="a@example.org"),
-            story=StoryConfig(family=PersonId("os-0002"), menu_label="Příběh", button_label="Číst"),
             deploy=DeployConfig(host="web.example.org", path="/srv/web rodu", url="https://rod.example.org"),
         ),
     )

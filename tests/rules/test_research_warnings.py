@@ -1,6 +1,7 @@
 """Warnings about unfinished research on invented data: for each rule a project where it fires and ones where not."""
 
 import gzip
+import hashlib
 import os
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -211,6 +212,15 @@ def test_media_quiet(tmp_path: Path) -> None:
         "soukrome/x.jpg",
     )
     assert found(project, "debt_media") == []
+
+
+def test_media_quiet_on_a_copy_of_a_stored_file(tmp_path: Path) -> None:
+    """`media add` refuses the copy, so nothing could be done about it; another file of the same size is a debt."""
+    stored = evolve(media("so-000001", "vyzkum/a/1.json"), sha256=hashlib.sha256(b"x").hexdigest())
+    project = make_project(tmp_path, stored)
+    touch(tmp_path, "vyzkum/a/1.json", "vyzkum/a/2.json", "vyzkum/b/1.json")
+    (tmp_path / "vyzkum/b/3.json").write_bytes(b"y")
+    assert [w.ids for w in found(project, "debt_media")] == [("vyzkum/b/3.json",)]
 
 
 def test_media_quiet_on_another_unicode_form_of_the_name(tmp_path: Path) -> None:

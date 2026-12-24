@@ -95,11 +95,10 @@ def _person(tx: Transaction, id: PersonId) -> Person:
 
 
 def _check_config(config: ProjectConfig, keep: PersonId, drop: PersonId) -> None:
-    story = config.site.story if config.site else None
-    if drop in (config.root_person, story.family if story else None):
+    if drop == config.root_person:
         raise RodokmenError(
             "in_config",
-            f"{drop} je v rodokmen.toml jako výchozí osoba nebo rod příběhu.",
+            f"{drop} je v rodokmen.toml jako výchozí osoba.",
             f"ponech ji: rodokmen person merge {drop} {keep}",
         )
 
