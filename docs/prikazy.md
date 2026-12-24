@@ -58,6 +58,8 @@ Aplikace data nikdy necommituje do gitu; git jen čte a instaluje hooky.
 - `rodokmen surname similar [pj-…]` — příjmení, která mohou být jeden rod psaný dvěma způsoby: liší se jen pravopisem,
   nebo jedním písmenem a vyskytují se ve stejné obci a době. Totéž připomene `person find` a zápis nového příjmení.
   Nic nespojuje. Dvojici, která jsou dva rody, umlčí poznámka u jednoho z nich s ID druhého.
+- `rodokmen surname merge PONECHAT ODSTRANIT` — totéž příjmení dvakrát, nebo založené omylem (třeba po opravě čtení):
+  zbude jedno, odkazy se přepíší a staré ID na něj vede. Z podob zaniklého převezme jen ty, které má nějaký zápis.
 - `rodokmen watch add|check|remove` — hlídač nově zveřejněných knih: zopakuje uložená hledání (`hlidane.json`) a řekne, co přibylo.
 - `rodokmen reading add|show|export` — přepisy a překlady snímků v `prepisy/`. `archive image` u celého přečteného
   snímku vrátí přepis místo obrázku (`--fresh` dá obrázek). Export vynechá zápisy mladší než 110 let.
