@@ -182,11 +182,11 @@ def _map(
             )
             for s, years in sorted(books, key=lambda b: (b[1].start, b[1].end, id_key(b[0].id)))
         ),
-        no_book=_ranges(set(range(min(known), max(known) + 1)) - held),
-        duplicate_only=_ranges(held - originals),
-        read=_ranges(read),
-        glanced=_ranges(glanced - read),
-        unread=_ranges(held - read - glanced),
+        no_book=year_ranges(set(range(min(known), max(known) + 1)) - held),
+        duplicate_only=year_ranges(held - originals),
+        read=year_ranges(read),
+        glanced=year_ranges(glanced - read),
+        unread=year_ranges(held - read - glanced),
     )
 
 
@@ -216,7 +216,7 @@ def _years(period: Period | None) -> YearRange | None:
     return None if first is None or last is None else YearRange(start=first.year, end=last.year)
 
 
-def _ranges(years: Iterable[int]) -> tuple[YearRange, ...]:
+def year_ranges(years: Iterable[int]) -> tuple[YearRange, ...]:
     ranges: list[YearRange] = []
     for year in sorted(years):
         if ranges and ranges[-1].end == year - 1:

@@ -45,7 +45,7 @@ _VILLAGE: Final = (
 )
 _ENDING: Final = re.compile(r"(?:eho|emu|ich|ach|em|ych|e|u|a|o|y|i)$")  # of a declined name without accents
 
-type _House = tuple[PlaceId | str | None, str]  # the village (its text when it is not in the database) and the number
+type HouseKey = tuple[PlaceId | str | None, str]  # the village (its text when it is not in the database) and the number
 
 
 class VillageFrom(StrEnum):
@@ -118,7 +118,7 @@ def houses(
     supposed."""
     asked = None if number is None else house_key(number)
     names = {p.id: p.current_name for p in each(store, EntityKind.PLACE, Place)}
-    found = _Reader(store).read()
+    found = residents(store)
     wanted = None if place is None else _villages(store, place, found)
     family = None if surname is None else _of_family(store, surname)
     everything = wanted is None and asked is None and family is None and not unsure
@@ -138,7 +138,12 @@ def houses(
     return HousesOutput(houses=clip(shown, limit), full=unsure or asked is not None)
 
 
-def _villages(store: Store, text: str, found: Iterable[_House]) -> set[PlaceId | str]:
+def residents(store: Store) -> dict[HouseKey, list[Occupant]]:
+    """Everybody recorded in a house, by the village and the number."""
+    return _Reader(store).read()
+
+
+def _villages(store: Store, text: str, found: Iterable[HouseKey]) -> set[PlaceId | str]:
     """The places of that name; else the villages only a record or a note names."""
     stems = _stems(text)
     unknown = {v for v, _ in found if isinstance(v, str) and not isinstance(v, PlaceId) and _same(_stems(v), stems)}
@@ -193,7 +198,7 @@ class _Reader:
 
     def __init__(self, store: Store) -> None:
         self._store = store
-        self._found: dict[_House, list[Occupant]] = defaultdict(list)
+        self._found: dict[HouseKey, list[Occupant]] = defaultdict(list)
         self._by_name: dict[str, PlaceId | None] = {}  # None = more places of that name
         self._stems: list[tuple[tuple[str, ...], PlaceId]] = []
         self._unknown: dict[str, str] = {}  # villages only the notes know, by the stem of the first word
@@ -210,7 +215,7 @@ class _Reader:
         for persona in each(store, EntityKind.PERSONA, Persona):
             self._personas[persona.record].append(persona)
 
-    def read(self) -> dict[_House, list[Occupant]]:
+    def read(self) -> dict[HouseKey, list[Occupant]]:
         for record in each(self._store, EntityKind.RECORD, Record):
             self._record(record)
         for id in self._facts():
@@ -220,7 +225,7 @@ class _Reader:
     def _record(self, record: Record) -> None:
         personas = self._personas.get(record.id, [])
         for persona in personas:
-            seen: set[_House] = set()
+            seen: set[HouseKey] = set()
             for ref in _homes(persona):
                 village, village_from = self._village(ref, persona, record, personas)
                 house = (village, house_key(ref.house_number or ""))

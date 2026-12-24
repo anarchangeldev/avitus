@@ -3,7 +3,6 @@
 The pace (one request in 1.1 s) comes from the archive rules and is kept by the fetcher.
 """
 
-import math
 from collections.abc import Sequence
 from typing import NamedTuple, NoReturn
 from urllib.parse import urlencode
@@ -12,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
 from rodokmen.archives.base import ArchiveContext
 from rodokmen.errors import RodokmenError
+from rodokmen.geo import distance_km
 from rodokmen.model.base import Frozen
 from rodokmen.model.enums import CoordsSource
 from rodokmen.model.values import Coords
@@ -24,7 +24,6 @@ _SEARCH = f"https://{SITE}/search?"
 _HEADERS: Headers = (("User-Agent", "rodokmen/1.0 (family genealogy map, occasional geocoding)"),)
 _NEIGHBOURS = "sk,pl,at,de,hu"
 FAR_KM = 50  # farther than this from every other place = probably another village of the same name
-_EARTH_KM = 6371
 SAME_PLACE_KM = 5  # a village comes as a point and as its border: hits this close and of one name are one place
 _LIMIT = 5
 
@@ -195,10 +194,3 @@ def _is_settlement(hit: _Hit) -> bool:
     if hit.addresstype:  # a village has "municipality", "village"…; a region "state", a district "county"
         return hit.addresstype in _SETTLEMENTS
     return (hit.place_rank or 0) >= 16
-
-
-def distance_km(a: Coords, b: Coords) -> float:
-    """Great-circle distance (haversine)."""
-    lat1, lon1, lat2, lon2 = map(math.radians, (a.lat, a.lon, b.lat, b.lon))
-    h = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
-    return 2 * _EARTH_KM * math.asin(math.sqrt(h))

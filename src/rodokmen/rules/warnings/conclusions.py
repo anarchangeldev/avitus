@@ -15,8 +15,6 @@ from rodokmen.model.dates_cs import format_cs
 from rodokmen.model.enums import (
     Certainty,
     CoupleEventKind,
-    DateModifier,
-    DateQuality,
     FactKind,
     IdentificationState,
     InformationQuality,
@@ -34,7 +32,17 @@ from rodokmen.model.research import Reasoning
 from rodokmen.model.sources import Persona, Record
 from rodokmen.model.values import DateDetail, PlaceDetail, PlaceRef
 from rodokmen.project import Project
-from rodokmen.queries.facts import AnyFact, Conflict, conflicts, preferred_fact, surest_fact, value_key
+from rodokmen.queries.facts import AnyFact, Conflict, conflicts, surest_fact, value_key
+from rodokmen.queries.life_dates import (
+    CHILDHOOD_DAYS,
+    LAST_CHILD_DAYS,
+    LONGEST_LIFE_DAYS,
+    PREGNANCY_DAYS,
+    before,
+    days_of,
+    event_days,
+    months_apart,
+)
 from rodokmen.queries.resolve import resolve_id
 from rodokmen.rules.warnings.base import ResearchWarning, WarningRule, column, each, find, find_fact
 from rodokmen.storage.rows import MARK
@@ -43,13 +51,6 @@ from rodokmen.storage.store import Store
 type _Conclusion = AnyFact | Identification | ParentChild | Couple
 
 _NOT_IN_NAMES = (MisreadingField.PLACE, MisreadingField.DATE)
-
-_PREGNANCY_DAYS = 300
-_CHILDHOOD_DAYS = 12 * 365
-_VAGUE_DAYS = 5 * 365
-_LONGEST_LIFE_DAYS = 111 * 365
-_LAST_CHILD_DAYS = 51 * 366
-_BETWEEN_CHILDREN_DAYS = 210
 
 _CONCLUSION_KINDS = "('fact', 'identification', 'parent_child', 'couple')"
 
@@ -461,15 +462,15 @@ def _impossible_dates(store: Store, _: Project) -> Iterator[ResearchWarning]:
         (ParentKind.BIOLOGICAL.value, Certainty.DISPROVED.value),
     )
     for parent, child, sex in rows.fetchall():
-        child_birth = _event(store, child, FactKind.BIRTH)
+        child_birth = event_days(store, child, FactKind.BIRTH)
         if child_birth is None:
             continue
         born = child_birth[1]
-        death, birth = _event(store, parent, FactKind.DEATH), _event(store, parent, FactKind.BIRTH)
-        wait = timedelta(days=0 if sex == Sex.F.value else _PREGNANCY_DAYS)
-        if death is not None and _before(death[1].latest, born.earliest, wait):
+        death, birth = event_days(store, parent, FactKind.DEATH), event_days(store, parent, FactKind.BIRTH)
+        wait = timedelta(days=0 if sex == Sex.F.value else PREGNANCY_DAYS)
+        if death is not None and before(death[1].latest, born.earliest, wait):
             what, fact = "zemřel(a) před jeho narozením", death[0]
-        elif birth is not None and _before(born.latest, birth[1].earliest, timedelta(days=-_CHILDHOOD_DAYS)):
+        elif birth is not None and before(born.latest, birth[1].earliest, timedelta(days=-CHILDHOOD_DAYS)):
             what, fact = "měl(a) při jeho narození méně než 12 let", birth[0]
         else:
             continue
@@ -487,23 +488,23 @@ def _impossible_life(store: Store, _: Project) -> Iterator[ResearchWarning]:
     weddings: dict[PersonId, list[tuple[str, DateBounds]]] = {}
     for couple in each(store, EntityKind.COUPLE, Couple):
         for event in couple.events:
-            if event.kind is CoupleEventKind.MARRIAGE and (days := _days(event.date)) is not None:
+            if event.kind is CoupleEventKind.MARRIAGE and (days := days_of(event.date)) is not None:
                 for partner in couple.partners:
                     weddings.setdefault(partner, []).append((couple.id, days))
     for person in each(store, EntityKind.PERSON, Person):
-        birth, death = _event(store, person.id, FactKind.BIRTH), _event(store, person.id, FactKind.DEATH)
-        baptism = _event(store, person.id, FactKind.BAPTISM)
+        birth, death = event_days(store, person.id, FactKind.BIRTH), event_days(store, person.id, FactKind.DEATH)
+        baptism = event_days(store, person.id, FactKind.BAPTISM)
         found: list[tuple[str, tuple[str, ...]]] = []
         if birth is not None:
             for other, what in ((baptism, "křest"), (death, "úmrtí")):
-                if other is not None and _before(other[1].latest, birth[1].earliest, timedelta(0)):
+                if other is not None and before(other[1].latest, birth[1].earliest, timedelta(0)):
                     found.append((f"{what} je před narozením", (other[0], birth[0])))
-            if death is not None and _before(birth[1].latest, death[1].earliest, timedelta(days=_LONGEST_LIFE_DAYS)):
+            if death is not None and before(birth[1].latest, death[1].earliest, timedelta(days=LONGEST_LIFE_DAYS)):
                 found.append(("dožil(a) by se víc než 110 let", (birth[0], death[0])))
         for couple, days in weddings.get(person.id, ()):
-            if birth is not None and _before(days.latest, birth[1].earliest, timedelta(days=-_CHILDHOOD_DAYS)):
+            if birth is not None and before(days.latest, birth[1].earliest, timedelta(days=-CHILDHOOD_DAYS)):
                 found.append(("při svatbě by bylo méně než 12 let", (couple, birth[0])))
-            if death is not None and _before(death[1].latest, days.earliest, timedelta(0)):
+            if death is not None and before(death[1].latest, days.earliest, timedelta(0)):
                 found.append(("svatba je až po úmrtí", (couple, death[0])))
         for what, ids in found:
             yield ResearchWarning(
@@ -523,12 +524,12 @@ def _impossible_births(store: Store, _: Project) -> Iterator[ResearchWarning]:
     )
     children: dict[str, list[tuple[str, FactId, DateBounds]]] = {}
     for mother, child in rows.fetchall():
-        if (born := _event(store, child, FactKind.BIRTH)) is not None:
+        if (born := event_days(store, child, FactKind.BIRTH)) is not None:
             children.setdefault(mother, []).append((child, *born))
     for mother, born_to in children.items():
-        birth = _event(store, mother, FactKind.BIRTH)
+        birth = event_days(store, mother, FactKind.BIRTH)
         for child, fact, days in born_to:
-            if birth is not None and _before(birth[1].latest, days.earliest, timedelta(days=_LAST_CHILD_DAYS)):
+            if birth is not None and before(birth[1].latest, days.earliest, timedelta(days=LAST_CHILD_DAYS)):
                 yield ResearchWarning(
                     rule="impossible_births",
                     ids=(mother, child, birth[0], fact),
@@ -536,50 +537,13 @@ def _impossible_births(store: Store, _: Project) -> Iterator[ResearchWarning]:
                     hint="není matkou jiná žena téhož jména, třeba druhá manželka?",
                 )
         for (one, fact, days), (other, other_fact, other_days) in combinations(born_to, 2):
-            if _months_apart(days, other_days):
+            if months_apart(days, other_days):
                 yield ResearchWarning(
                     rule="impossible_births",
                     ids=(mother, one, other, fact, other_fact),
                     message=f"{one} a {other} ({fact}, {other_fact}) mají matku {mother}, ale dělí je jen pár měsíců",
                     hint="ověř data a rodiče; nejsou to děti dvou matek téhož jména?",
                 )
-
-
-def _months_apart(one: DateBounds, other: DateBounds) -> bool:
-    """More than two days and less than seven months, however the dates are read."""
-    if one.earliest is None or one.latest is None or other.earliest is None or other.latest is None:
-        return False
-    nearest = max(other.earliest - one.latest, one.earliest - other.latest)
-    farthest = max(other.latest - one.earliest, one.latest - other.earliest)
-    return nearest > timedelta(days=2) and farthest < timedelta(days=_BETWEEN_CHILDREN_DAYS)
-
-
-def _event(store: Store, person: str, kind: FactKind) -> tuple[FactId, DateBounds] | None:
-    """The preferred birth or death and its days: a day „before“ which something happened is not one of them, and
-    an approximate or calculated date may be some years off."""
-    try:
-        fact = preferred_fact(store, PersonId(person), kind)
-    except RodokmenError:  # a broken file is reported by the integrity rules
-        return None
-    days = _days(fact.value.date) if isinstance(fact, EventFact) else None
-    return None if fact is None or days is None else (fact.id, days)
-
-
-def _days(when: GenDate | None) -> DateBounds | None:
-    bounds = None if when is None else when.bounds()
-    if when is None or bounds is None:
-        return None
-    slack = timedelta(days=0 if when.quality is DateQuality.STATED else _VAGUE_DAYS)
-    earliest = None if bounds.earliest is None else bounds.earliest - slack
-    latest = None if bounds.latest is None else bounds.latest + slack
-    if when.modifier is DateModifier.BEFORE and latest is not None:
-        latest -= timedelta(days=1)
-    return DateBounds(earliest=earliest, latest=latest)
-
-
-def _before(first: date | None, second: date | None, wait: timedelta) -> bool:
-    """`first` came more than `wait` before `second` (a negative wait: less than that after it)."""
-    return first is not None and second is not None and second - first > wait
 
 
 def _child_order(store: Store, _: Project) -> Iterator[ResearchWarning]:

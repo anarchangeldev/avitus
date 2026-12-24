@@ -180,6 +180,36 @@ def godparents_command(detail: Annotated[bool, typer.Option("--detail", help="Ce
     run(lambda: run_godparents(Path.cwd(), detail))
 
 
+@app.command("parents")
+def parents_command(
+    person: Annotated[str, typer.Argument(metavar="OSOBA", help="Dítě, os-….")],
+    also: Annotated[list[str] | None, typer.Option("--also", help="Posoudit i osobu bez vazby, os-….")] = None,
+) -> None:
+    """Možní rodiče vedle sebe: co mluví pro koho, co proti a kde hledat křest. Nic nevybírá ani nezapisuje."""
+    from rodokmen.commands.person import run_parents
+
+    run(lambda: run_parents(Path.cwd(), person, also or []))
+
+
+@app.command("absent")
+def absent_command(person: Annotated[str, typer.Argument(metavar="OSOBA", help="os-….")]) -> None:
+    """Co se u osoby nenašlo a co to dokazuje: roky přečtené s doklady, jen v rejstříku, orientačně a vůbec."""
+    from rodokmen.commands.person import run_absence
+
+    run(lambda: run_absence(Path.cwd(), person))
+
+
+@app.command("around")
+def around_command(
+    person: Annotated[str, typer.Argument(metavar="OSOBA", help="os-….")],
+    detail: Annotated[bool, typer.Option("--detail", help="I ti, kdo se objevili jen jednou.")] = False,
+) -> None:
+    """Kdo se kolem osoby vrací: kmotři, svědci a sousedé z jejích domů. Stopa k příbuzným, ne důkaz."""
+    from rodokmen.commands.person import run_around
+
+    run(lambda: run_around(Path.cwd(), person, detail))
+
+
 @app.command("house")
 def house_command(
     place: Annotated[str | None, typer.Argument(metavar="[OBEC]", help="Název nebo mi-…; jinak všechny obce.")] = None,

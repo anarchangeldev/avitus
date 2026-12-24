@@ -47,10 +47,10 @@ class Missing(StrEnum):
 
 
 _CLOSED_YEARS: Final = {Missing.DEATH: 30, Missing.MARRIAGE: 75, Missing.BIRTH: 100}  # younger books are at offices
-_MISSING: Final = {Missing.DEATH: "úmrtí", Missing.MARRIAGE: "sňatek", Missing.BIRTH: "narození"}
+EVENT_TEXT: Final = {Missing.DEATH: "úmrtí", Missing.MARRIAGE: "sňatek", Missing.BIRTH: "narození"}
 
 
-_KIND: Final = {
+RECORD_KIND: Final = {
     Missing.DEATH: RecordKind.DEATH,
     Missing.MARRIAGE: RecordKind.MARRIAGE,
     Missing.BIRTH: RecordKind.BIRTH,
@@ -123,7 +123,7 @@ def gaps(store: Store, project: Project, root: PersonId, limit: int | None) -> G
         gap
         for person, depth in line.items()
         if not data.person(person).may_live
-        for gap in _of(data, books, person, depth)
+        for gap in gaps_of(data, books, person, depth)
     ]
     seen: set[frozenset[PersonId]] = set()
     unique: list[Gap] = []
@@ -181,7 +181,8 @@ def _unread(store: Store, project: Project) -> list[Unread]:
     return sorted(found, key=lambda u: u.picture is None)
 
 
-def _of(data: IdeaData, books: KnownBooks, person: PersonId, depth: int) -> list[Gap]:
+def gaps_of(data: IdeaData, books: KnownBooks, person: PersonId, depth: int) -> list[Gap]:
+    """The events of one person nobody documented; `depth` is only repeated in them."""
     store = data.store
     birth, death = data.best(person, FactKind.BIRTH), data.best(person, FactKind.DEATH)
     baptism = data.best(person, FactKind.BAPTISM)
@@ -195,11 +196,11 @@ def _of(data: IdeaData, books: KnownBooks, person: PersonId, depth: int) -> list
     places = [f.value.place for f in (*births, birth, death) if isinstance(f, EventFact) and f.value.place]
     place = _place(store, places)
     town = next((p.place for p in places if p.place is not None), None)
-    names = _surnames(data, person)
+    names = surnames_of(data, person)
     partners = {PersonId(p) for w in weddings for p in w.couple.partners} | {
         PersonId(x.parent) for c in children for x in data.parents[c]
     }
-    of_couples = [*names, *(n for p in sorted(partners - {person}) for n in _surnames(data, p))]
+    of_couples = [*names, *(n for p in sorted(partners - {person}) for n in surnames_of(data, p))]
     me = person_ref(store, person)
     result: list[Gap] = []
 
@@ -242,7 +243,7 @@ def _of(data: IdeaData, books: KnownBooks, person: PersonId, depth: int) -> list
         when = known_wedding.event.date if known_wedding else None
         span = _span(when, _plus(first_child, -_BEFORE_FIRST_CHILD), first_child)
         in_archives = _in_archives(Missing.MARRIAGE, span[1])
-        step = _step(books, town, Missing.MARRIAGE, span, [*names, *_surnames(data, partner)], in_archives)
+        step = _step(books, town, Missing.MARRIAGE, span, [*names, *surnames_of(data, partner)], in_archives)
         result.append(
             Gap(
                 person=me,
@@ -272,10 +273,10 @@ def _step(
     """An event of unknown years may be anywhere: that alone does not leave it to the registry office."""
     if not in_archives and years[1] is not None:
         return NextStep(step=Step.AT_OFFICE)
-    return books.step(town, _KIND[event], *years, surnames)
+    return books.step(town, RECORD_KIND[event], *years, surnames)
 
 
-def _surnames(data: IdeaData, person: PersonId) -> list[str]:
+def surnames_of(data: IdeaData, person: PersonId) -> list[str]:
     facts = [f for f in data.facts.get(person, ()) if isinstance(f, NameFact)]
     return list(dict.fromkeys(f.value.name.surname for f in facts if f.value.name.surname))
 
@@ -326,7 +327,7 @@ def _gap_text(gap: Gap) -> str:
     books = (
         f" ({', '.join(gap.books[:_SHOWN_BOOKS])}{'…' if len(gap.books) > _SHOWN_BOOKS else ''})" if gap.books else ""
     )
-    return f"- {_MISSING[gap.event]}{years}: {who}{known}{place}{books}"
+    return f"- {EVENT_TEXT[gap.event]}{years}: {who}{known}{place}{books}"
 
 
 def _unread_text(entry: Unread) -> str:

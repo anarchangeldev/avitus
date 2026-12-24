@@ -34,6 +34,12 @@ Aplikace data nikdy necommituje do gitu; git jen čte a instaluje hooky.
   nich visí; zápisy bez přepisu; události bez dokladu s rozmezím let, od nejsnazší: kniha už je v databázi, je potřeba ji
   najít, známé knihy už někdo prošel, chybí obec nebo příjmení, možná ještě na matričním úřadě.
 - `rodokmen godparents` — kmotři a svědci, kteří se vracejí nebo nesou příjmení rodiny.
+- `rodokmen parents OSOBA [--also OSOBA]` — možní rodiče vedle sebe: co mluví pro, co proti, která námitka padla, jak
+  důkladně se u nich hledal křest, a úvahy o nich. `--also` posoudí i někoho bez vazby. Nic nevybírá ani nezapisuje.
+- `rodokmen absent OSOBA` — co dokazuje, že se narození, sňatek nebo úmrtí nenašlo: po obcích roky přečtené s doklady, jen
+  v rejstříku, orientačně a vůbec, k tomu nepřečtené okolní obce a podoby příjmení, které hledání nejmenují.
+- `rodokmen around OSOBA` — kdo se kolem osoby vrací: kmotři, svědci a sousedé z jejích domů; `**` značí toho, kdo je
+  v zápisech rodiny i v jejím domě.
 - `rodokmen house [OBEC] [ČÍSLO]` — kdo se v zápisech objevil pod stejným číslem domu a kdy; bez obce a čísla
   domy s více zápisy, `--surname RODU` jen domy, kde byl ten rod. Matrika často píše jen číslo bez obce: řádek pak říká, že obec je
   z poznámky nebo jen odvozená, a `--unsure` vypíše, co ověřit.

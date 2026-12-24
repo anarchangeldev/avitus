@@ -44,7 +44,7 @@ class Searched:
             if isinstance(search, Search):
                 for c in search.coverage:
                     self._of[c.source].append((search, c))
-        self._sought: dict[str, _Sought] = {}
+        self._sought: dict[str, Sought] = {}
 
     def covered(
         self, source: SourceId, years: YearRange | None, surname: str | None, kind: RecordKind | None
@@ -56,8 +56,8 @@ class Searched:
         if not found:
             return ()
         if surname is not None and surname not in self._sought:
-            self._sought[surname] = _sought(self._store, surname)
-        sought = None if surname is None else self._sought[surname]
+            self._sought[surname] = sought(self._store, surname)
+        family = None if surname is None else self._sought[surname]
         hits = [
             CoverageHit(
                 search=search.id,
@@ -68,7 +68,7 @@ class Searched:
                 target=c.target,
             )
             for search, c in found
-            if _overlap(c.years, years) and _aims_at(c.target, sought, kind)
+            if _overlap(c.years, years) and _aims_at(c.target, family, kind)
         ]
         return tuple(sorted(hits, key=lambda h: _ORDER.index(h.thoroughness)))  # stable: `iter` goes by ID
 
@@ -86,7 +86,7 @@ def _overlap(a: YearRange | None, b: YearRange | None) -> bool:
 
 
 @dataclass(frozen=True)
-class _Sought:
+class Sought:
     """A searched surname in every form it may have been written as."""
 
     keys: frozenset[str]  # stems (`_key`)
@@ -96,7 +96,7 @@ class _Sought:
         return any(_key(s) in self.keys or normalize(s) in self.feminines for s in surnames)
 
 
-def _aims_at(target: SearchTarget | None, sought: _Sought | None, kind: RecordKind | None) -> bool:
+def _aims_at(target: SearchTarget | None, sought: Sought | None, kind: RecordKind | None) -> bool:
     if target is None:
         return True
     if sought is not None and target.surnames and not sought.found_in(target.surnames):
@@ -104,11 +104,11 @@ def _aims_at(target: SearchTarget | None, sought: _Sought | None, kind: RecordKi
     return kind is None or not target.record_kinds or kind in target.record_kinds
 
 
-def _sought(store: Store, surname: str) -> _Sought:
+def sought(store: Store, surname: str) -> Sought:
     """The surname with what the surname register puts to it, as `person find` does."""
     registry = [s for s in store.iter(EntityKind.SURNAME) if isinstance(s, Surname)]
     stems, feminines = registry_forms(store, registry, normalize(surname))
-    return _Sought(keys=stems | {_key(surname)}, feminines=feminines)
+    return Sought(keys=stems | {_key(surname)}, feminines=feminines)
 
 
 def _key(surname: str) -> str:

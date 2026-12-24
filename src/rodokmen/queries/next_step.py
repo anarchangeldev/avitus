@@ -53,6 +53,10 @@ class KnownBooks:
         self._searched = Searched(store)
         self._seen: dict[tuple[SourceId, YearRange, str, RecordKind], set[int]] = {}
 
+    def is_wide(self, place: PlaceId) -> bool:
+        """A country, a region or a district: to share it says nothing."""
+        return place in self._wide
+
     def step(
         self, place: PlaceId | None, kind: RecordKind, first: int | None, last: int | None, surnames: Iterable[str]
     ) -> NextStep:
@@ -62,7 +66,7 @@ class KnownBooks:
             return NextStep(step=Step.NO_CLUE)
         inside: list[tuple[SourceId, set[int]]] = []
         read: set[int] = set()
-        for source, years in self._of(place, kind):
+        for source, years in self.of(place, kind):
             held = {
                 y for y in range(years.start, years.end + 1) if (first or y) <= y <= (last or y)
             }  # fmt: skip
@@ -77,7 +81,7 @@ class KnownBooks:
         left.sort(key=lambda x: -x[1])
         return NextStep(step=Step.OPEN_BOOK, books=tuple(dict.fromkeys(source for source, _ in left)))
 
-    def _of(self, place: PlaceId, kind: RecordKind) -> list[tuple[Source, YearRange]]:
+    def of(self, place: PlaceId, kind: RecordKind) -> list[tuple[Source, YearRange]]:
         """Of the place, or of the nearest above it that has any: a part of a village is written in its books."""
         level, seen = [place], {place}
         while level:
