@@ -19,6 +19,7 @@ from rodokmen.commands.place_cli import register as register_place
 from rodokmen.commands.record_cli import register as register_record
 from rodokmen.commands.report_cli import register as register_report
 from rodokmen.commands.search_cli import search_app
+from rodokmen.commands.source_cli import register as register_source
 from rodokmen.commands.surname_cli import register as register_surname
 from rodokmen.commands.tree_cli import export_app, import_app
 from rodokmen.commands.web import register as register_web
@@ -493,6 +494,7 @@ def lineage(
 register_letter(app, run)
 register_place(app, run)
 register_record(app, run)
+register_source(app, run)
 register_report(app, run)
 register_surname(app, run)
 register_web(app, run)

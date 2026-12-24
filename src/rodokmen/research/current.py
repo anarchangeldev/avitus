@@ -20,8 +20,14 @@ SESSION_ENV = "CLAUDE_CODE_SESSION_ID"
 _SESSION = re.compile(r"[A-Za-z0-9_-]{1,100}")
 
 
+def session_id() -> str | None:
+    """The session of Claude Code this runs in."""
+    id = os.environ.get(SESSION_ENV, "")
+    return id if _SESSION.fullmatch(id) else None
+
+
 def in_session() -> bool:
-    return bool(_SESSION.fullmatch(os.environ.get(SESSION_ENV, "")))
+    return session_id() is not None
 
 
 def current_path() -> str:

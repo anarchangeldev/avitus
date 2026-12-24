@@ -109,6 +109,10 @@ def source(id: str) -> Source:
     )
 
 
+def repository(id: str) -> Repository:
+    return Repository(id=RepositoryId(id), name="Archiv Testov", kind=RepositoryKind.ARCHIVE, attribution=attr())
+
+
 def record(id: str, source: str, kind: RecordKind = RecordKind.BIRTH, external_ref: str | None = None) -> Record:
     return Record(
         id=RecordId(id),

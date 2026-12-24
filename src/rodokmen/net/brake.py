@@ -22,6 +22,7 @@ _STATUS_COMMAND = "rodokmen brake status"
 _NO_CONNECTION = "– vázne naše připojení, archiv neodpovídá, nebo nás zablokoval"
 _FAILURES_TO_STOP = 3
 _FAILURES_EXPIRE_S = 1800  # only on the disk
+_READING_S = 1200  # since the last page: enough to read a difficult one and write it down
 _LONG_WAIT_S = 60  # a longer one is reported, so that it does not look like a hang
 _MAX_AHEAD_S = 3600  # besides the spacing of the site; a later slot is a damaged state, not a queue
 _MB = 1024**2
@@ -151,15 +152,40 @@ class Brake:
         else:
             self._wait_for_slot(group, "next_request", group.request_s)
 
-    def wait_browser(self, target: str) -> None:
-        """Before a page in the browser: also for sites closed to scripts, but never on a forbidden or stopped one."""
+    def wait_browser(self, target: str, reader: str | None = None) -> None:
+        """Before a page in the browser: also for sites closed to scripts, but never on a forbidden or stopped one.
+
+        A site is read by one `reader` at a time, and every page holds it for them again; None = nobody to tell apart,
+        such as a person in the terminal."""
         group = self._rules.group_for(_host(target))
         if group is None:
             return
         if group.rule is not None and group.rule.access is Access.FORBIDDEN:
             self._raise_banned(group.rule)
+        self._check_stop(group.key)
+        if reader is not None:
+            self._claim(group.key, reader)
         self._count_view(group)
         self._wait_for_slot(group, "next_request", max(group.browser_s, group.request_s))
+
+    def _claim(self, key: str, reader: str) -> None:
+        try:
+            other = self._store.claim(key, reader, self._clock.now(), _READING_S)
+        except OSError as exc:
+            raise self._unusable(key, exc) from exc
+        if other is not None:
+            who, last = other
+            raise RodokmenError(
+                "being_read",
+                f"{key} teď čte jiná session ({who[:8]}), poslední stránku otevřela v {self._time_text(last)}.",
+                "dělej zatím jinou práci; když žádnou další neotevře, bude volno v "
+                f"{self._time_text(last + _READING_S)}. Kdo dočetl dřív, uvolní web: rodokmen brake release {key}",
+            )
+
+    def release(self, host: str, reader: str) -> bool:
+        """`reader` has finished with the site; returns whether it was theirs."""
+        group = self._rules.group_for(host)
+        return group is not None and self._store.release(group.key, reader)
 
     def _count_view(self, group: SiteGroup) -> None:
         """Before the wait: whoever is refused for the day does not take a slot. A stopped site counts nothing."""

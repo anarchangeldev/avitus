@@ -72,11 +72,11 @@ def apply_update(tx: Transaction, u: Update, by: Agent, now: AwareDatetime, *, i
     changes: dict[str, object] = {**u.set}
     if "attribution" in u.set:
         changes["attribution"] = e.attribution.model_dump() | cast(dict[str, object], u.set["attribution"])
-    for field, values in u.append.items():
-        changes[field] = (*cast(tuple[object, ...], getattr(e, field)), *values)
     for field in u.unset:
         changes[field] = type(e).model_fields[field].get_default(call_default_factory=True)
     changes |= changed_lists(u.id, e, u.change_items)
+    for field, values in u.append.items():  # after the changes of items, whose positions are those of the old list
+        changes[field] = (*cast(tuple[object, ...], changes.get(field, getattr(e, field))), *values)
     try:
         updated = evolve(e, **changes)
     except ValidationError as exc:
@@ -155,7 +155,8 @@ def _as_sent(problems: tuple[str, ...], e: Entity, u: Update) -> list[str]:
 
 def _problems(e: Entity, u: Update) -> list[str]:
     """What is wrong with the update before its values are validated, `<field>: <reason>` each."""
-    items = dict.fromkeys(c.field for c in u.change_items)  # each once, however many of its items change
+    # each once, however many of its items change; a list may also grow in the same update
+    items = dict.fromkeys(c.field for c in u.change_items if c.field not in u.append)
     named = [*u.set, *u.append, *u.unset, *items]
     if not named:
         return ["(celek): úprava nic nemění (chybí set, append, unset i change_items)"]
@@ -172,7 +173,8 @@ def _problems(e: Entity, u: Update) -> list[str]:
             problems.append(f"{field}: měnit nejde")
         elif count > 1:
             problems.append(
-                f"{field}: je v úpravě víckrát, nech ho jen v jedné z částí set, append, unset, change_items"
+                f"{field}: je v úpravě víckrát, "
+                "nech ho jen v jedné z částí set, append, unset, change_items (spolu jdou jen append a change_items)"
             )
         elif field in u.append and not isinstance(getattr(e, field), tuple):
             problems.append(f"{field}: není seznam, append nejde; použij set")

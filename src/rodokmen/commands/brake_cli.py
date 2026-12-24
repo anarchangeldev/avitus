@@ -51,10 +51,21 @@ def brake_stop(
 
 @brake_app.command("wait")
 def brake_wait(web: _Site) -> None:
-    """Před každou stránkou archivu v prohlížeči: počká na volné místo a zapíše dotaz do deníku."""
+    """Před každou stránkou archivu v prohlížeči: počká na volné místo a zapíše dotaz do deníku.
+
+    Archiv čte v prohlížeči jen jedna session: každá stránka jí ho podrží dalších 20 minut, jiná session dostane chybu.
+    """
     from rodokmen.commands.brake import run_brake_wait
 
     run(lambda: run_brake_wait(Path.cwd(), web))
+
+
+@brake_app.command("release")
+def brake_release(web: _Site) -> None:
+    """Dočteno v prohlížeči: uvolní archiv jiné session hned, ne až po 20 minutách."""
+    from rodokmen.commands.brake import run_brake_release
+
+    run(lambda: run_brake_release(cwd_if_any(), web))
 
 
 def _pass_through(fn: Callable[[], int]) -> None:

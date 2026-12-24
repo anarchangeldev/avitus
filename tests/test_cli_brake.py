@@ -9,11 +9,19 @@ import pytest
 from typer.testing import Result
 
 from rodokmen.cli_run import run_command
-from rodokmen.commands.brake import run_brake_status, run_brake_stop, run_brake_unblock, run_brake_wait
+from rodokmen.commands.brake import (
+    run_brake_release,
+    run_brake_status,
+    run_brake_stop,
+    run_brake_unblock,
+    run_brake_wait,
+)
 from rodokmen.commands.cache import run_cache_status
+from rodokmen.errors import RodokmenError
 from rodokmen.net.clock import FakeClock
 from rodokmen.net.state import BrakeState, StateStore
 from rodokmen.output import Output
+from rodokmen.research.current import SESSION_ENV
 
 START = datetime(2026, 12, 20, 10, 0, tzinfo=UTC).timestamp()
 
@@ -334,6 +342,76 @@ def test_wait_on_a_stopped_site(
     code, out = run(lambda: run_brake_wait(root, "ndk.cz", clock=clock, store=store), capsys)
     assert code == 3 and json.loads(out)["error"] == "stopped"
     assert clock.slept == [] and logged_urls(root) == []
+
+
+class Reader:
+    """Opens pages of one archive in the browser, as sessions of Claude Code do."""
+
+    def __init__(self, root: Path, store: StateStore, clock: FakeClock, patch: pytest.MonkeyPatch) -> None:
+        self._root, self._store, self._clock, self._patch = root, store, clock, patch
+
+    def page(self, session: str | None, web: str = "ndk.cz") -> str:
+        """`ok`, or the code of the error."""
+        return self._as(session, lambda: run_brake_wait(self._root, web, clock=self._clock, store=self._store))
+
+    def release(self, session: str | None, web: str = "ndk.cz") -> str:
+        return self._as(session, lambda: run_brake_release(self._root, web, clock=self._clock, store=self._store))
+
+    def _as(self, session: str | None, command: Callable[[], Output]) -> str:
+        if session is None:
+            self._patch.delenv(SESSION_ENV, raising=False)
+        else:
+            self._patch.setenv(SESSION_ENV, session)
+        try:
+            command()
+        except RodokmenError as exc:
+            self.message = f"{exc.message} {exc.hint}"
+            return exc.code
+        return "ok"
+
+
+@pytest.fixture
+def reader(outside: Path, store: StateStore, clock: FakeClock, monkeypatch: pytest.MonkeyPatch) -> Reader:
+    return Reader(outside, store, clock, monkeypatch)
+
+
+def test_an_archive_is_read_by_one_session(reader: Reader, clock: FakeClock) -> None:
+    assert reader.page("anna-1234567") == "ok"
+    before = clock.now()
+    assert reader.page("jana-1234567") == "being_read"
+    assert "anna-123" in reader.message and "10:00" in reader.message and "10:20" in reader.message
+    assert clock.now() == before  # refused at once, without a slot
+    assert reader.page("jana-1234567", "www.mza.cz") == "ok"  # another archive is free
+
+
+def test_every_page_holds_the_archive_again(reader: Reader, clock: FakeClock) -> None:
+    for _ in range(4):
+        assert reader.page("anna") == "ok"
+        clock.sleep(900)
+        assert reader.page("jana") == "being_read"
+    clock.sleep(400)
+    assert reader.page("jana") == "ok"
+    assert reader.page("anna") == "being_read"  # and the first one gets to know it
+
+
+def test_a_released_archive_is_free_at_once(reader: Reader) -> None:
+    reader.page("anna")
+    assert reader.release("jana") == "ok"  # not hers, nothing happens
+    assert reader.page("jana") == "being_read"
+    assert reader.release("anna") == "ok"
+    assert reader.page("jana") == "ok"
+
+
+def test_a_person_in_the_terminal_reads_as_before(reader: Reader) -> None:
+    assert reader.page(None) == "ok"
+    assert reader.page("anna") == "ok"
+    assert reader.page(None) == "ok"
+
+
+def test_a_refused_page_is_not_counted_for_the_day(reader: Reader, store: StateStore) -> None:
+    reader.page("anna", "www.mza.cz")
+    reader.page("jana", "www.mza.cz")
+    assert store.views("mza.cz", "2026-12-20") == 1
 
 
 def test_wait_refuses_a_forbidden_site(

@@ -69,6 +69,10 @@ Aplikace data nikdy necommituje do gitu; git jen čte a instaluje hooky.
   Nic nespojuje. Dvojici, která jsou dva rody, umlčí poznámka u jednoho z nich s ID druhého.
 - `rodokmen surname merge PONECHAT ODSTRANIT` — totéž příjmení dvakrát, nebo založené omylem (třeba po opravě čtení):
   zbude jedno, odkazy se přepíší a staré ID na něj vede. Z podob zaniklého převezme jen ty, které má nějaký zápis.
+- `rodokmen source merge PONECHAT ODSTRANIT` — tatáž kniha založená dvakrát: zápisy, pokrytí, období obcí i stopy jsou pak
+  u jednoho pramene a staré ID na něj vede. Doplní, co ponechaný neuvádí, a vypíše, co druhý uváděl jinak. Liší-li se
+  signatura, archiv nebo druh, odmítne. Dvojice (stejná adresa, nebo signatura v témže archivu) hlásí `check`
+  (`same_source`) a hned i zápis nového pramene.
 - `rodokmen letter add "KDO" "O ČEM" [--waiting "NA CO"] [--received] [--day RRRR-MM-DD] [--for os-…]`, `letter list`,
   `letter done ČÍSLO "VÝSLEDEK"` — s kým se o rodokmenu píše a na co se čeká. Nic neposílá. Je jen
   v `soukrome/korespondence.json`; když by ho git vzal, příkaz nic nezapíše.
@@ -129,7 +133,7 @@ integrita.
   Jednu položku seznamu (třeba cestu stopy) upraví
   `"change_items": [{"field": "paths", "index": 0, "expect": {"text": "…"}, "set": {"state": "done"}, "unset": […]}]` —
   `index` od 0, `expect` je, co položka říká teď; nesedí-li, nezapíše se nic (`changed_since`). Ostatní položky
-  zůstanou. `"expect_changed"` (hodnota `attribution.changed` z `show`, `"never"` = ještě neupravená) odmítne úpravu
+  zůstanou; přidat další do téhož seznamu (`append`) jde zároveň. `"expect_changed"` (hodnota `attribution.changed` z `show`, `"never"` = ještě neupravená) odmítne úpravu
   entity, kterou mezitím změnil někdo jiný. Obojí jde i v `updates` nálezu.
 - `rodokmen identify VY OS [--propose|--reject] --reason "…"` — kdo je persona (bez volby přijme);
   `rodokmen identify ZT --accept|--reject` rozhodne o existujícím ztotožnění; `--by` tam nic nemění, autor zůstává.
@@ -323,7 +327,9 @@ přitvrdit), společný pro všechny procesy na počítači.
   `brake wait` a každý snímek stažený skriptem; po vyčerpání kód 3 do půlnoci, `brake status` ukáže, kolik zbývá. Projekt
   smí limit snížit nebo dát jinému webu: `views_per_day` v tabulce `[archives."<web>"]`.
 - **prohlížeč** — před každou stránkou archivu `rodokmen brake wait <web>`; při odmítnutí v prohlížeči
-  `rodokmen brake stop <web> "důvod"`.
+  `rodokmen brake stop <web> "důvod"`. Jeden archiv čte v prohlížeči jen jedna session Claude Code: každá stránka jí ho
+  podrží dalších 20 minut a jiná session dostane chybu `being_read` s časem, kdy bude volno. Po dočtení ho hned uvolní
+  `rodokmen brake release <web>`. Příkazů a skriptů se to netýká, ty řadí brzda za sebe; člověka v terminálu taky ne.
 - **vlastní skript** — `rodokmen brake run skript.py`; uvnitř `rodokmen.net.get(url)` nebo `urllib`. Knihovna
   `requests` tam není. Jedna adresa: `rodokmen brake curl URL`, shell: `rodokmen brake bash skript.sh` (`curl`
   a `python` uvnitř jdou přes brzdu, `wget` se odmítne).

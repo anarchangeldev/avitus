@@ -738,6 +738,17 @@ def test_an_item_and_the_whole_list_at_once_are_refused(tmp_path: Path) -> None:
     assert "víckrát" in refused(project, change).message
 
 
+def test_one_item_changes_and_another_is_added_at_once(tmp_path: Path) -> None:
+    more = {"text": "Třetí", "mode": "online", "state": "open"}
+    new = update(with_paths(tmp_path), evolve(one(), append={"paths": [more]}))
+    assert paths_of(new) == [("První", "open", "pozn."), ("Druhá", "done", "pozn."), ("Třetí", "open", None)]
+
+
+def test_a_wrong_item_added_beside_a_change_is_named_as_sent(tmp_path: Path) -> None:
+    err = refused(with_paths(tmp_path), evolve(one(), append={"paths": [{"text": "Třetí", "mode": "nevím"}]}))
+    assert "append.paths.0.mode" in err.message
+
+
 def test_expect_changed(tmp_path: Path) -> None:
     project = with_paths(tmp_path)
     first = evolve(one(0, "První"), expect_changed="never")

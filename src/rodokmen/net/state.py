@@ -21,6 +21,7 @@ from rodokmen.model.base import Frozen
 _FOLDER = "rodokmen_slusne"
 _FAILURES = ".failures"
 _VIEWS = ".views"
+_READER = ".reader"
 
 
 # Keys in the file. A table and not Field(alias=...): with that pyright wants the Czech names in the constructor.
@@ -266,6 +267,33 @@ class StateStore:
                 found.append(_load_views(self.shared / f"{name}{_VIEWS}"))
         return max((count for on, count in found if on == day), default=0)
 
+    # Who reads the site in the browser. Apart from the state for the same reason; without a folder nobody else sees it.
+
+    def claim(self, key: str, reader: str, now: float, expires_s: float) -> tuple[str, float] | None:
+        """Note that `reader` opens a page, unless another one has opened one within `expires_s`: then who and when."""
+        if self.folder is None:
+            return None
+        name = _file_name(key)
+        path = self.folder / f"{name}{_READER}"
+        with _file_lock(self.folder, name):
+            other, last = _load_reader(path)
+            if other not in ("", reader) and abs(now - last) < expires_s:
+                return other, last
+            _replace_file(path, {"reader": reader, "last": now})
+        return None
+
+    def release(self, key: str, reader: str) -> bool:
+        """End the reading of `reader`; returns whether it was theirs."""
+        if self.folder is None:
+            return False
+        name = _file_name(key)
+        path = self.folder / f"{name}{_READER}"
+        with _file_lock(self.folder, name):
+            is_theirs = _load_reader(path)[0] == reader
+            if is_theirs:
+                path.unlink(missing_ok=True)
+        return is_theirs
+
     def read(self, key: str) -> BrakeState:
         """State without the lock, only to show it: a file is always whole, because both brakes replace it at once."""
         name = _file_name(key)
@@ -342,6 +370,16 @@ def _load_views(path: Path) -> tuple[str, int]:
         return "", 0
     day, count = (data.get("day"), data.get("count")) if isinstance(data, dict) else (None, None)
     return (day, count) if isinstance(day, str) and isinstance(count, int) else ("", 0)
+
+
+def _load_reader(path: Path) -> tuple[str, float]:
+    """The reader and the time of their last page; a damaged file has none."""
+    try:
+        data: JsonValue = json.loads(path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError, RecursionError):
+        return "", 0
+    reader, last = (data.get("reader"), data.get("last")) if isinstance(data, dict) else (None, None)
+    return (reader, last) if isinstance(reader, str) and isinstance(last, int | float) else ("", 0)
 
 
 def _file_name(key: str) -> str:

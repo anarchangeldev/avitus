@@ -8,14 +8,16 @@ from pydantic import AwareDatetime, JsonValue, ValidationError
 from rodokmen.errors import RodokmenError
 from rodokmen.model.common import MediaFile, Place, Surname
 from rodokmen.model.conclusions import AttributeFact, EventFact, Identification
-from rodokmen.model.ids import Agent, SearchId, SurnameId
+from rodokmen.model.ids import Agent, SearchId, SourceId, SurnameId
 from rodokmen.model.kinds import Entity, EntityKind, entity_key, id_class, kind_of
 from rodokmen.model.research import Lead
+from rodokmen.model.sources import Source
 from rodokmen.output import Output, with_note
 from rodokmen.queries.facts import AnyFact
 from rodokmen.queries.house_places import unlocated
 from rodokmen.queries.similar_names import SimilarNames
 from rodokmen.rules.warnings.forgotten import reminders
+from rodokmen.rules.warnings.same_source import same_hint, same_message, same_sources
 from rodokmen.rules.warnings.stale_texts import texts_to_recheck
 from rodokmen.storage.layout import entity_path
 from rodokmen.storage.store import Store, Transaction
@@ -135,6 +137,7 @@ def apply_finding(
             ),
             *texts_to_recheck(store, touched),
             *_similar(store, {e.id for e in entities if isinstance(e, Surname)}),
+            *_same_books(store, {e.id for e in entities if isinstance(e, Source)}),
             *_without_a_point(store, [e for e in touched if isinstance(e, EventFact | AttributeFact)]),
         ),
     )
@@ -152,6 +155,12 @@ def _similar(store: Store, new: set[SurnameId]) -> list[str]:
     """Surnames already in the register that the new ones may only be another spelling of."""
     pairs = SimilarNames(store).pairs(new)[:_SIMILAR_SHOWN] if new else []
     return [f"možná jeden rod: {pair.as_text()}" for pair in pairs]
+
+
+def _same_books(store: Store, new: set[SourceId]) -> list[str]:
+    """Sources already in the database that the new ones are only another entry of."""
+    pairs = same_sources(store, new) if new else []
+    return [f"{same_message(a, b)} → {same_hint(a, b)}" for a, b in pairs]
 
 
 def _update(tx: Transaction, u: Update, by: Agent, now: AwareDatetime, *, is_news: bool) -> Entity:

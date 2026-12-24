@@ -32,13 +32,14 @@ from rodokmen.model.kinds import Entity
 from rodokmen.model.lists import IdRedirect
 from rodokmen.model.log import NetworkLog, SearchStartLog
 from rodokmen.model.research import Lead, Reasoning, ResearchPath, Search
+from rodokmen.model.sources import Source
 from rodokmen.model.text import Timestamp
 from rodokmen.model.values import Attribution
 from rodokmen.project import Project
 from rodokmen.research.current import CURRENT_PATH, SEARCH_ENV, SESSION_ENV, set_current_search
 from rodokmen.rules.warnings import ResearchWarning, check_warnings
 from rodokmen.storage.log import append_log
-from tests.factories import attr, evidence_chain, fact, lead, note, person, record, search, source
+from tests.factories import attr, evidence_chain, fact, lead, note, person, record, repository, search, source
 from tests.project import make_project, open_store
 
 P = "os-0001"
@@ -481,3 +482,48 @@ def test_broken_files_do_not_stop_the_check(tmp_path: Path) -> None:
             (tmp_path / "data" / f"{name}.json").write_text("{", encoding="utf-8")
         rules = [w.rule for w in check_warnings(store, project)]
     assert rules == ["lead_closed_unexplained", "privacy_mark", "source_incomplete", "article_no_sources"]
+
+
+# --- same_source ---------------------------------------------------------------------------------------------------
+
+_BOOK = "https://example.org/kniha/7"
+
+
+def _book(id: str, **changes: object) -> Source:
+    return evolve(source(id), **changes)
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        ({"url": _BOOK}, {"url": _BOOK}),
+        ({"url": _BOOK, "shelfmark": "Testov 7"}, {"url": _BOOK}),
+        (
+            {"repository": "ar-0001", "shelfmark": "Testov 7", "url": f"{_BOOK}?s=1"},
+            {"repository": "ar-0001", "shelfmark": "Testov 7", "url": f"{_BOOK}?s=9"},
+        ),
+    ],
+)
+def test_one_book_twice(tmp_path: Path, first: dict[str, object], second: dict[str, object]) -> None:
+    project = make_project(tmp_path, repository("ar-0001"), _book("zd-0001", **first), _book("zd-0002", **second))
+    (warning,) = found(project, "same_source")
+    assert warning.ids == ("zd-0001", "zd-0002")
+    assert "source merge zd-0001 zd-0002" in (warning.hint or "")
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        ({}, {}),
+        ({"shelfmark": "Testov 7"}, {"shelfmark": "Testov 7"}),  # nobody knows of which archive
+        ({"url": _BOOK, "shelfmark": "Testov 7"}, {"url": _BOOK, "shelfmark": "Testov 8"}),
+        ({"url": _BOOK}, {"url": _BOOK, "kind": "web"}),
+        (
+            {"repository": "ar-0001", "fond": "A", "shelfmark": "7"},
+            {"repository": "ar-0001", "fond": "B", "shelfmark": "7"},
+        ),
+    ],
+)
+def test_two_books(tmp_path: Path, first: dict[str, object], second: dict[str, object]) -> None:
+    project = make_project(tmp_path, repository("ar-0001"), _book("zd-0001", **first), _book("zd-0002", **second))
+    assert found(project, "same_source") == []

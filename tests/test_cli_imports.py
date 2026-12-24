@@ -30,6 +30,7 @@ REGISTRATION = {
     "rodokmen.commands.record_cli",
     "rodokmen.commands.report_cli",
     "rodokmen.commands.search_cli",
+    "rodokmen.commands.source_cli",
     "rodokmen.commands.surname_cli",
     "rodokmen.commands.tree_cli",
     "rodokmen.commands.web",

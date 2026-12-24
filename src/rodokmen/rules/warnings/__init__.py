@@ -12,6 +12,7 @@ from rodokmen.rules.warnings.events import EVENT_RULES
 from rodokmen.rules.warnings.forgotten import FORGOTTEN_RULES
 from rodokmen.rules.warnings.media import MEDIA_RULES
 from rodokmen.rules.warnings.research import RESEARCH_RULES
+from rodokmen.rules.warnings.same_source import SAME_SOURCE_RULES
 from rodokmen.storage.store import Store
 
 __all__ = ["RULES", "ResearchWarning", "check_warnings"]
@@ -20,6 +21,7 @@ RULES: tuple[tuple[str, WarningRule], ...] = (
     *CONCLUSION_RULES,
     *EVENT_RULES,
     *RESEARCH_RULES,
+    *SAME_SOURCE_RULES,
     *MEDIA_RULES,
     *FORGOTTEN_RULES,
 )

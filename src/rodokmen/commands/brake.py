@@ -17,6 +17,7 @@ from rodokmen.net.script_guard import Gate, install_script_guards
 from rodokmen.net.state import StateStore
 from rodokmen.output import Output
 from rodokmen.project import Project, find_config, load_project
+from rodokmen.research.current import session_id
 
 _HOST = re.compile(r"[\w-]+(\.[\w-]+)*|[0-9a-f:.]*:[0-9a-f:.]*")
 
@@ -134,6 +135,14 @@ class UnblockOutput(Output):
         return "\n".join(f"odblokováno: {site}" for site in self.unblocked) or "nic k odblokování"
 
 
+class ReleaseOutput(Output):
+    site: str
+    released: bool
+
+    def as_text(self) -> str:
+        return f"{self.site} je volný." if self.released else f"{self.site} tahle session nečte, není co uvolnit."
+
+
 class WaitOutput(Output):
     site: str
     waited_s: float
@@ -210,11 +219,21 @@ def run_brake_wait(start: Path, web: str, *, clock: Clock | None = None, store: 
     if group is None:
         return WaitOutput(site=host, waited_s=0)
     before = context.clock.now()
-    context.brake.wait_browser(host)
+    context.brake.wait_browser(host, session_id())
     waited = round(context.clock.now() - before, 3)
     root = context.project.root if context.project else None
     log_network(root, loggable_url(web), context.clock)
     return WaitOutput(site=group.key, waited_s=waited)
+
+
+def run_brake_release(
+    start: Path | None, web: str, *, clock: Clock | None = None, store: StateStore | None = None
+) -> ReleaseOutput:
+    context = open_brake(start, packaged_fallback=True, clock=clock, store=store)
+    host, reader = host_of(web, context.rules), session_id()
+    group = context.rules.group_for(host)
+    released = reader is not None and context.brake.release(host, reader)
+    return ReleaseOutput(site=group.key if group else host, released=released)
 
 
 # --- wrappers; they return the exit code, because stdout belongs to the program that runs ---

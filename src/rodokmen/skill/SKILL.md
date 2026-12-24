@@ -47,7 +47,7 @@ stovkách snímků. Není-li online, zkus rejstřík, druhopis nebo křty souroz
 6. Nenajdeš: i tak `search cover` (snímky, roky, první a poslední zápis) a `search end not_found --finding "…"`.
 
 Oprava: `rodokmen edit`; kdo je kdo: `persona candidates`, `identify`; víc hodnot: `prefer`; totéž dvakrát: `fact merge`,
-`record merge`, `person merge`, `surname merge`, dva lidé v jednom: `person split`; co víme: `person show`, `lineage`, `show` (u příjmení `pj-…` i kde a kdy se objevuje);
+`record merge`, `source merge`, `person merge`, `surname merge`, dva lidé v jednom: `person split`; co víme: `person show`, `lineage`, `show` (u příjmení `pj-…` i kde a kdy se objevuje);
 nové místo: `place geocode`, staré domy: `--houses`; zpráva o výzkumu pro rodinu nebo archiv: `report`.
 
 ## Pravidla kvality
@@ -74,7 +74,8 @@ nové místo: `place geocode`, staré domy: `--houses`; zpráva o výzkumu pro r
 ## Šetrně k archivům
 - Síť na archivy jen příkazem `rodokmen archive` nebo přes `rodokmen brake curl | run | bash`. Brzda drží tempo sama.
 - V prohlížeči před každou stránkou i přiblížením `rodokmen brake wait WEB`. Jen snímky, které čteš, žádné smyčky
-  a hromadné stahování, na jednom archivu jeden prohlížeč. **Pomocníci v prohlížeči nepracují**, příkazem
+  a hromadné stahování. Web ti tím zůstane podržený, `being_read` = čte ho jiná session, dělej něco jiného; po dočtení
+  `rodokmen brake release WEB`. **Pomocníci v prohlížeči nepracují**, příkazem
   jen jeden na jeden archiv.
 - **Kód 3 = stopka.** Nezkoušej znovu ani jinudy (jiný nástroj, síť, VPN, hlavičky). Řekni to uživateli a dělej něco
   jiného. Odmítne-li archiv prohlížeč (403, 429, 503, „zablokováno“): `rodokmen brake stop WEB "důvod"` a pro ten den konec.
