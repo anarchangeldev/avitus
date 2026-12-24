@@ -29,6 +29,7 @@ class _Event(NamedTuple):
     key: str  # in the ledger
     kind: NewsKind
     person: PersonId | None = None
+    partner: PersonId | None = None  # in a wedding
     article: ArticleId | None = None
     private: bool = False  # a detail of a living person
 
@@ -72,7 +73,9 @@ def _events(ctx: SiteContext) -> Iterator[_Event]:
     for couple in ctx.couples:
         if _is_documented(couple):
             private = is_living_couple(ctx, couple)
-            yield _Event(f"{couple.id}#marriage", NewsKind.MARRIAGE, person=couple.partners[0], private=private)
+            one, *other = couple.partners
+            partner = other[0] if other else None
+            yield _Event(f"{couple.id}#marriage", NewsKind.MARRIAGE, person=one, partner=partner, private=private)
     for article in ctx.articles.values():
         yield _Event(str(article.id), NewsKind.ARTICLE, article=article.id)
 
@@ -91,4 +94,6 @@ def _item(ctx: SiteContext, day: date, event: _Event) -> NewsItem:
         title = plain(ctx, ctx.articles[event.article].title, entity=event.article, field="title")
         return NewsItem(date=day, kind=event.kind, text=f"Nový příběh: {title}", person=None, article=event.article)
     person = ctx.link(event.person) if event.person is not None else None
-    return NewsItem(date=day, kind=event.kind, text=_TEXTS[event.kind], person=person, article=None)
+    partner = ctx.link(event.partner) if event.partner is not None else None
+    names = " a ".join(link.name for link in (person, partner) if link is not None)
+    return NewsItem(date=day, kind=event.kind, text=f"{_TEXTS[event.kind]}: {names}", person=person, article=None)

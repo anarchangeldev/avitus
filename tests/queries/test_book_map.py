@@ -96,3 +96,24 @@ def test_unknown_place(store: Store) -> None:
     with pytest.raises(RodokmenError):
         book_map(store, "Horany", None)
     assert book_map(store, "Lhota", None).maps.items == ()
+
+
+def test_duplicate_shelfmark_and_villages_of_the_parish(tmp_path: Path) -> None:
+    original = evolve(book("zd-0001", 1700, 1720, BIRTH), shelfmark="12-3", url="https://example.org/12-3")
+    copy = book("zd-0002", 1715, 1730, BIRTH, kind=SourceKind.PARISH_REGISTER_DUPLICATE)
+    shared = evolve(original, places=(PlaceId("mi-0001"), PlaceId("mi-0002")))
+    project = make_project(tmp_path, place("mi-0001", "Dolany"), place("mi-0002", "Lhota"), shared, copy)
+    with Store.open(project) as store, store.read():
+        out = book_map(store, "Dolany", None)
+    (births,) = out.maps.items
+    assert spans(births.duplicate_only) == [(1721, 1730)]
+    assert [b.duplicate for b in births.books] == [False, True]
+    assert births.books[0].url == "https://example.org/12-3"
+    text = out.as_text()
+    assert "zd-0001 1700–1720: sign. 12-3; také Lhota" in text
+    assert "zd-0002 1715–1730 (druhopis)" in text and "jen druhopis: 1721–1730" in text
+    assert "archive search" not in text  # no year between the books is missing
+
+
+def test_missing_volumes_say_how_to_find_them(store: Store) -> None:
+    assert "archive search PORTÁL OBEC (Dolany)" in book_map(store, "Dolany", None).as_text()

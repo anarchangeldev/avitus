@@ -4163,7 +4163,7 @@
   {
    "date": "2026-12-18",
    "kind": "person",
-   "text": "Přibyla nová osoba",
+   "text": "Přibyla nová osoba: Adam Kolář",
    "person": {
     "id": "os-0019",
     "name": "Adam Kolář",
@@ -4175,7 +4175,7 @@
   {
    "date": "2026-12-12",
    "kind": "birth",
-   "text": "Doložené narození",
+   "text": "Doložené narození: Václav Novák",
    "person": {
     "id": "os-0015",
     "name": "Václav Novák",
@@ -4187,7 +4187,7 @@
   {
    "date": "2026-12-05",
    "kind": "marriage",
-   "text": "Doložená svatba",
+   "text": "Doložená svatba: František Novák a Kateřina Kolářová",
    "person": {
     "id": "os-0008",
     "name": "František Novák",
@@ -4199,7 +4199,7 @@
   {
    "date": "2026-12-01",
    "kind": "death",
-   "text": "Doložené úmrtí",
+   "text": "Doložené úmrtí: Josef Hájek",
    "person": {
     "id": "os-0012",
     "name": "Josef Hájek",

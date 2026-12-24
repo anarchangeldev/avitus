@@ -18,7 +18,12 @@ avitus = "rodokmen.__main__:main"
 rodokmen = "rodokmen.__main__:main"  # the older name: the skill, the hooks and existing projects call it
 
 [dependency-groups]
-dev = ["pytest>=8", "pyright>=1.1.390", "ruff>=0.8"]
+dev = [
+    "pytest>=8",
+    "pyright>=1.1.390",
+    "ruff>=0.8",
+    "pytest-xdist>=3.9.0",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.0,<0.14.0"]
@@ -47,5 +52,8 @@ ignore = ["RUF001", "RUF002", "RUF003"]  # Czech typography (en dash) in message
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "--dist loadgroup"  # `-n auto` runs the suite on all cores
 pythonpath = ["."]
+tmp_path_retention_count = 1
+tmp_path_retention_policy = "failed"  # each copy of node_modules has 23 thousand files
 markers = ["web: builds the website, needs Node and webapp/node_modules"]

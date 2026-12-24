@@ -1,3 +1,4 @@
+import fcntl
 import os
 import pwd
 import sys
@@ -43,6 +44,15 @@ def _reset_process() -> None:
     rodokmen.net.reset_process_state()
 
 
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    """With `-n` the sample website is built by one worker, not by each; tests that build a website go first,
+    they take the longest."""
+    for item in items:
+        if "built_site" in getattr(item, "fixturenames", ()):
+            item.add_marker(pytest.mark.xdist_group("built_site"))
+    items.sort(key=lambda item: item.get_closest_marker("web") is None)
+
+
 @pytest.fixture(autouse=True)
 def isolated(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> Generator[None]:
     """No test, nor a process it starts, may reach the real state of the brake or the real image cache,
@@ -55,6 +65,9 @@ def isolated(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.Monke
     monkeypatch.setattr(tempfile, "tempdir", str(base / "tmp"))
     for name in ("RODOKMEN_BRAKE_STATE", "RODOKMEN_SNIMKY", "RODOKMEN_SNIMKY_GB", SEARCH_ENV):
         monkeypatch.delenv(name, raising=False)
+    # A test needs no protection from a power cut: thousands of waits for the drive were most of the time of the suite.
+    monkeypatch.delattr(fcntl, "F_FULLFSYNC", raising=False)
+    monkeypatch.setattr(os, "fsync", os.fstat)  # still refuses a closed descriptor
     _reset_process()
     yield
     _reset_process()

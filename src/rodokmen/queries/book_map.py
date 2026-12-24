@@ -33,6 +33,16 @@ class MappedBook(Frozen):
     title: str
     years: YearRange
     index: bool
+    duplicate: bool
+    shelfmark: str | None
+    url: str | None
+    also: tuple[str, ...]  # the other places of the book: a parish kept one for its villages
+
+    def as_text(self) -> str:
+        what = " (rejstřík)" if self.index else " (druhopis)" if self.duplicate else ""
+        name = self.title if self.shelfmark is None else f"sign. {self.shelfmark}"
+        also = f"; také {', '.join(self.also)}" if self.also else ""
+        return f"{self.source} {_span(self.years.start, self.years.end)}{what}: {name}{also}"
 
 
 class BookMap(Frozen):
@@ -41,6 +51,7 @@ class BookMap(Frozen):
     kind: RecordKind
     books: tuple[MappedBook, ...]  # by the first year
     no_book: tuple[YearRange, ...]  # between the first and the last year of the books; an index is not a book
+    duplicate_only: tuple[YearRange, ...]  # no original, which may say more than its copy
     read: tuple[YearRange, ...]
     glanced: tuple[YearRange, ...]  # only looked over, or nobody wrote down which family was looked for
     unread: tuple[YearRange, ...]
@@ -48,12 +59,10 @@ class BookMap(Frozen):
     def as_text(self) -> str:
         first, last = min(b.years.start for b in self.books), max(b.years.end for b in self.books)
         lines = [f"{self.name}, {label(self.kind)} {_span(first, last)}"]
-        lines += [
-            f"  {b.source} {_span(b.years.start, b.years.end)}{' (rejstřík)' if b.index else ''}: {b.title}"
-            for b in self.books
-        ]
+        lines += [f"  {b.as_text()}" for b in self.books]
         for title, ranges in (
             ("bez knihy v databázi", self.no_book),
+            ("jen druhopis", self.duplicate_only),
             ("přečteno", self.read),
             ("jen zběžně nebo bez jména rodu", self.glanced),
             ("nečteno", self.unread),
@@ -74,6 +83,8 @@ class BookMapOutput(Output):
             blocks.append(f"… a další: {self.maps.more} (--detail)")
         if self.surname is None and any(m.read for m in self.maps.items):
             blocks.append("Přečteno znamená aspoň pro jeden rod. Pro určitý rod: --surname PŘÍJMENÍ")
+        if missing := sorted({m.name for m in self.maps.items if m.no_book}):
+            blocks.append(f"Chybějící svazky najde rodokmen archive search PORTÁL OBEC ({', '.join(missing)})")
         if self.unclear:
             ids = ", ".join(self.unclear)
             blocks.append(f"Chybí roky (covers) nebo obsah (contains), v mapě proto nejsou: {ids}")
@@ -101,25 +112,28 @@ def book_map(store: Store, place: str | None, limit: int | None, *, surname: str
             for kind in events:
                 found[p, kind].append((source, years))
     order = sorted(found, key=lambda k: (normalize(places[k[0]]), id_key(k[0]), _EVENTS.index(k[1])))
-    maps = [_map(store, p, places[p], kind, found[p, kind], surname) for p, kind in order]
+    maps = [_map(store, p, places, kind, found[p, kind], surname) for p, kind in order]
     return BookMapOutput(maps=clip(maps, limit), unclear=tuple(sorted(unclear, key=id_key)), surname=surname)
 
 
 def _map(
     store: Store,
     place: PlaceId,
-    name: str,
+    places: dict[PlaceId, str],
     kind: RecordKind,
     books: list[tuple[Source, YearRange]],
     surname: str | None,
 ) -> BookMap:
     held: set[int] = set()
+    originals: set[int] = set()
     indexed: set[int] = set()
     read: set[int] = set()
     glanced: set[int] = set()
     for source, years in books:
         inside = set(range(years.start, years.end + 1))
         (held if source.kind in _BOOKS else indexed).update(inside)
+        if source.kind is SourceKind.PARISH_REGISTER:
+            originals.update(inside)
         for hit in covered(store, source.id, years, surname, kind):
             if hit.years is None:
                 continue
@@ -130,13 +144,23 @@ def _map(
     known = held | indexed
     return BookMap(
         place=place,
-        name=name,
+        name=places[place],
         kind=kind,
         books=tuple(
-            MappedBook(source=s.id, title=s.title, years=years, index=s.kind is SourceKind.INDEX)
+            MappedBook(
+                source=s.id,
+                title=s.title,
+                years=years,
+                index=s.kind is SourceKind.INDEX,
+                duplicate=s.kind is SourceKind.PARISH_REGISTER_DUPLICATE,
+                shelfmark=s.shelfmark,
+                url=s.url,
+                also=tuple(sorted((places[p] for p in s.places if p != place and p in places), key=normalize)),
+            )
             for s, years in sorted(books, key=lambda b: (b[1].start, b[1].end, id_key(b[0].id)))
         ),
         no_book=_ranges(set(range(min(known), max(known) + 1)) - held),
+        duplicate_only=_ranges(held - originals),
         read=_ranges(read),
         glanced=_ranges(glanced - read),
         unread=_ranges(held - read - glanced),

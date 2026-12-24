@@ -226,22 +226,29 @@ def _sample(tmp_path: Path, *changed: Note) -> tuple[Path, Folder]:
 
 
 @pytest.mark.web
-def test_whole_way_writes_the_book_only_after_the_switch(tmp_path: Path) -> None:
-    """From the database to the server: first an open website, then a dry run, then the real thing."""
+def test_whole_way_with_an_open_website_writes_no_book(tmp_path: Path) -> None:
     root, server = _sample(tmp_path)
     installed(root)
     server.open = ("/osobni/osoby.json",)
     with pytest.raises(RodokmenError, match="401"):
         run_web_deploy(root, server, dry_run=False)
     assert not (root / "data" / "site_releases.json").exists()
-    shutil.rmtree(root / WEB_FOLDER / "releases")
-    server.open, server.calls = (), []
+
+
+@pytest.mark.web
+def test_whole_way_of_a_dry_run_leaves_the_server_alone(tmp_path: Path) -> None:
+    root, server = _sample(tmp_path)
+    installed(root)
     out = run_web_deploy(root, server, dry_run=True)
     assert isinstance(out, DeployOutput) and server.calls == []
     assert not (root / "data" / "site_releases.json").exists()
-    shutil.rmtree(root / WEB_FOLDER / "releases")
-    shutil.rmtree(server.root / "releases")
-    (server.root / "releases").mkdir()
+
+
+@pytest.mark.web
+def test_whole_way_writes_the_book_only_after_the_switch(tmp_path: Path) -> None:
+    """From the database to the server."""
+    root, server = _sample(tmp_path)
+    installed(root)
     out = run_web_deploy(root, server, dry_run=False)
     assert isinstance(out, DeployOutput) and server.current == out.release
     ledger = read_ledger(root)

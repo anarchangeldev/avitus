@@ -44,7 +44,7 @@ jobs:
       - name: pytest
         shell: bash
         run: |
-          uv run pytest -q --tb=line -rf > vystup.txt 2>&1 && kod=0 || kod=$?
+          uv run pytest -q -n auto --tb=line -rf > vystup.txt 2>&1 && kod=0 || kod=$?
           cat vystup.txt
           if [ $kod -ne 0 ]; then  # the log needs a login, an annotation does not
             grep -E "^(FAILED|ERROR)|passed|failed" vystup.txt | cut -c1-230 | head -60 |

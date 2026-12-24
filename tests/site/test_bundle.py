@@ -3,6 +3,7 @@
 import json
 import os
 import shutil
+from collections.abc import Generator
 from pathlib import Path
 
 import pytest
@@ -24,7 +25,7 @@ RELEASE = sample_site(Edition.VSE).release
 
 
 @pytest.fixture(scope="module")
-def made(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Content, Check]:
+def made(tmp_path_factory: pytest.TempPathFactory) -> Generator[tuple[Path, Content, Check]]:
     """A project with the packages installed, what to build in it, and the check."""
     root = tmp_path_factory.mktemp("bundle")
     entities = sample_entities()
@@ -43,7 +44,8 @@ def made(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Content, Check
         editions[edition] = EditionContent(sample_site(edition).model_dump_json(), dict.fromkeys(names, personal))
     accounts = json.dumps([{"id": p.id, "name": p.name, "relation": None} for p in ACCOUNTS])
     media = frozenset(p.name for p in media_folder(root).iterdir())
-    return root, Content(editions, accounts, media), lambda r: check_release(r, project, watch)
+    yield root, Content(editions, accounts, media), lambda r: check_release(r, project, watch)
+    shutil.rmtree(root)
 
 
 def pages(release: ReleaseDir) -> dict[str, bytes]:

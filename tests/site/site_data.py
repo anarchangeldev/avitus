@@ -340,8 +340,10 @@ class _Builder(ResearchSample):
         )
 
     def news(self) -> tuple[NewsItem, ...]:
-        def item(day: int, kind: NewsKind, text: str, n: int | None = None) -> NewsItem:
+        def item(day: int, kind: NewsKind, text: str, n: int | None = None, partner: int | None = None) -> NewsItem:
             person = self.link(n) if n is not None else None
+            names = " a ".join(self.link(x).name for x in (n, partner) if x is not None)
+            text = f"{text}: {names}" if names else text
             article = ArticleId("za-0002") if kind is NewsKind.ARTICLE else None
             return NewsItem(date=date(2026, 12, day), kind=kind, text=text, person=person, article=article)
 
@@ -351,7 +353,7 @@ class _Builder(ResearchSample):
             item(20, NewsKind.ARTICLE, "Nový příběh: Vozka ve válce"),
             item(18, NewsKind.PERSON, "Přibyla nová osoba", 19),
             item(12, NewsKind.BIRTH, "Doložené narození", 15),
-            item(5, NewsKind.MARRIAGE, "Doložená svatba", 8),
+            item(5, NewsKind.MARRIAGE, "Doložená svatba", 8, 9),
             item(1, NewsKind.DEATH, "Doložené úmrtí", 12),
         )
 

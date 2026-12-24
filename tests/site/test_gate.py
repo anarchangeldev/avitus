@@ -95,7 +95,7 @@ def test_good_release_passes(release: ReleaseDir, family: Family) -> None:
 
 def cbor(*texts: str) -> bytes:
     items = b"".join(b"\x78" + bytes([len(t.encode())]) + t.encode() for t in texts)
-    return gzip.compress(b"pagefind_dcd" + bytes([0x80 + len(texts)]) + items)
+    return gzip.compress(b"pagefind_dcd" + bytes([0x80 + len(texts)]) + items, mtime=0)
 
 
 NFD = unicodedata.normalize("NFD", EVA)
@@ -307,7 +307,7 @@ def test_dead_namesake_passes(release: ReleaseDir, rules: Rules) -> None:
         ("_astro/x.json", "{", "unreadable"),
         ("x.html", page("Nic", '<script type="application/json">{</script>'), "unreadable"),
         ("pagefind/fragment/cs_2.pf_fragment", b"not gzip", "unreadable"),
-        ("pagefind/index/cs_2.pf_index", gzip.compress(b"pagefind_dcd\x82\x61"), "unreadable"),
+        ("pagefind/index/cs_2.pf_index", gzip.compress(b"pagefind_dcd\x82\x61", mtime=0), "unreadable"),
         ("_astro/x.woff2", b"Eva", "unreadable"),
     ],
 )

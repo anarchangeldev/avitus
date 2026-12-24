@@ -9,7 +9,7 @@ from rodokmen.model.lists import Ledger
 from rodokmen.site.model import Edition, NewsItem
 from rodokmen.site.news import advance, news, release_keys
 from rodokmen.storage.lists import encode_ledger, read_ledger, write_ledger
-from tests.site.family import pid
+from tests.site.family import PEOPLE, pid
 from tests.site.project import TODAY, sampled, site_context
 
 FIRST = date(2026, 12, 1)
@@ -41,7 +41,7 @@ def test_first_release_has_no_news(tmp_path: Path) -> None:
 def test_new_person_with_birth_is_one_item(tmp_path: Path) -> None:
     items = made(tmp_path, Edition.PREHLED, "os-0015", "tv-000115")
     assert said(items) == [("person", "os-0015")]
-    assert (items[0].date, items[0].text) == (TODAY, "Přibyla nová osoba")
+    assert (items[0].date, items[0].text) == (TODAY, f"Přibyla nová osoba: {PEOPLE[15].name}")
 
 
 def test_birth_that_came_later_is_news_of_its_own(tmp_path: Path) -> None:
@@ -56,8 +56,8 @@ def test_kinds_of_news(tmp_path: Path) -> None:
     death = sampled(EventFact, "tv-000212", certainty=Certainty.DOCUMENTED)
     items = made(tmp_path, Edition.PREHLED, "vz-000105#marriage", "tv-000212", "za-0002", changed=(death,))
     assert [(i.kind.value, i.text) for i in items] == [
-        ("marriage", "Doložená svatba"),
-        ("death", "Doložené úmrtí"),
+        ("marriage", f"Doložená svatba: {PEOPLE[8].name} a {PEOPLE[9].name}"),
+        ("death", f"Doložené úmrtí: {PEOPLE[12].name}"),
         ("article", "Nový příběh: Vozka ve válce"),
     ]
 
