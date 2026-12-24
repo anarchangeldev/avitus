@@ -33,7 +33,7 @@ def decode_redirects(b: bytes) -> tuple[IdRedirect, ...]:
 
 def encode_ledger(ledger: Ledger) -> bytes:
     """One key a line in a fixed order, so that a release shows in git as the lines it added."""
-    later = {name for name in ("living", "allowed") if not getattr(ledger, name)}
+    later = {name for name in ("since", "living", "allowed") if not getattr(ledger, name)}
     data = ledger.model_dump(mode="json", exclude=later)
     data["seen"] = {key: data["seen"][key] for key in sorted(data["seen"], key=_ledger_key)}
     return json.dumps(data, ensure_ascii=False, indent=1).encode("utf-8") + b"\n"

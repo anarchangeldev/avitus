@@ -152,3 +152,12 @@ test('one unfit file stops the whole batch before anything is sent', async () =>
   assert.deepEqual(outcome.rest, [good, big]);
   assert.equal(calls.length, 0);
 });
+
+test('whom it is about goes with the message and in a header of the file', async () => {
+  await sendMessage('Ahoj', 'os-0020');
+  await sendFile(photo('a.jpg'), { question: '', caption: '', about: 'os-0020' });
+  await sendFile(photo('b.jpg'), { question: '', caption: '' });
+  assert.deepEqual(JSON.parse(calls[0]!.init.body as string), { text: 'Ahoj', about: 'os-0020' });
+  assert.equal(header(calls[1]!, 'X-Rodokmen-About'), 'os-0020');
+  assert.equal(header(calls[2]!, 'X-Rodokmen-About'), null);
+});

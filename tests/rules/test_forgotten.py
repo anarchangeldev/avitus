@@ -7,12 +7,13 @@ import pytest
 from rodokmen.model.base import evolve
 from rodokmen.model.dates_cs import parse_cs
 from rodokmen.model.enums import PersonaRole, RecordKind, SourceKind
-from rodokmen.model.ids import PlaceId
+from rodokmen.model.family import Article
+from rodokmen.model.ids import ArticleId, PlaceId, SourceId
 from rodokmen.model.sources import Record
 from rodokmen.model.values import Period, Transcript
 from rodokmen.rules.warnings import check_warnings
 from rodokmen.rules.warnings.forgotten import reminders
-from tests.factories import persona, record, source
+from tests.factories import attr, persona, record, source
 from tests.project import make_project, open_store
 
 
@@ -48,6 +49,16 @@ def test_a_written_sponsor_is_enough(tmp_path: Path, role: PersonaRole) -> None:
 def test_only_a_register_has_to_say_what_it_covers(tmp_path: Path) -> None:
     book = evolve(source("zd-0002"), kind=SourceKind.BOOK)
     assert fired(tmp_path, "source_incomplete", source("zd-0001"), book) == [("zd-0001",)]
+
+
+def test_a_public_story_needs_its_sources(tmp_path: Path) -> None:
+    def story(n: int, **changes: object) -> Article:
+        plain = Article(id=ArticleId(f"za-{n:04}"), title="Mlýn", text="Text.", order=n, attribution=attr())
+        return evolve(plain, **changes)
+
+    told_by = (SourceId("zd-0001"),)
+    entities = (source("zd-0001"), story(1), story(2, public=True), story(3, public=True, sources=told_by))
+    assert fired(tmp_path, "article_no_sources", *entities) == [("za-0002",)]
 
 
 def test_reminders_after_writing(tmp_path: Path) -> None:

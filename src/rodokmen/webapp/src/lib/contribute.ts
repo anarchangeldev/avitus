@@ -11,6 +11,15 @@ export interface Contribution {
   text: string;
   caption: string;
   name: string;
+  /** K žijícímu: obsah se už ani odesílateli nevrací. */
+  confidential?: boolean;
+}
+
+/** K čemu příspěvek patří; `about` je osoba, u jejíž karty se posílá. */
+export interface Subject {
+  question: string;
+  caption: string;
+  about?: string | undefined;
 }
 
 const MAX_FILE = 30 * 1024 * 1024;
@@ -56,9 +65,9 @@ export function sendAnswer(question: string, text: string, notRelevant: boolean)
   return post('/api/odpoved', { question, text: text.trim(), not_relevant: notRelevant });
 }
 
-export function sendMessage(text: string): Promise<SendResult> {
+export function sendMessage(text: string, about?: string): Promise<SendResult> {
   if (!text.trim()) return refused('Napiš prosím nějaký text.');
-  return post('/api/zprava', { text: text.trim() });
+  return post('/api/zprava', { text: text.trim(), ...(about && { about }) });
 }
 
 /** Proč soubor nejde poslat; `null` = jde. Služba počítá znaky, ne jednotky UTF-16. */
@@ -72,12 +81,14 @@ export function fileProblem(file: File, caption: string): string | null {
   return null;
 }
 
-export function sendFile(file: File, about: { question: string; caption: string }): Promise<SendResult> {
-  const problem = fileProblem(file, about.caption);
+export function sendFile(file: File, subject: Subject): Promise<SendResult> {
+  const problem = fileProblem(file, subject.caption);
   if (problem) return refused(problem);
   const headers: Record<string, string> = {};
   if (file.type) headers['Content-Type'] = file.type;
-  const values = { Question: about.question, Caption: about.caption, Name: file.name.replace(/\p{Cc}/gu, '') };
+  const values = {
+    Question: subject.question, Caption: subject.caption, Name: file.name.replace(/\p{Cc}/gu, ''), About: subject.about ?? '',
+  };
   for (const [name, value] of Object.entries(values)) {
     if (value.trim()) headers[`X-Rodokmen-${name}`] = encodeURIComponent(value.trim().toWellFormed());
   }
@@ -86,15 +97,15 @@ export function sendFile(file: File, about: { question: string; caption: string 
 
 /** Po jednom a jen po první chybu; `rest` jsou neodeslané, ať se nepošlou znovu ty, co už došly. */
 export async function sendFiles(
-  files: File[], about: { question: string; caption: string }, progress: (done: number) => void = () => {},
+  files: File[], subject: Subject, progress: (done: number) => void = () => {},
 ): Promise<{ rest: File[]; result: SendResult }> {
   for (const file of files) {
-    const problem = fileProblem(file, about.caption);
+    const problem = fileProblem(file, subject.caption);
     if (problem) return { rest: files, result: { ok: false, message: problem, login: false } };
   }
   for (const [index, file] of files.entries()) {
     progress(index);
-    const result = await sendFile(file, about);
+    const result = await sendFile(file, subject);
     if (!result.ok) return { rest: files.slice(index), result };
   }
   return { rest: [], result: { ok: true } };

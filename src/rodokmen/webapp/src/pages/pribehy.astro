@@ -1,4 +1,5 @@
 ---
+import Cited from '../components/Cited.astro';
 import PersonLink from '../components/PersonLink.astro';
 import Base from '../layouts/Base.astro';
 import { site } from '../lib/data.ts';
@@ -21,6 +22,12 @@ import { site } from '../lib/data.ts';
           {article.persons.length > 0 && (
             <p class="about">V příběhu: {article.persons.map((about, i) => <Fragment>{i > 0 && ', '}<PersonLink person={about} /></Fragment>)}</p>
           )}
+          {article.sources.length > 0 && (
+            <section class="zdroje" aria-label="Zdroje příběhu">
+              <h3>Zdroje</h3>
+              <ul>{article.sources.map((source) => <li><Cited source={source} /></li>)}</ul>
+            </section>
+          )}
         </article>
       ))}
     </div>
@@ -39,6 +46,10 @@ import { site } from '../lib/data.ts';
   /* Rubrika: první písmeno červeně, jak ho písaři psali do kronik. */
   .prose :global(p:first-child::first-letter) { float: left; padding: 0.06em 0.1em 0 0; font-size: 3.5em; line-height: 0.82; color: var(--rubric); }
   .about { max-width: 40rem; margin: 1.6rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); }
+  .zdroje { max-width: 40rem; margin-top: 1.4rem; color: var(--muted); font-size: 0.95rem; }
+  .zdroje h3 { margin: 0 0 0.4rem; font-size: 1rem; }
+  .zdroje ul { margin: 0; padding-left: 1.1rem; }
+  .zdroje li { margin: 0.35rem 0; overflow-wrap: anywhere; }
   nav ul { margin: 0 0 3rem; padding: 0; list-style: none; }
   nav li { border-bottom: 1px solid var(--line); }
   nav a { display: flex; align-items: center; min-height: 2.9rem; padding: 0.4rem 0; color: inherit; text-decoration: none; }

@@ -11,6 +11,7 @@ from rodokmen.site.context import SiteContext
 
 
 class ExactCoords(NamedTuple):
+    place: PlaceId  # the house or the cemetery
     coords: Coords
     grave: bool
     guess: bool
@@ -23,13 +24,13 @@ def exact_coords(ctx: SiteContext, fact: EventFact | AttributeFact) -> ExactCoor
         return None
     found = ctx.place(fact.value.place.place)
     if found.kind is PlaceKind.CEMETERY:
-        return ExactCoords(found.coords, grave=True, guess=False) if found.coords is not None else None
+        return ExactCoords(found.id, found.coords, grave=True, guess=False) if found.coords is not None else None
     if found.kind is not PlaceKind.BUILDING:
         house = house_of(fact)
         found = ctx.buildings.get(house) if house is not None else None
     if found is None or found.coords is None:
         return None
-    return ExactCoords(found.coords, grave=False, guess=is_estimate(found))
+    return ExactCoords(found.id, found.coords, grave=False, guess=is_estimate(found))
 
 
 def coords_of(ctx: SiteContext, place: PlaceId) -> Coords | None:

@@ -56,6 +56,17 @@ def test_link_to_the_confidential_part_is_the_same_and_hidden_on_every_card_of_t
     assert not [p for p in prehled.rglob("*.html") if "/duverne/" in p.read_text(encoding="utf-8")]
 
 
+def test_something_can_be_sent_from_every_card_of_the_living(built_site: dict[str, Path]) -> None:
+    """Hidden until the service says that it can keep it confidential."""
+    vse, prehled = built_site["vse"], built_site["prehled"]
+    box = re.compile(r'<details[^>]*data-contribute="(os-\d+)"[^>]*\shidden')
+    pages = [p.read_text(encoding="utf-8") for p in (vse / "osoba").rglob("index.html")]
+    offered = sorted(m[1] for p in pages if (m := box.search(p)))
+    living = sorted(m[1] for p in pages if (m := re.search(r'data-claim="(os-\d+)"', p)))
+    assert offered == living
+    assert offered and not [p for p in prehled.rglob("*.html") if "data-contribute" in p.read_text(encoding="utf-8")]
+
+
 def test_card_of_the_living_has_no_facts_sources_or_year(built_site: dict[str, Path]) -> None:
     dist = built_site["vse"]
     found = sections(dist, "/osoba/os-0020/")
@@ -314,3 +325,12 @@ def test_river_of_the_overview_has_no_portraits(built_site: dict[str, Path]) -> 
     """What the full edition has is tested in card.test.ts: nobody in the sample has a portrait."""
     [river] = built_site["prehled"].glob("_astro/river*.json")
     assert json.loads(river.read_text(encoding="utf-8"))["photos"] == {}
+
+
+def test_sources_of_a_story_lead_to_the_record_and_out_only_in_the_full_edition(built_site: dict[str, Path]) -> None:
+    pages = {edition: (dist / "pribehy" / "index.html").read_text("utf-8") for edition, dist in built_site.items()}
+    parts = {edition: page.split('class="zdroje"') for edition, page in pages.items()}
+    assert [len(found) for found in parts.values()] == [2, 2]  # the other story has none, so no heading either
+    full, overview = (parts[edition][1].split("</section>")[0] for edition in ("vse", "prehled"))
+    assert 'href="/zapis/ci-000008/"' in full and 'href="https://archiv.example.org/kniha/1"' in full
+    assert "matrika" in overview and "href" not in overview

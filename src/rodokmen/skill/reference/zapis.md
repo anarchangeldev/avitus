@@ -22,7 +22,7 @@ Chyba řekne, které pole nesedí; hotovou entitu ukáže `rodokmen show ID`, a 
 | vztahy | `parent_child`, `couple` | víc kandidátů na rodiče = víc vztahů, `preferred` jeden |
 | místo | `place` | koncept dá `rodokmen place geocode` |
 | výzkum | `lead`, `reasoning`, `archive_request` | stopa s cestami, závěr, žádost do archivu |
-| rodina a web | `family_question`, `note`, `article`, `site_text` | viz `pribehy.md` |
+| rodina a web | `family_question`, `note`, `article`; texty úvodu a patičky jen `rodokmen edit intro` a `footer` | viz `pribehy.md` |
 
 Dítě ve křtu bývá zapsané jen křestním jménem: persona pak příjmení nemá a dostane ho až osoba.
 

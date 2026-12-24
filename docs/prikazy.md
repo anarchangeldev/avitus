@@ -301,6 +301,8 @@ z generace, jejich datum se nečte.
 - `rodokmen web contributions [--folder SLOŽKA]` — příspěvky stažené z webu (`soukrome/prispevky/`) zapíše do databáze;
   podruhé nic nezdvojí. Řádky, které nejdou zapsat, vypíše a skončí kódem 3. Soubor poslaný ke kartě žijícího (nebo
   neznámé osoby) uloží jako důvěrný do `dokumenty/duverne/`; bez řádku `/dokumenty/duverne/` v `.gitignore` ho nevezme.
+  Ke kartě žijícího smí poslat fotku, dokument nebo vzkaz každý s úrovní „vše“, jakmile přihlašovací služba ohlásí, že
+  to umí uložit jako důvěrné (`contribute_about` v `/api/ja`); odesílateli se obsah už nevrací.
 
 **Nález v textu** — nejlíp místo jména žijícího napsat značku `{os-…}`. Když nejde o žijícího (jmenovec) nebo údaj není
 jeho, přidej do `web_exceptions.toml` hotový blok, který nález vypíše, a doplň `reason`. Výjimka platí jen pro ten jeden

@@ -456,7 +456,7 @@ def write(
 
 @app.command()
 def edit(
-    id: Annotated[str, typer.Argument(metavar="ID", help="Upravovaná entita.")],
+    id: Annotated[str, typer.Argument(metavar="ID", help="Upravovaná entita, nebo text webu: intro, footer.")],
     source: Annotated[str, typer.Argument(metavar="[SOUBOR|-]", help="Vstup JSON; bez souboru stdin.")] = "-",
     by: Annotated[Author, typer.Option("--by", help="Kdo zapisuje (autor entity zůstává).")] = "claude",
 ) -> None:

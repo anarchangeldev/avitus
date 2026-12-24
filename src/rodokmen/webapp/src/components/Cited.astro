@@ -1,0 +1,15 @@
+---
+// Jeden zdroj příběhu: název vede na náš zápis, jinak rovnou ven.
+import type { CitedSource } from '../generated/site-data';
+import { href } from '../lib/format.ts';
+
+interface Props {
+  source: CitedSource;
+}
+
+const { source } = Astro.props;
+---
+{source.record ? <a href={href.record(source.record)}>{source.label}</a>
+  : source.url ? <a href={source.url} target="_blank" rel="noopener">{source.label}</a> : source.label}
+{source.detail && <span> – {source.detail}</span>}
+{source.record && source.url && <span> · <a href={source.url} target="_blank" rel="noopener">otevřít originál</a></span>}

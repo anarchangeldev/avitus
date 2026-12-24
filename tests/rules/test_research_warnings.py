@@ -466,4 +466,4 @@ def test_broken_files_do_not_stop_the_check(tmp_path: Path) -> None:
         for name in ("fact/tv-000001", "search/hl-0001", "record/ci-000001"):
             (tmp_path / "data" / f"{name}.json").write_text("{", encoding="utf-8")
         rules = [w.rule for w in check_warnings(store, project)]
-    assert rules == ["lead_closed_unexplained", "privacy_mark", "source_incomplete"]
+    assert rules == ["lead_closed_unexplained", "privacy_mark", "source_incomplete", "article_no_sources"]

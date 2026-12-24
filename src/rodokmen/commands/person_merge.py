@@ -12,7 +12,7 @@ from rodokmen.output import Output, with_note
 from rodokmen.project import load_project
 from rodokmen.storage.store import Store, id_hint
 from rodokmen.write.merge_person import merge_person
-from rodokmen.write.problems import note_unfinished
+from rodokmen.write.noted import noted_transaction
 
 _DONE: Final = "Sloučeno je, příkaz znovu nepouštěj."
 
@@ -44,7 +44,7 @@ def run_person_merge(start: Path, keep: str, drop: str) -> PersonMergeOutput:
     ids = _id(keep), _id(drop)
     project = load_project(start)
     notes: list[str] = []
-    with Store.open(project) as store, note_unfinished(_DONE, notes), store.transaction() as tx:
+    with Store.open(project) as store, noted_transaction(store, _DONE, notes) as tx:
         done = merge_person(store, tx, project.config, *ids, clock.now())
     return PersonMergeOutput(**done.model_dump(), note="\n".join(notes) or None)
 

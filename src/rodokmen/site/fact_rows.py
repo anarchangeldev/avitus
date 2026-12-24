@@ -14,7 +14,7 @@ from rodokmen.model.sources import Record, Source
 from rodokmen.queries.facts import AnyFact, best_fact, name_text, value_key
 from rodokmen.queries.house_places import is_of_old_times
 from rodokmen.site.context import SiteContext, date_key, date_text, period_text
-from rodokmen.site.coords import coords_of, exact_coords
+from rodokmen.site.coords import ExactCoords, coords_of, exact_coords
 from rodokmen.site.model import FactRow, Html, OtherValue, SourceLabel, Spot
 from rodokmen.site.texts import place, plain, to_inline
 
@@ -161,19 +161,23 @@ def _row(ctx: SiteContext, values: Sequence[SaidValue]) -> FactRow:
     )
 
 
-def _spot(ctx: SiteContext, fact: AnyFact) -> Spot | None:
+def shown_exactly(ctx: SiteContext, fact: AnyFact) -> ExactCoords | None:
     """The very house or grave only of the old times: in the house of the recently dead somebody living may live."""
+    if not ctx.full or isinstance(fact, NameFact) or is_of_the_living(ctx, fact):
+        return None
+    found = exact_coords(ctx, fact)
+    old = found is not None and (found.grave or is_of_old_times(ctx.store, fact, ctx.config.privacy_born_from))
+    return found if old else None
+
+
+def _spot(ctx: SiteContext, fact: AnyFact) -> Spot | None:
     if isinstance(fact, NameFact) or fact.value.place is None or is_of_the_living(ctx, fact):
         return None
     place = fact.value.place.place
     if place is None:
         return None
     name = plain(ctx, ctx.place(place).current_name, entity=place, field="names")
-    if (
-        ctx.full
-        and (found := exact_coords(ctx, fact)) is not None
-        and (found.grave or is_of_old_times(ctx.store, fact, ctx.config.privacy_born_from))
-    ):
+    if (found := shown_exactly(ctx, fact)) is not None:
         return Spot(name=name, lat=found.coords.lat, lon=found.coords.lon, exact=True, guess=found.guess)
     coords = coords_of(ctx, place)
     return Spot(name=name, lat=coords.lat, lon=coords.lon, exact=False, guess=False) if coords is not None else None
@@ -288,6 +292,10 @@ def _word(certainty: Certainty, kind: SourceKind) -> str:
         return "od rodiny"
     if certainty is Certainty.FOREIGN_TREE:
         return label(certainty)
+    return source_word(kind)
+
+
+def source_word(kind: SourceKind) -> str:
     return _WORDS.get(kind, czech(kind))
 
 

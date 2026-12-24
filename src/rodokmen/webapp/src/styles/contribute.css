@@ -1,0 +1,19 @@
+/* Formuláře příspěvků: „Pomozte nám“ a karta žijícího. */
+.send-box input[type="file"] { max-width: 100%; min-height: 2.75rem; padding: 0.5rem 0; }
+.send-box textarea, .send-box input[type="text"] { display: block; width: 100%; font: inherit; padding: 0.6rem 0.75rem;
+  border: 1px solid var(--muted); border-radius: 8px; background: var(--paper); }
+.send-box textarea:focus, .send-box input[type="text"]:focus { outline: 2px solid var(--rubric); border-color: var(--rubric); }
+.send-box > label { display: block; margin-top: 0.8rem; font-weight: 600; }
+.send-box .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.send-box .actions button, .send-box .file { flex: 1 1 13rem; display: flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0.5rem 1rem; font: 600 1rem var(--sans); border: 1px solid var(--muted); border-radius: 8px;
+  background: var(--paper); color: var(--ink); cursor: pointer; text-align: center; }
+.send-box .actions .main { background: var(--button); border-color: var(--button); color: var(--on-button); }
+.send-box .actions button:disabled, .send-box .actions:has(input:disabled) .file { opacity: 0.6; cursor: wait; }
+/* pole je skryté jen pro oči, z klávesnice se na něj dá dostat */
+.send-box .file { position: relative; }
+.send-box .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.send-box .file:focus-within { outline: 2px solid var(--rubric); }
+.send-box .state { min-height: 1.4em; font-weight: 600; margin: 0.4rem 0 0; }
+.send-box .state.ok { color: var(--doc); }
+.send-box .state.error { color: var(--warn); }

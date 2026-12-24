@@ -1,17 +1,49 @@
 ---
-// Novinky se vykreslí všechny a skryté; prohlížeč odkryje ty od minulé návštěvy.
-import { site } from '../../lib/data.ts';
-import News from '../News.astro';
+// Novinky po druzích, každý druh je jeden rozbalovací řádek. Vykreslí se všechny a skryté; prohlížeč nechá ty od minulé
+// návštěvy a doplní počty.
+import type { NewsItem } from '../../generated/site-data';
+import { href, person, site } from '../../lib/data.ts';
+import { lifeUrl, spotOf } from '../../lib/lives.ts';
+
+/** Dům vede na mapu života, rovnou na to místo. */
+const house = (id: string, place: string) => {
+  const facts = person(id)?.facts ?? [];
+  const fact = facts.find((one) => one.spot?.exact && one.place === place);
+  return lifeUrl(id, fact && spotOf(facts, fact));
+};
+const target = (item: NewsItem) =>
+  item.kind === 'house' && item.person?.id ? house(item.person.id, name(item)) : item.article ? href.article(item.article) : item.person?.id ? href.person(item.person.id) : null;
+/** Druh novinky říká nadpis skupiny, v seznamu stojí jen jméno. */
+const name = (item: NewsItem) => item.text.slice(item.text.indexOf(': ') + 2);
+const kinds = ['article', 'person', 'parents', 'picture', 'house', 'marriage', 'birth', 'death'] as const;
+const groups = kinds.map((kind) => ({ kind, items: site.news.filter((item) => item.kind === kind) }));
 ---
 {site.news.length > 0 && (
   <section class="home-news" hidden>
     <h2></h2>
-    <News items={site.news} />
+    {groups.filter(({ items }) => items.length > 0).map(({ kind, items }) => (
+      <details data-kind={kind}>
+        <summary></summary>
+        <ul>
+          {items.map((item) => (
+            <li data-date={item.date}>{target(item) ? <a href={target(item)}>{name(item)}</a> : name(item)}</li>
+          ))}
+        </ul>
+      </details>
+    ))}
   </section>
 )}
 
+<style>
+  .home-news details { border-bottom: 1px solid var(--line); }
+  .home-news h2 + details { border-top: 1px solid var(--line); }
+  .home-news summary { padding: 0.8rem 0; font-size: 1.15rem; cursor: pointer; }
+  .home-news ul { margin: 0; padding: 0 0 1.2rem; list-style: none; columns: 17rem; column-gap: 3rem; }
+  .home-news li { padding: 0.3rem 0; break-inside: avoid; }
+</style>
+
 <script>
-  import { newsSince } from '../../lib/home.ts';
+  import { newsHeading, newsSince } from '../../lib/home.ts';
   import { getViewer } from '../../lib/viewer.ts';
 
   async function start(root: HTMLElement): Promise<void> {
@@ -21,6 +53,12 @@ import News from '../News.astro';
     const shown = new Set(newsSince(items, viewer.previous_visit));
     if (!shown.size) return;
     items.forEach((item) => { item.element.hidden = !shown.has(item); });
+    root.querySelectorAll('details').forEach((group) => {
+      const count = group.querySelectorAll('li:not([hidden])').length;
+      group.hidden = count === 0;
+      group.open = count <= 3;
+      group.querySelector('summary')!.textContent = newsHeading(group.dataset.kind!, count);
+    });
     root.querySelector('h2')!.textContent = viewer.previous_visit ? 'Nové od tvé poslední návštěvy' : 'Co je nového';
     root.hidden = false;
   }

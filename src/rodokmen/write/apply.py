@@ -9,13 +9,14 @@ from rodokmen.errors import RodokmenError
 from rodokmen.model.common import MediaFile, Place, Surname
 from rodokmen.model.conclusions import AttributeFact, EventFact, Identification
 from rodokmen.model.ids import Agent, SearchId, SurnameId
-from rodokmen.model.kinds import Entity, entity_key, id_class, kind_of
+from rodokmen.model.kinds import Entity, EntityKind, entity_key, id_class, kind_of
 from rodokmen.model.research import Lead
 from rodokmen.output import Output, with_note
 from rodokmen.queries.facts import AnyFact
 from rodokmen.queries.house_places import unlocated
 from rodokmen.queries.similar_names import SimilarNames
 from rodokmen.rules.warnings.forgotten import reminders
+from rodokmen.rules.warnings.stale_texts import texts_to_recheck
 from rodokmen.storage.layout import entity_path
 from rodokmen.storage.store import Store, Transaction
 from rodokmen.write.checks import check_preference, check_reason
@@ -97,7 +98,7 @@ def apply_finding(
     with note_unfinished(_DONE, notes), store.transaction() as tx:
         if check is not None:
             check(tx)
-        needed = Counter(id_class(d.kind) for d in finding.drafts)
+        needed = Counter(id_class(d.kind) for d in finding.drafts if d.kind is not EntityKind.SITE_TEXT)
         ids, finding = resolve_keys(finding, lambda kind: tx.new_id(id_class(kind), block=needed[id_class(kind)]))
         entities = build_entities(finding, ids, by, now)
         for e in entities:
@@ -132,6 +133,7 @@ def apply_finding(
                 search_ended=finding.search is not None and finding.search.end is not None,
                 lead_written=any(isinstance(e, Lead) for e in touched),
             ),
+            *texts_to_recheck(store, touched),
             *_similar(store, {e.id for e in entities if isinstance(e, Surname)}),
             *_without_a_point(store, [e for e in touched if isinstance(e, EventFact | AttributeFact)]),
         ),

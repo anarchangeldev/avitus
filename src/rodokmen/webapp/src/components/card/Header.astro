@@ -7,6 +7,7 @@ import { certaintyClass, certaintyLabel, href } from '../../lib/format.ts';
 import { lifeUrl, spotOf } from '../../lib/lives.ts';
 import { urlFor } from '../../lib/people.ts';
 import PersonLink from '../PersonLink.astro';
+import Contribute from './Contribute.astro';
 
 interface Props {
   page: PersonPage;
@@ -73,6 +74,7 @@ const firstName = (id: string | null, name: string) => (id && person(id) ? name.
 {isFull && page.living && (
   <p class="confidential" data-pagefind-ignore><a class="btn quiet" href={href.confidential(page.id)} data-confidential hidden>Důvěrné</a></p>
 )}
+{isFull && page.living && <Contribute id={page.id} />}
 {isFull && page.living && (
   <div class="claim" data-claim={page.id} data-name={page.name} hidden>
     <button type="button" class="btn claim-ask">To jsem já</button>
@@ -95,6 +97,7 @@ const firstName = (id: string | null, name: string) => (id && person(id) ? name.
 
 <script>
   import { claimPerson, freePersons } from '../../lib/claim.ts';
+  import { offerContribution } from '../../lib/send-box.ts';
   import { getViewer, showConfidential } from '../../lib/viewer.ts';
 
   const confidential = document.querySelectorAll<HTMLElement>('[data-confidential]');
@@ -117,6 +120,7 @@ const firstName = (id: string | null, name: string) => (id && person(id) ? name.
     box.hidden = false;
   }
 
+  document.querySelectorAll<HTMLElement>('[data-contribute]').forEach((box) => void offerContribution(box));
   document.querySelectorAll<HTMLElement>('[data-claim]').forEach((box) => void offer(box));
 </script>
 

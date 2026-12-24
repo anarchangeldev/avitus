@@ -11,9 +11,12 @@ from rodokmen.errors import RodokmenError
 from rodokmen.model.base import Frozen, evolve
 from rodokmen.model.common import MediaFile
 from rodokmen.model.conclusions import Identification
+from rodokmen.model.enums import SiteTextKey
+from rodokmen.model.family import SiteText
 from rodokmen.model.ids import Agent, EntityId, IdentificationId
 from rodokmen.model.kinds import Entity, encode_entity
 from rodokmen.model.text import Timestamp
+from rodokmen.model.values import Attribution
 from rodokmen.storage.store import Transaction
 from rodokmen.write.checks import check_preference, check_reason, is_reasoning_only
 from rodokmen.write.items import ItemChange, changed_lists, changed_since, item_problems
@@ -22,7 +25,7 @@ from rodokmen.write.media_file import check_media_file, check_media_path
 from rodokmen.write.problems import describe_errors
 from rodokmen.write.redirects import get_exact
 
-_FIXED = ("id", "attribution")
+_FIXED = ("id", "key", "attribution")
 _FILE_FIELDS = ("path", "sha256", "size")
 _PUBLISHING = ("publish", "publish_to_server")
 _ITEM = re.compile(r"^(\w+)\.(\d+)")  # the start of a problem inside a list field
@@ -30,7 +33,7 @@ _INPUT: TypeAdapter[dict[str, JsonValue]] = TypeAdapter(dict[str, JsonValue])
 
 
 class Update(Frozen):
-    id: EntityId  # always an existing entity, never a local key
+    id: EntityId | SiteTextKey  # always an existing entity, never a local key; a site text may be the first one
     set: dict[str, JsonValue] = Field(default_factory=dict)
     append: dict[str, tuple[JsonValue, ...]] = Field(default_factory=dict)
     unset: tuple[str, ...] = ()
@@ -39,7 +42,7 @@ class Update(Frozen):
     expect_changed: Timestamp | Literal["never"] | None = None
 
 
-def parse_update(id: EntityId, data: bytes) -> Update:
+def parse_update(id: EntityId | SiteTextKey, data: bytes) -> Update:
     """The update of `id` from JSON with the fields of `Update` but `id`."""
     raw: object = None
     try:
@@ -60,7 +63,7 @@ def apply_update(tx: Transaction, u: Update, by: Agent, now: AwareDatetime, *, i
     `by` changes nothing: an entity keeps its author, a change only leaves its time (`Attribution.changed`).
     An update that leaves the entity as it is writes nothing, not even the time. `is_news=False` (never from the
     user) leaves the time too: the update adds nothing the research has found out, see `apply_finding`."""
-    e = get_exact(tx, u.id, "uprav")
+    e = _site_text(tx, u.id, by, now) if isinstance(u.id, SiteTextKey) else get_exact(tx, u.id, "uprav")
     _check_changed(e, u)
     if isinstance(e, Identification):
         _check_identification(e, u)
@@ -90,6 +93,11 @@ def apply_update(tx: Transaction, u: Update, by: Agent, now: AwareDatetime, *, i
         updated = evolve(updated, attribution=evolve(updated.attribution, changed=now))
     tx.put(updated)
     return updated
+
+
+def _site_text(tx: Transaction, key: SiteTextKey, by: Agent, now: AwareDatetime) -> SiteText:
+    """The text to change; an empty one when the project has none yet (it has no draft of its own)."""
+    return tx.site_text(key) or SiteText(key=key, attribution=Attribution(by=by, at=now))
 
 
 def _check_changed(e: Entity, u: Update) -> None:
@@ -173,7 +181,7 @@ def _problems(e: Entity, u: Update) -> list[str]:
     return problems or item_problems(e, u.change_items)
 
 
-def _bad_update(id: EntityId, problems: list[str] | tuple[str, ...]) -> RodokmenError:
+def _bad_update(id: EntityId | SiteTextKey, problems: list[str] | tuple[str, ...]) -> RodokmenError:
     return RodokmenError(
         "bad_update", f"{id}: {'; '.join(problems)}", hint="oprav uvedená pole a pošli úpravu znovu; nic se nezapsalo"
     )

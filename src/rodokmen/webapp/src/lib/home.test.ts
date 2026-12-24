@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { greeting, longestWord, newsSince, pickQuestion, waitingText, whoState } from './home.ts';
+import { greeting, longestWord, newsHeading, newsSince, pickQuestion, waitingText, whoState } from './home.ts';
 import type { Personal, Viewer } from './viewer.ts';
 import { matching } from './who-list.ts';
 
@@ -33,11 +33,21 @@ test('the text of the claim is shown as written, only as text', () => {
   assert.equal(waitingText('Jana, dcera <Petra> $&'), 'Tvoje zpráva: ‚Jana, dcera <Petra> $&‘. Správci webu přišla a propojí tě.');
 });
 
-test('news since the last visit include the day of the visit, the first visit gets the last five', () => {
+test('news since the last visit include the day of the visit, the first visit gets the newest day', () => {
   const news = ['22', '21', '20', '19', '18', '17', '16'].map((day) => ({ date: `2026-12-${day}` }));
   assert.deepEqual(newsSince(news, '2026-12-20T23:10:00Z'), news.slice(0, 3));
   assert.deepEqual(newsSince(news, '2026-12-23T08:00:00Z'), []);
-  assert.deepEqual(newsSince(news, null), news.slice(0, 5));
+  assert.deepEqual(newsSince([...news].reverse(), null), [news[0]]);
+  assert.deepEqual(newsSince([], null), []);
+});
+
+test('a group of news says how many there are, in good Czech', () => {
+  assert.equal(newsHeading('person', 1), '1 nová osoba');
+  assert.equal(newsHeading('marriage', 3), '3 doložené svatby');
+  assert.equal(newsHeading('death', 47), '47 doložených úmrtí');
+  assert.equal(newsHeading('house', 2), '2 nové domy na mapě');
+  assert.equal(newsHeading('parents', 1), '1 člověk s nově nalezenými rodiči');
+  assert.equal(newsHeading('picture', 5), '5 lidí s novými fotkami nebo dokumenty');
 });
 
 test('the first open question nobody answered, else none', () => {

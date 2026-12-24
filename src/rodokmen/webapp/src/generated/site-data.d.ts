@@ -32,7 +32,7 @@ export type FactKind =
  * How a person of the tree belongs to its root.
  */
 export type TreeRelation = 'root' | 'ancestor' | 'blood' | 'partner' | 'partner_family' | 'candidate';
-export type NewsKind = 'person' | 'birth' | 'marriage' | 'death' | 'article';
+export type NewsKind = 'person' | 'birth' | 'marriage' | 'death' | 'article' | 'picture' | 'house' | 'parents';
 export type MediaKind =
   'scan' | 'crop' | 'frame' | 'photo' | 'portrait' | 'document' | 'page' | 'query_output' | 'tree_export';
 /**
@@ -302,6 +302,16 @@ export interface ArticlePage {
   teaser: Html | null;
   on_home: boolean;
   persons: PersonLink[];
+  sources: CitedSource[];
+}
+/**
+ * What a story stands on; in the overview only the word for it, as at a fact.
+ */
+export interface CitedSource {
+  label: string;
+  detail: string | null;
+  record: string | null;
+  url: string | null;
 }
 export interface NewsItem {
   date: string;

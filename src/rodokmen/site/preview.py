@@ -40,7 +40,7 @@ _CSP: Final = (  # the same as on the server (interface 5), so that what it forb
 _SERVER_PAGES: Final = re.compile(r"/(?:prihlaseni|registrace|ceka|vstup|ucet|sprava|ucet-web)/")
 _SECRET: Final = re.compile(rf"(?:osoba/os-[0-9]{{4,}}/)?|{CONFIDENTIAL_FILES}/{MEDIA_NAME.pattern}")
 _OF_FULL: Final = frozenset(f"/api/{name}" for name in ("osoby", "prispevky", "otazky", "odpoved", "zprava", "soubor"))
-_OF_FILE: Final = ("question", "caption", "name")  # what comes with a file in the headers
+_OF_FILE: Final = ("question", "caption", "name", "about")  # what comes with a file in the headers
 
 
 class Viewer(NamedTuple):
@@ -153,6 +153,7 @@ class Site:
             "level": viewer.level.value,
             "admin": viewer.admin,
             "confidential": self._confidential,
+            "contribute_about": True,
             "pending": 2 if viewer.admin else 0,
             "previous_visit": None,
             "has_person": viewer.person is not None,
@@ -198,7 +199,7 @@ class Site:
             case "GET", "/api/osoby":
                 return _json([a for a in self._accounts if a["id"] != self._viewer.person])
             case "GET", "/api/prispevky":
-                return _json([{k: v for k, v in s.items() if k != "not_relevant"} for s in reversed(self._sent)])
+                return _json([_as_sent(s) for s in reversed(self._sent)])
             case "GET", "/api/otazky":
                 done = {str(s["question"]) for s in self._sent if s["question"] and not s["not_relevant"]}
                 return _json({"answered": sorted(done)})
@@ -206,8 +207,9 @@ class Site:
                 fields = _fields(body)
                 return self._store("answer", fields) if isinstance(fields.get("question"), str) else _bad()
             case "POST", "/api/zprava":
-                text = _fields(body).get("text")
-                return self._store("message", {"text": text}) if text and isinstance(text, str) else _bad()
+                fields = _fields(body)
+                text = fields.get("text")
+                return self._store("message", fields) if text and isinstance(text, str) else _bad()
             case "POST", "/api/soubor":
                 named = {k: unquote(headers.get(f"X-Rodokmen-{k.capitalize()}") or "") for k in _OF_FILE}
                 return self._store("file", {**named, "question": named["question"] or None})
@@ -215,6 +217,9 @@ class Site:
                 return _error(405, "method_not_allowed", "Tohle tu nejde.")
 
     def _store(self, kind: str, fields: Mapping[str, object]) -> Reply:
+        about = fields.get("about")
+        if about and self._account(about) is None:
+            return _error(400, "unknown_person", "Tuhle osobu v rodokmenu neznám.")
         id = f"nahled-{len(self._sent) + 1}"
         said = {name: fields.get(name) or "" for name in ("text", "caption", "name")}
         self._sent.append(
@@ -225,9 +230,24 @@ class Site:
                 "question": fields.get("question"),
                 **said,
                 "not_relevant": fields.get("not_relevant") is True,
+                "confidential": bool(about),
             }
         )
         return _json({"id": id}, 201)
+
+
+def _as_sent(sent: Mapping[str, object]) -> dict[str, object]:
+    """What the sender gets back; of a confidential one only that it was sent."""
+    if sent["confidential"]:
+        return {
+            **{k: sent[k] for k in ("id", "at", "kind")},
+            "question": None,
+            "text": "",
+            "caption": "",
+            "name": "",
+            "confidential": True,
+        }
+    return {k: v for k, v in sent.items() if k != "not_relevant"}
 
 
 class _Server(ThreadingHTTPServer):

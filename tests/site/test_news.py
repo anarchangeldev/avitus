@@ -2,13 +2,19 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from rodokmen.model.base import evolve
-from rodokmen.model.conclusions import EventFact
-from rodokmen.model.enums import Certainty
+from rodokmen.model.common import Place, PlaceName, PlaceParent
+from rodokmen.model.conclusions import AttributeValue, EventFact
+from rodokmen.model.dates_cs import parse_cs
+from rodokmen.model.enums import Certainty, CoordsSource, FactKind, Hierarchy, PlaceKind
+from rodokmen.model.ids import PlaceId, RecordId
 from rodokmen.model.kinds import Entity
 from rodokmen.model.lists import Ledger
+from rodokmen.model.refs import EvidenceRef
+from rodokmen.model.values import Coords, PlaceRef
 from rodokmen.site.model import Edition, NewsItem
 from rodokmen.site.news import advance, news, release_keys
 from rodokmen.storage.lists import encode_ledger, read_ledger, write_ledger
+from tests.factories import fact
 from tests.site.family import PEOPLE, pid
 from tests.site.project import TODAY, sampled, site_context
 
@@ -99,6 +105,69 @@ def test_ledger_is_sorted_and_stable(tmp_path: Path) -> None:
     write_ledger(tmp_path, read_ledger(tmp_path))
     assert (tmp_path / "data" / "site_releases.json").read_bytes() == before
     assert [p.name for p in (tmp_path / "data").iterdir()] == ["site_releases.json"]
+
+
+def test_new_pictures_houses_and_parents(tmp_path: Path) -> None:
+    keys = {"so-000004#os-0015", "os-0008#os-0015", "os-0008#os-0016", "mi-0900"}
+    items = made(tmp_path, Edition.VSE, *keys, changed=old_house())
+    assert sorted((i.kind.value, i.text, i.person and i.person.id) for i in items) == [
+        ("house", "Dům na mapě: Lhotka č. 9107", "os-0008"),
+        ("parents", f"Nově nalezení rodiče: {PEOPLE[8].name}", "os-0008"),  # both of them, one item
+        ("picture", f"Nová fotka nebo dokument: {PEOPLE[15].name}", "os-0015"),
+    ]
+
+
+def test_overview_has_no_news_of_pictures_and_houses(tmp_path: Path) -> None:
+    with site_context(tmp_path, Edition.PREHLED, *old_house()) as ctx:
+        assert not {"so-000004#os-0015", "mi-0900"} & set(release_keys(ctx))
+        ledger = advance(Ledger(), (), FIRST)  # as if everything were new
+        assert not {"picture", "house"} & {i.kind.value for i in news(ctx, ledger)}
+
+
+def test_parents_of_a_new_person_are_no_news_of_their_own(tmp_path: Path) -> None:
+    items = made(tmp_path, Edition.VSE, "os-0008", "os-0008#os-0015", "os-0008#os-0016")
+    assert said(items) == [("person", "os-0008")]
+
+
+def test_the_living_have_no_news_of_pictures_and_parents(tmp_path: Path) -> None:
+    with site_context(tmp_path, Edition.VSE) as ctx:
+        ledger = advance(Ledger(), (), FIRST)
+        kinds = {i.kind.value for i in news(ctx, ledger) if i.person is not None and i.person.living}
+        assert kinds == {"person"}
+        assert "so-000001#os-0001" in release_keys(ctx)  # so that it is no news when they die
+
+
+def test_a_kind_the_ledger_does_not_know_yet_begins_with_the_next_release(tmp_path: Path) -> None:
+    """What had been on the website for long must not come out as new only because it is watched now."""
+    with site_context(tmp_path, Edition.VSE, *old_house()) as ctx:
+        keys = set(release_keys(ctx))
+        before = Ledger(
+            baseline=FIRST, seen=dict.fromkeys((k for k in keys if "#os-" not in k and k != "mi-0900"), FIRST)
+        )
+        assert news(ctx, before) == ()
+        after = advance(before, keys - {"mi-0900"}, TODAY - timedelta(days=3))
+        assert after.baseline == FIRST
+        assert said(news(ctx, after)) == [("house", "os-0008")]
+        write_ledger(tmp_path, after)
+        assert read_ledger(tmp_path) == after
+
+
+def old_house() -> tuple[Entity, ...]:
+    """A residence of os-0008 in a house whose point is a place of its own."""
+    village = sampled(Place, "mi-0002")
+    house = evolve(
+        village,
+        id=PlaceId("mi-0900"),
+        kind=PlaceKind.BUILDING,
+        names=(PlaceName(text="č. p. 9107"),),
+        parents=(PlaceParent(place=village.id, hierarchy=Hierarchy.CIVIL),),
+        coords=Coords(lat=49.2105, lon=15.5205, source=CoordsSource.RUIAN),
+    )
+    lived = AttributeValue(
+        text="tady bydlel", date=parse_cs("1850"), place=PlaceRef(place=village.id, house_number="9107")
+    )
+    proof = (EvidenceRef(record=RecordId("ci-000008")),)
+    return house, fact(FactKind.RESIDENCE, "tv-000900", pid(8), value=lived, evidence=proof)
 
 
 def test_database_does_not_mind_the_ledger(tmp_path: Path) -> None:

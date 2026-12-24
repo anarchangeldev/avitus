@@ -102,7 +102,9 @@ zapiš slepou uličku (`reasoning`, `dead_end`), stopu odlož a jdi na jinou vě
 1. `rodokmen check`: integrita bez nálezu, u upozornění doplň, co chybí (`debt_…` = nezapsaná práce, `record_no_sponsors` = nezapsaní kmotři a svědci, `source_incomplete` = kniha
    bez místa, období nebo obsahu). Na totéž upozorní `reminders` hned po `rodokmen write`; nic nevynucuje.
 2. **Jeden commit** se všemi soubory kola (`git add` s vyjmenovanými cestami, nic ze `soukrome/`).
-3. Řekni, kolik přibylo, co zůstalo otevřené a 2–4 slibné větve. Námět na příběh dá `rodokmen ideas`.
+3. Změnil nález, co víme o rodu? Projdi texty, které vypíše `reminders` nebo `note` (rod, příběhy, úvod `rodokmen edit intro`),
+   a zastaralé přepiš. Velkou zajímavost napiš jako příběh se zdrojem (`reference/pribehy.md`).
+4. Řekni, kolik přibylo, co zůstalo otevřené a 2–4 slibné větve. Námět na příběh dá `rodokmen ideas`.
 
 ## Podrobnosti (čti, až je potřebuješ)
 `reference/`: `zapis.md` (nález v JSON), `matriky.md` (hledání a čtení), `metodika.md` (ztotožnění, mrtvé body, cizina),

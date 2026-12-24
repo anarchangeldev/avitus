@@ -1,0 +1,33 @@
+---
+// Fotka, dokument nebo vzkaz k žijícímu. Odkryje se, jen když server ohlásí, že příspěvek k osobě umí uložit
+// jako důvěrný; starší by údaj, ke komu patří, zahodil. Že je důvěrný, rozhoduje server, ne tahle stránka.
+// Skript je v Header.astro, jinak by ho nepoužitý neslo i vydání „přehled“.
+import '../../styles/contribute.css';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+<details class="contribute" data-contribute={id} data-pagefind-ignore hidden>
+  <summary>Přidat fotku, dokument nebo vzkaz</summary>
+  <p class="small muted">Uvidí to jen správce webu. Co a komu se ukáže, rozhodne on.</p>
+  <form class="card send-box send-file">
+    <input type="file" name="files" accept="image/*,application/pdf" multiple aria-label="Fotka nebo dokument" />
+    <label>Co to je? (nepovinné)<input type="text" name="caption" /></label>
+    <div class="actions"><button type="submit" class="main">Poslat</button></div>
+    <p class="state" role="status"></p>
+  </form>
+  <form class="card send-box send-message">
+    <label>Vzkaz<textarea name="text" rows="4"></textarea></label>
+    <div class="actions"><button type="submit" class="main">Odeslat</button></div>
+    <p class="state" role="status"></p>
+  </form>
+</details>
+
+<style>
+  .contribute { margin: 0.5rem 0 1rem; max-width: 40rem; }
+  .contribute summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; color: var(--accent); font-weight: 600; }
+  .contribute form { margin: 0.6rem 0; }
+</style>

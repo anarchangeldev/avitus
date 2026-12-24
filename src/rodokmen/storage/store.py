@@ -177,6 +177,19 @@ class Transaction:
         deleted, or one that does not exist, raises `not_found`."""
         return _get(self._store.root, id, self._pending.changes)
 
+    def site_text(self, key: SiteTextKey) -> SiteText | None:
+        """The text as this transaction leaves it so far; None when the project has none."""
+        rel = entity_path(EntityKind.SITE_TEXT, key.value)
+        if rel not in self._pending.changes:
+            return self._store.site_text(key)
+        e = self._pending.changes[rel]
+        assert e is None or isinstance(e, SiteText)
+        return e
+
+    def entities(self) -> tuple[Entity, ...]:
+        """What it has `put` and not deleted since."""
+        return tuple(e for e in self._pending.changes.values() if e is not None)
+
     def put(self, e: Entity) -> None:
         """Create or replace an entity; any ID is allowed (the conversion writes existing ones)."""
         self._pending.changes[entity_path(kind_of(e), entity_key(e))] = e

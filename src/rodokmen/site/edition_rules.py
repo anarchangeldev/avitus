@@ -29,6 +29,7 @@ from rodokmen.model.ids import (
 )
 from rodokmen.site.model import (
     ANONYMOUS,
+    CitedSource,
     ConflictView,
     Edition,
     MapEvent,
@@ -134,6 +135,8 @@ def _living_elsewhere(content: _Content) -> _Found:
         if event.person.living or (event.partner is not None and event.partner.person.living):
             yield path, "žijící na mapě"
     for i, n in enumerate(content.data.news):
+        if content.overview and n.kind in (NewsKind.PICTURE, NewsKind.HOUSE):
+            yield f"news[{i}]", "fotky a domy v novinkách"
         event = n.kind not in (NewsKind.PERSON, NewsKind.ARTICLE)
         if n.person is not None and n.person.living and (event or content.overview):
             yield f"news[{i}]", "žijící v novinkách"
@@ -224,7 +227,7 @@ def _overview_content(content: _Content) -> _Found:
         match value:
             case PersonPage() if value.research is not None:
                 yield f"{path}.research", "patří jen do vydání vse"
-            case SourceLabel() if extra := _filled(value, "detail", "record", "url"):
+            case SourceLabel() | CitedSource() if extra := _filled(value, "detail", "record", "url"):
                 yield path, f"pramen smí být jen slovo, ne {', '.join(extra)}"
             case EntityId() if not isinstance(value, _OVERVIEW_IDS):
                 yield path, f"{value} patří jen do vydání vse"

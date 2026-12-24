@@ -29,8 +29,10 @@ from rodokmen.model.enums import (
     ReasoningState,
     SearchResult,
     Sex,
+    SiteTextKey,
     Thoroughness,
 )
+from rodokmen.model.family import SiteText
 from rodokmen.model.ids import (
     Agent,
     EntityId,
@@ -74,7 +76,9 @@ def update(project: Project, *updates: Update) -> Entity:
         with store.transaction() as tx:
             for u in updates:
                 apply_update(tx, u, USER, NOW)
-        return store.get(updates[-1].id)
+        last = updates[-1].id
+        assert not isinstance(last, SiteTextKey)
+        return store.get(last)
 
 
 def refused(project: Project, u: Update) -> RodokmenError:
@@ -375,6 +379,31 @@ def edit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Callable[..., Resul
 def _lead(root: Path) -> Lead:
     with open_store(load_project(root)) as store:
         return store.get_as(Lead, LeadId("st-0001"))
+
+
+def _intro(root: Path) -> SiteText | None:
+    with open_store(load_project(root)) as store:
+        return store.site_text(SiteTextKey.INTRO)
+
+
+def test_edit_writes_a_text_of_the_website(edit: Callable[..., Result], tmp_path: Path) -> None:
+    assert edit("edit", "intro", stdin='{"set": {"title": "Odkud jsme"}}').exit_code == 0  # the first one
+    r = edit("edit", "intro", stdin='{"append": {"paragraphs": ["Z Dolan."]}}')
+    assert r.exit_code == 0 and json.loads(r.stdout)["written"] == ["data/site_text/intro.json"]
+    text = _intro(tmp_path)
+    assert text is not None and (text.title, text.paragraphs) == ("Odkud jsme", ("Z Dolan.",))
+    assert text.attribution.changed == NOW
+
+
+def test_the_key_of_a_website_text_stays(edit: Callable[..., Result], tmp_path: Path) -> None:
+    r = edit("edit", "intro", stdin='{"set": {"key": "footer"}}')
+    assert r.exit_code != 0 and "bad_update" in r.output
+    assert _intro(tmp_path) is None
+
+
+def test_a_website_text_is_no_draft(edit: Callable[..., Result]) -> None:
+    r = edit("write", stdin='{"drafts": [{"kind": "site_text", "data": {"key": "intro"}}]}')
+    assert "invalid_draft" in r.output and "rodokmen edit intro" in r.output
 
 
 @pytest.mark.parametrize("source_args", [(), ("-",)])

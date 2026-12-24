@@ -12,7 +12,7 @@ from rodokmen.output import Output, with_note
 from rodokmen.project import load_project
 from rodokmen.storage.store import Store, id_hint
 from rodokmen.write.merge_fact import merge_fact
-from rodokmen.write.problems import note_unfinished
+from rodokmen.write.noted import noted_transaction
 
 _DONE = "Sloučeno je, příkaz znovu nepouštěj."
 
@@ -36,7 +36,7 @@ class FactMergeOutput(Output):
 def run_fact_merge(start: Path, keep: str, drop: str) -> FactMergeOutput:
     ids = _id(keep), _id(drop)
     notes: list[str] = []
-    with Store.open(load_project(start)) as store, note_unfinished(_DONE, notes), store.transaction() as tx:
+    with Store.open(load_project(start)) as store, noted_transaction(store, _DONE, notes) as tx:
         done = merge_fact(store, tx, *ids, clock.now())
     return FactMergeOutput(**done.model_dump(), note="\n".join(notes) or None)
 

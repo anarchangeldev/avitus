@@ -31,6 +31,7 @@ from rodokmen.queries.views import PersonRef, person_ref
 from rodokmen.storage.store import Store, Transaction
 from rodokmen.write.checks import Preferable, why_not_preferable
 from rodokmen.write.edit import decide_hint
+from rodokmen.write.noted import noted_transaction
 from rodokmen.write.problems import note_unfinished, valid_draft
 from rodokmen.write.search import running_search
 
@@ -96,7 +97,7 @@ def identify_pair(
     (`probable` for a new pair). A state of None means accept, but not over a rejection: that has to be said.
     With `notes`, an unfinished write is a note there, not an error."""
     reason = _given_text(reason)
-    with note_unfinished(_IDENTIFIED, notes), store.transaction() as tx:
+    with noted_transaction(store, _IDENTIFIED, notes) as tx:
         _check_exists(store, persona)
         _check_exists(store, person)
         found = _of_pair(store, persona, person)
@@ -141,7 +142,7 @@ def change_identification(
     notes: list[str] | None = None,
 ) -> Decision:
     """`set_identification_state` for a caller that shows what a turned decision replaced."""
-    with note_unfinished(_IDENTIFIED, notes), store.transaction() as tx:
+    with noted_transaction(store, _IDENTIFIED, notes) as tx:
         _check_exists(store, id)
         replaced = _change(store, tx, id, state, None, _given_text(reason), now)
         decision = _decision(tx, id, replaced)

@@ -43,7 +43,7 @@ class IdentifyOutput(Output):
     previous_reason: str | None = None
     previous_reasoning: ReasoningId | None = None  # dropped with the turned decision
     previous_evidence_kind: EvidenceKind | None = None
-    note: str | None = None  # the decision is written, but the commit did not finish
+    note: str | None = None  # the commit did not finish, or the texts to read over
 
     def as_text(self) -> str:
         text = f"Ztotožnění {self.id}: {self.persona} → {self.person}, {label(self.state)}."

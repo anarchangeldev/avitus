@@ -9,6 +9,8 @@ export interface Viewer {
   admin: boolean;
   /** Smí do důvěrné části; starší služba to neposílá. */
   confidential?: boolean;
+  /** Služba umí uložit příspěvek k žijící osobě jako důvěrný. */
+  contribute_about?: boolean;
   pending: number;
   previous_visit: string | null;
   has_person: boolean;
@@ -85,6 +87,10 @@ export function showConfidential(links: Iterable<{ hidden: boolean | string }>, 
   if (viewer?.level !== 'vse' || viewer.confidential !== true) return;
   for (const link of links) link.hidden = false;
 }
+
+/** Starší služba by údaj, ke komu příspěvek patří, zahodila a uložila ho jako obyčejný. */
+export const mayContributeAbout = (viewer: Viewer | null): boolean =>
+  viewer?.level === 'vse' && viewer.contribute_about === true;
 
 /** Počet čekajících pro odkaz Správa; `null` = divák není správce. */
 export const adminPending = (viewer: Viewer | null): number | null => (viewer?.admin ? viewer.pending : null);

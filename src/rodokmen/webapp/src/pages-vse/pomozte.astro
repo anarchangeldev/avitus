@@ -1,5 +1,6 @@
 ---
 // Pomozte nám: otázky pro rodinu, dokument, zpráva a moje odeslané příspěvky. Autora doplní služba.
+import '../styles/contribute.css';
 import Persons from '../components/research/Persons.astro';
 import Base from '../layouts/Base.astro';
 import { site } from '../lib/data.ts';
@@ -19,7 +20,7 @@ const ACCEPT = 'image/*,application/pdf';
   {site.questions.length === 0 && <p class="muted">Teď žádné otevřené otázky nemáme. Díky!</p>}
   <div class="questions">
     {site.questions.map((question) => (
-      <section class="card question" id={question.id} data-question={question.id}>
+      <section class="card question send-box" id={question.id} data-question={question.id}>
         <div class="text" set:html={question.text} />
         {question.persons.length > 0 && <p class="small muted">Týká se: <Persons persons={question.persons} /></p>}
         {question.lead && <p class="small"><a href={`/vyzkum/stopy/#${question.lead}`}>Co k tomu zatím víme →</a></p>}
@@ -40,7 +41,7 @@ const ACCEPT = 'image/*,application/pdf';
   </div>
 
   <h2 id="dokument">Fotka nebo dokument</h2>
-  <form class="card send-file">
+  <form class="card send-box send-file">
     <p class="muted">Rodný nebo oddací list, parte, stará fotka… Fotka mobilem stačí, jen ať je čitelná.</p>
     <input type="file" name="files" accept={ACCEPT} multiple aria-label="Fotka nebo dokument" />
     <label>Co to je? (nepovinné)<input type="text" name="caption" placeholder="např. rodný list dědy" /></label>
@@ -49,7 +50,7 @@ const ACCEPT = 'image/*,application/pdf';
   </form>
 
   <h2 id="zprava">Napsat, co vím</h2>
-  <form class="card send-message">
+  <form class="card send-box send-message">
     <textarea name="text" rows="6" aria-label="Zpráva" placeholder="Jména, data, místa, příhody – cokoli se hodí."></textarea>
     <div class="actions"><button type="submit" class="main">Odeslat</button></div>
     <p class="state" role="status"></p>
@@ -62,37 +63,16 @@ const ACCEPT = 'image/*,application/pdf';
 
 <script>
   import {
-    answeredQuestions, deliver, myContributions, questionOrder, sendAnswer, sendFiles, sendMessage, type SendResult,
+    answeredQuestions, deliver, myContributions, questionOrder, sendAnswer, sendMessage, type SendResult,
   } from '../lib/contribute.ts';
+  import { fileForm, one, sending, upload } from '../lib/send-box.ts';
   import { getPersonal } from '../lib/viewer.ts';
 
-  const one = <T extends Element = HTMLElement>(root: ParentNode, selector: string) => root.querySelector<T & Element>(selector)!;
   const cards = [...document.querySelectorAll<HTMLElement>('.question')];
 
-  function say(box: HTMLElement, text: string, kind: '' | 'ok' | 'error' = '', login = false): void {
-    const state = one(box, '.state');
-    state.textContent = text;
-    state.className = `state ${kind}`;
-    if (!login) return;
-    const link = Object.assign(document.createElement('a'), { href: '/prihlaseni/', textContent: 'Přihlas se' });
-    state.append(' ', link);
-  }
-
-  /** Po dobu odesílání jsou tlačítka zamčená; po úspěchu se obnoví seznam odeslaných. */
-  async function sending(box: HTMLElement, send: () => Promise<SendResult>): Promise<void> {
-    const controls = [...box.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input[type="file"]')];
-    controls.forEach((control) => { control.disabled = true; });
-    say(box, 'Odesílám…');
-    const result = await send();
-    controls.forEach((control) => { control.disabled = false; });
-    if (!result.ok) return say(box, result.message, 'error', result.login);
-    say(box, 'Děkujeme, odesláno ✔', 'ok');
-    void refresh();
-  }
-
-  async function upload(box: HTMLElement, files: File[], question: string, caption: string): Promise<{ rest: File[]; result: SendResult }> {
-    return sendFiles(files, { question, caption },
-      (done) => { if (files.length > 1) say(box, `Odesílám ${done + 1} z ${files.length}…`); });
+  /** Po úspěchu se obnoví seznam odeslaných. */
+  async function deliverFrom(box: HTMLElement, send: () => Promise<SendResult>): Promise<void> {
+    if (await sending(box, send)) void refresh();
   }
 
   cards.forEach((card) => {
@@ -102,8 +82,8 @@ const ACCEPT = 'image/*,application/pdf';
     const retry = one<HTMLButtonElement>(card, '.retry');
     let waiting: File[] = [];
     // Po chybě fotka zůstane v paměti a jde poslat znovu – z fotoaparátu by se jinak ztratila.
-    const send = () => sending(card, async () => {
-      const { rest, result } = await upload(card, waiting, id, '');
+    const send = () => deliverFrom(card, async () => {
+      const { rest, result } = await upload(card, waiting, { question: id, caption: '' });
       waiting = rest;
       retry.hidden = rest.length === 0;
       return result;
@@ -115,32 +95,18 @@ const ACCEPT = 'image/*,application/pdf';
     });
     retry.addEventListener('click', () => void send());
     one(card, '.answer').addEventListener('click', () =>
-      void sending(card, () => deliver(text, () => sendAnswer(id, text.value, false))));
+      void deliverFrom(card, () => deliver(text, () => sendAnswer(id, text.value, false))));
     one(card, '.not-relevant').addEventListener('click', () =>
-      void sending(card, () => deliver(text, () => sendAnswer(id, text.value, true))));
+      void deliverFrom(card, () => deliver(text, () => sendAnswer(id, text.value, true))));
   });
 
-  const fileForm = one<HTMLFormElement>(document, '.send-file');
-  const picker = one<HTMLInputElement>(fileForm, 'input[type="file"]');
-  const caption = one<HTMLInputElement>(fileForm, 'input[name="caption"]');
-  let unsent: File[] = [];
-  picker.addEventListener('change', () => { unsent = [...picker.files!]; say(fileForm, ''); });
-  fileForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    if (!unsent.length) return say(fileForm, 'Nejdřív vyber fotku nebo soubor.', 'error');
-    void sending(fileForm, async () => {
-      const { rest, result } = await upload(fileForm, unsent, '', caption.value);
-      unsent = rest;
-      if (result.ok) fileForm.reset();
-      return result;
-    });
-  });
+  fileForm(one<HTMLFormElement>(document, '.send-file'), undefined, () => void refresh());
 
   const messageForm = one<HTMLFormElement>(document, '.send-message');
   const message = one<HTMLTextAreaElement>(messageForm, 'textarea');
   messageForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    void sending(messageForm, () => deliver(message, () => sendMessage(message.value)));
+    void deliverFrom(messageForm, () => deliver(message, () => sendMessage(message.value)));
   });
 
   const KIND = { answer: 'odpověď na otázku', message: 'zpráva', file: 'soubor' };
@@ -153,7 +119,8 @@ const ACCEPT = 'image/*,application/pdf';
     one(document, '.mine').replaceChildren(...mine.map((item) => {
       const line = document.createElement('li');
       const when = new Date(item.at).toLocaleString('cs-CZ', { dateStyle: 'medium', timeStyle: 'short' });
-      const what = [item.text, item.caption, item.name].filter(Boolean).join(' · ');
+      const what = item.confidential ? 'k žijícímu, obsah vidí jen správce'
+        : [item.text, item.caption, item.name].filter(Boolean).join(' · ');
       line.textContent = `${when} – ${KIND[item.kind] ?? item.kind}${what ? `: ${what}` : ''}`;
       return line;
     }));
@@ -182,22 +149,4 @@ const ACCEPT = 'image/*,application/pdf';
   .question .text { font-weight: 600; }
   .question .text :global(p) { margin: 0 0 0.4rem; }
   .answered { color: var(--doc); font-weight: 600; }
-  input[type="file"] { max-width: 100%; min-height: 2.75rem; padding: 0.5rem 0; }
-  textarea, input[type="text"] { display: block; width: 100%; font: inherit; padding: 0.6rem 0.75rem; border: 1px solid var(--muted);
-    border-radius: 8px; background: var(--paper); }
-  textarea:focus, input[type="text"]:focus { outline: 2px solid var(--rubric); border-color: var(--rubric); }
-  .send-file label { display: block; margin-top: 0.8rem; font-weight: 600; }
-  .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
-  .actions button, .file { flex: 1 1 13rem; display: flex; align-items: center; justify-content: center; min-height: 48px;
-    padding: 0.5rem 1rem; font: 600 1rem var(--sans); border: 1px solid var(--muted); border-radius: 8px; background: var(--paper);
-    color: var(--ink); cursor: pointer; text-align: center; }
-  .actions .main { background: var(--button); border-color: var(--button); color: var(--on-button); }
-  .actions button:disabled, .actions:has(input:disabled) .file { opacity: 0.6; cursor: wait; }
-  /* pole je skryté jen pro oči, z klávesnice se na něj dá dostat */
-  .file { position: relative; }
-  .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-  .file:focus-within { outline: 2px solid var(--rubric); }
-  .state { min-height: 1.4em; font-weight: 600; margin: 0.4rem 0 0; }
-  .state.ok { color: var(--doc); }
-  .state.error { color: var(--warn); }
 </style>

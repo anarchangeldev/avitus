@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import pytest
@@ -5,9 +6,11 @@ import pytest
 from rodokmen.model.base import evolve
 from rodokmen.model.config import ContactConfig, SiteConfig
 from rodokmen.model.family import SiteText
-from rodokmen.model.ids import MediaId
+from rodokmen.model.ids import MediaId, RecordId, SourceId
+from rodokmen.model.kinds import Entity
+from rodokmen.model.sources import Source
 from rodokmen.site.home import articles, site_info, stats
-from rodokmen.site.model import Edition
+from rodokmen.site.model import CitedSource, Edition
 from tests.site.project import article, sampled, site_context
 from tests.site.sample import sample_config, sample_site
 
@@ -26,6 +29,43 @@ def test_home_comes_to_the_sample(tmp_path: Path, edition: Edition) -> None:
     assert [a.id for a in made] == [a.id for a in expected.articles]
     assert made[0].teaser == expected.articles[0].teaser and made[0].persons == expected.articles[0].persons
     assert made[0].html == expected.articles[0].html
+    assert [a.sources for a in made] == [a.sources for a in expected.articles]
+
+
+def _cited(tmp_path: Path, edition: Edition, *ids: str, extra: tuple[Entity, ...] = ()) -> tuple[CitedSource, ...]:
+    sources = tuple(RecordId(i) if i.startswith("ci-") else SourceId(i) for i in ids)
+    with site_context(tmp_path, edition, evolve(article("Text."), sources=sources), *extra) as ctx:
+        made = articles(ctx)[0].sources
+        assert ctx.problems == []
+    return made
+
+
+def test_record_with_somebody_living_says_no_date(tmp_path: Path) -> None:
+    [full] = _cited(tmp_path, FULL, "ci-000001")
+    assert full.label and not re.search("[0-9]{4}", full.label + (full.detail or ""))
+
+
+def test_overview_says_only_the_word_for_a_record_with_somebody_living(tmp_path: Path) -> None:
+    [word] = _cited(tmp_path, OVERVIEW, "ci-000001")
+    assert word == CitedSource(label=word.label, detail=None, record=None, url=None) and " " not in word.label
+
+
+def test_source_named_by_a_living_person_does_not_get_to_the_overview(tmp_path: Path) -> None:
+    told = sampled(Source, "zd-0001", title="Vyprávění Evy Novákové", author="Eva Nováková")
+    [word] = _cited(tmp_path, OVERVIEW, "zd-0001", extra=(told,))
+    assert word.label == "matrika" and word.detail is None
+
+
+@pytest.mark.parametrize("edition", list(Edition))
+def test_record_of_a_restricted_fact_is_not_a_source(tmp_path: Path, edition: Edition) -> None:
+    assert _cited(tmp_path, edition, "ci-000107") == ()
+
+
+def test_each_source_and_what_its_title_says_are_there_once(tmp_path: Path) -> None:
+    book = sampled(Source, "zd-0001", title="A. Autor: Dějiny mlýnů (1901), sign. 1", author="A. Autor")
+    [one] = _cited(tmp_path, FULL, "zd-0001", "zd-0001", extra=(book,))
+    assert one.label == "A. Autor: Dějiny mlýnů (1901), sign. 1"
+    assert one.detail == "Archiv Smyšlenec" and one.url == "https://archiv.example.org/kniha/1"
 
 
 def test_private_article_is_not_exported(tmp_path: Path) -> None:

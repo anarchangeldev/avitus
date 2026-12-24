@@ -9,6 +9,7 @@ from typing import Final
 
 from rodokmen import clock
 from rodokmen.errors import RodokmenError
+from rodokmen.model.enums import SiteTextKey
 from rodokmen.model.ids import Agent, EntityId, parse_id
 from rodokmen.output import Output, with_note
 from rodokmen.project import load_project
@@ -20,7 +21,7 @@ _WAIT_S: Final = 10.0  # for the first byte from a socket
 
 
 class EditOutput(Output):
-    id: EntityId
+    id: EntityId | SiteTextKey
     written: tuple[str, ...]  # empty = the update changed nothing
     note: str | None = None  # the update is written, but the commit did not finish
 
@@ -57,7 +58,7 @@ def _nobody_writes() -> bool:
 
 def run_edit(start: Path, id: str, data: bytes, by: str) -> EditOutput:
     try:
-        entity_id = parse_id(id)
+        entity_id = SiteTextKey(id) if id in SiteTextKey else parse_id(id)
     except ValueError as exc:
         raise RodokmenError("bad_id", str(exc), hint=id_hint_for(id) or id_hint(EntityId)) from exc
     update = parse_update(entity_id, data)

@@ -9,7 +9,7 @@ from rodokmen.model.ids import Agent, PersonaId, PersonId, RecordId, parse_id
 from rodokmen.output import Output, with_note
 from rodokmen.project import load_project
 from rodokmen.storage.store import Store, id_hint
-from rodokmen.write.problems import note_unfinished
+from rodokmen.write.noted import noted_transaction
 from rodokmen.write.split_person import split_person
 
 _DONE: Final = "Rozdělené je, příkaz znovu nepouštěj."
@@ -48,7 +48,7 @@ def run_person_split(start: Path, person: str, chosen: list[str], reason: str, b
         raise RodokmenError("bad_id", str(exc), hint=id_hint(PersonId)) from exc
     entries = tuple(_entry(text) for text in chosen)
     notes: list[str] = []
-    with Store.open(load_project(start)) as store, note_unfinished(_DONE, notes), store.transaction() as tx:
+    with Store.open(load_project(start)) as store, noted_transaction(store, _DONE, notes) as tx:
         done = split_person(store, tx, id, entries, reason.strip(), Agent(by), clock.now())
     return PersonSplitOutput(**done.model_dump(), note="\n".join(notes) or None)
 

@@ -79,7 +79,7 @@ def _check_drafts(drafts: tuple[Draft, ...]) -> None:
         raise RodokmenError(
             "invalid_draft",
             "; ".join(f"{label}: kind: site_text nemá ID a jako koncept se nezapisuje" for label in site_texts),
-            hint="vynech koncept site_text; nic se nezapsalo",
+            hint="text webu uprav: rodokmen edit intro (nebo footer); koncept vynech, nic se nezapsalo",
         )
 
 

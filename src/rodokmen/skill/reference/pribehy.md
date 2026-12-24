@@ -26,6 +26,9 @@ než ho napíšeš.
 Zapiš je jako `note` druhu `interesting` nebo `article` (2–5 vět, konkrétní data a místa, chytlavý nadpis). Na webu je jen
 to, co má `"public": true`; `article` s `"on_home": true` je i na úvodu.
 
+**Příběh bez zdrojů není hotový:** do `sources` dej zápisy (`ci-…`) a prameny (`zd-…`), ze kterých je, web pod ním sám
+vypíše „Zdroje“ s odkazy; do textu je nepiš.
+
 **Značky místo jmen:** `{os-0012}` vypíše jméno a odkaz, `{os-0012|dědu Karla}` tvar podle věty, `{os-0012:roky}` roky života.
 Jméno pak platí i po opravě a web pozná žijícího. Jiný odkaz do textu nepiš.
 
@@ -34,8 +37,7 @@ Nabídni ho, jakmile má rod asi 5 doložených generací. Nečekej na „hotovo
 1. Sesbírej fakta, zajímavosti, paměti, dokumenty a výstřižky.
 2. Napiš **koncept do chatu** a nech schválit délku, tón a obsah. Pod něj napiš, co je z matrik, co od rodiny a co jsi
    vynechal jako citlivé.
-3. Schválený zapiš jako `article` pro každou kapitolu (`order` je pořadí). V `rodokmen.toml` může `[site.story]`
-   (`family` = osoba, podle které se rod určí, `menu_label`, `button_label`) dát příběhu místo v menu.
+3. Schválený zapiš jako `article` pro každou kapitolu (`order` je pořadí).
 
 Tvar (asi 800–1500 slov):
 - Kapitoly od nejstaršího předka k dnešku. Nadpis = člověk nebo role a roky („Krejčí z Dolan (asi 1756–1812)“).

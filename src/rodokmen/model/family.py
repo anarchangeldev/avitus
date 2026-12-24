@@ -6,7 +6,18 @@ from pydantic import model_validator
 
 from rodokmen.model.base import Frozen
 from rodokmen.model.enums import ContributionKind, NoteKind, QuestionState, Restriction, SiteTextKey
-from rodokmen.model.ids import AnyId, ArticleId, ContributionId, LeadId, MediaId, NoteId, PersonId, QuestionId
+from rodokmen.model.ids import (
+    AnyId,
+    ArticleId,
+    ContributionId,
+    LeadId,
+    MediaId,
+    NoteId,
+    PersonId,
+    QuestionId,
+    RecordId,
+    SourceId,
+)
 from rodokmen.model.sets import IdSet
 from rodokmen.model.text import MarkedText, Timestamp
 from rodokmen.model.values import Attribution
@@ -65,6 +76,7 @@ class Article(Frozen):
     order: int
     public: bool = False
     on_home: bool = False
+    sources: tuple[RecordId | SourceId, ...] = ()  # what it stands on; the website writes it out under the story
     attribution: Attribution
 
 

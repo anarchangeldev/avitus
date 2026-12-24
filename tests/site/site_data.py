@@ -18,6 +18,7 @@ from rodokmen.model.text import mark_targets
 from rodokmen.site.model import (
     ANONYMOUS,
     ArticlePage,
+    CitedSource,
     CoupleView,
     Edition,
     FactRow,
@@ -358,6 +359,23 @@ class _Builder(ResearchSample):
             teaser=self.paragraph(a.teaser) or None,
             on_home=a.on_home,
             persons=self.links(named),
+            sources=self.cited() if a.sources else (),
+        )
+
+    def cited(self) -> tuple[CitedSource, ...]:
+        """Of the story of the mill; the overview says of both only that it is a register."""
+        if self.edition is Edition.PREHLED:
+            return (CitedSource(label="matrika", detail=None, record=None, url=None),)
+        book, kept = "https://archiv.example.org/kniha/1", "Archiv Smyšlenec, sign. 1"
+        title = "Matrika narozených Testov"
+        return (
+            CitedSource(
+                label="Narození – František Novák, 4. 10. 1885",
+                detail=f"{title}, {kept}, fol. 18",
+                record=RecordId("ci-000008"),
+                url=book,
+            ),
+            CitedSource(label=title, detail=f"1850–1914, {kept}", record=None, url=book),
         )
 
     def news(self) -> tuple[NewsItem, ...]:
@@ -368,9 +386,15 @@ class _Builder(ResearchSample):
             article = ArticleId("za-0002") if kind is NewsKind.ARTICLE else None
             return NewsItem(date=date(2026, 12, day), kind=kind, text=text, person=person, article=article)
 
-        living = (item(21, NewsKind.PERSON, "Přibyla nová osoba", 24),) if self.full else ()
+        full = (
+            item(21, NewsKind.PERSON, "Přibyla nová osoba", 24),
+            item(21, NewsKind.PICTURE, "Nová fotka nebo dokument", 15),
+            NewsItem(date=date(2026, 12, 21), kind=NewsKind.HOUSE, text="Dům na mapě: Lhotka č. 7", person=self.link(8),
+                     article=None),
+        )  # fmt: skip
         return (
-            *living,
+            *(full if self.full else ()),
+            item(21, NewsKind.PARENTS, "Nově nalezení rodiče", 8),
             item(20, NewsKind.ARTICLE, "Nový příběh: Vozka ve válce"),
             item(18, NewsKind.PERSON, "Přibyla nová osoba", 19),
             item(12, NewsKind.BIRTH, "Doložené narození", 15),

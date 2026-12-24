@@ -4470,6 +4470,14 @@
      "years": "",
      "living": true
     }
+   ],
+   "sources": [
+    {
+     "label": "matrika",
+     "detail": null,
+     "record": null,
+     "url": null
+    }
    ]
   },
   {
@@ -4485,10 +4493,23 @@
      "years": "1888–1916",
      "living": false
     }
-   ]
+   ],
+   "sources": []
   }
  ],
  "news": [
+  {
+   "date": "2026-12-21",
+   "kind": "parents",
+   "text": "Nově nalezení rodiče: František Novák",
+   "person": {
+    "id": "os-0008",
+    "name": "František Novák",
+    "years": "1885–1960",
+    "living": false
+   },
+   "article": null
+  },
   {
    "date": "2026-12-20",
    "kind": "article",

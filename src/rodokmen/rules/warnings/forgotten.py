@@ -5,6 +5,7 @@ from collections.abc import Collection, Iterator
 from typing import Final
 
 from rodokmen.model.enums import PersonaRole, RecordKind, SourceKind
+from rodokmen.model.family import Article
 from rodokmen.model.ids import RecordId
 from rodokmen.model.kinds import EntityKind
 from rodokmen.model.sources import Persona, Record, Source
@@ -69,9 +70,21 @@ def _source_incomplete(store: Store, _: Project) -> Iterator[ResearchWarning]:
             )
 
 
+def _article_no_sources(store: Store, _: Project) -> Iterator[ResearchWarning]:
+    for article in each(store, EntityKind.ARTICLE, Article):
+        if article.public and not article.sources:
+            yield ResearchWarning(
+                rule="article_no_sources",
+                ids=(article.id,),
+                message=f"příběh {article.id} je na webu bez zdrojů",
+                hint=f"doplň do sources zápisy (ci-) a prameny (zd-), ze kterých je: rodokmen edit {article.id}",
+            )
+
+
 FORGOTTEN_RULES: tuple[tuple[str, WarningRule], ...] = (
     ("record_no_sponsors", _record_no_sponsors),
     ("source_incomplete", _source_incomplete),
+    ("article_no_sources", _article_no_sources),
 )
 
 

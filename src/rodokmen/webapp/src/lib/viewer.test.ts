@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 
-import { adminPending, fillRelations, getPersonal, getViewer, showConfidential } from './viewer.ts';
+import { adminPending, fillRelations, getPersonal, getViewer, mayContributeAbout, showConfidential } from './viewer.ts';
 
 const VIEWER = {
   name: 'Babička', salutation: null, level: 'vse', admin: false, pending: 0, previous_visit: null,
@@ -120,4 +120,12 @@ test('the link to the confidential part is shown only to whom the server lets in
   assert.equal(shown(viewer), false);
   assert.equal(shown({ ...viewer, level: 'prehled', confidential: true }), false);
   assert.equal(shown(null), false);
+});
+
+test('something about the living can be sent only to a service that keeps it confidential', () => {
+  const viewer = { ...VIEWER, level: 'vse' as const };
+  assert.equal(mayContributeAbout({ ...viewer, contribute_about: true }), true);
+  assert.equal(mayContributeAbout(viewer), false);
+  assert.equal(mayContributeAbout({ ...viewer, level: 'prehled', contribute_about: true }), false);
+  assert.equal(mayContributeAbout(null), false);
 });

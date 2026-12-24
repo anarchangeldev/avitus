@@ -104,7 +104,18 @@ def test_contributions_are_kept_until_the_end(release: ReleaseDir) -> None:
     assert data(site, "/api/otazky") == {"answered": ["ot-0001", "ot-0003"]}
     sent = data(site, "/api/prispevky")
     assert [(s["kind"], s["name"]) for s in sent] == [("file", "fó.jpg"), ("answer", ""), ("answer", "")]
-    assert set(sent[0]) == {"id", "at", "kind", "question", "text", "caption", "name"}
+    assert set(sent[0]) == {"id", "at", "kind", "question", "text", "caption", "name", "confidential"}
+
+
+def test_sender_does_not_get_back_what_they_sent_about_the_living(release: ReleaseDir) -> None:
+    site = Site(release, Viewer(Edition.VSE))
+    assert data(site, "/api/ja")["contribute_about"] is True
+    assert post(site, "/api/zprava", {"text": "tajný vzkaz", "about": "os-0020"}) == 201
+    headers = {**POST, "X-Rodokmen-About": "os-0020", "X-Rodokmen-Name": "tajne.jpg", "X-Rodokmen-Caption": "tajne"}
+    assert site.answer("POST", "/api/soubor", headers, b"x").status == 201
+    assert "tajn" not in get(site, "/api/prispevky").body.decode()
+    assert [(s["kind"], s["confidential"]) for s in data(site, "/api/prispevky")] == [("file", True), ("message", True)]
+    assert post(site, "/api/zprava", {"text": "x", "about": "os-0004"}) == 400  # nobody living
 
 
 def test_post_needs_the_header(release: ReleaseDir) -> None:

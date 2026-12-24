@@ -73,6 +73,9 @@ class NewsKind(StrEnum):
     MARRIAGE = "marriage"
     DEATH = "death"
     ARTICLE = "article"
+    PICTURE = "picture"
+    HOUSE = "house"
+    PARENTS = "parents"
 
 
 ANONYMOUS: Final = "žijící osoba"
@@ -287,6 +290,15 @@ class MapEvent(Frozen):
     certainty: Certainty
 
 
+class CitedSource(Frozen):
+    """What a story stands on; in the overview only the word for it, as at a fact."""
+
+    label: str
+    detail: str | None  # where it is kept and on which picture
+    record: RecordId | None
+    url: Url | None
+
+
 class ArticlePage(Frozen):
     id: ArticleId
     title: str
@@ -294,6 +306,7 @@ class ArticlePage(Frozen):
     teaser: Html | None
     on_home: bool
     persons: tuple[PersonLink, ...]
+    sources: tuple[CitedSource, ...]
 
 
 class NewsItem(Frozen):

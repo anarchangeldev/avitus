@@ -15,11 +15,12 @@ from rodokmen.model.family import FamilyQuestion
 from rodokmen.model.ids import AnyId, LeadId, PersonId, QuestionId, SourceId, id_sort_key
 from rodokmen.model.kinds import EntityKind
 from rodokmen.model.research import Coverage, Lead, Search
-from rodokmen.model.sources import Persona, Record, Repository, Source
+from rodokmen.model.sources import Persona, Record, Source
 from rodokmen.model.text import Timestamp
 from rodokmen.model.values import AgeDetail, PlaceDetail, TextDetail
 from rodokmen.queries.facts import conflicts
 from rodokmen.site.books import book_maps
+from rodokmen.site.citations import kept_in
 from rodokmen.site.context import SiteContext, period_text
 from rodokmen.site.fact_rows import values_of, where
 from rodokmen.site.gaps import to_find
@@ -137,16 +138,6 @@ def _record(ctx: SiteContext, r: Record) -> RecordView:
 
 
 def _source(ctx: SiteContext, s: Source, coverage: list[Coverage]) -> SourceView:
-    archive = ""
-    if s.repository is not None:
-        repository = ctx.store.get_as(Repository, s.repository)
-        archive = plain(ctx, repository.name, entity=repository.id, field="name")
-    signature = (
-        ("fond ", s.fond, "fond"),
-        ("inv. č. ", s.inventory_number, "inventory_number"),
-        ("", s.shelfmark, "shelfmark"),
-    )
-    where_kept = [f"{word}{plain(ctx, text, entity=s.id, field=field)}" for word, text, field in signature if text]
     parts = sorted(
         {(_years(c, s), label(c.thoroughness)) for c in coverage}, key=lambda part: (not part[0], part)
     )  # without years last
@@ -155,7 +146,7 @@ def _source(ctx: SiteContext, s: Source, coverage: list[Coverage]) -> SourceView
         kind=s.kind,
         title=plain(ctx, s.title, entity=s.id, field="title"),
         years=period_text(s.covers),
-        archive=", ".join(x for x in (archive, *where_kept) if x),
+        archive=kept_in(ctx, s),
         url=s.url,
         coverage=tuple(" ".join(x for x in part if x) for part in parts),
         places=tuple(plain(ctx, ctx.place(p).current_name, entity=p, field="names") for p in s.places),

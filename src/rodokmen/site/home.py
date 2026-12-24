@@ -6,6 +6,7 @@ from typing import Final
 from rodokmen.model.enums import Certainty, RecordKind, SiteTextKey
 from rodokmen.model.family import SiteText
 from rodokmen.model.ids import MediaId
+from rodokmen.site.citations import cited_sources
 from rodokmen.site.context import SiteContext
 from rodokmen.site.model import ArticlePage, Html, SiteInfo, Stats
 from rodokmen.site.texts import plain, to_html
@@ -26,6 +27,7 @@ def articles(ctx: SiteContext) -> tuple[ArticlePage, ...]:
                 teaser=to_html(ctx, a.teaser, entity=a.id, field="teaser") or None,
                 on_home=a.on_home,
                 persons=ctx.links(ctx.named_in(a.text)),
+                sources=cited_sources(ctx, a.sources),
             )
         )
     return tuple(pages)

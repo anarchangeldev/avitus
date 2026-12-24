@@ -207,11 +207,6 @@ th { font-weight: 600; color: var(--muted); }
 .leaflet-container { font: 1rem/1.4 var(--sans); color: #18203a; }
 .leaflet-container a { color: #27468a; }
 
-/* ---------- novinky ---------- */
-.news { list-style: none; margin: 0; padding: 0; }
-.news li { display: flex; flex-wrap: wrap; gap: 0 1.2rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
-.news time { flex: none; min-width: 7.5rem; color: var(--muted); }
-
 /* ---------- Výzkum (src/pages-vse/vyzkum/) ---------- */
 .vz-dlazdice { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1.2rem; margin: 2.5rem 0; }
 .vz-dlazdice-1 { display: flex; flex-direction: column; gap: 0.35rem; padding: 1.5rem; border-radius: var(--radius); background: var(--paper); color: inherit; text-decoration: none;

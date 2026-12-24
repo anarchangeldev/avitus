@@ -6347,6 +6347,20 @@
      "years": "",
      "living": true
     }
+   ],
+   "sources": [
+    {
+     "label": "Narození – František Novák, 4. 10. 1885",
+     "detail": "Matrika narozených Testov, Archiv Smyšlenec, sign. 1, fol. 18",
+     "record": "ci-000008",
+     "url": "https://archiv.example.org/kniha/1"
+    },
+    {
+     "label": "Matrika narozených Testov",
+     "detail": "1850–1914, Archiv Smyšlenec, sign. 1",
+     "record": null,
+     "url": "https://archiv.example.org/kniha/1"
+    }
    ]
   },
   {
@@ -6362,7 +6376,8 @@
      "years": "1888–1916",
      "living": false
     }
-   ]
+   ],
+   "sources": []
   }
  ],
  "news": [
@@ -6375,6 +6390,42 @@
     "name": "Klára Nováková",
     "years": "",
     "living": true
+   },
+   "article": null
+  },
+  {
+   "date": "2026-12-21",
+   "kind": "picture",
+   "text": "Nová fotka nebo dokument: Václav Novák",
+   "person": {
+    "id": "os-0015",
+    "name": "Václav Novák",
+    "years": "1850–1915",
+    "living": false
+   },
+   "article": null
+  },
+  {
+   "date": "2026-12-21",
+   "kind": "house",
+   "text": "Dům na mapě: Lhotka č. 7",
+   "person": {
+    "id": "os-0008",
+    "name": "František Novák",
+    "years": "1885–1960",
+    "living": false
+   },
+   "article": null
+  },
+  {
+   "date": "2026-12-21",
+   "kind": "parents",
+   "text": "Nově nalezení rodiče: František Novák",
+   "person": {
+    "id": "os-0008",
+    "name": "František Novák",
+    "years": "1885–1960",
+    "living": false
    },
    "article": null
   },
