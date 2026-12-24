@@ -21,7 +21,7 @@ from rodokmen.archives.base import (
     deliver,
 )
 from rodokmen.archives.browser import snippet, snippet_names
-from rodokmen.cli import run_command
+from rodokmen.cli_run import run_command
 from rodokmen.commands.archive import run_archive_image, run_archive_search, run_archive_volume
 from rodokmen.errors import RodokmenError
 from rodokmen.images.ops import OVERVIEW_PIXELS, Box

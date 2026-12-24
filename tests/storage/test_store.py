@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from rodokmen.cli import run_command
+from rodokmen.cli_run import run_command
 from rodokmen.errors import RodokmenError
 from rodokmen.model.base import evolve
 from rodokmen.model.conclusions import Couple, ParentChild, Person

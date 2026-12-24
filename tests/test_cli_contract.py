@@ -8,7 +8,7 @@ import pytest
 from typer.testing import Result
 
 import rodokmen
-from rodokmen.cli import run_command
+from rodokmen.cli_run import run_command
 from rodokmen.errors import RodokmenError
 from rodokmen.output import Output
 from tests.factories import person

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from rodokmen.cli import run_command
+from rodokmen.cli_run import run_command
 from rodokmen.errors import RodokmenError
 from rodokmen.model.base import evolve
 from rodokmen.net.brake import Brake, CacheStat, RecentSite, SiteLimit, Stopped, StoppedSite, reset_process_state

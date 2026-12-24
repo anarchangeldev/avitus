@@ -42,6 +42,10 @@ Aplikace data nikdy necommituje do gitu; git jen čte a instaluje hooky.
   (třeba `["birth"]`). Druh, který u obce v `kinds` chybí, pak v knize pro ni není.
 - `rodokmen families [SOUBOR|-]` — děti vypsané z rejstříku křtů (`date`, `given`, podle možnosti `father`, `mother`, `house`,
   `note`) rozdělí do pravděpodobných rodin a řekne, co ověřit. Je to příprava, ne doklad: nic nezapisuje.
+- `rodokmen person merge PONECHAT ODSTRANIT` — dvě osoby, které jsou jeden člověk, spojí: fakta, zápisy, příbuzní i snímky
+  jsou pak u jedné a staré ID na ni vede. Vypíše tvrzení, která říkají totéž (`fact merge`), a údaje s víc hodnotami
+  (`prefer`). Odmítne, co jeden člověk být nemůže: rodiče a dítě, partnery, dva lidi z jednoho zápisu, dva různé
+  doložené dny narození.
 - `rodokmen record ask ci-… [--language němčina]` — text žádosti o přečtení na genealogické fórum: předmět, kniha, odkaz,
   vlastní pokus a nejistá místa. Nic neposílá a zápis, ve kterém může být někdo živý, odmítne.
 - `rodokmen report OSOBA|HLEDÁNÍ [--branch] [--out zprava.md|zprava.html]` — zpráva o výzkumu: zadání, co je zjištěné

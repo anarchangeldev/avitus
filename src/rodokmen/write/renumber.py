@@ -60,7 +60,7 @@ def repoint(store: Store, tx: Transaction, old: EntityId, new: EntityId) -> tupl
         if (updated := _swapped(other, old, new)) != other:
             tx.put(updated)
             changed.append(key)
-    changed += _swap_lists(store, tx, old, new)
+    changed += _swap_lists(tx, old, new)
     return tuple(sorted(changed, key=id_key))
 
 
@@ -144,9 +144,9 @@ def _swapped(entity: Entity, old: EntityId, new: EntityId) -> Entity:
     return decode_entity(kind_of(entity), _marks_swapped(data, old, new).encode())
 
 
-def _swap_lists(store: Store, tx: Transaction, old: EntityId, new: EntityId) -> list[str]:
+def _swap_lists(tx: Transaction, old: EntityId, new: EntityId) -> list[str]:
     """Old URLs and earlier redirects that lead to the entity follow it; the names of the lists that changed."""
-    redirects, old_urls = store.redirects(), store.old_urls()
+    redirects, old_urls = tx.redirects(), tx.old_urls()  # an earlier repoint may have changed them
     new_redirects = tuple(_swapped_item(r, list_refs((r,)), old, new) for r in redirects)
     new_old_urls = tuple(_swapped_item(u, list_refs((u,)), old, new) for u in old_urls)
     changed = [

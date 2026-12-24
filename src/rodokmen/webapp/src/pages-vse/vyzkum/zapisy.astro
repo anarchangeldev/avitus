@@ -46,4 +46,12 @@ const records = [...site.research!.records].sort((a, b) => byDate(a.date, b.date
 
 <style>
   .date { white-space: nowrap; }
+  @media (max-width: 640px) {
+    /* telefon: zápis jako kartička, ať se tabulka neposouvá do strany */
+    table, tbody { display: block; }
+    thead { display: none; }
+    tr:not([hidden]) { display: flex; flex-wrap: wrap; gap: 0 0.7rem; padding: 0.8rem 0; border-bottom: 1px solid var(--line); }
+    td { padding: 0; border: 0; }
+    td:nth-child(n + 3) { flex: 1 0 100%; min-width: 0; overflow-wrap: anywhere; }
+  }
 </style>

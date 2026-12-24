@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from typer.testing import Result
 
-from rodokmen.cli import run_command
+from rodokmen.cli_run import run_command
 from rodokmen.commands.brake import run_brake_status, run_brake_stop, run_brake_unblock, run_brake_wait
 from rodokmen.commands.cache import run_cache_status
 from rodokmen.net.clock import FakeClock

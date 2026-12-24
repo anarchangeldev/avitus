@@ -53,7 +53,7 @@ const certainties = [...new Set(rows.map((person) => person.certainty))];
 
 <style>
   .people-filter { display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem; align-items: center; margin: 0 0 0.8rem; }
-  .people-filter input[type='search'], .people-filter select { font: inherit; padding: 0.35rem 0.5rem; border: 1px solid #cfc5b6; border-radius: 8px; background: #fff; }
+  .people-filter input[type='search'], .people-filter select { font: inherit; min-height: 2.75rem; padding: 0.35rem 0.5rem; border: 1px solid #cfc5b6; border-radius: 8px; background: #fff; }
   .years { white-space: nowrap; }
   @media (max-width: 640px) {
     /* telefon: řádek jako kartička, ať se tabulka neposouvá do strany */

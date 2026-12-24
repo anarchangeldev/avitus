@@ -22,10 +22,15 @@ HEAVY = (  # no listed command needs any of these
 NOT_FOR_HELP = (*HEAVY, "rodokmen.net", "rodokmen.queries", "rodokmen.storage.store", "rodokmen.model.kinds")
 REGISTRATION = {
     "rodokmen.commands",
+    "rodokmen.commands.archive_cli",
+    "rodokmen.commands.brake_cli",
+    "rodokmen.commands.image_cli",
     "rodokmen.commands.place_cli",
     "rodokmen.commands.record_cli",
     "rodokmen.commands.report_cli",
+    "rodokmen.commands.search_cli",
     "rodokmen.commands.surname_cli",
+    "rodokmen.commands.tree_cli",
     "rodokmen.commands.web",
 }
 

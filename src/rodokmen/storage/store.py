@@ -216,9 +216,17 @@ class Transaction:
     def add_old_url(self, u: OldUrl) -> None:
         self._pending.old_urls.append(u)
 
+    def old_urls(self) -> tuple[OldUrl, ...]:
+        """The old URLs as this transaction leaves them so far, like `redirects`."""
+        old = self._pending.all_old_urls
+        return (*(self._store.old_urls() if old is None else old), *self._pending.old_urls)
+
     def rewrite_lists(self, redirects: tuple[IdRedirect, ...], old_urls: tuple[OldUrl, ...]) -> None:
-        """Replace both lists as they are on the disk; only for a change of an ID they name, else they only grow."""
+        """Replace both lists, with what this transaction added (`redirects`, `old_urls`); only for a change of an ID
+        they name, else they only grow."""
         self._pending.all_redirects, self._pending.all_old_urls = redirects, old_urls
+        self._pending.redirects.clear()
+        self._pending.old_urls.clear()
 
     @property
     def result(self) -> WriteResult:

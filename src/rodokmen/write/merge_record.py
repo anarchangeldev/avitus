@@ -47,12 +47,12 @@ def merge_record(store: Store, tx: Transaction, keep: RecordId, drop: RecordId, 
         raise RodokmenError("usage", "Zadej dva různé zápisy.", "rodokmen record merge PONECHAT ODSTRANIT")
     kept, dropped = _record(tx, keep), _record(tx, drop)
     _check_same(kept, dropped)
-    _check_texts(store, keep, drop)
+    check_texts(store, keep, drop)
     persons = _Accepted(store)
     ours, theirs = _personas(store, tx, keep), _personas(store, tx, drop)
     joined = _pairs(ours, theirs, kept.kind, persons)
     for old, new in joined.items():
-        _check_texts(store, new, old)
+        check_texts(store, new, old)
     filled = _filled(kept, dropped, now)
     lost = {str(drop): _lost(filled, dropped)}
     changed = set(repoint(store, tx, drop, keep))
@@ -109,7 +109,7 @@ def _check_same(kept: Record, dropped: Record) -> None:
         raise RodokmenError("not_same", f"Z {kept.id} a {dropped.id} je jeden přípisem u druhého.")
 
 
-def _check_texts(store: Store, keep: EntityId, drop: EntityId) -> None:
+def check_texts(store: Store, keep: EntityId, drop: EntityId) -> None:
     """A text that names both would name one of them twice; the texts of the removed one go away."""
     marking = {
         id: {

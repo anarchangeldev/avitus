@@ -9,7 +9,7 @@ import pytest
 from PIL import Image, ImageDraw
 from typer.testing import Result
 
-from rodokmen.cli import run_command
+from rodokmen.cli_run import run_command
 from rodokmen.commands import image as image_commands
 from rodokmen.commands.image import (
     BookMapOutput,
