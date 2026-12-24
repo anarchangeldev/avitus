@@ -69,6 +69,14 @@ class SiteLimit(Frozen):
     browser_s: float
 
 
+class DailyViews(Frozen):
+    """A site with a limit of images and pages in the browser per day."""
+
+    site: str
+    seen: int
+    limit: int
+
+
 class StoppedSite(Frozen):
     site: str
     until: float
@@ -110,6 +118,7 @@ class BrakeStatus(Frozen):
     image_s: float
     browser_s: float
     limits: tuple[SiteLimit, ...]  # sites with limits of their own
+    daily: tuple[DailyViews, ...]
     forbidden: tuple[str, ...]  # sites closed to scripts, wholly or but for some paths
     stopped: tuple[StoppedSite, ...]
     recent: tuple[RecentSite, ...]
@@ -137,6 +146,7 @@ class Brake:
         if group is None:
             return
         if self._rules.is_image(target) if image is None else image:
+            self._count_view(group)
             self._wait_for_slot(group, "next_image", group.image_s)
         else:
             self._wait_for_slot(group, "next_request", group.request_s)
@@ -148,7 +158,28 @@ class Brake:
             return
         if group.rule is not None and group.rule.access is Access.FORBIDDEN:
             self._raise_banned(group.rule)
+        self._count_view(group)
         self._wait_for_slot(group, "next_request", max(group.browser_s, group.request_s))
+
+    def _count_view(self, group: SiteGroup) -> None:
+        """Before the wait: whoever is refused for the day does not take a slot. A stopped site counts nothing."""
+        limit = group.rule.views_per_day if group.rule is not None else None
+        if limit is None:
+            return
+        self._check_stop(group.key)
+        try:
+            is_free = self._store.add_view(group.key, self._local("%Y-%m-%d"), limit)
+        except OSError as exc:
+            raise self._unusable(group.key, exc) from exc
+        if not is_free:
+            message = (
+                f"slusne: {group.key}: dnešní limit {limit} snímků a stránek je vyčerpaný, další až zítra. "
+                "Archiv po větším počtu blokuje celou síť.\n"
+                "Neobcházej to (jiný nástroj, prohlížeč, jiný postup) a dělej zatím jinou práci. "
+                f"Stav: {_STATUS_COMMAND}"
+            )
+            self._print(message)
+            raise Stopped(group.key, message)
 
     def _check_ban(self, url: str) -> None:
         rule = self._rules.check_ban(url)
@@ -407,6 +438,7 @@ class Brake:
             image_s=self._rules.image_s,
             browser_s=self._rules.browser_s,
             limits=self._limits(),
+            daily=self._daily(),
             forbidden=tuple(site.suffix for site in self._rules.sites if site.bans_scripts),
             stopped=tuple(stopped),
             recent=tuple(recent),
@@ -427,6 +459,20 @@ class Brake:
             if site.request_s or site.image_s or site.browser_s
         )
 
+    def _daily(self) -> tuple[DailyViews, ...]:
+        """By the state file: a site without a group has one for every host, so each known host stands alone."""
+        found: list[DailyViews] = []
+        for site in self._rules.sites:
+            if site.views_per_day is None:
+                continue
+            for key in (site.suffix,) if site.suffix_group else (site.hosts or (site.suffix,)):
+                try:
+                    seen = self._store.views(key, self._local("%Y-%m-%d"))
+                except OSError:  # `unreadable` tells about the folder
+                    seen = 0
+                found.append(DailyViews(site=key, seen=seen, limit=site.views_per_day))
+        return tuple(found)
+
     # --- helpers ---
 
     @contextlib.contextmanager
@@ -436,11 +482,14 @@ class Brake:
             with self._store.locked(key) as h:
                 yield h
         except OSError as exc:
-            raise RodokmenError(
-                "brake_state",
-                f"Stav brzdy pro {key} nejde přečíst nebo zapsat, proto se na web nic neposlalo. ({_reason(exc)})",
-                f"Zkontroluj složku {self._store.folder} (práva, místo na disku).",
-            ) from exc
+            raise self._unusable(key, exc) from exc
+
+    def _unusable(self, key: str, exc: OSError) -> RodokmenError:
+        return RodokmenError(
+            "brake_state",
+            f"Stav brzdy pro {key} nejde přečíst nebo zapsat, proto se na web nic neposlalo. ({_reason(exc)})",
+            f"Zkontroluj složku {self._store.folder} (práva, místo na disku).",
+        )
 
     def _recent(self, state: BrakeState, now: float) -> tuple[float, ...]:
         return tuple(t for t in state.refusals if t > now - self._rules.window_s)

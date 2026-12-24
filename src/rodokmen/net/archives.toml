@@ -3,12 +3,14 @@
 # A site listed here with its own request_s is braked under its suffix, any other host under its whole name (also of a
 # site added by a project, whatever its request_s).
 # A project overrides single fields in rodokmen.toml: [archives."<suffix>"]. On a site listed here it may only be
-# stricter (no lower *_s; access, message, script_paths and ban_text stay). A new site must be neither above nor
+# stricter (no lower *_s, no higher views_per_day; access, message, script_paths and ban_text stay). A new site must be neither above nor
 # below a listed one; its image_s, when missing, is its request_s.
 
 request_s = 2.0
 image_s = 0.1
 browser_s = 10.0
+# views_per_day (only at a site, there is no common one): images and pages in the browser per calendar day, set where
+# the archive is known to block after so many
 # stop after the 1st, 2nd and 3rd (and every further) refusal within window_s
 stops_s = [1800, 7200, 28800]
 window_s = 86400
@@ -144,6 +146,7 @@ name = 'ZA Opava'
 access = 'browser'
 request_s = 4.0
 image_s = 0.3
+views_per_day = 50
 message = 'ZA Opava (digi.archives.cz, images.archives.cz) od listopadu 2026 nástroje nepouští (robots.txt, obrázky HTTP 403/404) – vlastní skripty nepoužívej. Čti v Claude in Chrome: snímek obrazovky přiblíženého zápisu, celý snímek z mezipaměti prohlížeče (rodokmen cache from-chrome) – reference/archivy/zaopava.md. Neobcházej to (jiný User-Agent, nástroj, hlavičky).'
 ban_text = 'zablokov(a|\xc3[\xa1\x81])n|byl[a ]+zablokov|blocked'
 permalink = 'https://digi.archives.cz/da/permalink?xid={volume}'
@@ -159,6 +162,7 @@ access = 'browser'
 request_s = 4.0
 image_s = 4.0
 browser_s = 15.0
+views_per_day = 15
 script_paths = '/actapublica/matrika/hledani'
 message = 'MZA od 2. 11. 2026 nepovoluje stahování skriptem. Skriptem jen hledání knih (https://www.mza.cz/actapublica/matrika/hledani?typ=obec&search_by_obec=<obec>&page=<n>); detail knihy a snímky jen v prohlížeči Acta Publica – přiblížit zápis a uložit snímek obrazovky (reference/archivy/mza.md). Neobcházej to (jiná adresa, nástroj, hlavičky).'
 procedure = 'reference/archivy/mza.md'

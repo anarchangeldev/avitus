@@ -23,6 +23,15 @@ class GedName(Frozen):
     kind: NameKind
 
 
+class GedAssociation(Frozen):
+    """Somebody who took part (`ASSO`): a witness, a godparent…; `person` or `name` is there."""
+
+    person: str | None = None  # xref
+    name: str | None = None  # of somebody who is not in the file
+    role: str | None = None  # `RELA` as written, or the code of `ROLE` (its own text when it has one)
+    notes: tuple[str, ...] = ()
+
+
 class GedEvent(Frozen):
     """An event or attribute of a person or a family."""
 
@@ -33,13 +42,16 @@ class GedEvent(Frozen):
     place: str | None = None
     house_number: str | None = None  # the only thing taken from `ADDR`
     age: Age | None = None
+    husband_age: Age | None = None  # this one and the next: of an event of a family
+    wife_age: Age | None = None
     cause: str | None = None
     negated: bool = False  # GEDCOM 7 `NO`: the event did not happen
     notes: tuple[str, ...] = ()
+    associations: tuple[GedAssociation, ...] = ()
 
 
 class GedMedia(Frozen):
-    """A file attached to a person (`OBJE`); only its reference, not its content."""
+    """A file attached to a person or a family (`OBJE`); only its reference, not its content."""
 
     file: str
     title: str | None = None
@@ -65,6 +77,7 @@ class GedIndividual(Frozen):
     fams: tuple[str, ...] = ()  # xrefs of the families where the person is a partner
     notes: tuple[str, ...] = ()
     media: tuple[GedMedia, ...] = ()
+    associations: tuple[GedAssociation, ...] = ()
     restricted: bool = False  # `RESN`
     external_ids: tuple[ExternalId, ...] = ()
 
@@ -79,6 +92,8 @@ class GedFamily(Frozen):
     children: tuple[str, ...] = ()
     events: tuple[GedEvent, ...] = ()
     notes: tuple[str, ...] = ()
+    media: tuple[GedMedia, ...] = ()
+    associations: tuple[GedAssociation, ...] = ()
 
 
 class GedHeader(Frozen):

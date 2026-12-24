@@ -20,6 +20,7 @@ from rodokmen.model.base import Frozen
 
 _FOLDER = "rodokmen_slusne"
 _FAILURES = ".failures"
+_VIEWS = ".views"
 
 
 # Keys in the file. A table and not Field(alias=...): with that pyright wants the Czech names in the constructor.
@@ -69,6 +70,7 @@ class BrakeState(Frozen):
 _folder_lock = threading.Lock()
 _folder: list[Path | None] = []
 _memory: dict[str, BrakeState] = {}
+_views: dict[str, tuple[str, int]] = {}  # day and count, when there is no folder
 _threads = threading.Lock()
 
 
@@ -95,6 +97,7 @@ def reset_process_state() -> None:
         _folder.clear()
     with _threads:
         _memory.clear()
+        _views.clear()
 
 
 def _choose_folder() -> Path | None:
@@ -233,6 +236,36 @@ class StateStore:
                 with _file_lock(self.folder, name):
                     path.unlink(missing_ok=True)
 
+    # Views of a day, for the sites that have a limit of them. Apart from the state for the same reason as the failures.
+
+    def add_view(self, key: str, day: str, limit: int) -> bool:
+        """Count one more view on `day` unless there are `limit` of them already; returns whether it was counted."""
+        name = _file_name(key)
+        if self.folder is None:
+            with _threads:
+                count = self._count_views(name, day)
+                if count < limit:
+                    _views[name] = (day, count + 1)
+            return count < limit
+        with _file_lock(self.folder, name):
+            count = self._count_views(name, day)
+            if count < limit:
+                _replace_file(self.folder / f"{name}{_VIEWS}", {"day": day, "count": count + 1})
+        return count < limit
+
+    def views(self, key: str, day: str) -> int:
+        """How many views there were on `day`, without the lock, only to show it."""
+        return self._count_views(_file_name(key), day)
+
+    def _count_views(self, name: str, day: str) -> int:
+        """Of this folder, or of the one we can only read when the others have seen more."""
+        own = _views.get(name, ("", 0)) if self.folder is None else _load_views(self.folder / f"{name}{_VIEWS}")
+        found = [own]
+        if self.shared is not None:
+            with contextlib.suppress(OSError):  # as in read_shared()
+                found.append(_load_views(self.shared / f"{name}{_VIEWS}"))
+        return max((count for on, count in found if on == day), default=0)
+
     def read(self, key: str) -> BrakeState:
         """State without the lock, only to show it: a file is always whole, because both brakes replace it at once."""
         name = _file_name(key)
@@ -299,6 +332,16 @@ def _load_failures(path: Path) -> tuple[int, float]:
         return 0, 0
     count, last = (data.get("count"), data.get("last")) if isinstance(data, dict) else (None, None)
     return (count, last) if isinstance(count, int) and isinstance(last, int | float) else (0, 0)
+
+
+def _load_views(path: Path) -> tuple[str, int]:
+    """The day and the count; a damaged file has none."""
+    try:
+        data: JsonValue = json.loads(path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError, RecursionError):
+        return "", 0
+    day, count = (data.get("day"), data.get("count")) if isinstance(data, dict) else (None, None)
+    return (day, count) if isinstance(day, str) and isinstance(count, int) else ("", 0)
 
 
 def _file_name(key: str) -> str:

@@ -182,8 +182,10 @@ class TreeChanges:
         if record.state is not RecordState.CURRENT:
             fields["state"] = RecordState.CURRENT.value
         kept = [str(id) for id in record.media]
-        if any(p.private for p in w.personas):
+        private = any(p.private for p in w.personas)
+        if private:
             self._check_texts(record)
+        if private or w.may_show_living:
             kept = [str(id) for id in record.media if not self._detach(id)]
         files: list[JsonValue] = [*dict.fromkeys((*kept, *media))]
         if files != [str(id) for id in record.media]:

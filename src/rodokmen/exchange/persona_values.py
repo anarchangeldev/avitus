@@ -5,17 +5,27 @@ is local and publishing is guarded by the export.
 """
 
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
+from functools import partial
 from typing import Final, Literal, NamedTuple
 
 from rodokmen.exchange.persona_life import is_sign_of_death
-from rodokmen.exchange.persona_names import UnregisteredName, person_names
-from rodokmen.gedcom.tree import GedEvent, GedFamily, GedIndividual, GedMedia, GedTree
+from rodokmen.exchange.persona_names import NO_NAME, UnregisteredName, person_names
+from rodokmen.gedcom.tree import GedAssociation, GedEvent, GedFamily, GedIndividual, GedMedia, GedTree
 from rodokmen.model.base import Frozen, evolve
 from rodokmen.model.dates import GenDate, PartialDate, has_misread_year
 from rodokmen.model.dates_cs import format_cs
 from rodokmen.model.enums import DateModifier, DetailKind, ParentKind, Sex
-from rodokmen.model.values import AgeDetail, DateDetail, PersonaDetail, PlaceDetail, PlaceRef, SexDetail, TextDetail
+from rodokmen.model.values import (
+    Age,
+    AgeDetail,
+    DateDetail,
+    PersonaDetail,
+    PlaceDetail,
+    PlaceRef,
+    SexDetail,
+    TextDetail,
+)
 from rodokmen.rules.privacy import LifeDates, LivingLimits, may_be_living, states_death
 
 _BIRTHS: Final = ("BIRT", "CHR", "BAPM")
@@ -53,7 +63,9 @@ class TreeCouple(Frozen):
     husband: str | None = None  # xref
     wife: str | None = None  # xref
     details: tuple[PersonaDetail, ...] = ()
+    wife_details: tuple[PersonaDetail, ...] = ()  # her age at the wedding, when `details` are of the husband
     note: str | None = None
+    media: tuple[GedMedia, ...] = ()
 
 
 class TreeRelations(Frozen):
@@ -113,13 +125,14 @@ def person_values(
         partners = partners or Partners(tree, limits=limits)
         if not partners.of_person_are_dead(ind.xref):
             events = tuple(e for e in events if not _is_of_couple(e))
-    details, lines = _events(events)
+    name_of = partial(_name_of, tree, limits)
+    details, lines = _events(events, name_of)
     return TreePerson(
         xref=ind.xref,
         uid=ind.uid,
         names=names,
         details=(*sex, *details),
-        note=_note((*ind.notes, *lines)),
+        note=_note((*ind.notes, *lines, *_association_lines(ind.associations, name_of))),
         living=False,
         media=ind.media,
         died=bool(_deaths(ind)) and not any(map(is_sign_of_death, details)),
@@ -156,12 +169,13 @@ def relations(tree: GedTree, *, limits: LivingLimits, partners: Partners | None 
     Couples: the conversion stored a family as one record with the personas `husband` and `wife` and one `spouse_of`
     relation from the husband. The marriage therefore belongs to that same persona: `details` and `note` are of the
     husband, or of the wife when the family has no husband. They are not repeated at the other partner, because every
-    link is stored on one side only. They are empty when a partner is living or is missing in the file.
+    link is stored on one side only; the wife has just her own age (`wife_details`). They are empty when a partner is
+    living or is missing in the file.
     """
     partners = partners or Partners(tree, limits=limits)
     return TreeRelations(
         child_of=_child_links(tree, limits),
-        couples=tuple(c for f in tree.families.values() if (c := _couple(tree, f, partners)) is not None),
+        couples=tuple(c for f in tree.families.values() if (c := _couple(tree, f, partners, limits)) is not None),
     )
 
 
@@ -225,7 +239,35 @@ _UNDATED_PLACES: Final[dict[str, _PlaceKind]] = {
 }  # an event_place without a date before it could be of any event
 
 
-def _events(events: Iterable[GedEvent]) -> tuple[list[PersonaDetail], list[str]]:
+type _NameOf = Callable[[str], str | None]  # the name of an individual, None for a living one
+
+_SOMEBODY: Final = "spojená osoba"
+_ROLES: Final = {
+    "witn": "svědek",
+    "witness": "svědek",
+    "godp": "kmotr",
+    "godparent": "kmotr",
+    "godfather": "kmotr",
+    "godmother": "kmotra",
+    "clergy": "duchovní",
+    "officiator": "obřad vedl",
+    "friend": "přítel",
+    "nghbr": "soused",
+    "neighbor": "soused",
+    "neighbour": "soused",
+    "chil": "dítě",
+    "fath": "otec",
+    "moth": "matka",
+    "parent": "rodič",
+    "spou": "partner",
+    "husb": "manžel",
+    "wife": "manželka",
+    "multiple": _SOMEBODY,
+    "other": _SOMEBODY,
+}  # codes of `ROLE` and the usual words of `RELA`; other texts stay as written
+
+
+def _events(events: Iterable[GedEvent], name_of: _NameOf) -> tuple[list[PersonaDetail], list[str]]:
     """Details and note lines of the events in their order; the place of an undated marriage stands first."""
     undated: list[PersonaDetail] = []
     details: list[PersonaDetail] = []
@@ -239,6 +281,8 @@ def _events(events: Iterable[GedEvent]) -> tuple[list[PersonaDetail], list[str]]
         if not complete:
             lines.append(_event_line(event, target))
         lines.extend(f"{_event_name(event, target)} – poznámka: {n}" for n in event.notes if n.strip())
+        for said in _association_lines(event.associations, name_of):
+            lines.append(f"{_event_name(event, target)} – {said}")
     return undated + details, lines
 
 
@@ -272,6 +316,8 @@ def _event_details(event: GedEvent, target: _Target) -> tuple[list[PersonaDetail
             details.append(AgeDetail(kind=DetailKind.AGE, value=event.age))
         else:
             complete = False
+    if event.husband_age is not None or event.wife_age is not None:
+        complete = False
     if event.cause:
         if event.tag == "DEAT":
             details.append(TextDetail(kind=DetailKind.CAUSE_OF_DEATH, value=event.cause))
@@ -291,6 +337,8 @@ def _event_line(event: GedEvent, target: _Target) -> str:
         place.original if place is not None else None,
         f"č. {place.house_number}" if place is not None and place.house_number else None,
         f"věk {event.age.original}" if event.age is not None else None,
+        f"věk muže {event.husband_age.original}" if event.husband_age is not None else None,
+        f"věk ženy {event.wife_age.original}" if event.wife_age is not None else None,
         f"příčina: {event.cause}" if event.cause else None,
     )
     return f"{_event_name(event, target)}: {', '.join(p for p in parts if p) or 'bez bližších údajů'}"
@@ -307,6 +355,25 @@ def _value(event: GedEvent) -> str | None:
     value = (event.value or "").strip()
     is_attribute = _TARGETS.get(event.tag, _Target("")).text is not None or event.tag in ("RESI", "FACT")
     return None if not value or (value == "Y" and not is_attribute) else value
+
+
+def _association_lines(associations: Iterable[GedAssociation], name_of: _NameOf) -> list[str]:
+    """`svědek: Jan Novák (soused)`; who is living in the tree stays without the name and the notes."""
+    lines: list[str] = []
+    for a in associations:
+        role = _ROLES.get((a.role or "").casefold(), a.role or _SOMEBODY)
+        name = a.name if a.person is None else name_of(a.person)
+        notes = "; ".join(n.strip() for n in a.notes if n.strip()) if name is not None else ""
+        lines.append(f"{role}: {name or 'žijící osoba'}" + (f" ({notes})" if notes else ""))
+    return lines
+
+
+def _name_of(tree: GedTree, limits: LivingLimits, xref: str) -> str | None:
+    """None for a living person."""
+    ind = tree.individuals[xref]
+    if is_living(ind, limits=limits):
+        return None
+    return next((n.original for n in ind.names if n.original), NO_NAME)
 
 
 def _place(event: GedEvent) -> PlaceRef | None:
@@ -399,7 +466,7 @@ def _child_links(tree: GedTree, limits: LivingLimits) -> tuple[ChildLink, ...]:
     return tuple(links)
 
 
-def _couple(tree: GedTree, family: GedFamily, partners: Partners) -> TreeCouple | None:
+def _couple(tree: GedTree, family: GedFamily, partners: Partners, limits: LivingLimits) -> TreeCouple | None:
     husband = family.husband if family.husband in tree.individuals else None
     wife = family.wife if family.wife in tree.individuals else None
     if husband is None and wife is None:
@@ -407,5 +474,38 @@ def _couple(tree: GedTree, family: GedFamily, partners: Partners) -> TreeCouple 
     couple = TreeCouple(xref=family.xref, uid=family.uid, husband=husband, wife=wife)
     if not partners.are_dead(family.xref):
         return couple
-    details, lines = _events(family.events)
-    return evolve(couple, details=tuple(details), note=_note((*family.notes, *lines)))
+    events, husband_age, wife_age = _wedding_ages(
+        family.events, has_husband=husband is not None, has_wife=wife is not None
+    )
+    name_of = partial(_name_of, tree, limits)
+    details, lines = _events(events, name_of)
+    first, second = (husband_age, wife_age) if husband is not None else (wife_age, ())
+    return evolve(
+        couple,
+        details=(*details, *first),
+        wife_details=second,
+        note=_note((*family.notes, *lines, *_association_lines(family.associations, name_of))),
+        media=family.media,
+    )
+
+
+def _wedding_ages(
+    events: tuple[GedEvent, ...], *, has_husband: bool, has_wife: bool
+) -> tuple[tuple[GedEvent, ...], tuple[AgeDetail, ...], tuple[AgeDetail, ...]]:
+    """The ages of the partners at their only wedding, and the events without them. With more weddings nobody could
+    tell which one an age belongs to: then, as at any other event, it stays there and goes to the note."""
+    weddings = [e for e in events if e.tag == "MARR" and not e.negated]
+    if len(weddings) != 1:
+        return events, (), ()
+    (wedding,) = weddings
+    husband, wife = wedding.husband_age if has_husband else None, wedding.wife_age if has_wife else None
+    rest = evolve(
+        wedding,
+        husband_age=None if has_husband else wedding.husband_age,
+        wife_age=None if has_wife else wedding.wife_age,
+    )
+    return tuple(rest if e is wedding else e for e in events), _age_details(husband), _age_details(wife)
+
+
+def _age_details(age: Age | None) -> tuple[AgeDetail, ...]:
+    return () if age is None else (AgeDetail(kind=DetailKind.AGE, value=age),)

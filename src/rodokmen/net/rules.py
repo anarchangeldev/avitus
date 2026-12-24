@@ -29,6 +29,7 @@ class SiteRule(Frozen):
     request_s: float | None = None
     image_s: float | None = None
     browser_s: float | None = None
+    views_per_day: int | None = None  # images and pages in the browser; None = no limit
     # Braked under the suffix (one state for all its hosts) instead of under each whole host. Only for packaged sites
     # with request_s: the old brake, other projects and the packaged rules know no other, and all share one state.
     suffix_group: bool = False
@@ -165,6 +166,10 @@ def load_rules(project: Project | None) -> Rules:
 
 def _require_stricter(rules: Rules, site: SiteRule, changes: dict[str, object], table: str, path: Path) -> None:
     hint = f"uprav {path}"
+    views = changes.get("views_per_day")
+    if site.views_per_day is not None and isinstance(views, int) and views > site.views_per_day:
+        message = f"{table}: views_per_day u webu {site.suffix} smí být jen přísnější, nejvýš {site.views_per_day}."
+        raise RodokmenError("config_invalid", message, hint)
     forbidden = [field for field in _PACKAGED_ONLY if field in changes]
     if forbidden:
         message = f"{table}: u webu {site.suffix} z balíčku nejde přepsat {', '.join(forbidden)}."

@@ -199,7 +199,8 @@ Kontakty (e-mail, telefon, adresa) se neimportují ani neexportují.
 o žijících a nedávno zemřelých je pak v souboru jen „Žijící osoba“ / „Chráněná osoba“.
 
 - `rodokmen import gedcom SOUBOR.ged [--media SLOŽKA]` — strom jako pramen `zd-…`: zápisy a persony, žádné osoby ani
-  fakta; o žijících jen jméno a rok. Soubor i složka leží uvnitř projektu.
+  fakta; o žijících jen jméno a rok. U sňatku i věk obou, svědci a kmotři do poznámky (žijící bez jména), obrázky rodiny
+  jen když v ní nikdo nežije. Soubor i složka leží uvnitř projektu.
 - `rodokmen import ftb ZÁLOHA.ftb [--photos SLOŽKA]` — totéž ze zálohy Family Tree Builderu (rozbalený ZIP).
 - **volby importu** — `--title`, `--author` a `--held-by OS` (kdo z rodiny strom vede) popíšou nový pramen.
   Tentýž strom podruhé vždy se `--source ZD`, jinak vznikne jako druhý pramen; opakovaný import mění jen to, co se
@@ -278,6 +279,9 @@ přitvrdit), společný pro všechny procesy na počítači.
 
 - **kód 3** — web je zastavený (429, 403, 503, stránka o blokaci, tři neúspěšná spojení za sebou). Nezkoušet znovu
   ani jinou cestou; `brake status` řekne, do kdy. `brake unblock` jen když šlo o vlastní chybu.
+- **denní limit** — ZA Opava 50 a MZA 15 snímků a stránek v prohlížeči za den (víc archiv blokuje). Počítá se každý
+  `brake wait` a každý snímek stažený skriptem; po vyčerpání kód 3 do půlnoci, `brake status` ukáže, kolik zbývá. Projekt
+  smí limit snížit nebo dát jinému webu: `views_per_day` v tabulce `[archives."<web>"]`.
 - **prohlížeč** — před každou stránkou archivu `rodokmen brake wait <web>`; při odmítnutí v prohlížeči
   `rodokmen brake stop <web> "důvod"`.
 - **vlastní skript** — `rodokmen brake run skript.py`; uvnitř `rodokmen.net.get(url)` nebo `urllib`. Knihovna

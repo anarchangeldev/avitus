@@ -27,6 +27,7 @@ from rodokmen.gedcom.names import split_slashes
 from rodokmen.gedcom.notes import NOTE_TAGS, NotePart, NoteReader
 from rodokmen.gedcom.text import LEFT_OUT, scrub_contacts
 from rodokmen.gedcom.tree import (
+    GedAssociation,
     GedEvent,
     GedFamily,
     GedFamilyLink,
@@ -167,6 +168,7 @@ class _Reader:
             events=events,
             notes=self._notes.expand(notes),
             media=tuple(dict.fromkeys(media)),
+            associations=self._associations(fields),
             restricted=_is_restricted(fields.raw("RESN")),
             external_ids=self._external_ids(fields),
         )
@@ -176,14 +178,18 @@ class _Reader:
     def _family(self, xref: str, node: GedNode) -> GedFamily:
         fields = self._fields(node)
         fields.raw("RESN")  # only `locked`, see `_sort_records`
+        media = self._media(fields)
+        events = self._events(fields, media)
         family = GedFamily(
             xref=xref,
             uid=self._uid(fields),
             husband=self._member(fields.raw("HUSB")),
             wife=self._member(fields.raw("WIFE")),
             children=tuple(dict.fromkeys(self._members(fields.all(("CHIL",))))),
-            events=self._events(fields, None),
+            events=events,
             notes=self._notes.lines(fields),
+            media=tuple(dict.fromkeys(media)),
+            associations=self._associations(fields),
         )
         fields.close()
         return family
@@ -329,8 +335,8 @@ class _Reader:
 
     # ------------------------------------------------------------ events
 
-    def _events(self, fields: Fields, media: list[GedMedia] | None) -> tuple[GedEvent, ...]:
-        """Events in the order of the file; their files go to `media`, a family (None) has no place for them."""
+    def _events(self, fields: Fields, media: list[GedMedia]) -> tuple[GedEvent, ...]:
+        """Events in the order of the file; their files go to `media`."""
         found: list[GedEvent] = []
         for node in fields.all((*_ALL_EVENT_TAGS, "NO")):
             tag, value = node.tag, node.value
@@ -344,7 +350,7 @@ class _Reader:
                 found.append(event)
         return tuple(found)
 
-    def _event(self, node: GedNode, tag: str, value: str | None, media: list[GedMedia] | None) -> GedEvent | None:
+    def _event(self, node: GedNode, tag: str, value: str | None, media: list[GedMedia]) -> GedEvent | None:
         """None = restricted or only contacts, left out."""
         fields = self._fields(node)
         if _is_restricted(fields.raw("RESN")):
@@ -358,8 +364,7 @@ class _Reader:
             return None
         denied = is_denied(tag, value)
         tag, kind = event_kind(tag, type_text)
-        if media is not None:
-            media += self._media(fields)
+        media += self._media(fields)
         event = GedEvent(
             tag=tag,
             type=kind,
@@ -368,9 +373,12 @@ class _Reader:
             place=fields.text("PLAC"),
             house_number=self._house_number(fields),
             age=self._age(fields),
+            husband_age=self._partner_age(fields, "HUSB"),
+            wife_age=self._partner_age(fields, "WIFE"),
             cause=fields.text("CAUS"),
             negated=node.tag == "NO" or denied,
             notes=self._notes.lines(fields),
+            associations=self._associations(fields),
         )
         fields.close()
         empty = event == GedEvent(tag="RESI")
@@ -391,6 +399,44 @@ class _Reader:
             return age
         is_read = any(number is not None for number in (age.years, age.months, age.weeks, age.days))
         return evolve(age, original=phrase if is_read else f"{age.original} ({phrase})")
+
+    def _partner_age(self, fields: Fields, tag: str) -> Age | None:
+        """The age of one partner at an event of the family (`HUSB` or `WIFE` with `AGE` below it)."""
+        node = fields.first(tag)
+        if node is None:
+            return None
+        inner = self._fields(node)
+        age = self._age(inner)
+        inner.close()
+        return age
+
+    def _associations(self, fields: Fields) -> tuple[GedAssociation, ...]:
+        """Without those that lead to nobody and give no name."""
+        found: list[GedAssociation] = []
+        for node in fields.all(("ASSO",)):
+            inner = self._fields(node)
+            inner.raw("TYPE")  # 5.5.1: which record it points to, always a person
+            phrase, role, notes = inner.text("PHRASE"), self._role(inner), self._notes.lines(inner)
+            inner.close()
+            xref = (node.value or "").strip()
+            is_pointer = POINTER.fullmatch(xref) is not None
+            person = xref if is_pointer and is_found(xref, self._people, self._dropped) else None
+            name = phrase if is_pointer else scrub(node.value, self._dropped) or phrase
+            if person is None and name is None:
+                self._dropped["unknown_tag:ASSO"] += 1
+                continue
+            found.append(GedAssociation(person=person, name=name, role=role, notes=notes))
+        return tuple(found)
+
+    def _role(self, fields: Fields) -> str | None:
+        """`RELA` (5.5.1) or `ROLE` (7), whose `PHRASE` says more than the code."""
+        node = fields.first("ROLE")
+        if node is None:
+            return fields.text("RELA")
+        inner = self._fields(node)
+        phrase = inner.text("PHRASE")
+        inner.close()
+        return phrase or scrub(node.value, self._dropped)
 
     def _house_number(self, fields: Fields) -> str | None:
         """`čp. 12` of an address; anything else in it is a contact."""

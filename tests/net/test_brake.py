@@ -195,7 +195,7 @@ def test_threads_share_one_brake(rules: Rules, store: StateStore) -> None:
     clock = FrozenClock(START)
     brake = Brake(rules, store, clock)
     with ThreadPoolExecutor(4) as pool:
-        for future in [pool.submit(brake.wait, "mza.cz", image=True) for _ in range(20)]:
+        for future in [pool.submit(brake.wait, "digi.nacr.cz", image=True) for _ in range(20)]:
             future.result()
     assert sorted(clock.slept) == [4.0 * n for n in range(1, 20)]
 
@@ -953,3 +953,63 @@ def test_status_reports_an_unreadable_state_of_the_others(
     status = ours.status()
     assert [unreadable.site for unreadable in status.unreadable] == ["archives.cz"]
     assert apart.folder is None or [stat.site for stat in status.cache] == ["archives.cz"]
+
+
+# --- views per day ---
+
+
+def test_daily_limit_of_the_browser(
+    brake: Brake, rules: Rules, store: StateStore, clock: FakeClock, err: io.StringIO
+) -> None:
+    for _ in range(15):
+        brake.wait_browser("https://www.mza.cz/actapublica/matrika/detail/1")
+    slept = list(clock.slept)
+    with pytest.raises(Stopped) as caught:
+        Brake(rules, store, clock, err).wait_browser("mza.cz")  # another process
+    assert "15" in caught.value.message and "zítra" in caught.value.message
+    assert clock.slept == slept and brake.status().stopped == ()  # neither a slot nor a refusal by the archive
+    brake.wait("https://www.mza.cz/actapublica/matrika/hledani?typ=obec")  # a search is not a view
+    clock.advance(86400)
+    brake.wait_browser("mza.cz")
+    assert [(d.site, d.seen, d.limit) for d in brake.status().daily if d.site == "mza.cz"] == [("mza.cz", 1, 15)]
+
+
+def test_daily_limit_counts_images_of_scripts(rules: Rules, store: StateStore, clock: FakeClock) -> None:
+    sites = tuple(evolve(s, views_per_day=2) if s.suffix == "portafontium.eu" else s for s in rules.sites)
+    brake = Brake(evolve(rules, sites=sites), store, clock, io.StringIO())
+    brake.wait("https://www.portafontium.eu/a.jpg")
+    brake.wait("https://www.portafontium.eu/kniha")
+    brake.wait("https://www.portafontium.eu/b.jpg")
+    with pytest.raises(Stopped):
+        brake.wait("https://www.portafontium.eu/c.jpg")
+
+
+def test_stopped_site_counts_no_view(brake: Brake, clock: FakeClock) -> None:
+    refuse(brake)
+    with pytest.raises(Stopped):
+        brake.wait_browser("mza.cz")
+    assert all(d.seen == 0 for d in brake.status().daily)
+
+
+def test_daily_limit_holds_for_threads(rules: Rules, store: StateStore) -> None:
+    brake = Brake(rules, store, FrozenClock(START), io.StringIO())
+
+    def look(_: int) -> bool:
+        try:
+            brake.wait_browser("mza.cz")
+        except Stopped:
+            return False
+        return True
+
+    with ThreadPoolExecutor(8) as pool:
+        assert sum(pool.map(look, range(40))) == 15
+
+
+def test_daily_limit_without_a_folder_and_with_a_damaged_file(
+    rules: Rules, store: StateStore, clock: FakeClock, tmp_path: Path
+) -> None:
+    (tmp_path / "mza.cz.views").write_text("[", encoding="utf-8")
+    assert store.add_view("mza.cz", "2026-12-20", 1) and not store.add_view("mza.cz", "2026-12-20", 1)
+    in_memory = StateStore(None, tmp_path)  # sees what the others have counted
+    assert not in_memory.add_view("mza.cz", "2026-12-20", 1)
+    assert in_memory.add_view("mza.cz", "2026-12-20", 2) and in_memory.views("mza.cz", "2026-12-20") == 2

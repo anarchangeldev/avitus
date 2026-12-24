@@ -307,6 +307,7 @@ def test_new_site_with_empty_regex_is_refused(tmp_path: Path, field: str) -> Non
         ("soapraha.cz", "request_s = 1.9", "request_s"),  # no own value: the global default is the floor
         ("soapraha.cz", "image_s = 0.05", "image_s"),
         ("soapraha.cz", "browser_s = 9", "browser_s"),
+        ("mza.cz", "views_per_day = 16", "views_per_day"),
         ("mza.cz", 'access = "script"', "access"),
         ("mza.cz", 'message = "ok"', "message"),
         ("mza.cz", 'script_paths = "/"', "script_paths"),
@@ -320,6 +321,13 @@ def test_packaged_site_cannot_be_loosened(tmp_path: Path, suffix: str, line: str
         load_rules(project)
     assert e.value.code == "config_invalid"
     assert field in e.value.message and suffix in e.value.message
+
+
+def test_daily_limit_may_be_lower_or_new(tmp_path: Path) -> None:
+    extra = '\n[archives."mza.cz"]\nviews_per_day = 5\n[archives."ndk.cz"]\nviews_per_day = 100\n'
+    rules = load_rules(project_with(tmp_path, extra))
+    found = {site.suffix: site.views_per_day for site in rules.sites if site.views_per_day is not None}
+    assert found == {"mza.cz": 5, "archives.cz": 50, "ndk.cz": 100}
 
 
 def test_packaged_site_may_be_stricter(tmp_path: Path) -> None:

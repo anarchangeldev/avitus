@@ -3,7 +3,7 @@ from pathlib import Path
 
 from rodokmen.gedcom.lines import parse
 from rodokmen.gedcom.read_tree import read_tree
-from rodokmen.gedcom.tree import GedEvent, GedFamilyLink, GedIndividual, GedMedia, GedTree
+from rodokmen.gedcom.tree import GedAssociation, GedEvent, GedFamilyLink, GedIndividual, GedMedia, GedTree
 from rodokmen.gedcom.version import GedcomVersion
 from rodokmen.model.base import evolve
 from rodokmen.model.enums import AgeQualifier, DateModifier, NameKind, ParentKind, Sex
@@ -402,7 +402,7 @@ def test_broken_references_are_counted() -> None:
 
 def test_nothing_is_dropped_silently() -> None:
     lines = (
-        *("1 _UPD 1", "1 CHAN", "2 DATE 1 JAN 2020", "1 RIN 1", "1 SEX M", "1 SEX F", "1 ASSO @I1@", "1 BIRT"),
+        *("1 _UPD 1", "1 CHAN", "2 DATE 1 JAN 2020", "1 RIN 1", "1 SEX M", "1 SEX F", "1 ASSO @VOID@", "1 BIRT"),
         *("2 PLAC Vzorov", "3 MAP", "4 LATI N1", "0 @I1@ INDI", "0 @N1@ NOTE nikde", "0 @R1@ REPO", "0 @U1@ SUBM"),
     )
     assert dropped(*lines) == {
@@ -429,3 +429,41 @@ def test_death_that_did_not_happen() -> None:
     death, burial, job = person("1 DEAT N", "1 BURI n", "1 OCCU N").events
     assert (death.negated, death.value) == (burial.negated, burial.value) == (True, None)
     assert (job.negated, job.value) == (False, "N")
+
+
+# ---------------------------------------------------------------- weddings
+
+
+def test_wedding_with_ages_witnesses_and_pictures() -> None:
+    t = tree(
+        *("0 @I1@ INDI", "0 @I2@ INDI", "1 ASSO @I1@", "2 TYPE INDI", "2 RELA kmotr", "2 NOTE soused"),
+        *(
+            "0 @F1@ FAM",
+            "1 HUSB @I1@",
+            "1 MARR",
+            "2 HUSB",
+            "3 AGE 24y",
+            "2 WIFE",
+            "3 AGE 20y",
+            "2 OBJE",
+            "3 FILE a.jpg",
+        ),
+        *("2 ASSO @VOID@", "3 PHRASE Karel Dub", "3 ROLE WITN", "2 ASSO @I2@", "3 ROLE OTHER", "4 PHRASE družička"),
+        *("1 OBJE", "2 FILE b.jpg", "1 ASSO Petr Lom", "2 RELA svědek"),
+    )
+    family = t.families["@F1@"]
+    (wedding,) = family.events
+    assert wedding.husband_age is not None and wedding.husband_age.years == 24
+    assert wedding.wife_age is not None and wedding.wife_age.years == 20
+    assert wedding.associations == (
+        GedAssociation(name="Karel Dub", role="WITN"),
+        GedAssociation(person="@I2@", role="družička"),
+    )
+    assert family.associations == (GedAssociation(name="Petr Lom", role="svědek"),)
+    assert {m.file for m in family.media} == {"a.jpg", "b.jpg"}
+    assert t.individuals["@I2@"].associations == (GedAssociation(person="@I1@", role="kmotr", notes=("soused",)),)
+    assert t.dropped == {}
+
+
+def test_association_with_nobody_is_counted() -> None:
+    assert dropped("1 ASSO @I7@", "2 RELA kmotr", "1 ASSO @VOID@") == {"missing_ref": 1, "unknown_tag:ASSO": 2}

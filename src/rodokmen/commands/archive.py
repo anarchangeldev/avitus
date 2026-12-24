@@ -64,6 +64,7 @@ class ArchiveSite(Frozen):
     request_s: float
     image_s: float
     browser_s: float
+    views_per_day: int | None
     stopped: tuple[StoppedSite, ...]
     message: str | None
     procedure: str | None
@@ -79,6 +80,8 @@ class ArchiveListOutput(Output):
                 limits = f"dotaz 1 za {site.request_s:g} s, snímek 1 za {site.image_s:g} s"
             else:
                 limits = f"stránka 1 za {max(site.browser_s, site.request_s):g} s"
+            if site.views_per_day is not None:
+                limits += f", nejvýš {site.views_per_day} snímků a stránek za den"
             name = f"{site.portal} – {site.name}" if site.portal else site.name
             lines.append(f"{name}, {site.site}: {_ACCESS_TEXT[site.access]}, {limits}")
             lines += [f"    ZASTAVENO {stop.site} do {stop.until_text} – {stop.reason}" for stop in site.stopped]
@@ -254,6 +257,7 @@ def run_archive_list(start: Path | None) -> ArchiveListOutput:
             request_s=rule.request_s or rules.request_s,
             image_s=rule.image_s or rules.image_s,
             browser_s=rule.browser_s or rules.browser_s,
+            views_per_day=rule.views_per_day,
             stopped=tuple(stop for stop in stopped if _rule_of(stop.site, rules) == rule),
             message=rule.message,
             procedure=rule.procedure,

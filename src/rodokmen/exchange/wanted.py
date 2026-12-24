@@ -40,6 +40,7 @@ class WantedRecord(Frozen):
     kind: RecordKind
     personas: tuple[WantedPersona, ...]
     media: tuple[GedMedia, ...] = ()
+    may_show_living: bool = False  # pictures of a family with a living child: none may be there
 
 
 def wanted_records(tree: GedTree, *, limits: LivingLimits) -> tuple[WantedRecord, ...]:
@@ -53,7 +54,15 @@ def wanted_records(tree: GedTree, *, limits: LivingLimits) -> tuple[WantedRecord
         relation = WantedRelation(to=to, kind=PersonaRelKind.CHILD_OF, pedigree=link.pedigree)
         parents.setdefault(link.child, []).append(relation)
     individuals = [_individual(person, tuple(parents.get(person.xref, ()))) for person in people.values()]
-    families = [_family(couple, people, private=not partners.are_dead(couple.xref)) for couple in links.couples]
+    families = [
+        _family(
+            couple,
+            people,
+            private=not partners.are_dead(couple.xref),
+            may_show_living=any(people[c].living for c in tree.families[couple.xref].children if c in people),
+        )
+        for couple in links.couples
+    ]
     return (*individuals, *families)
 
 
@@ -78,7 +87,7 @@ def _individual(person: TreePerson, parents: tuple[WantedRelation, ...]) -> Want
     )
 
 
-def _family(couple: TreeCouple, people: dict[str, TreePerson], *, private: bool) -> WantedRecord:
+def _family(couple: TreeCouple, people: dict[str, TreePerson], *, private: bool, may_show_living: bool) -> WantedRecord:
     """The marriage and the relation belong to the first partner of the family (see `relations`)."""
     members = [(PersonaRole.HUSBAND, couple.husband), (PersonaRole.WIFE, couple.wife)]
     present = [(role, xref) for role, xref in members if xref is not None]
@@ -90,10 +99,17 @@ def _family(couple: TreeCouple, people: dict[str, TreePerson], *, private: bool)
                 role=role,
                 person=xref,
                 names=people[xref].names,
-                details=couple.details if n == 0 else (),
+                details=couple.details if n == 0 else couple.wife_details,
                 relations=tuple(WantedRelation(to=(couple.xref, r), kind=PersonaRelKind.SPOUSE_OF) for r in others),
                 note=couple.note if n == 0 else None,
                 private=private,
             )
         )
-    return WantedRecord(xref=couple.xref, uid=couple.uid, kind=RecordKind.FAMILY_TREE_FAMILY, personas=tuple(personas))
+    return WantedRecord(
+        xref=couple.xref,
+        uid=couple.uid,
+        kind=RecordKind.FAMILY_TREE_FAMILY,
+        personas=tuple(personas),
+        media=() if may_show_living else couple.media,
+        may_show_living=may_show_living,
+    )

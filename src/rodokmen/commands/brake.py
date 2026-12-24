@@ -68,8 +68,11 @@ class BrakeStatusOutput(BrakeStatus, Output):
             for limit in self.limits
             if (limit.request_s, limit.image_s, limit.browser_s) != (self.request_s, self.image_s, self.browser_s)
         ]
+        seen = ", ".join(f"{d.site} {d.seen} z {d.limit}" for d in self.daily)
+        daily = f"; dnes snímků a stránek: {seen}" if seen else ""
         lines = [
-            f"Limity: dotaz 1 za {self.request_s:g} s, obrázek 1 za {self.image_s:g} s; zvlášť: {', '.join(own)}",
+            f"Limity: dotaz 1 za {self.request_s:g} s, obrázek 1 za {self.image_s:g} s; "
+            f"zvlášť: {', '.join(own)}{daily}",
             f"Skripty nepovolují: {', '.join(self.forbidden)} "
             "(jen prohlížeč; u MZA skriptem hledání knih, viz rodokmen brake --help)",
             f"Stav: {self.state_dir or 'jen v paměti procesu (do složky nejde zapisovat)'}",

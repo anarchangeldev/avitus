@@ -61,6 +61,7 @@ class SiteOverride(Frozen):
     request_s: Seconds | None = None
     image_s: Seconds | None = None
     browser_s: Seconds | None = None
+    views_per_day: Annotated[int, Field(gt=0)] | None = None
     script_paths: Regex | None = None
     message: str | None = None
     ban_text: BanRegex | None = None
