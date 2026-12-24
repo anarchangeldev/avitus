@@ -2,10 +2,11 @@ from pathlib import Path
 
 import pytest
 
-from rodokmen.model.common import Place
+from rodokmen.model.base import evolve
+from rodokmen.model.common import Place, PlaceName, PlaceParent
 from rodokmen.model.conclusions import AttributeValue, Couple, CoupleEvent, EventFact, EventValue
 from rodokmen.model.dates_cs import parse_cs
-from rodokmen.model.enums import Certainty, CoordsSource, CoupleEventKind, FactKind, PlaceKind
+from rodokmen.model.enums import Certainty, CoordsSource, CoupleEventKind, FactKind, Hierarchy, PlaceKind
 from rodokmen.model.ids import PlaceId, RecordId
 from rodokmen.model.kinds import Entity
 from rodokmen.model.refs import EvidenceRef
@@ -179,7 +180,7 @@ def _house(kind: PlaceKind) -> Place:
 
 @pytest.mark.parametrize(("kind", "year"), [(PlaceKind.BUILDING, "1850"), (PlaceKind.CEMETERY, "1990")])
 def test_old_house_and_a_grave_are_shown_exactly(tmp_path: Path, kind: PlaceKind, year: str) -> None:
-    exact = Spot(name="Lhotka", lat=49.2105, lon=15.5205, exact=True)
+    exact = Spot(name="Lhotka", lat=49.2105, lon=15.5205, exact=True, guess=kind is PlaceKind.BUILDING)
     assert _spots(tmp_path, Edition.VSE, _house(kind), year) == [exact]
 
 
@@ -189,6 +190,46 @@ def test_house_where_somebody_may_live_is_only_its_village(tmp_path: Path, editi
     [spot] = _spots(tmp_path, edition, _house(PlaceKind.BUILDING), year)
     assert spot is not None and not spot.exact
     assert (spot.lat, spot.lon) == (village.lat, village.lon)
+
+
+def _numbered(tmp_path: Path, source: CoordsSource, year: str | None, recorded: str = "1850") -> Spot | None:
+    """Of a residence in the village mi-0002, house 9107, whose point is a place of its own."""
+    house = evolve(
+        sampled(Place, "mi-0002"),
+        id=PlaceId("mi-0900"),
+        kind=PlaceKind.BUILDING,
+        names=(PlaceName(text="č. p. 9107"),),
+        parents=(PlaceParent(place=PlaceId("mi-0002"), hierarchy=Hierarchy.CIVIL),),
+        coords=Coords(lat=49.2105, lon=15.5205, source=source),
+    )
+    where = PlaceRef(place=PlaceId("mi-0002"), house_number="9107")
+    lived = AttributeValue(text="tady bydlel", date=parse_cs(year) if year else None, place=where)
+    entry = evolve(sampled(Record, "ci-000008"), id=RecordId("ci-000900"), date=parse_cs(recorded))
+    proof = (EvidenceRef(record=RecordId("ci-000900")),)
+    lives = fact(FactKind.RESIDENCE, "tv-000900", pid(8), value=lived, evidence=proof)
+    with site_context(tmp_path, Edition.VSE, house, entry, lives) as ctx:
+        page = next(p for p in person_pages(ctx) if p.id == pid(8))
+    [spot] = [f.spot for f in page.facts if "tady bydlel" in f.text]
+    return spot
+
+
+@pytest.mark.parametrize(("source", "guess"), [(CoordsSource.RUIAN, True), (CoordsSource.MANUAL, False)])
+def test_a_house_is_found_by_the_village_and_the_number(tmp_path: Path, source: CoordsSource, guess: bool) -> None:
+    spot = _numbered(tmp_path, source, "1850")
+    assert spot == Spot(name=spot.name if spot else "", lat=49.2105, lon=15.5205, exact=True, guess=guess)
+
+
+@pytest.mark.parametrize(("year", "recorded", "exact"), [
+    (None, "1850", True), (None, "1914", True), (None, "1915", False), (None, "1950", False),
+    ("1914", "1950", True), ("1915", "1850", False), ("1950", "1850", False),
+])  # fmt: skip
+def test_the_house_of_later_times_stays_in_the_middle_of_the_village(
+    tmp_path: Path, year: str | None, recorded: str, exact: bool
+) -> None:
+    """`privacy_born_from` (1915) is the border; a residence without a date is as old as the records it stands on."""
+    spot = _numbered(tmp_path, CoordsSource.RUIAN, year, recorded)
+    assert spot is not None and (spot.exact, spot.guess) == (exact, exact)
+    assert exact or (spot.lat, spot.lon) == (PLACES[1].lat, PLACES[1].lon)
 
 
 @pytest.mark.parametrize("edition", list(Edition))

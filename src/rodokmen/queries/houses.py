@@ -233,7 +233,7 @@ class _Reader:
                     continue
                 seen.add(house)
                 self._found[house].append(self._occupant(persona, record, village_from))
-        if record.place is None or not _is_house(record.place):
+        if record.place is None or not is_house(record.place):
             return
         house = (self._stated(record.place), house_key(record.place.house_number or ""))
         if house[0] is None or any(o.record == record.id for o in self._found.get(house, ())):
@@ -321,7 +321,7 @@ class _Reader:
         if not isinstance(fact, EventFact | AttributeFact) or fact.value.place is None:
             return
         ref = fact.value.place
-        if not _is_house(ref) or (village := self._stated(ref)) is None:
+        if not is_house(ref) or (village := self._stated(ref)) is None:
             return
         house = (village, house_key(ref.house_number or ""))
         here = self._found.get(house, [])
@@ -360,10 +360,10 @@ def _places(persona: Persona) -> list[PlaceRef]:
 
 
 def _homes(persona: Persona) -> list[PlaceRef]:
-    return [ref for ref in _places(persona) if _is_house(ref)]
+    return [ref for ref in _places(persona) if is_house(ref)]
 
 
-def _is_house(ref: PlaceRef) -> bool:
+def is_house(ref: PlaceRef) -> bool:
     """An orientation number belongs to a street and says nothing here."""
     return (
         bool(ref.house_number)

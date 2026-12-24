@@ -1,9 +1,13 @@
-"""The current search (plan 4, decision 4): `.rodokmen/current_search`, one per worktree and outside git; the
-environment variable `RODOKMEN_SEARCH` overrides it (a helper works for the search of the main session).
+"""The current search (plan 4, decision 4), outside git: one per session, so that two sessions in one folder never
+write into the search of each other. A session of Claude Code is told by its variable `CLAUDE_CODE_SESSION_ID` and has
+`.rodokmen/current_search-<session>`; whoever has none shares `.rodokmen/current_search`. The environment variable
+`RODOKMEN_SEARCH` overrides both (work on the search of somebody else).
 
 Only the ID is kept here: the search may be closed or deleted meanwhile, whoever needs a running one checks it."""
 
 import os
+import re
+from collections.abc import Iterator
 from pathlib import Path
 
 from rodokmen.errors import RodokmenError
@@ -11,6 +15,18 @@ from rodokmen.model.ids import SearchId
 
 CURRENT_PATH = ".rodokmen/current_search"
 SEARCH_ENV = "RODOKMEN_SEARCH"
+SESSION_ENV = "CLAUDE_CODE_SESSION_ID"
+
+_SESSION = re.compile(r"[A-Za-z0-9_-]{1,100}")
+
+
+def in_session() -> bool:
+    return bool(_SESSION.fullmatch(os.environ.get(SESSION_ENV, "")))
+
+
+def current_path() -> str:
+    """The file of this session, relative to the project."""
+    return f"{CURRENT_PATH}-{os.environ[SESSION_ENV]}" if in_session() else CURRENT_PATH
 
 
 def current_search(root: Path) -> SearchId | None:
@@ -25,17 +41,29 @@ def env_search() -> SearchId | None:
 
 
 def stored_search(root: Path) -> SearchId | None:
-    """The search from the file, whatever the environment says."""
-    try:
-        text = (root / CURRENT_PATH).read_text(encoding="utf-8", errors="replace").strip()
-    except FileNotFoundError:
-        return None
-    return _parse(text, CURRENT_PATH, f"smaž {CURRENT_PATH}") if text else None
+    """The search from the file of this session, whatever the environment says."""
+    return _read(root / current_path())
+
+
+def all_stored(root: Path) -> Iterator[tuple[Path, SearchId]]:
+    """The files of all sessions with their searches; one that cannot be read is left out."""
+    for path in sorted((root / CURRENT_PATH).parent.glob(f"{Path(CURRENT_PATH).name}*")):
+        if path.suffix == ".tmp":
+            continue
+        try:
+            id = _read(path)
+        except (RodokmenError, OSError):
+            continue
+        if id is not None:
+            yield path, id
 
 
 def set_current_search(root: Path, id: SearchId | None) -> None:
-    """Write the file, or delete it (`None`); the environment stays as it is."""
-    path = root / CURRENT_PATH
+    """Write the file of this session, or delete it (`None`); the environment stays as it is."""
+    set_stored(root / current_path(), id)
+
+
+def set_stored(path: Path, id: SearchId | None) -> None:
     if id is None:
         path.unlink(missing_ok=True)
         return
@@ -43,6 +71,15 @@ def set_current_search(root: Path, id: SearchId | None) -> None:
     tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
     tmp.write_text(f"{id}\n", encoding="utf-8")
     os.replace(tmp, path)  # the brake reads the file at any moment
+
+
+def _read(path: Path) -> SearchId | None:
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace").strip()
+    except FileNotFoundError:
+        return None
+    where = f".rodokmen/{path.name}"
+    return _parse(text, where, f"smaž {where}") if text else None
 
 
 def _parse(text: str, where: str, hint: str) -> SearchId:

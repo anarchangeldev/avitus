@@ -48,7 +48,7 @@ stovkách snímků. Není-li online, zkus rejstřík, druhopis nebo křty souroz
 
 Oprava: `rodokmen edit`; kdo je kdo: `persona candidates`, `identify`; víc hodnot: `prefer`; totéž dvakrát: `fact merge`,
 `record merge`, `person merge`, `surname merge`, dva lidé v jednom: `person split`; co víme: `person show`, `lineage`, `show` (u příjmení `pj-…` i kde a kdy se objevuje);
-nové místo: `place geocode`; zpráva o výzkumu pro rodinu nebo archiv: `report`.
+nové místo: `place geocode`, staré domy: `--houses`; zpráva o výzkumu pro rodinu nebo archiv: `report`.
 
 ## Pravidla kvality
 - **`documented` je jen to, co jsi sám přečetl na snímku.** Shoda jména a doby je `probable` s důvodem; cizí strom vždy

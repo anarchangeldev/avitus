@@ -171,7 +171,11 @@ class _Builder(ResearchSample):
             others = self.other_births() if (n, kind) == (8, FactKind.BIRTH) else ()
             label, sources = czech(kind).capitalize(), () if text == UNKNOWN_YET else proof
             village = next((v for v in PLACES.values() if v.name == place), None)
-            spot = Spot(name=place, lat=village.lat, lon=village.lon, exact=False) if village is not None else None
+            spot = (
+                Spot(name=place, lat=village.lat, lon=village.lon, exact=False, guess=False)
+                if village is not None
+                else None
+            )
             return FactRow(
                 kind=kind, label=label, date=when, place=place, text=text, sources=sources, others=others, spot=spot
             )

@@ -1,5 +1,6 @@
 """Warnings about research: what was not written down, leads without a way on, privacy and checked records."""
 
+import contextlib
 import os
 import zlib
 from collections.abc import Callable, Iterator
@@ -23,7 +24,7 @@ from rodokmen.model.sources import Record
 from rodokmen.model.text import Timestamp, mark_targets
 from rodokmen.project import Project
 from rodokmen.queries.resolve import resolve_id
-from rodokmen.research.current import SEARCH_ENV, current_search, stored_search
+from rodokmen.research.current import SEARCH_ENV, all_stored, current_search, stored_search
 from rodokmen.rules.living_names import NameWatch
 from rodokmen.rules.privacy import is_withheld
 from rodokmen.rules.warnings.base import ResearchWarning, WarningRule, each
@@ -35,6 +36,7 @@ _ZONE = ZoneInfo("Europe/Prague")
 _LOG_ENTRY: TypeAdapter[LogEntry] = TypeAdapter(LogEntry)
 _MEDIA_FOLDERS = ("dokumenty", "vyzkum")
 _STALE_DAYS = 30
+_SESSION_DAYS = 2
 
 
 # --- debt: what a search left unwritten ---------------------------------------------------------------------------
@@ -42,7 +44,8 @@ _STALE_DAYS = 30
 
 def _debt_open_search(store: Store, project: Project) -> Iterator[ResearchWarning]:
     """A search nobody works on, without a result and without a word on how to go on."""
-    current = {_current(store, current_search, project.root), _current(store, stored_search, project.root)}
+    current = {_current(store, read, project.root) for read in (current_search, stored_search)}
+    current |= {_current(store, lambda _, id=id: id, project.root) for id in _of_other_sessions(project.root)}
     for search in each(store, EntityKind.SEARCH, Search):
         if search.result is None and not search.next_step and search.id not in current:
             yield ResearchWarning(
@@ -52,6 +55,15 @@ def _debt_open_search(store: Store, project: Project) -> Iterator[ResearchWarnin
                 hint=f'uzavři ho: {SEARCH_ENV}={search.id} rodokmen search end VÝSLEDEK --finding "…", '
                 f"nebo doplň next_step: rodokmen edit {search.id}",
             )
+
+
+def _of_other_sessions(root: Path) -> Iterator[SearchId]:
+    """Set lately: a session that is gone leaves its file behind and its search is a debt."""
+    since = clock.now().timestamp() - _SESSION_DAYS * 86400
+    for path, id in all_stored(root):
+        with contextlib.suppress(OSError):  # just ended
+            if path.stat().st_mtime >= since:
+                yield id
 
 
 def _current(store: Store, read: Callable[[Path], SearchId | None], root: Path) -> EntityId | None:

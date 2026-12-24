@@ -9,7 +9,7 @@ from urllib.parse import quote, urlsplit
 
 from pydantic import JsonValue, ValidationError
 
-from rodokmen.archives import ADAPTERS, matricula, nominatim, soal
+from rodokmen.archives import ADAPTERS, matricula, nominatim, ruian, soal
 from rodokmen.archives.base import (
     Adapter,
     ArchiveContext,
@@ -479,9 +479,9 @@ def _adapter_of(rule: SiteRule, rules: Rules) -> Adapter | None:
 
 
 def _unusable(rule: SiteRule) -> RodokmenError:
-    if rule.suffix == nominatim.SITE:
+    if rule.suffix in (nominatim.SITE, ruian.SITE):
         return RodokmenError(
-            "no_adapter", f"{rule.name} není portál archivu.", "Souřadnice obce najde rodokmen place geocode OBEC."
+            "no_adapter", f"{rule.name} není portál archivu.", "Souřadnice obce i domu najde rodokmen place geocode."
         )
     procedure = f"Postup: {rule.procedure}." if rule.procedure else "Přehled webů: rodokmen archive list."
     if rule.access is Access.SCRIPT:

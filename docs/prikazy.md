@@ -84,6 +84,12 @@ Aplikace data nikdy necommituje do gitu; git jen čte a instaluje hooky.
   počet stejných pruhů, nebo hranice `0.3,0.55,0.8`.
   `crop` a `frame` vypíšou koncept (`draft`) pro `rodokmen write`, samy do dat nezapisují.
 - `rodokmen place geocode "Obec"` — souřadnice obce z OpenStreetMap a koncept místa; víc možností = žádný koncept.
+- `rodokmen place geocode "Obec" --house 12` — poloha domu podle čísla popisného z RÚIAN (ČÚZK) a koncept místa druhu
+  `building` pod obcí; `--houses` projde naráz všechny staré domy v datech, které polohu nemají. Ven jde jen jméno obce
+  a čísla, obec stojí nejvýš dva dotazy a odpovědi zůstanou v `.rodokmen/`. Dům musí být v části obce toho jména
+  nejvýš 3 km od jejích souřadnic; je-li číslo ve víc částech města, nevybere se nic. Fakta se nemění, web si dům najde
+  podle obce a čísla. `coords.source` `ruian` znamená odhad (dnešní dům téhož čísla), `manual` dům ověřený na staré
+  mapě. Domy lidí, kteří mohou žít, ani údaje od roku `privacy_born_from` se nehledají a na webu se přesně neukážou.
 - `rodokmen import gedcom|ftb`, `compare`, `adopt`, `export gedcom` — cizí stromy, GEDCOM a MyHeritage, viz níže.
 - `rodokmen web data|build|preview|deploy|contributions` — rodinný web: kontrola, sestavení, náhled, nasazení a příspěvky, viz níže.
 
@@ -99,7 +105,8 @@ integrita.
 - `rodokmen next [--family OS]` — otevřené cesty stop: na řadě a čekající na jiné; `searches` jsou hledání cesty,
   `lead_searches` ostatní ukončená hledání její stopy. `tips` je, co se dá u předků ještě zkusit podle povolání, doby
   a země (`tips.toml`) a co nemá stopu, hledání ani žádost. `rodokmen next --take OS:TIP` z toho založí stopu.
-- `rodokmen check [--rule PRAVIDLO]` — integrita a upozornění k výzkumu; upozornění návratový kód nemění.
+- `rodokmen check [--rule PRAVIDLO]` — integrita a upozornění k výzkumu; upozornění návratový kód nemění. Stejná upozornění
+  jsou na jednom řádku s počtem, soukromí a změněné soubory první; jednotlivě je vypíše `--rule`, úplně všechna `--detail`.
 - `rodokmen person find "jméno příjmení" [--personas]` — osoby (a persony) podle jména, i přes varianty příjmení. Najde i podle části víceslovného příjmení.
 - `rodokmen person show OS` — karta osoby: jména, fakta, rozpory, rodina (u dětí druh vztahu), persony, stopy, poznámky, úvahy a nejvýš tři tipy, co se dá podle povolání ještě najít.
 - `rodokmen person era OS` — války, epidemie, hladomory a reformy v letech života osoby i s věkem, z vestavěného kalendáře.
@@ -144,12 +151,13 @@ a `persona candidates` to řeknou v `redirected_from`); `write` a `edit` ho odm�
 
 ### Aktuální hledání
 
-`search start` zapíše hledání a uloží jeho ID do `.rodokmen/current_search` (mimo git, v každém worktree zvlášť).
+`search start` zapíše hledání a uloží jeho ID mimo git jako aktuální. Každá session Claude Code má svoje
+(`.rodokmen/current_search-<session>`, pozná se sama), všichni ostatní společné `.rodokmen/current_search`.
 Na něj míří `search cover`, `search end`, `"search": {"search": "current", …}` v nálezu (výchozí), `media add`
-i `identify`. Proměnná `RODOKMEN_SEARCH=hl-0007` soubor přebije — tak pomocník pracuje pro hledání hlavní
-session. Dokud nějaké hledání běží, `search start` bez `--replace` další nezačne. Patří-li jiné session ve stejné
-složce, založ svoje přes `--beside` a u dalších příkazů dávej `RODOKMEN_SEARCH=hl-…`; její zůstane aktuální. `search end` (i konec hledání
-ve `write`) soubor smaže, pokud míří na právě ukončené hledání.
+i `identify`. Proměnná `RODOKMEN_SEARCH=hl-0007` soubor přebije — tak se pokračuje v hledání, které začala
+jiná session. Dokud tvoje hledání běží, `search start` bez `--replace` další nezačne; druhé vedle něj založí
+`--beside` a u jeho příkazů pak dávej `RODOKMEN_SEARCH=hl-…`. `search end` (i konec hledání ve `write`) ukončené
+hledání zapomene všude, kde bylo aktuální.
 
 ### Příklad: nález přes `write`
 
@@ -261,7 +269,7 @@ z generace, jejich datum se nečte.
   a snímek bere jen ze zápisů, které jsou o předkovi doložené, a snímek jen s příznakem `publish` a ve vydání `vse`.
 - `rodokmen web preview --level prehled|vse [--as OS] [--port 4322] [VYDÁNÍ]` — ukáže poslední sestavené vydání (nebo
   dané) jen na tomhle počítači a napodobí přihlašovací službu; nic neukládá. `--as` je žijící osoba, která se dívá,
-  `--admin` správce, `--no-service` přihlašování vypne. Vypsaná složka `web` má stejné uspořádání jako na serveru, jde
+  `--admin` správce, `--confidential` někdo s právem „Důvěrné“, `--no-service` přihlašování vypne. Vypsaná složka `web` má stejné uspořádání jako na serveru, jde
   tedy podstrčit i skutečné službě.
 
 - `rodokmen web deploy [--dry-run]` — integrita, sestavení, nahrání, přepnutí a ověření, že bez přihlášení nic
@@ -272,6 +280,18 @@ z generace, jejich datum se nečte.
   ani nedotkne. Naráz nasazuje jen jeden: na serveru po tu dobu leží zámek `deploy.lock` a tady nejde spustit
   `web build`. Zámek, který zbyl po spadlém nasazení, se sám neuvolní – příkaz vypíše, kdo a kdy ho vzal a jak ho
   zrušit. Zavřený terminál nebo `kill` mezi přepnutím a ověřením vrátí předchozí vydání.
+- `rodokmen web allow ID…` — uvolní na web věci člověka, který od posledního vydání zemřel. Kdo byl v posledním vydání
+  mezi žijícími a teď už není, tomu by se narození, poznámky, svatby a zápisy ukázaly samy. Vydání se proto zastaví
+  (`no_longer_living`) a každou věc vypíše. U každé rozhoduje uživatel: uvolnit tímhle příkazem, nebo jí dát omezení
+  `confidential` či `privacy`. Svatba a zápis vlastní omezení nemají, tam jde skrýt celý člověk (`privacy: hide`). U toho,
+  kdo se podle dokladů narodil před víc než 100 lety, se jen upozorní. Kdo žil, si pamatuje kniha vydání, od prvního
+  nasazení s touhle verzí.
+- **Důvěrná část** (`/duverne/`) vzniká jen s `confidential = true` v `[site]` souboru `rodokmen.toml`; server ji musí
+  umět hlídat. Má stránku pro každého žijícího se vším, co o něm víme, a pro zemřelé, u kterých je něco s omezením
+  `confidential`. Co má `privacy`, není ani tam. Jsou to obyčejné stránky bez skriptů ve složce `duverne/` vydání, kterou
+  na serveru čte jen přihlašovací služba. Obě běžná vydání o jejím obsahu nevědí, na kartě žijícího je jen skrytý odkaz,
+  u všech stejný. Složku má vždy jen poslední vydání. Omezíš-li soubor, který už na webu byl, příští nasazení ho ze
+  serveru smaže. Vzhled jí dává až server (`/ucet-web/styl.css`), v `web preview` je bez něj.
 - **Krajina na mapě:** podrobná okolí obcí si mapa načítá při prohlížení z otevřených dat. Kdo je chce mít přímo na svém
   webu, uloží je do složky `krajina/` v projektu: `uv run --with rasterio --with shapely python
   src/rodokmen/webapp/scripts/relief.py WEB.json PROJEKT/krajina` (ze zdrojáků aplikace, potřebuje internet, `WEB.json`

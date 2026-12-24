@@ -19,7 +19,14 @@ from rodokmen.model.kinds import Entity
 from rodokmen.model.lists import IdRedirect
 from rodokmen.model.research import Coverage, Lead, SearchTarget
 from rodokmen.project import load_project
-from rodokmen.research.current import CURRENT_PATH, SEARCH_ENV, current_search, set_current_search
+from rodokmen.research.current import (
+    CURRENT_PATH,
+    SEARCH_ENV,
+    SESSION_ENV,
+    all_stored,
+    current_search,
+    set_current_search,
+)
 from rodokmen.storage.log import read_log
 from rodokmen.storage.store import Store
 from tests.factories import lead, person, search, source
@@ -193,6 +200,39 @@ def test_a_search_beside_the_one_of_another_session(cli: Callable[[list[str]], R
     assert mine["search"] != theirs == current_search(root)
     assert f"{SEARCH_ENV}={mine['search']}" in str(mine["note"])
     assert cli(["search", "start", "Najít úmrtí", "--beside", "--replace"]).exit_code == 2
+
+
+def test_two_sessions_do_not_share_a_search(
+    cli: Callable[[list[str]], Result], ok: Run, root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv(SESSION_ENV, "prvni")
+    first = ok("start", "Najít křest")["search"]
+    assert "--beside" not in json.loads(cli(["search", "start", "Najít svatbu"]).stdout)["hint"]
+    monkeypatch.setenv(SESSION_ENV, "druha")
+    second = ok("start", "Najít svatbu")["search"]
+    assert (current_search(root), ok("show")["id"]) == (second, second)
+    ok("end", "not_found", "--finding", "Nic.")
+    assert current_search(root) is None
+    monkeypatch.setenv(SESSION_ENV, "prvni")
+    assert current_search(root) == first
+
+
+def test_beside_nothing_is_an_ordinary_start(ok: Run, root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    ok("start", "Najít křest")
+    monkeypatch.setenv(SESSION_ENV, "druha")
+    mine = ok("start", "Najít svatbu", "--beside")
+    assert (current_search(root), mine["note"]) == (mine["search"], None)
+
+
+def test_a_search_ended_by_another_session_is_current_nowhere(
+    ok: Run, root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv(SESSION_ENV, "prvni")
+    first = str(ok("start", "Najít křest")["search"])
+    monkeypatch.setenv(SESSION_ENV, "druha")
+    monkeypatch.setenv(SEARCH_ENV, first)
+    ok("end", "not_found", "--finding", "Nic.")
+    assert list(all_stored(root)) == []
 
 
 def test_start_replaces_an_unreadable_file(ok: Run, root: Path) -> None:

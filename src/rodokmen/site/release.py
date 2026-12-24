@@ -4,6 +4,7 @@
 <web>/releases/<ID>/osobni/{prehled,vse}/<os-ID>.json    a personal file each, and vychozi.json
 <web>/releases/<ID>/osobni/osoby.json                    the living people an account can be linked with
 <web>/releases/<ID>/soubory-{prehled,vse}.txt            the paths of an edition
+<web>/releases/<ID>/duverne/                             the confidential part, only when the project wants it
 <web>/media/                                             pictures and documents, shared by the releases
 """
 
@@ -19,6 +20,8 @@ from rodokmen.site.model import Edition
 
 WEB_FOLDER: Final = Path(".rodokmen", "web")
 PERSONAL: Final = "osobni"
+CONFIDENTIAL: Final = "duverne"
+CONFIDENTIAL_FILES: Final = "soubory"  # in it
 ACCOUNTS: Final = "osoby.json"
 DEFAULT_PERSON: Final = "vychozi"
 KEPT: Final = 3  # releases, here and on the server
@@ -39,6 +42,11 @@ class ReleaseDir(NamedTuple):
     def edition(self, edition: Edition) -> Path:
         return self.path / edition.value
 
+    @property
+    def confidential(self) -> Path:
+        """Only the last release has it: what was taken back must not stay in an older one."""
+        return self.path / CONFIDENTIAL
+
     def personal(self, edition: Edition) -> Path:
         return self.path / PERSONAL / edition.value
 
@@ -46,6 +54,11 @@ class ReleaseDir(NamedTuple):
 def media_folder(root: Path) -> Path:
     """Of the project."""
     return root / WEB_FOLDER / "media"
+
+
+def confidential_folder(root: Path) -> Path:
+    """Of the project: the pictures of the confidential part, prepared once; they never get into `media_folder`."""
+    return root / WEB_FOLDER / CONFIDENTIAL
 
 
 def manifest_name(edition: Edition) -> str:

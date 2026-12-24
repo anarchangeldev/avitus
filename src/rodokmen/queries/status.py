@@ -26,7 +26,7 @@ from rodokmen.queries.facts import display_name
 from rodokmen.queries.next import NextPath, next_paths, open_leads
 from rodokmen.queries.resolve import resolve_id
 from rodokmen.queries.views import Clipped, LeadRef, SearchLine, ShortText, clip, cut, lead_ref, search_line
-from rodokmen.research.current import CURRENT_PATH, SEARCH_ENV, env_search, stored_search
+from rodokmen.research.current import SEARCH_ENV, current_path, env_search, stored_search
 from rodokmen.rules.warnings import check_warnings
 from rodokmen.rules.warnings.base import ReadOnce, column, each, find
 from rodokmen.storage.layout import DATA_DIR
@@ -144,8 +144,8 @@ def _active_search(store: Store) -> tuple[SearchLine | None, str | None]:
     except RodokmenError as err:
         return None, f"Aktuální hledání je rozbité: {cut(err.message)}; {err.hint}."
     except (OSError, ValueError) as err:
-        problem = cut(f"{CURRENT_PATH} nejde přečíst ({err})")
-        return None, f"Aktuální hledání je rozbité: {problem}; smaž {CURRENT_PATH}."
+        problem = cut(f"{current_path()} nejde přečíst ({err})")
+        return None, f"Aktuální hledání je rozbité: {problem}; smaž {current_path()}."
     if id is None:
         return None, None
     with contextlib.suppress(RodokmenError):  # not there: the note below says so

@@ -6,9 +6,12 @@ export interface LifeSpot {
   place: string;
   at: [lat: number, lon: number];
   exact: boolean; // přímo dům nebo hrob, jinak střed obce
+  guess: boolean; // dnešní dům téhož čísla
   events: LifeEvent[];
 }
 export interface Life { name: string; years: string; line: string | null; spots: LifeSpot[] }
+
+export const GUESS = 'Odhad podle dnešního čísla domu. Tehdy mohlo patřit jinému domu.';
 
 export const lifeUrl = (id: string, spot?: number): string => `/mapa/?k=${id}${spot === undefined ? '' : `&misto=${spot + 1}`}`;
 
@@ -20,7 +23,7 @@ export function lifeSpots(facts: FactRow[], middle: (lat: number, lon: number) =
   for (const fact of facts) {
     const { spot } = fact;
     if (!spot) continue;
-    const one = found.get(key(fact)!) ?? { place: spot.exact ? fact.place : spot.name, at: spot.exact ? [spot.lat, spot.lon] : middle(spot.lat, spot.lon), exact: spot.exact, events: [] };
+    const one = found.get(key(fact)!) ?? { place: spot.exact ? fact.place : spot.name, at: spot.exact ? [spot.lat, spot.lon] : middle(spot.lat, spot.lon), exact: spot.exact, guess: spot.guess, events: [] };
     one.events.push({ label: fact.label, date: fact.date });
     found.set(key(fact)!, one);
   }

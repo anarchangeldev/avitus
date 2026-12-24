@@ -4,7 +4,16 @@ import pytest
 
 from rodokmen.errors import RodokmenError
 from rodokmen.model.ids import SearchId
-from rodokmen.research.current import CURRENT_PATH, SEARCH_ENV, current_search, set_current_search, stored_search
+from rodokmen.research.current import (
+    CURRENT_PATH,
+    SEARCH_ENV,
+    SESSION_ENV,
+    all_stored,
+    current_path,
+    current_search,
+    set_current_search,
+    stored_search,
+)
 
 ONE, TWO = SearchId("hl-0001"), SearchId("hl-0002")
 
@@ -45,3 +54,25 @@ def test_invalid_id_names_the_place(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     with pytest.raises(RodokmenError) as e:
         current_search(tmp_path)
     assert SEARCH_ENV in e.value.message
+
+
+def test_each_session_has_its_own(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    set_current_search(tmp_path, ONE)  # from a terminal, outside of any session
+    monkeypatch.setenv(SESSION_ENV, "aaaa-1")
+    assert current_search(tmp_path) is None
+    set_current_search(tmp_path, TWO)
+    monkeypatch.setenv(SESSION_ENV, "bbbb-2")
+    assert current_search(tmp_path) is None
+    monkeypatch.setenv(SESSION_ENV, "aaaa-1")
+    assert current_search(tmp_path) == TWO
+    monkeypatch.delenv(SESSION_ENV)
+    assert current_search(tmp_path) == ONE
+    assert sorted(id for _, id in all_stored(tmp_path)) == [ONE, TWO]
+
+
+@pytest.mark.parametrize("session", ["", "../../x", "a/b", "a" * 200])
+def test_a_session_that_is_no_file_name_counts_as_none(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, session: str
+) -> None:
+    monkeypatch.setenv(SESSION_ENV, session)
+    assert current_path() == CURRENT_PATH

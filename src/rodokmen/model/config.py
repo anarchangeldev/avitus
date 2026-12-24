@@ -103,6 +103,7 @@ class SiteConfig(Frozen):
     description: str | None = None
     contact: ContactConfig | None = None
     story: StoryConfig | None = None
+    confidential: bool = False  # also make the confidential part; the server has to know who may see it
     deploy: DeployConfig | None = None
 
 

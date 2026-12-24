@@ -157,6 +157,8 @@ def config_toml(config: ProjectConfig) -> str:
 
 def _site_toml(site: SiteConfig) -> list[str]:
     lines = ["", "[site]", f"title = {_q(site.title)}", *_optional("description", site.description)]
+    if site.confidential:
+        lines.append("confidential = true")
     if site.contact is not None:
         lines += ["", "[site.contact]", f"name = {_q(site.contact.name)}", *_optional("email", site.contact.email)]
     if site.story is not None:

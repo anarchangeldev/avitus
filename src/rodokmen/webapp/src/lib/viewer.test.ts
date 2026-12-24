@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 
-import { adminPending, fillRelations, getPersonal, getViewer } from './viewer.ts';
+import { adminPending, fillRelations, getPersonal, getViewer, showConfidential } from './viewer.ts';
 
 const VIEWER = {
   name: 'Babička', salutation: null, level: 'vse', admin: false, pending: 0, previous_visit: null,
@@ -106,4 +106,18 @@ test('pending is shown only to an administrator', () => {
   assert.equal(adminPending({ ...VIEWER, level: 'vse', pending: 3 }), null);
   assert.equal(adminPending({ ...VIEWER, level: 'vse', admin: true, pending: 3 }), 3);
   assert.equal(adminPending({ ...VIEWER, level: 'vse', admin: true, pending: 0 }), 0);
+});
+
+test('the link to the confidential part is shown only to whom the server lets in', () => {
+  const shown = (viewer: Parameters<typeof showConfidential>[1]) => {
+    const link = { hidden: true };
+    showConfidential([link], viewer);
+    return !link.hidden;
+  };
+  const viewer = { ...VIEWER, level: 'vse' as const };
+  assert.equal(shown({ ...viewer, confidential: true }), true);
+  assert.equal(shown({ ...viewer, confidential: false }), false);
+  assert.equal(shown(viewer), false);
+  assert.equal(shown({ ...viewer, level: 'prehled', confidential: true }), false);
+  assert.equal(shown(null), false);
 });

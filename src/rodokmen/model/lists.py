@@ -21,7 +21,10 @@ class IdRedirect(Frozen):
 
 
 class Ledger(Frozen):
-    """What the website already had, for the news on it: when each thing was in a release for the first time."""
+    """What the website already had: for the news on it when each thing was in a release for the first time, and who
+    was living in the last one, so that a death lets nothing out by itself."""
 
     baseline: date | None = None  # of the first release; what was in it is no news
     seen: dict[str, date] = Field(default_factory=dict[str, date])  # by `os-…`, `tv-…`, `vz-…#marriage`, `za-…`
+    living: tuple[PersonId, ...] | None = None  # None: from before it was remembered
+    allowed: tuple[str, ...] = ()  # items of those who died since, let out by the next release

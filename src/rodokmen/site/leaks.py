@@ -26,6 +26,7 @@ from rodokmen.errors import RodokmenError
 from rodokmen.model.common import MediaFile
 from rodokmen.model.conclusions import AttributeFact, AttributeValue, Couple, EventFact, Fact, NameFact
 from rodokmen.model.dates import GenDate, PartialDate
+from rodokmen.model.enums import Restriction
 from rodokmen.model.family import Note
 from rodokmen.model.ids import MediaId, PersonId
 from rodokmen.model.text import replace_marks
@@ -39,11 +40,8 @@ from rodokmen.site.gate_people import people_of
 from rodokmen.site.gate_text import objects, sentences, with_count
 from rodokmen.site.media import picture_stems
 from rodokmen.site.model import SiteProblem
-from rodokmen.site.release import ReleaseDir
+from rodokmen.site.release import CONFIDENTIAL, ReleaseDir
 from rodokmen.site.release_text import FileText, Unreadable, read_file
-
-CONFIDENTIAL: Final = "duverne"
-"""The folder of a release that is given out to nobody but those who may read it; the only one not searched."""
 
 type Words = tuple[str, ...]
 
@@ -54,6 +52,7 @@ _NAMED: Final = re.compile(r"(?<![a-z0-9])so-\d{4,}|[0-9a-f]{64}")
 _CARD: Final = re.compile(r"/osoba/(os-\d+)/|/osobni/[^/]+/(os-\d+)\.json$")
 _NEAR: Final = 6  # words between a name and a year that belongs to it
 _SHAPE: Final = "<path d>"  # where numbers are only coordinates
+_SHA: Final = 64  # letters of a SHA-256
 _LONG: Final = 25  # letters of a sentence nobody writes twice by chance
 _PICTURES: Final = frozenset({".png", ".webp", ".jpg", ".jpeg", ".gif", ".ico", ".pdf"})  # only a name and content
 _MONTHS: Final = (
@@ -92,16 +91,21 @@ def words(text: str) -> Words:
 # ---------------------------------------------------------------- what is secret
 
 
-def secrets_of(project: Project, today: date | None = None) -> Secrets:
+def secrets_of(project: Project, today: date | None = None, *, only_nowhere: bool = False) -> Secrets:
+    """What neither edition may say; with `only_nowhere` what not even the confidential part may: marked `privacy`."""
     root = project.root
-    private = people_of(project, today).private
+    private = frozenset[PersonId]() if only_nowhere else people_of(project, today).private
+
+    def is_hidden(entity: Fact | MediaFile | Note) -> bool:
+        return entity.restriction is Restriction.PRIVACY if only_nowhere else is_withheld(entity)
+
     facts = [_FACT.validate_python(f) for f in _records(root, "fact")]
-    hidden = [f for f in facts if is_withheld(f) or (f.person in private and not isinstance(f, NameFact))]
+    hidden = [f for f in facts if is_hidden(f) or (f.person in private and not isinstance(f, NameFact))]
     couples = [Couple.model_validate(c) for c in _records(root, "couple")]
     files = {m.id: m for m in (MediaFile.model_validate(m) for m in _records(root, "media"))}
-    withheld = with_cuttings(files, [m.id for m in files.values() if is_withheld(m)])
+    withheld = with_cuttings(files, [m.id for m in files.values() if is_hidden(m)])
     notes = [Note.model_validate(n) for n in _records(root, "note")]
-    closed = [n for n in notes if is_withheld(n) or _only_about(n, private)]
+    closed = [n for n in notes if is_hidden(n) or _only_about(n, private)]
 
     hidden_ids = {f.id for f in hidden}
     closed_ids = {n.id for n in closed}
@@ -128,11 +132,19 @@ def secrets_of(project: Project, today: date | None = None) -> Secrets:
     whose = {s.person for s in kept if s.person is not None}
     names: dict[PersonId, set[Words]] = {p: set() for p in whose}
     for f in facts:
-        if isinstance(f, NameFact) and f.person in whose and not is_withheld(f):
+        if isinstance(f, NameFact) and f.person in whose and not is_hidden(f):
             name = words(name_text(f.value.name))
             if len(name) > 1:
                 names[f.person].add(name)
     return Secrets(kept, _marks_of(files, withheld), {p: frozenset(n) for p, n in names.items()})
+
+
+def withheld_names(project: Project) -> frozenset[str]:
+    """How the files that neither edition may show can be named among its pictures."""
+    files = {m.id: m for m in (MediaFile.model_validate(m) for m in _records(project.root, "media"))}
+    withheld = with_cuttings(files, [m.id for m in files.values() if is_withheld(m)])
+    marks = (mark for mark in _marks_of(files, withheld) if len(mark) == _SHA)
+    return frozenset(name for mark in marks for name in (f"{mark}.webp", f"{mark}-900.webp", f"{mark}.pdf"))
 
 
 def _records(root: Path, kind: str) -> list[object]:
@@ -271,10 +283,12 @@ class _Open:
 # ---------------------------------------------------------------- where it got
 
 
-def find_leaks(release: ReleaseDir, secrets: Secrets, watch: NameWatch | None = None) -> tuple[SiteProblem, ...]:
+def find_leaks(
+    release: ReleaseDir, secrets: Secrets, watch: NameWatch | None = None, *, confidential: bool = False
+) -> tuple[SiteProblem, ...]:
     """Every secret that is in the release or among the pictures next to it, once, with the number of files. `watch`
-    knows the names of the living also declined."""
-    return _Search(release, secrets, watch).run()
+    knows the names of the living also declined. The confidential part is searched only when asked, and then alone."""
+    return _Search(release, secrets, watch).run(confidential=confidential)
 
 
 class _Search:
@@ -289,12 +303,13 @@ class _Search:
             self._starts[secret.words[:2]].append(secret)
         self._first = frozenset(start[0] for start in self._starts)
 
-    def run(self) -> tuple[SiteProblem, ...]:
+    def run(self, *, confidential: bool) -> tuple[SiteProblem, ...]:
         for path in sorted(self._release.path.rglob("*")):
             name = "/" + path.relative_to(self._release.path).as_posix()
-            if path.is_file() and not name.startswith(f"/{CONFIDENTIAL}/"):
+            if path.is_file() and name.startswith(f"/{CONFIDENTIAL}/") is confidential:
                 self._file(path, name)
-        for path in sorted(self._release.media.iterdir()) if self._release.media.is_dir() else ():
+        shared = self._release.media.is_dir() and not confidential
+        for path in sorted(self._release.media.iterdir()) if shared else ():
             self._picture(path, f"/media/{path.name}")
         return tuple(with_count(problem, files) for problem, files in self._found.values())
 

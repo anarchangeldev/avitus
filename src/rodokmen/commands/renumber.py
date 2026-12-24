@@ -7,7 +7,7 @@ from rodokmen.errors import RodokmenError
 from rodokmen.model.ids import EntityId, SearchId, parse_id
 from rodokmen.output import Output, with_note
 from rodokmen.project import CONFIG_FILE, load_project
-from rodokmen.research.current import set_current_search, stored_search
+from rodokmen.research.current import all_stored, set_stored
 from rodokmen.storage.store import Store, id_hint_for
 from rodokmen.write.problems import note_failure, note_unfinished
 from rodokmen.write.renumber import Renumbered, renumber
@@ -65,5 +65,6 @@ def _warning(old: EntityId) -> str:
 
 
 def _follow_current_search(root: Path, done: Renumbered) -> None:
-    if stored_search(root) == done.old:
-        set_current_search(root, SearchId(done.new))
+    for path, id in all_stored(root):
+        if id == done.old:
+            set_stored(path, SearchId(done.new))

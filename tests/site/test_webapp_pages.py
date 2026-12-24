@@ -45,6 +45,17 @@ def test_claim_button_is_hidden_on_the_card_of_the_living_only(built_site: dict[
     assert not [page for page in prehled.rglob("*.html") if "data-claim" in page.read_text(encoding="utf-8")]
 
 
+def test_link_to_the_confidential_part_is_the_same_and_hidden_on_every_card_of_the_living(
+    built_site: dict[str, Path],
+) -> None:
+    vse, prehled = built_site["vse"], built_site["prehled"]
+    link = re.compile(r'<a[^>]*href="/duverne/osoba/(os-\d+)/"[^>]*data-confidential[^>]*\shidden[^>]*>Důvěrné</a>')
+    living = [m[1] for p in (vse / "osoba").rglob("index.html") if (m := link.search(p.read_text(encoding="utf-8")))]
+    claims = [p.parent.name for p in (vse / "osoba").rglob("index.html") if "data-claim=" in p.read_text("utf-8")]
+    assert sorted(living) == sorted(claims) and "os-0020" in living
+    assert not [p for p in prehled.rglob("*.html") if "/duverne/" in p.read_text(encoding="utf-8")]
+
+
 def test_card_of_the_living_has_no_facts_sources_or_year(built_site: dict[str, Path]) -> None:
     dist = built_site["vse"]
     found = sections(dist, "/osoba/os-0020/")
@@ -206,7 +217,7 @@ def test_research_pages_and_records_are_in_the_full_edition_only(built_site: dic
 
 def test_links_of_the_full_edition_lead_somewhere(built_site: dict[str, Path]) -> None:
     dist = built_site["vse"]
-    later = ("/lide/", "/ucet/", "/sprava/", "/prihlaseni/", "/media/")
+    later = ("/lide/", "/ucet/", "/sprava/", "/prihlaseni/", "/media/", "/duverne/")
     for page in sorted(dist.rglob("index.html")):
         for tag in Page(page).tags:
             link = tag.attributes.get("href", "") if tag.name == "a" else ""

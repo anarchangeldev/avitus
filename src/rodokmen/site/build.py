@@ -13,6 +13,7 @@ from rodokmen.model.ids import MediaId
 from rodokmen.model.lists import Ledger
 from rodokmen.project import Project
 from rodokmen.rules.living_names import NameWatch
+from rodokmen.site.confidential import ConfidentialPart, confidential_part
 from rodokmen.site.context import SiteContext
 from rodokmen.site.exceptions import Exceptions
 from rodokmen.site.families import ancestor_slots, family_pages, line_pages
@@ -20,6 +21,7 @@ from rodokmen.site.home import articles, site_info, stats
 from rodokmen.site.media import MediaProblems, prepare_media
 from rodokmen.site.model import Edition, Html, MediaView, PersonPage, Research, SiteData, SiteInfo, SiteProblem
 from rodokmen.site.news import news, release_keys
+from rodokmen.site.no_longer_living import no_longer_living, problems_of, review_of
 from rodokmen.site.people import person_pages
 from rodokmen.site.personal import AccountPerson, PersonalFile, account_persons, personal_files
 from rodokmen.site.places import map_events, map_places
@@ -51,15 +53,20 @@ class Builds(NamedTuple):
     editions: Mapping[Edition, SiteBuild]
     watch: NameWatch
     exceptions: Exceptions
+    confidential: ConfidentialPart | None = None  # None when the project does not want it
+    late: tuple[SiteProblem, ...] = ()  # of those who stopped being living since the last release
+    late_review: tuple[SiteProblem, ...] = ()
 
     @property
     def problems(self) -> tuple[SiteProblem, ...]:
         """Each once: most of them are in both editions."""
-        return tuple(dict.fromkeys(p for b in self.editions.values() for p in b.problems))
+        apart = self.confidential.problems if self.confidential is not None else ()
+        return tuple(dict.fromkeys((*(p for b in self.editions.values() for p in b.problems), *apart, *self.late)))
 
     @property
     def review(self) -> tuple[SiteProblem, ...]:
-        return tuple(dict.fromkeys(p for b in self.editions.values() for p in b.review))
+        apart = self.confidential.review if self.confidential is not None else ()
+        return tuple(dict.fromkeys((*(p for b in self.editions.values() for p in b.review), *apart, *self.late_review)))
 
 
 def build_site(project: Project, edition: Edition, release: str, today: date) -> SiteBuild:
@@ -75,8 +82,16 @@ def _build_all(project: Project, release: str, today: date, editions: Iterable[E
     with Store.open(project) as store, store.read():
         contexts = {e: SiteContext(store, project, e, today) for e in editions}
         made = {e: _build(ctx, ledger, release) for e, ctx in contexts.items()}
+        apart = None
+        late, late_review = (), ()
+        full = contexts.get(Edition.VSE)
+        if full is not None:
+            found = no_longer_living(full, ledger)
+            late, late_review = problems_of(full, found), review_of(full, found)
+        if full is not None and project.config.site is not None and project.config.site.confidential:
+            apart = confidential_part(SiteContext(store, project, Edition.VSE, today, confidential=True), full)
     ctx = next(iter(contexts.values()))
-    return Builds(release, today, made, ctx.watch, ctx.exceptions)
+    return Builds(release, today, made, ctx.watch, ctx.exceptions, apart, late, late_review)
 
 
 def _build(ctx: SiteContext, ledger: Ledger, release: str) -> SiteBuild:

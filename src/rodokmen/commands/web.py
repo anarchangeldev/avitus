@@ -43,6 +43,9 @@ def register(app: typer.Typer, run: Callable[[Callable[[], Output]], None]) -> N
             int | None, typer.Option("--port", min=0, max=65535, help="Port na tomhle počítači, jinak 4322.")
         ] = None,
         admin: Annotated[bool, typer.Option("--admin", help="Dívá se správce.")] = False,
+        confidential: Annotated[
+            bool, typer.Option("--confidential", help="Dívá se někdo s právem „Důvěrné“ (jen s --level vse).")
+        ] = False,
         service: Annotated[
             bool, typer.Option("--service/--no-service", help="Napodobit přihlašovací službu, nebo ať neodpovídá.")
         ] = True,
@@ -55,7 +58,8 @@ def register(app: typer.Typer, run: Callable[[Callable[[], Output]], None]) -> N
 
         def start() -> Output:
             shown, wait = open_preview(
-                Path.cwd(), Edition(level), person, port, folder=release, admin=admin, service=service
+                Path.cwd(), Edition(level), person, port, folder=release, admin=admin, service=service,
+                confidential=confidential,
             )  # fmt: skip
             waiting.append(wait)
             return shown
@@ -75,6 +79,15 @@ def register(app: typer.Typer, run: Callable[[Callable[[], Output]], None]) -> N
         from rodokmen.site.server import Commands
 
         run(lambda: run_web_deploy(Path.cwd(), Commands(), dry_run=dry_run, detail=detail))
+
+    @group.command("allow")
+    def allow_command(
+        items: Annotated[list[str], typer.Argument(metavar="ID…", help="Věci, které vypsal web data.")],
+    ) -> None:
+        """Uvolní na web údaje člověka, který od posledního vydání zemřel. Rozhoduje uživatel, u každého zvlášť."""
+        from rodokmen.commands.web_run import run_web_allow
+
+        run(lambda: run_web_allow(Path.cwd(), items))
 
     @group.command("contributions")
     def contributions_command(

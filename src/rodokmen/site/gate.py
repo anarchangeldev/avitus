@@ -17,6 +17,7 @@ from rodokmen.rules.name_claims import Claim, Claims, Mark
 from rodokmen.rules.name_text import WORD, without_marks
 from rodokmen.rules.old_people import Age, Named
 from rodokmen.site.exceptions import Exceptions, exception_block
+from rodokmen.site.gate_confidential import check_confidential
 from rodokmen.site.gate_people import People, people_of
 from rodokmen.site.gate_text import (
     FACTS,
@@ -37,6 +38,7 @@ from rodokmen.site.leaks import find_leaks, secrets_of
 from rodokmen.site.model import ANONYMOUS, Edition, SiteProblem
 from rodokmen.site.release import (
     ACCOUNTS,
+    CONFIDENTIAL,
     DEFAULT_PERSON,
     MEDIA_NAME,
     PERSONAL,
@@ -47,9 +49,11 @@ from rodokmen.site.release import (
 )
 from rodokmen.site.release_text import Block, FileText, Unreadable, decoded, marked_as, of_id, placed, read_file
 
-OF_OTHERS: Final = ("api", "prihlaseni", "registrace", "ceka", "vstup", "ucet", "sprava", "ucet-web", "media")
+OF_OTHERS: Final = (
+    "api", "prihlaseni", "registrace", "ceka", "vstup", "ucet", "sprava", "ucet-web", "media", CONFIDENTIAL,
+)  # fmt: skip
 """Addresses of the server's own pages (plan 9); no edition may have a file there."""
-_LEADS_OUT: Final = ("/ucet/", "/sprava/", "/api/")
+_LEADS_OUT: Final = ("/ucet/", "/sprava/", "/api/", f"/{CONFIDENTIAL}/")
 _FULL_ONLY: Final = ("vyzkum", "pomozte", "zapis")
 _SUFFIXES: Final = frozenset({".html", ".css", ".js", ".json", ".svg", ".woff2", ".wasm", ".pagefind"})
 _LEAFLET: Final = frozenset({  # the pictures of the map library itself, version 1.9.4
@@ -106,7 +110,8 @@ def check_release(
     confirmed = Allowed(Exceptions(), namesakes, private, people.known)
     gate = _Gate(release, watch, private, people, allowed, confirmed)
     gate.compare(people.private)
-    return Verdict((*gate.run(), *find_leaks(release, secrets_of(project), watch)), gate.review())
+    found = (*gate.run(), *find_leaks(release, secrets_of(project), watch))
+    return Verdict((*found, *check_confidential(release, project, private, watch)), gate.review())
 
 
 class _Gate:
@@ -173,7 +178,7 @@ class _Gate:
         if not is_release_id(self._release.id):
             self._say("layout", self._release.id, "", "Vydání nemá jméno podle času (20261222T181800Z).", _REBUILD)
         wanted = {PERSONAL, *(e.value for e in Edition), *(manifest_name(e) for e in Edition)}
-        for name in sorted(wanted ^ {p.name for p in folder.iterdir()}):
+        for name in sorted(wanted ^ ({p.name for p in folder.iterdir()} - {CONFIDENTIAL})):  # it has its own check
             what = "chybí" if name in wanted else "nemá co dělat"
             self._say("layout", name, "", f"{name} ve vydání {what}.", _REBUILD)
         for path in folder.rglob("*"):

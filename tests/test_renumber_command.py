@@ -9,7 +9,7 @@ from rodokmen.model.ids import FactId, PersonaId, PersonId, RelationshipId, Sear
 from rodokmen.model.lists import IdRedirect, OldUrl
 from rodokmen.model.sources import ImportCounts, ImportRun, Source
 from rodokmen.project import Project, load_project
-from rodokmen.research.current import set_current_search, stored_search
+from rodokmen.research.current import SESSION_ENV, all_stored, set_current_search, stored_search
 from tests.factories import birth, couple, evidence_chain, note, parent_child, person, search, source
 from tests.gitutil import commit_all, git, init_repo, isolate_git
 from tests.project import make_project, open_store
@@ -198,9 +198,12 @@ def test_renumber_follows_the_current_search_and_warns_about_the_config(
         config.write("# os-0001\n")
     monkeypatch.chdir(tmp_path)
     set_current_search(tmp_path, SearchId("hl-0001"))
+    monkeypatch.setenv(SESSION_ENV, "druha")
+    set_current_search(tmp_path, SearchId("hl-0001"))
     code, out = _run(capsys, "renumber", "hl-0001")
     assert code == 0
     assert stored_search(load_project(tmp_path).root) == "hl-0002"
+    assert [id for _, id in all_stored(tmp_path)] == ["hl-0002", "hl-0002"]  # also of another session
     code, out = _run(capsys, "renumber", "os-0001")
     assert code == 0
     assert "rodokmen.toml" in str(out["note"])

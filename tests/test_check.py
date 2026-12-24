@@ -17,7 +17,7 @@ from rodokmen.model.kinds import Entity
 from rodokmen.model.values import Attribution
 from rodokmen.project import init_project, load_project
 from rodokmen.rules.integrity import Violation, check_integrity
-from rodokmen.rules.warnings import RULES
+from rodokmen.rules.warnings import RULES, ResearchWarning
 from rodokmen.storage.store import Store
 from tests.factories import attr, evidence_chain, index_of, lead, name_fact, person, search, write_entity
 from tests.gitutil import commit_all, git, init_repo, isolate_git
@@ -104,7 +104,7 @@ def test_check_runs_both(cli: Callable[[list[str]], Result], project_with_data: 
     assert r.exit_code == 0 and out["integrity"] == {"items": [], "more": 0}
     expected = [("K17", 1), ("debt_open_search", 1), ("lead_no_path", 2), ("source_incomplete", 1)]
     assert list(out["warnings"].items()) == expected
-    assert [w["ids"][0] for w in out["items"]["items"]] == ["tv-000001", "hl-0001", "st-0001", "st-0002", "zd-0001"]
+    assert [w["ids"] for w in out["items"]["items"]][1:] == [["hl-0001"], ["st-0001", "st-0002"], ["zd-0001"]]
     assert out["items"]["more"] == 0
 
 
@@ -158,10 +158,11 @@ def test_check_keeps_the_budget(cli: Callable[[list[str]], Result], project_with
     out = json.loads(r.stdout)
     assert len(r.stdout) <= BUDGET == 4000
     shown = len(out["items"]["items"])
-    assert out["warnings"]["debt_media"] == 200 and 0 < shown < 10
-    assert shown + out["items"]["more"] == sum(out["warnings"].values())
+    assert out["warnings"]["debt_media"] == 200 and shown == len(out["warnings"]) and out["items"]["more"] == 0
     text = cli(["--text", "check"]).stdout
-    assert len(text) <= BUDGET and "200" in text and "--detail" in text
+    assert len(text) <= BUDGET and "200× jako" in text and "--detail" in text
+    one = json.loads(cli(["check", "--rule", "debt_media"]).stdout)["items"]
+    assert 0 < len(one["items"]) < 10 and len(one["items"]) + one["more"] == 200
     out = json.loads(cli(["check", "--detail"]).stdout)
     assert len(out["items"]["items"]) == sum(out["warnings"].values()) and out["items"]["more"] == 0
 
@@ -212,6 +213,43 @@ def test_check_shows_ten_short_warnings(cli: Callable[[list[str]], Result], proj
     r = cli(["check", "--rule", "lead_no_path"])
     out = json.loads(r.stdout)
     assert len(r.stdout) <= BUDGET and len(out["items"]["items"]) == 10 and out["items"]["more"] == 190
+
+
+def _warning(rule: str, *ids: str, message: str) -> ResearchWarning:
+    return ResearchWarning(rule=rule, ids=ids, message=message, hint="oprav to")
+
+
+def test_the_same_warnings_are_on_one_line() -> None:
+    leads = [_warning("lead_no_path", f"st-{n:04}", message=f"st-{n:04} nemá cestu") for n in range(1, 8)]
+    files = [_warning("debt_media", f"vyzkum/{d}/{n}.jpg", message=f"soubor vyzkum/{d}/{n}.jpg není") for d, n in
+             (("a", 1), ("a", 2), ("b", 1))]  # fmt: skip
+    [first, second] = check_output((), [*leads, *files]).items.items
+    assert first.message == (
+        "7× jako: st-0001 nemá cestu. Týká se: st-0001, st-0002, st-0003, st-0004, st-0005 a další (2)"
+    )
+    assert first.hint == "oprav to"
+    assert second.message.endswith("Týká se: vyzkum/a/ (2×), vyzkum/b/")
+
+
+def test_privacy_comes_first_and_each_reason_has_its_line() -> None:
+    marks = [
+        _warning("privacy_mark", f"po-{n:04}", f"os-{n:04}", message=f"po-{n:04} {what} os-{n:04}")
+        for n, what in ((1, "je o"), (2, "zmiňuje"), (3, "je o"))
+    ]
+    out = check_output((), [_warning("K3", "vy-000001", message="vy-000001 není ztotožněná"), *marks])
+    assert [(w.rule, w.ids) for w in out.items.items] == [
+        ("privacy_mark", ("po-0001", "po-0003")),
+        ("privacy_mark", ("po-0002", "os-0002")),
+        ("K3", ("vy-000001",)),
+    ]
+    assert out.warnings == {"K3": 1, "privacy_mark": 3}
+    assert len(check_output((), marks, detail=True).items.items) == 3
+
+
+def test_what_does_not_fit_is_counted_by_warnings() -> None:
+    many = [_warning("K3", f"vy-{n:06}", message=f"{'x' * (300 + n // 2)} vy-{n:06}") for n in range(60)]
+    items = check_output((), many).items
+    assert 0 < len(items.items) < 30 and 2 * len(items.items) + items.more == 60
 
 
 def test_output_status_code() -> None:

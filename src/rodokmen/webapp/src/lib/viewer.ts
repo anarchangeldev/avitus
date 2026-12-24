@@ -7,6 +7,8 @@ export interface Viewer {
   salutation: string | null;
   level: 'prehled' | 'vse';
   admin: boolean;
+  /** Smí do důvěrné části; starší služba to neposílá. */
+  confidential?: boolean;
   pending: number;
   previous_visit: string | null;
   has_person: boolean;
@@ -76,6 +78,12 @@ export function fillRelations(
     element.textContent = text;
     element.hidden = false;
   }
+}
+
+/** Odkazy „Důvěrné“ odkryje jen tomu, koho tam server pustí. Vedou u všech žijících stejně. */
+export function showConfidential(links: Iterable<{ hidden: boolean | string }>, viewer: Viewer | null): void {
+  if (viewer?.level !== 'vse' || viewer.confidential !== true) return;
+  for (const link of links) link.hidden = false;
 }
 
 /** Počet čekajících pro odkaz Správa; `null` = divák není správce. */

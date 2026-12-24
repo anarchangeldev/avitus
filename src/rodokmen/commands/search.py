@@ -23,7 +23,7 @@ from rodokmen.project import load_project
 from rodokmen.queries.coverage import CoverageHit, covered
 from rodokmen.queries.resolve import resolve_id
 from rodokmen.queries.views import cut
-from rodokmen.research.current import SEARCH_ENV, current_search, env_search
+from rodokmen.research.current import SEARCH_ENV, current_search, env_search, stored_search
 from rodokmen.storage.store import Store, id_hint
 from rodokmen.write.finding import SearchEnd, SearchStep
 from rodokmen.write.problems import note_failure, note_unfinished
@@ -144,8 +144,8 @@ def run_search_start(
             beside,
             notes,
         )
-    if beside:
-        notes.append(f"Hledání jiné session zůstalo aktuální. U každého příkazu k tomuhle dej {SEARCH_ENV}={id}.")
+    if beside and stored_search(load_project(start).root) != id:
+        notes.append(f"Hledání, které už běželo, zůstalo aktuální. U každého příkazu k tomuhle dej {SEARCH_ENV}={id}.")
     elif overridden and overridden != id:
         notes.append(
             f"Pozor: nové hledání {id} není aktuální, {SEARCH_ENV} dál určuje {overridden}. "

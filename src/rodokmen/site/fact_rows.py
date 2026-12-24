@@ -12,10 +12,11 @@ from rodokmen.model.ids import PersonId
 from rodokmen.model.refs import EvidenceRef
 from rodokmen.model.sources import Record, Source
 from rodokmen.queries.facts import AnyFact, best_fact, name_text, value_key
+from rodokmen.queries.house_places import is_of_old_times
 from rodokmen.site.context import SiteContext, date_key, date_text, period_text
 from rodokmen.site.coords import coords_of, exact_coords
 from rodokmen.site.model import FactRow, Html, OtherValue, SourceLabel, Spot
-from rodokmen.site.texts import is_old, place, plain, to_inline
+from rodokmen.site.texts import place, plain, to_inline
 
 UNKNOWN_YET: Final = "zatím nevíme"
 _FIRST: Final = (FactKind.BIRTH, FactKind.BAPTISM)
@@ -53,27 +54,28 @@ class SaidValue(NamedTuple):
         return ", ".join(x for x in (self.date, self.place) if x) or "bez údajů"
 
 
-def fact_rows(ctx: SiteContext, person: PersonId) -> tuple[FactRow, ...]:
-    """From the birth to the death; between them by date, the undated by the order of `FactKind`."""
+def fact_rows(ctx: SiteContext, person: PersonId, facts: Sequence[AnyFact] | None = None) -> tuple[FactRow, ...]:
+    """From the birth to the death; between them by date, the undated by the order of `FactKind`. With `facts` only
+    those, and no gaps."""
     rows: list[tuple[tuple[int, ...], FactRow]] = []
 
     def add(values: Sequence[SaidValue]) -> None:
         rows.append((_place_in_order(ctx, values[0].facts[0]), _row(ctx, values)))
 
     for kind in FactKind:
-        own = [f for f in ctx.facts(person) if f.kind is kind]
+        own = [f for f in (ctx.facts(person) if facts is None else facts) if f.kind is kind]
         if kind in SINGLE_FACTS and own:
             add(values_of(ctx, own))
         elif kind is FactKind.NAME:
             births = [f for f in own if isinstance(f, NameFact) and f.value.name.kind is NameKind.BIRTH]
             if len(values := values_of(ctx, births)) > 1:  # else it is the name of the card
                 add(values)
-            for facts in _by_value(f for f in own if f not in births).values():
-                add([_said(ctx, facts)])
+            for same in _by_value(f for f in own if f not in births).values():
+                add([_said(ctx, same)])
         else:
-            for facts in _by_value(own).values():
-                add([_said(ctx, facts)])
-    if person in ctx.numbers:  # an ancestor: the gap is worth seeing
+            for same in _by_value(own).values():
+                add([_said(ctx, same)])
+    if facts is None and person in ctx.numbers:  # an ancestor: the gap is worth seeing
         known = {row.kind for _, row in rows}
         rows += [(_place_in_order(ctx, None, kind), _unknown(kind)) for kind in _GAPS if kind not in known]
     return tuple(row for _, row in sorted(rows, key=lambda t: t[0]))
@@ -163,18 +165,18 @@ def _spot(ctx: SiteContext, fact: AnyFact) -> Spot | None:
     """The very house or grave only of the old times: in the house of the recently dead somebody living may live."""
     if isinstance(fact, NameFact) or fact.value.place is None or is_of_the_living(ctx, fact):
         return None
-    place, when = fact.value.place.place, fact.value.date
+    place = fact.value.place.place
     if place is None:
         return None
     name = plain(ctx, ctx.place(place).current_name, entity=place, field="names")
     if (
         ctx.full
-        and (found := exact_coords(ctx, place)) is not None
-        and (found.grave or (when is not None and is_old(ctx, when)))
+        and (found := exact_coords(ctx, fact)) is not None
+        and (found.grave or is_of_old_times(ctx.store, fact, ctx.config.privacy_born_from))
     ):
-        return Spot(name=name, lat=found.coords.lat, lon=found.coords.lon, exact=True)
+        return Spot(name=name, lat=found.coords.lat, lon=found.coords.lon, exact=True, guess=found.guess)
     coords = coords_of(ctx, place)
-    return Spot(name=name, lat=coords.lat, lon=coords.lon, exact=False) if coords is not None else None
+    return Spot(name=name, lat=coords.lat, lon=coords.lon, exact=False, guess=False) if coords is not None else None
 
 
 def fact_date(ctx: SiteContext, fact: AnyFact) -> str:

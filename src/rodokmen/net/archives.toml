@@ -120,6 +120,14 @@ image_s = 1.1
 checked = 2026-12-19
 
 [[sites]]
+suffix = 'ags.cuzk.gov.cz'
+name = 'RÚIAN (ČÚZK)'
+access = 'script'
+request_s = 2
+image_s = 2
+checked = 2026-12-24
+
+[[sites]]
 suffix = 'digi.ceskearchivy.cz'
 name = 'SOA Třeboň'
 access = 'browser'

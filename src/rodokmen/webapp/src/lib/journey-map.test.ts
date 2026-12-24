@@ -11,7 +11,7 @@ const toMap = mapper(file);
 const place = (name: string, x: number, y: number): Place => ({ name, at: [x, y] });
 const places = (born: Place | null, died: Place | null = null): Places => ({ born, died });
 const fact = (kind: FactRow['kind'], name: string | null): FactRow => ({
-  kind, label: kind, date: '', place: name ?? '', text: '', sources: [], others: [], spot: name === null ? null : { name, lat: 50, lon: 15, exact: false },
+  kind, label: kind, date: '', place: name ?? '', text: '', sources: [], others: [], spot: name === null ? null : { name, lat: 50, lon: 15, exact: false, guess: false },
 });
 const base = { frame: [0, 0, 400, 300] as [number, number, number, number], prague: [150, 100] as [number, number] };
 const html = (here: Places, before: Place[] = []) => journeyMapHtml('os-8', true, here, before, base);

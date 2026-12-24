@@ -7,6 +7,7 @@ export const href = {
   record: (id: string) => `/zapis/${id}/`,
   article: (id: string) => `/pribehy/#${id}`,
   journey: (id: string) => `/cesta/?k=${id}`,
+  confidential: (id: string) => `/duverne/osoba/${id}/`,
 };
 
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };

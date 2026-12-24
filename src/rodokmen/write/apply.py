@@ -1,17 +1,19 @@
 """Writing a whole finding in one transaction (plan 4, decision 3)."""
 
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 from pydantic import AwareDatetime, JsonValue, ValidationError
 
 from rodokmen.errors import RodokmenError
-from rodokmen.model.common import MediaFile, Surname
-from rodokmen.model.conclusions import Identification
+from rodokmen.model.common import MediaFile, Place, Surname
+from rodokmen.model.conclusions import AttributeFact, EventFact, Identification
 from rodokmen.model.ids import Agent, SearchId, SurnameId
 from rodokmen.model.kinds import Entity, entity_key, id_class, kind_of
 from rodokmen.model.research import Lead
 from rodokmen.output import Output, with_note
+from rodokmen.queries.facts import AnyFact
+from rodokmen.queries.house_places import unlocated
 from rodokmen.queries.similar_names import SimilarNames
 from rodokmen.rules.warnings.forgotten import reminders
 from rodokmen.storage.layout import entity_path
@@ -131,8 +133,17 @@ def apply_finding(
                 lead_written=any(isinstance(e, Lead) for e in touched),
             ),
             *_similar(store, {e.id for e in entities if isinstance(e, Surname)}),
+            *_without_a_point(store, [e for e in touched if isinstance(e, EventFact | AttributeFact)]),
         ),
     )
+
+
+def _without_a_point(store: Store, facts: Sequence[AnyFact]) -> list[str]:
+    houses = unlocated(store, store.config, facts) if facts else {}
+    names = [f"{store.get_as(Place, id).current_name} č. {n}" for id in houses for n in sorted(houses[id], key=int)]
+    if not names:
+        return []
+    return [f"domy bez polohy na mapě: {', '.join(names)} → rodokmen place geocode --houses"]
 
 
 def _similar(store: Store, new: set[SurnameId]) -> list[str]:

@@ -179,6 +179,7 @@ def test_toml_matches_slusne_constants(rules: Rules) -> None:
     assert limits == {
         "archives.cz": (4.0, 0.3),
         "nominatim.openstreetmap.org": (1.1, 1.1),
+        "ags.cuzk.gov.cz": (2.0, 2.0),
         "mza.cz": (4.0, 4.0),
         "digi.nacr.cz": (4.0, 4.0),
         "aron.vychodoceskearchivy.cz": (2.0, 2.0),

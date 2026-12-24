@@ -13,7 +13,7 @@ from rodokmen.errors import RodokmenError
 from rodokmen.site.model import Edition
 from rodokmen.site.preview import Reply, Site, Viewer, serve
 from rodokmen.site.release import ReleaseDir
-from tests.site.tiny_release import PICTURE, tiny_release
+from tests.site.tiny_release import PICTURE, put, tiny_release
 
 POST = {"X-Rodokmen": "1"}
 
@@ -51,6 +51,24 @@ def test_each_level_sees_its_edition(release: ReleaseDir) -> None:
 )
 def test_nothing_outside_the_edition_is_served(path: str, release: ReleaseDir) -> None:
     assert get(Site(release, Viewer(Edition.VSE)), path).status == 404
+
+
+def test_confidential_part_is_only_for_who_may_see_it(release: ReleaseDir) -> None:
+    name = "b" * 64 + ".webp"
+    put(release.confidential / "index.html", "seznam")
+    put(release.confidential / "osoba/os-0001/index.html", "podrobnosti")
+    put(release.confidential / "soubory" / name, b"x")
+    pages = ("/duverne/", "/duverne/osoba/os-0001/", f"/duverne/soubory/{name}")
+    allowed = (Viewer(Edition.VSE, confidential=True), Viewer(Edition.VSE, admin=True))
+    for viewer in allowed:
+        site = Site(release, viewer)
+        assert [get(site, p).status for p in pages] == [200] * 3 and data(site, "/api/ja")["confidential"] is True
+        for odd in ("/duverne/osoba/os-0002/", "/duverne/../osobni/osoby.json", "/duverne/osoba/", "/duverne/x"):
+            assert get(site, odd).status == 404
+    for viewer in (Viewer(Edition.VSE), Viewer(Edition.PREHLED), Viewer(Edition.PREHLED, confidential=True)):
+        site = Site(release, viewer)
+        assert [get(site, p).status for p in (*pages, "/duverne/nic/")] == [403] * 4
+        assert data(site, "/api/ja")["confidential"] is False
 
 
 def test_overview_never_gets_a_person(release: ReleaseDir) -> None:

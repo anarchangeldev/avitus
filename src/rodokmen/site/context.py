@@ -13,6 +13,7 @@ from typing import Final
 
 from rodokmen.errors import RodokmenError
 from rodokmen.exchange.export.restricted import Restricted, restricted_facts
+from rodokmen.model.base import evolve
 from rodokmen.model.common import MediaFile, Place, Surname
 from rodokmen.model.conclusions import (
     AttributeFact,
@@ -32,6 +33,7 @@ from rodokmen.model.enums import (
     NoteKind,
     ParentKind,
     RecordKind,
+    Restriction,
     Sex,
 )
 from rodokmen.model.family import Article, Note
@@ -55,13 +57,14 @@ from rodokmen.model.text import mark_targets
 from rodokmen.model.values import PlaceRef
 from rodokmen.project import Project
 from rodokmen.queries.facts import AnyFact, best_fact, shown_name, years_text
+from rodokmen.queries.house_places import VillageHouse, buildings
 from rodokmen.queries.kinship import KinGraph
 from rodokmen.queries.lineage import kekule
 from rodokmen.rules.living_names import NameWatch
 from rodokmen.rules.name_claims import Claims, NameOwners
 from rodokmen.rules.name_forms import fold
 from rodokmen.rules.name_text import without_marks
-from rodokmen.rules.old_people import Entities, everybody
+from rodokmen.rules.old_people import Age, Entities, Named, everybody
 from rodokmen.rules.privacy import is_withheld
 from rodokmen.rules.warnings.base import ReadOnce
 from rodokmen.rules.withheld_media import with_cuttings
@@ -81,13 +84,18 @@ _LAST: Final = (1, 0, 0, 0)  # the `sort_key` of a date nobody knows
 class SiteContext:
     """The state of the database at the time of the first read; for one edition and one release."""
 
-    def __init__(self, store: Store, project: Project, edition: Edition, today: date) -> None:
+    def __init__(
+        self, store: Store, project: Project, edition: Edition, today: date, *, confidential: bool = False
+    ) -> None:
+        """`confidential` is for the confidential part alone: of what is restricted it leaves out only `privacy`, and
+        the records of the living are as any other."""
         self.store: Final = ReadOnce(project, store.conn)
         self.project: Final = project
         self.config: Final = project.config
         self.edition: Final = edition
         self.full: Final = edition is Edition.VSE
         self.today: Final = today
+        self.confidential: Final = confidential
         self.watch: Final = NameWatch.of(self.store, project.config, today=today)
         self.exceptions: Final = load_exceptions(project.root)
         self.problems: Final[list[SiteProblem]] = []  # any of them stops the release
@@ -117,6 +125,18 @@ class SiteContext:
 
     @cached_property
     def _owners(self) -> NameOwners:
+        return NameOwners(self._named)
+
+    def is_old(self, id: PersonId) -> bool:
+        """Surely born long ago (`rules.old_people`)."""
+        return id in self._old
+
+    @cached_property
+    def _old(self) -> frozenset[str]:
+        return frozenset(who.id for who in self._named if who.age is Age.OLD)
+
+    @cached_property
+    def _named(self) -> tuple[Named, ...]:
         entities = Entities(
             self.all(EntityKind.PERSON, Person),
             [f for kind in (NameFact, EventFact, AttributeFact) for f in self.all(EntityKind.FACT, kind)],
@@ -126,7 +146,7 @@ class SiteContext:
             self.all(EntityKind.PERSONA, Persona),
             self.all(EntityKind.RECORD, Record),
         )
-        return NameOwners(everybody(entities, self.watch.private, self.today))
+        return everybody(entities, self.watch.private, self.today)
 
     def claims(self, text: str) -> Claims:
         """Which names in `text`, outside its marks, are of somebody born long ago."""
@@ -226,8 +246,13 @@ class SiteContext:
         for id in self.store.conn.execute("select distinct id from fact").fetchall():
             fact = self.store.get(parse_id(str(id[0])))
             assert isinstance(fact, NameFact | EventFact | AttributeFact)
+            if fact.restriction is not None and not self._is_withheld(fact):
+                fact = evolve(fact, restriction=None)  # so that `restricted_facts` lets it be
             found[fact.person].append(fact)
         return {who: sorted(facts, key=lambda f: id_key(f.id)) for who, facts in found.items()}
+
+    def _is_withheld(self, entity: AnyFact | MediaFile | Note) -> bool:
+        return entity.restriction is Restriction.PRIVACY if self.confidential else is_withheld(entity)
 
     @cached_property
     def restricted(self) -> Restricted:
@@ -419,7 +444,7 @@ class SiteContext:
 
     def is_private_record(self, id: RecordId) -> bool:
         """A living person is in it, or may be: only its picture may be shown."""
-        return id in self._living_in_records
+        return not self.confidential and id in self._living_in_records
 
     @cached_property
     def living_in_pictures(self) -> dict[MediaId, tuple[PersonId, ...]]:
@@ -468,7 +493,7 @@ class SiteContext:
     def _withheld_media(self) -> frozenset[MediaId]:
         """With a restriction of their own or of a record, and what was cut out of them."""
         files = {m.id: m for m in self.all(EntityKind.MEDIA, MediaFile)}
-        own = [m.id for m in files.values() if is_withheld(m)]
+        own = [m.id for m in files.values() if self._is_withheld(m)]
         of_records = [m for id in self.restricted.records for m in self.store.get_as(Record, id).media]
         return frozenset(with_cuttings(files, [*own, *of_records]))
 
@@ -481,7 +506,7 @@ class SiteContext:
     @cached_property
     def notes(self) -> tuple[Note, ...]:
         found = self.all(EntityKind.NOTE, Note)
-        return tuple(n for n in found if n.public and n.kind is not NoteKind.WORKING and not is_withheld(n))
+        return tuple(n for n in found if n.public and n.kind is not NoteKind.WORKING and not self._is_withheld(n))
 
     @cached_property
     def leads(self) -> dict[LeadId, Lead]:
@@ -512,6 +537,10 @@ class SiteContext:
 
     def place(self, id: PlaceId) -> Place:
         return self.store.get_as(Place, id)
+
+    @cached_property
+    def buildings(self) -> dict[VillageHouse, Place]:
+        return buildings(self.store)
 
 
 def is_own_parent(link: ParentChild) -> bool:

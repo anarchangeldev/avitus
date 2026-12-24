@@ -1,7 +1,7 @@
 // Ovládání mapy krajiny: prst, myš, klávesnice, cedulky obcí, karta a film.
 import { certaintyLabel, href } from '../format.ts';
 import { freeLabels, tiltFor } from '../flight.ts';
-import { type Life, lifeFrom } from '../lives.ts';
+import { GUESS, type Life, lifeFrom } from '../lives.ts';
 import { type MapData, ROOT_COLOR, ROOT_LABEL } from '../map.ts';
 import { plane } from '../relief.ts';
 import { arrivals, type Move, moves, type Season, seasonOf, sentence, stories, type Story, type StoryEvent, yearsOf } from '../story.ts';
@@ -196,11 +196,12 @@ class Screen {
       go.type = 'button';
       go.dataset.spot = String(index);
       go.addEventListener('click', () => this.toSpot(index));
-      item.append(go, node('span', 'ls-soft', spot.events.map(({ label, date }) => [label, date].filter(Boolean).join(' ')).join(', ')));
+      item.append(go, node('span', 'ls-soft', (spot.guess ? 'odhad, ' : '') + spot.events.map(({ label, date }) => [label, date].filter(Boolean).join(' ')).join(', ')));
       list.append(item);
     });
     body.replaceChildren(title, node('p', 'ls-years', life.years), list);
     if (life.spots.some((spot) => !spot.exact)) body.append(node('p', 'ls-soft', 'Špendlík je střed obce, přesné místo zatím neznáme.'));
+    if (life.spots.some((spot) => spot.guess)) body.append(node('p', 'ls-soft', GUESS));
     this.show('card');
     body.scrollTop = 0;
     title.focus({ preventScroll: true });

@@ -30,7 +30,7 @@ from rodokmen.errors import RodokmenError
 from rodokmen.images import ops
 from rodokmen.labels import label
 from rodokmen.model.common import MediaFile
-from rodokmen.model.enums import MediaKind, MediaSide
+from rodokmen.model.enums import MediaKind, MediaSide, Restriction
 from rodokmen.project import Project
 from rodokmen.rules.privacy import is_withheld
 from rodokmen.site.model import MediaView, SiteProblem
@@ -71,8 +71,12 @@ class _Unfit(Exception):
         self.rule = rule
 
 
-def prepare_media(project: Project, files: Sequence[MediaFile], out: Path) -> tuple[MediaView, ...]:
+def prepare_media(
+    project: Project, files: Sequence[MediaFile], out: Path, *, confidential: str | None = None
+) -> tuple[MediaView, ...]:
     """Make the files with `publish` in `out` and describe them, in the order given and each once.
+
+    `confidential` is the address of the confidential part, which alone may have files with that restriction.
 
     Raises `MediaProblems` when any of them cannot go out."""
     views: dict[str, MediaView] = {}
@@ -84,7 +88,7 @@ def prepare_media(project: Project, files: Sequence[MediaFile], out: Path) -> tu
             continue
         side = None if file.side is MediaSide.BACK and front not in views else file.side
         try:
-            views[file.id] = _prepare(project.root, file, out, side)
+            views[file.id] = _prepare(project.root, file, out, side, confidential)
         except _Unfit as err:
             problem = SiteProblem(rule=err.rule, entity=file.id, field="path", message=str(err), hint=_HINTS[err.rule])
             problems.append(problem)
@@ -93,8 +97,11 @@ def prepare_media(project: Project, files: Sequence[MediaFile], out: Path) -> tu
     return tuple(views.values())
 
 
-def _prepare(root: Path, file: MediaFile, out: Path, side: MediaSide | None) -> MediaView:
-    if file.restriction is not None and is_withheld(file):
+def _prepare(
+    root: Path, file: MediaFile, out: Path, side: MediaSide | None, confidential: str | None = None
+) -> MediaView:
+    allowed = confidential is not None and file.restriction is not Restriction.PRIVACY
+    if file.restriction is not None and is_withheld(file) and not allowed:
         raise _Unfit("media_restricted", f"{file.path} má omezení ({label(file.restriction)}).")
     source = root / file.path
     try:
@@ -114,11 +121,12 @@ def _prepare(root: Path, file: MediaFile, out: Path, side: MediaSide | None) -> 
             _convert(source, file, out / name, out / thumb)
         with Image.open(out / name, formats=("WEBP",)) as made:
             width, height = made.size
+    address = "/media/" if confidential is None else confidential
     return MediaView(
         id=file.id,
         kind=file.kind,
-        url=f"/media/{name}",
-        thumb=None if thumb is None else f"/media/{thumb}",
+        url=f"{address}{name}",
+        thumb=None if thumb is None else f"{address}{thumb}",
         width=width,
         height=height,
         caption=file.caption or "",

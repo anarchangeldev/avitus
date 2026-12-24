@@ -522,7 +522,8 @@
       "name": "Smyšlenec",
       "lat": 49.43,
       "lon": 16.1,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     },
     {
@@ -563,7 +564,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     }
    ],
@@ -763,7 +765,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     },
     {
@@ -804,7 +807,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     }
    ],
@@ -984,7 +988,8 @@
       "name": "Smyšlenec",
       "lat": 49.43,
       "lon": 16.1,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     },
     {
@@ -1007,7 +1012,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     }
    ],
@@ -1135,7 +1141,8 @@
       "name": "Lhotka",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     },
     {
@@ -1176,7 +1183,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     }
    ],
@@ -1430,7 +1438,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     },
     {
@@ -1471,7 +1480,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     }
    ],
@@ -1642,7 +1652,8 @@
       "name": "Lhotka",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     },
     {
@@ -1665,7 +1676,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     }
    ],
@@ -1820,7 +1832,8 @@
       "name": "Smyšlenec",
       "lat": 49.43,
       "lon": 16.1,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     },
     {
@@ -1843,7 +1856,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     }
    ],
@@ -1933,7 +1947,8 @@
       "name": "Smyšlenec",
       "lat": 49.43,
       "lon": 16.1,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     },
     {
@@ -1956,7 +1971,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     }
    ],
@@ -2046,7 +2062,8 @@
       "name": "Lhotka",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     },
     {
@@ -2087,7 +2104,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     }
    ],
@@ -2216,7 +2234,8 @@
       "name": "Smyšlenec",
       "lat": 49.43,
       "lon": 16.1,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     },
     {
@@ -2239,7 +2258,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     }
    ],
@@ -2329,7 +2349,8 @@
       "name": "Smyšlenec",
       "lat": 49.43,
       "lon": 16.1,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     },
     {
@@ -2352,7 +2373,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     }
    ],
@@ -2442,7 +2464,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     },
     {
@@ -2483,7 +2506,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     }
    ],
@@ -2585,7 +2609,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     },
     {
@@ -2685,7 +2710,8 @@
       "name": "Lhotka",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     },
     {
@@ -2708,7 +2734,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     }
    ],
@@ -2793,7 +2820,8 @@
       "name": "Lhotka",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     },
     {
@@ -2816,7 +2844,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     }
    ],
@@ -2889,7 +2918,8 @@
       "name": "Lhotka",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     },
     {
@@ -2930,7 +2960,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     }
    ],
@@ -3565,7 +3596,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     },
     {
@@ -3588,7 +3620,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     }
    ],
@@ -4136,7 +4169,8 @@
       "name": "Smyšlenec",
       "lat": 49.43,
       "lon": 16.1,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     },
     {
@@ -4159,7 +4193,8 @@
       "name": "Testov",
       "lat": 49.21,
       "lon": 15.52,
-      "exact": false
+      "exact": false,
+      "guess": false
      }
     }
    ],

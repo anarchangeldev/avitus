@@ -16,11 +16,23 @@ def register(app: typer.Typer, run: Callable[[Callable[[], Output]], None]) -> N
 
     @group.command("geocode")
     def geocode_command(
-        name: Annotated[str, typer.Argument(metavar="OBEC", help='Název obce, případně "Obec, sousední obec".')],
+        name: Annotated[
+            str | None, typer.Argument(metavar="[OBEC]", help='Název obce, případně "Obec, sousední obec".')
+        ] = None,
         near: Annotated[str | None, typer.Option("--near", help="Měřit vzdálenost od tohoto místa (mi-…).")] = None,
         place: Annotated[str | None, typer.Option("--place", help="Místo projektu, kterému souřadnice patří.")] = None,
+        house: Annotated[str | None, typer.Option("--house", help="Číslo popisné domu v obci projektu.")] = None,
+        houses: Annotated[bool, typer.Option("--houses", help="Všechny staré domy v datech bez polohy.")] = False,
     ) -> None:
-        """Souřadnice obce z OpenStreetMap jako koncept pro zápis; do dat nic nezapisuje."""
+        """Souřadnice obce (OpenStreetMap) nebo domu (RÚIAN) jako koncept pro zápis; do dat nic nezapisuje."""
         from rodokmen.commands.place import run_place_geocode
+        from rodokmen.commands.place_houses import run_house_geocode
 
-        run(lambda: run_place_geocode(Path.cwd(), name, near=near, place=place))
+        if houses or house is not None:
+            if houses == (name is not None) or (houses and house is not None) or near or place:
+                raise typer.BadParameter("--house patří k obci, --houses stojí samo")
+            run(lambda: run_house_geocode(Path.cwd(), name, house))
+        elif name is None:
+            raise typer.BadParameter("chybí OBEC, nebo --houses")
+        else:
+            run(lambda: run_place_geocode(Path.cwd(), name, near=near, place=place))

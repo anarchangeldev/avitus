@@ -15,7 +15,7 @@ from typer.testing import CliRunner, Result
 import rodokmen.net
 from rodokmen.cli import app
 from rodokmen.net import brake, cache, netlog, state
-from rodokmen.research.current import SEARCH_ENV
+from rodokmen.research.current import SEARCH_ENV, SESSION_ENV
 from rodokmen.storage import index
 from tests.project import Finished
 
@@ -95,7 +95,7 @@ def isolated(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.Monke
     monkeypatch.setenv("HOME", str(base / "home"))
     monkeypatch.setenv("TMPDIR", str(base / "tmp"))
     monkeypatch.setattr(tempfile, "tempdir", str(base / "tmp"))
-    for name in ("RODOKMEN_BRAKE_STATE", "RODOKMEN_SNIMKY", "RODOKMEN_SNIMKY_GB", SEARCH_ENV):
+    for name in ("RODOKMEN_BRAKE_STATE", "RODOKMEN_SNIMKY", "RODOKMEN_SNIMKY_GB", SEARCH_ENV, SESSION_ENV):
         monkeypatch.delenv(name, raising=False)
     # A test needs no protection from a power cut: thousands of waits for the drive were most of the time of the suite.
     monkeypatch.delattr(fcntl, "F_FULLFSYNC", raising=False)

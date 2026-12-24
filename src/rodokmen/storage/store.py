@@ -22,6 +22,7 @@ from typing import Self, cast
 
 from rodokmen.errors import FIND_HINT, RodokmenError
 from rodokmen.model.base import Frozen
+from rodokmen.model.config import ProjectConfig
 from rodokmen.model.enums import SiteTextKey
 from rodokmen.model.family import SiteText
 from rodokmen.model.ids import (
@@ -276,6 +277,10 @@ class Store:
     @property
     def root(self) -> Path:
         return self._project.root
+
+    @property
+    def config(self) -> ProjectConfig:
+        return self._project.config
 
     @property
     def conn(self) -> sqlite3.Connection:

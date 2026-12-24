@@ -109,6 +109,7 @@ class Spot(Frozen):
     lat: float
     lon: float
     exact: bool  # the very house or grave; else only the middle of the village
+    guess: bool  # today's house of the same number, not found on an old map
 
 
 class FactRow(Frozen):

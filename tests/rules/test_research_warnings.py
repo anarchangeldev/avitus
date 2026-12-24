@@ -1,6 +1,7 @@
 """Warnings about unfinished research on invented data: for each rule a project where it fires and ones where not."""
 
 import gzip
+import os
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
@@ -33,7 +34,7 @@ from rodokmen.model.research import Lead, Reasoning, ResearchPath, Search
 from rodokmen.model.text import Timestamp
 from rodokmen.model.values import Attribution
 from rodokmen.project import Project
-from rodokmen.research.current import CURRENT_PATH, SEARCH_ENV, set_current_search
+from rodokmen.research.current import CURRENT_PATH, SEARCH_ENV, SESSION_ENV, set_current_search
 from rodokmen.rules.warnings import ResearchWarning, check_warnings
 from rodokmen.storage.log import append_log
 from tests.factories import attr, evidence_chain, fact, lead, note, person, record, search, source
@@ -101,6 +102,18 @@ def test_open_search_survives_a_broken_current_search(tmp_path: Path, monkeypatc
     assert [w.ids for w in found(project, "debt_open_search")] == [("hl-0002",)]
     (tmp_path / CURRENT_PATH).write_bytes(b"\xff\xfe")
     assert len(found(project, "debt_open_search")) == 2
+
+
+def test_open_search_quiet_for_the_one_another_session_works_on(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = make_project(tmp_path, search("hl-0001"))
+    monkeypatch.setenv(SESSION_ENV, "prvni")
+    set_current_search(tmp_path, SearchId("hl-0001"))
+    monkeypatch.setenv(SESSION_ENV, "druha")
+    assert found(project, "debt_open_search") == []
+    os.utime(tmp_path / f"{CURRENT_PATH}-prvni", (0, 0))  # that session is long gone
+    assert [w.ids for w in found(project, "debt_open_search")] == [("hl-0001",)]
 
 
 # --- debt_no_coverage ---

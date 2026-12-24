@@ -15,11 +15,15 @@ from rodokmen.errors import RodokmenError
 from rodokmen.project import Project
 from rodokmen.site.astro import LANDSCAPE, build_editions
 from rodokmen.site.build import Builds
+from rodokmen.site.confidential import ConfidentialPart
 from rodokmen.site.gate import check_release
+from rodokmen.site.leaks import withheld_names
 from rodokmen.site.model import Edition, SiteProblem
 from rodokmen.site.personal import AccountPerson
 from rodokmen.site.release import (
     ACCOUNTS,
+    CONFIDENTIAL,
+    CONFIDENTIAL_FILES,
     KEPT,
     MEDIA_NAME,
     PERSONAL,
@@ -28,6 +32,7 @@ from rodokmen.site.release import (
     edition_paths,
     is_release_id,
     manifest_name,
+    media_folder,
     point_to,
     shown_media,
 )
@@ -56,6 +61,7 @@ class Content(NamedTuple):
     editions: Mapping[Edition, EditionContent]
     accounts: str  # osoby.json
     media: frozenset[str]  # names of the files prepared in `media_folder`
+    confidential: ConfidentialPart | None = None
 
 
 class Bundled(NamedTuple):
@@ -86,7 +92,10 @@ def bundle(project: Project, builds: Builds) -> Bundled:
             raise Unfit(verdict.problems, verdict.review)
         return ()
 
-    made = make_release(project.root, builds.release, Content(editions, accounts, full.media), check)
+    for name in withheld_names(project):  # shown once and withheld since; an older release loses the picture
+        (media_folder(project.root) / name).unlink(missing_ok=True)
+    content = Content(editions, accounts, full.media, builds.confidential)
+    made = make_release(project.root, builds.release, content, check)
     return Bundled(made, tuple(review))
 
 
@@ -108,6 +117,7 @@ def make_release(root: Path, release: str, content: Content, check: Check) -> Re
             point_to(web, release)
             _forget_old(target.parent)
             _forget_media(web)
+            _forget_confidential(web, content.confidential)
         finally:
             shutil.rmtree(aside, ignore_errors=True)  # the data of the living are in it too
             shutil.rmtree(web / "dist", ignore_errors=True)
@@ -116,8 +126,10 @@ def make_release(root: Path, release: str, content: Content, check: Check) -> Re
 
 
 def _forget_old(releases: Path) -> None:
-    """As on the server, only the last ones stay."""
+    """As on the server, only the last ones stay, and only the last one with the confidential part."""
     made = sorted((p for p in releases.iterdir() if is_release_id(p.name)), reverse=True)
+    for old in made[1:KEPT]:
+        shutil.rmtree(old / CONFIDENTIAL, ignore_errors=True)
     for old in made[KEPT:]:
         shutil.rmtree(old, ignore_errors=True)
 
@@ -130,6 +142,14 @@ def _forget_media(web: Path) -> None:
         made = MEDIA_NAME.fullmatch(file.name) or _UNFINISHED.fullmatch(file.name)
         if made and file.name not in used:
             with contextlib.suppress(OSError):  # the release is made all the same
+                file.unlink()
+
+
+def _forget_confidential(web: Path, part: ConfidentialPart | None) -> None:
+    """Prepared pictures that the last release does not have."""
+    for file in (web / CONFIDENTIAL).glob("*"):
+        if part is None or file.name not in part.files:
+            with contextlib.suppress(OSError):
                 file.unlink()
 
 
@@ -148,7 +168,19 @@ def _compose(web: Path, folder: Path, content: Content, landscape: Path) -> Rele
         paths = "".join(f"{p}\n" for p in edition_paths(folder / edition.value))
         (folder / manifest_name(edition)).write_text(paths, encoding="utf-8")
     (folder / PERSONAL / ACCOUNTS).write_text(content.accounts, encoding="utf-8")
-    return ReleaseDir(folder, web / "media", content.media)
+    made = ReleaseDir(folder, web / "media", content.media)
+    if content.confidential is not None:
+        _compose_confidential(made.confidential, content.confidential, web / CONFIDENTIAL)
+    return made
+
+
+def _compose_confidential(folder: Path, part: ConfidentialPart, prepared: Path) -> None:
+    for name, page in part.pages.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(page, encoding="utf-8")
+    (folder / CONFIDENTIAL_FILES).mkdir()
+    for name in part.files:
+        shutil.copyfile(prepared / name, folder / CONFIDENTIAL_FILES / name)
 
 
 @contextlib.contextmanager

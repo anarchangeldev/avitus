@@ -7,19 +7,24 @@ from pathlib import Path
 from rodokmen import clock
 from rodokmen.commands.check import BUDGET, VIOLATIONS_EXIT, run_check_integrity
 from rodokmen.errors import RodokmenError
+from rodokmen.model.base import evolve
 from rodokmen.output import Output
 from rodokmen.project import Project, load_project
 from rodokmen.queries.views import DEFAULT_LIMIT, Clipped, clip
 from rodokmen.site.build import Builds, build_both
 from rodokmen.site.bundle import Unfit, bundle, locked_web
+from rodokmen.site.context import SiteContext
 from rodokmen.site.contributions import ContributionsOutput, import_contributions
 from rodokmen.site.deploy import DeployOutput, Made, deploy
+from rodokmen.site.leaks import withheld_names
 from rodokmen.site.model import Edition, SiteProblem
 from rodokmen.site.news import advance
+from rodokmen.site.no_longer_living import after_release, no_longer_living
 from rodokmen.site.preview import DEFAULT_PORT, Site, Viewer, serve
 from rodokmen.site.release import WEB_FOLDER, ReleaseDir, current, opened, release_id
 from rodokmen.site.server import Runner
 from rodokmen.storage.lists import read_ledger, write_ledger
+from rodokmen.storage.store import Store
 
 
 class WebOutput(Output):
@@ -95,9 +100,10 @@ def run_web_deploy(start: Path, runner: Runner, *, dry_run: bool, detail: bool =
         assert full.data is not None
 
         def publish() -> None:
-            write_ledger(project.root, advance(read_ledger(project.root), full.keys, builds.today))
+            ledger = advance(read_ledger(project.root), full.keys, builds.today)
+            write_ledger(project.root, after_release(ledger, builds.watch.private))
 
-        return Made(release, sum(n.date == builds.today for n in full.data.news), publish)
+        return Made(release, sum(n.date == builds.today for n in full.data.news), publish, withheld_names(project))
 
     try:
         return deploy(load_project(start), runner=runner, dry_run=dry_run, make=make)
@@ -109,6 +115,29 @@ def run_web_contributions(start: Path, folder: Path | None = None) -> Contributi
     if folder is not None and not (folder / "prispevky.jsonl").is_file():
         raise RodokmenError("no_contributions", f"Ve složce {folder} není prispevky.jsonl.", "zkontroluj cestu")
     return import_contributions(load_project(start), folder)
+
+
+class AllowOutput(Output):
+    allowed: tuple[str, ...]
+    waiting: int  # items nobody decided on yet
+
+    def as_text(self) -> str:
+        left = f"Ještě čeká: {self.waiting} (rodokmen web data)." if self.waiting else "Nic dalšího nečeká."
+        return f"Příští vydání uvolní: {', '.join(self.allowed)}. {left}"
+
+
+def run_web_allow(start: Path, items: Sequence[str]) -> AllowOutput:
+    """Write into the book of releases that these items of somebody who died may go out."""
+    project = load_project(start)
+    ledger = read_ledger(project.root)
+    with Store.open(project) as store, store.read():
+        ctx = SiteContext(store, project, Edition.VSE, clock.now().date())
+        waiting = {item.id for item in no_longer_living(ctx, ledger).waiting}
+    if unknown := [id for id in items if id not in waiting]:
+        raise RodokmenError("not_waiting", f"Na rozhodnutí nečeká: {', '.join(unknown)}.", "rodokmen web data")
+    chosen = tuple(dict.fromkeys(items))
+    write_ledger(project.root, evolve(ledger, allowed=(*ledger.allowed, *chosen)))
+    return AllowOutput(allowed=chosen, waiting=len(waiting) - len(chosen))
 
 
 def compose_now(project: Project) -> Builds:
@@ -154,10 +183,14 @@ def open_preview(
     folder: Path | None,
     admin: bool,
     service: bool,
+    confidential: bool = False,
 ) -> tuple[PreviewOutput, Callable[[], None]]:  # fmt: skip
     """What to say, and what then serves until Ctrl+C."""
     release = opened(folder.resolve()) if folder is not None else current(load_project(start).root)
-    server = serve(Site(release, Viewer(level, person, admin), service=service), DEFAULT_PORT if port is None else port)
+    server = serve(
+        Site(release, Viewer(level, person, admin, confidential), service=service),
+        DEFAULT_PORT if port is None else port,
+    )
     shown = PreviewOutput(
         url=f"http://localhost:{server.server_port}/", release=release.id, path=str(release.path),
         web=str(release.path.parent.parent), level=level, person=person,

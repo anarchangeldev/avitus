@@ -26,6 +26,7 @@ class Made(NamedTuple):
     news: int
     publish: Callable[[], None]
     """Writes what the release has into the book, once it is out."""
+    withheld: frozenset[str] = frozenset()  # names of pictures that must not stay on the server
 
 
 class DeployOutput(Output):
@@ -62,11 +63,12 @@ def deploy(project: Project, *, runner: Runner, dry_run: bool, make: Callable[[P
         with signals_raised() as interrupts, locked_web(project.root / WEB_FOLDER):
             if not dry_run:
                 server.check()
-            release, news, publish = make(project)
+            made = make(project)
+            release = made.release
             out = DeployOutput(
-                release=release.id, url=str(config.url), uploaded=_count(release), news=news, dry_run=dry_run
+                release=release.id, url=str(config.url), uploaded=_count(release), news=made.news, dry_run=dry_run
             )  # fmt: skip
-            return out if dry_run else _locked(server, release, publish, out, interrupts)
+            return out if dry_run else _locked(server, made, out, interrupts)
     except Interrupted as exc:
         raise RodokmenError(
             "deploy_interrupted", f"Nasazení přerušil signál {exc}.",
@@ -74,13 +76,11 @@ def deploy(project: Project, *, runner: Runner, dry_run: bool, make: Callable[[P
         ) from exc  # fmt: skip
 
 
-def _locked(
-    server: Server, release: ReleaseDir, publish: Callable[[], None], out: DeployOutput, interrupts: Interrupts
-) -> DeployOutput:
+def _locked(server: Server, made: Made, out: DeployOutput, interrupts: Interrupts) -> DeployOutput:
     """`_put_out` while no other deployment may touch the server."""
     try:
         server.lock()  # inside: a signal may come when the lock is there and nobody here knows it yet
-        out = _put_out(server, release, publish, out, interrupts)
+        out = _put_out(server, made, out, interrupts)
     finally:
         interrupts.quiet()
         left = server.unlock()
@@ -89,9 +89,8 @@ def _locked(
     return evolve(out, warning=" ".join(filter(None, (out.warning, left))))
 
 
-def _put_out(
-    server: Server, release: ReleaseDir, publish: Callable[[], None], out: DeployOutput, interrupts: Interrupts
-) -> DeployOutput:
+def _put_out(server: Server, made: Made, out: DeployOutput, interrupts: Interrupts) -> DeployOutput:
+    release = made.release
     server.send_media(release)
     server.send_release(release)
     before = server.current()
@@ -105,11 +104,11 @@ def _put_out(
             server.discard(release)
         raise
     try:
-        publish()
+        made.publish()
     except (RodokmenError, OSError) as exc:
         return evolve(out, warning=f"Web je venku, ale kniha vydání se nezapsala, novinky se posunou: {exc}")
     try:
-        return evolve(out, removed=server.clean())
+        return evolve(out, removed=server.clean(made.withheld))
     except RodokmenError as exc:  # the website is out all the same
         return evolve(out, warning=f"Stará vydání se nepodařilo uklidit: {exc.message}")
 
@@ -132,4 +131,5 @@ def _said(exc: BaseException) -> str:
 
 
 def _count(release: ReleaseDir) -> int:
-    return sum(len(edition_paths(release.edition(e))) for e in Edition) + len(release.prepared)
+    folders = (*(release.edition(e) for e in Edition), release.confidential)
+    return sum(len(edition_paths(folder)) for folder in folders) + len(release.prepared)

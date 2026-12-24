@@ -174,6 +174,7 @@ export interface Spot {
   lat: number;
   lon: number;
   exact: boolean;
+  guess: boolean;
 }
 export interface PersonLink {
   id: string | null;

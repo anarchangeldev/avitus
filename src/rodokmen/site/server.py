@@ -13,7 +13,7 @@ import secrets
 import shlex
 import subprocess
 import tempfile
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Collection, Iterable, Iterator, Sequence
 from datetime import UTC, datetime
 from itertools import batched
 from pathlib import PurePosixPath
@@ -24,9 +24,20 @@ from rodokmen import clock
 from rodokmen.errors import RodokmenError
 from rodokmen.model.config import DeployConfig
 from rodokmen.site.model import Edition
-from rodokmen.site.release import ACCOUNTS, KEPT, MEDIA_NAME, PERSONAL, ReleaseDir, is_release_id, manifest_name
+from rodokmen.site.release import (
+    ACCOUNTS,
+    CONFIDENTIAL,
+    CONFIDENTIAL_FILES,
+    KEPT,
+    MEDIA_NAME,
+    PERSONAL,
+    ReleaseDir,
+    edition_paths,
+    is_release_id,
+    manifest_name,
+)
 
-GROUP: Final = "rodokmen"  # of the login service, which alone reads the personal files
+GROUP: Final = "rodokmen"  # of the login service, which alone reads the personal files and the confidential part
 SAMPLE: Final = 20
 _SSH: Final = ("ssh", "-o", "BatchMode=yes")
 _TIMEOUT_S: Final = 1800
@@ -178,6 +189,8 @@ class Server:
         self._rsync(_AS_ROOT, [f"{release.path}/"], aside)
         public = [aside / e.value for e in Edition]
         private = [aside / PERSONAL, *(aside / manifest_name(e) for e in Edition)]
+        if release.confidential.is_dir():
+            private.append(aside / CONFIDENTIAL)
         self._on("chown", "-R", "root:root", "--", *public)
         self._on("chown", "-R", f"root:{GROUP}", "--", *private)
         self._on("chmod", "-R", _PUBLIC, "--", *public)
@@ -239,10 +252,15 @@ class Server:
 
     # ------------------------------------------------------------ what is no longer needed
 
-    def clean(self) -> tuple[str, ...]:
-        """Leave the last releases and their pictures; returns the releases removed."""
+    def clean(self, withheld: Collection[str] = ()) -> tuple[str, ...]:
+        """Leave the last releases and their pictures; returns the releases removed. The confidential part stays only
+        in the running one, and pictures of `withheld` files, shown once, in none."""
         names = self._on("ls", "-1", "--", self._releases).split()
         running = PurePosixPath(self.current() or "").name
+        if older := [n for n in names if n != running and is_release_id(n.removesuffix(".tmp"))]:
+            self._on("rm", "-rf", "--", *(self._releases / n / CONFIDENTIAL for n in older))
+        there = self._on("ls", "-1", "--", self._media).split()
+        self._forget(n for n in there if n in withheld)
         kept = {*sorted(filter(is_release_id, names), reverse=True)[:KEPT], running}
         gone = [n for n in names if n not in kept and is_release_id(n.removesuffix(".tmp"))]
         if gone:
@@ -260,7 +278,10 @@ class Server:
             raise
         used = {line.rpartition("/")[2] for line in found.splitlines()}
         there = self._on("ls", "-1", "--", self._media).split()
-        for names in batched((n for n in there if MEDIA_NAME.fullmatch(n) and n not in used), 200, strict=False):
+        self._forget(n for n in there if MEDIA_NAME.fullmatch(n) and n not in used)
+
+    def _forget(self, pictures: Iterable[str]) -> None:
+        for names in batched(pictures, 200, strict=False):
             self._on("rm", "-f", "--", *(self._media / n for n in names))
 
 
@@ -279,6 +300,11 @@ def _sample(release: ReleaseDir) -> Iterator[str]:
     yield from _spread(addresses, SAMPLE)
     yield from (f"/media/{name}" for name in sorted(release.prepared)[:1])
     yield f"/{PERSONAL}/{ACCOUNTS}"
+    if release.confidential.is_dir():
+        pages = [p.removesuffix("index.html") for p in edition_paths(release.confidential)]
+        yield f"/{CONFIDENTIAL}/"
+        for folder in ("/osoba/", f"/{CONFIDENTIAL_FILES}/"):
+            yield from (f"/{CONFIDENTIAL}{p}" for p in _spread([p for p in pages if p.startswith(folder)], SAMPLE // 4))
 
 
 def _spread(items: Sequence[str], count: int) -> Iterable[str]:

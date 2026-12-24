@@ -18,11 +18,14 @@ from rodokmen.model.log import CoverageLog, LogEntry, SearchEndLog, SearchStartL
 from rodokmen.model.research import Lead, Search
 from rodokmen.model.values import Attribution
 from rodokmen.research.current import (
-    CURRENT_PATH,
     SEARCH_ENV,
+    all_stored,
+    current_path,
     current_search,
     env_search,
+    in_session,
     set_current_search,
+    set_stored,
     stored_search,
 )
 from rodokmen.storage.lock import write_lock
@@ -51,7 +54,7 @@ def start_search(
     """A new running search, stored as the current one and linked from the leads.
 
     A current search that still runs stops it unless `replace`; then that one stays open, only no longer current.
-    With `beside` another session keeps its current search: the new one is only stored, and its caller names it.
+    With `beside` that one stays current and the new one is only stored, its caller names it.
     What failed after the search was stored (an unfinished commit, the log, the current search) is no error: it is
     added to `notes`, for the caller to tell. Without a list it is dropped."""
     root = store.root
@@ -61,6 +64,7 @@ def start_search(
     with note_unfinished(SEARCH_DONE, notes), store.transaction() as tx:
         if not (replace or beside):
             _check_none_running(tx, root)
+        kept = beside and _is_running(tx, stored_search(root))
         for id in (*persons, *sources):
             tx.get(id)  # not_found
         with valid_draft({"goal": goal}):
@@ -80,7 +84,7 @@ def start_search(
             tx.put(evolve(lead, searches=(*lead.searches, search.id), attribution=attribution))
     with note_failure(SEARCH_DONE, notes):
         append_log(root, SearchStartLog(event="search_start", at=now, search=search.id, goal=search.goal))
-    if not beside:
+    if not kept:
         with note_failure(SEARCH_DONE, notes), write_lock(root):  # see `_forget`
             set_current_search(root, search.id)
     return search.id
@@ -156,21 +160,16 @@ def finish_search_step(
 
 def _forget(root: Path, id: SearchId, redirects: Sequence[IdRedirect]) -> None:
     """Under the lock, so that a search started between the comparison and the deletion is not lost."""
-    try:
-        with write_lock(root):
-            stored = stored_search(root)
-            if stored is not None and leads_to(redirects, stored, id):
-                set_current_search(root, None)
-    except RodokmenError as err:
-        if err.code == "write_locked":  # the search stays current; the caller, who has written the data, tells
-            raise
-        # else unreadable: not this search
+    with write_lock(root):  # `write_locked`: it stays current; the caller, who has written the data, tells
+        for path, stored in all_stored(root):  # another session may work on it too
+            if leads_to(redirects, stored, id):
+                set_stored(path, None)
 
 
 def _check_none_running(tx: Transaction, root: Path) -> None:
     """Neither the search from the environment nor the one in the file, which the new one would push out."""
     from_env = env_search()
-    for id, where in ((from_env, f"proměnná {SEARCH_ENV}"), (stored_search(root), CURRENT_PATH)):
+    for id, where in ((from_env, f"proměnná {SEARCH_ENV}"), (stored_search(root), current_path())):
         search = _find(tx, id) if id is not None else None
         if search is not None and search.result is None:
             # `search end` acts on the search from the environment, any other one has to be named
@@ -178,11 +177,14 @@ def _check_none_running(tx: Transaction, root: Path) -> None:
             raise RodokmenError(
                 "search_running",
                 f"Běží hledání {id} ({where}): {search.goal[:120]}",
-                hint=(
-                    f'{prefix}rodokmen search end VÝSLEDEK --finding "…", nebo --replace; '
-                    "patří-li jiné session, začni vedle něj: --beside"
-                ),
+                hint=f'{prefix}rodokmen search end VÝSLEDEK --finding "…", nebo --replace'
+                + ("" if in_session() else "; patří-li někomu jinému, začni vedle něj: --beside"),
             )
+
+
+def _is_running(tx: Transaction, id: SearchId | None) -> bool:
+    search = None if id is None else _find(tx, id)
+    return search is not None and search.result is None
 
 
 def _current(tx: Transaction, root: Path) -> Search:

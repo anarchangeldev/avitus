@@ -34,7 +34,7 @@ from tests.site.deployment import (
 )
 from tests.site.project import note, site_project
 from tests.site.sample import sample_config
-from tests.site.tiny_release import PICTURE
+from tests.site.tiny_release import PICTURE, put
 from tests.site.web_tools import installed
 
 
@@ -133,6 +133,55 @@ def test_picture_of_a_kept_release_stays(deployment: Deployment) -> None:
     deployment.run()
     names = {p.name for p in (deployment.server.root / "media").iterdir()}
     assert names == {*OLD_PICTURES[1:], PICTURE, "poznamka.txt"}
+
+
+def _with_confidential(deployment: Deployment) -> str:
+    """The new release has the confidential part, and so have the old ones; the address of its file."""
+    picture = "/duverne/soubory/" + "b" * 64 + ".webp"
+    folder = deployment.release.confidential
+    for name in ("index.html", "osoba/os-0001/index.html", picture.removeprefix("/duverne/")):
+        put(folder / name, "x")
+    for old in OLD:
+        put(deployment.server.root / "releases" / old / "duverne" / "index.html", "x")
+    return picture
+
+
+def test_confidential_part_is_only_for_the_service_and_only_in_the_running_release(deployment: Deployment) -> None:
+    picture, server = _with_confidential(deployment), deployment.server
+    out = deployment.run()
+    assert out.warning is None
+    assert (server.owners["duverne"], server.modes["duverne"]) == ("root:rodokmen", "u=rwX,g=rX,o=")
+    assert [p.parent.name for p in server.root.glob("releases/*/duverne")] == [deployment.release.id]
+    asked = {c[-1].removeprefix(URL) for c in server.calls if c[0] == "curl"}
+    assert {"/duverne/", "/duverne/osoba/os-0001/", picture} <= asked
+
+
+@pytest.mark.parametrize("which", [0, 1, 2])
+def test_open_confidential_part_rolls_back(which: int, deployment: Deployment) -> None:
+    picture = _with_confidential(deployment)
+    deployment.server.open = (("/duverne/", "/duverne/osoba/os-0001/", picture)[which],)
+    with pytest.raises(RodokmenError, match="401") as caught:
+        deployment.run()
+    assert caught.value.code == "deploy_open" and deployment.server.current == OLD[-1]
+    assert not (deployment.server.root / "releases" / deployment.release.id).exists()
+    assert (deployment.server.root / "releases" / OLD[-1] / "duverne").is_dir()  # it is the running one again
+
+
+def test_release_without_the_confidential_part_takes_it_off_the_server(deployment: Deployment) -> None:
+    _with_confidential(deployment)
+    shutil.rmtree(deployment.release.confidential)
+    deployment.run()
+    assert not list(deployment.server.root.glob("releases/*/duverne"))
+
+
+def test_picture_withheld_since_does_not_stay_on_the_server(deployment: Deployment) -> None:
+    withheld = frozenset({OLD_PICTURES[2], "f" * 64 + ".webp"})
+    deploy(
+        deployment.project, runner=deployment.server, dry_run=False,
+        make=lambda _: Made(deployment.release, 0, lambda: None, withheld),
+    )  # fmt: skip
+    names = {p.name for p in (deployment.server.root / "media").iterdir()}
+    assert names == {OLD_PICTURES[1], PICTURE}
 
 
 def test_failed_cleaning_is_only_a_warning(deployment: Deployment) -> None:
@@ -254,6 +303,7 @@ def test_whole_way_writes_the_book_only_after_the_switch(tmp_path: Path) -> None
     ledger = read_ledger(root)
     assert ledger.baseline is not None and "os-0004" in ledger.seen
     assert {p.name for p in (server.root / "media").iterdir()} == {p.name for p in media_folder(root).iterdir()}
+    assert read_ledger(root).living  # so that a death does not let anything out next time
 
 
 def _dry_run(root: Path) -> object:

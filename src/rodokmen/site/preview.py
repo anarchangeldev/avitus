@@ -15,7 +15,15 @@ from urllib.parse import unquote
 from rodokmen import clock
 from rodokmen.errors import RodokmenError
 from rodokmen.site.model import Edition
-from rodokmen.site.release import ACCOUNTS, DEFAULT_PERSON, MEDIA_NAME, PERSONAL, ReleaseDir
+from rodokmen.site.release import (
+    ACCOUNTS,
+    CONFIDENTIAL,
+    CONFIDENTIAL_FILES,
+    DEFAULT_PERSON,
+    MEDIA_NAME,
+    PERSONAL,
+    ReleaseDir,
+)
 
 HOST: Final = "127.0.0.1"
 DEFAULT_PORT: Final = 4322
@@ -30,6 +38,7 @@ _CSP: Final = (  # the same as on the server (interface 5), so that what it forb
     "frame-ancestors 'none'"
 )
 _SERVER_PAGES: Final = re.compile(r"/(?:prihlaseni|registrace|ceka|vstup|ucet|sprava|ucet-web)/")
+_SECRET: Final = re.compile(rf"(?:osoba/os-[0-9]{{4,}}/)?|{CONFIDENTIAL_FILES}/{MEDIA_NAME.pattern}")
 _OF_FULL: Final = frozenset(f"/api/{name}" for name in ("osoby", "prispevky", "otazky", "odpoved", "zprava", "soubor"))
 _OF_FILE: Final = ("question", "caption", "name")  # what comes with a file in the headers
 
@@ -40,6 +49,7 @@ class Viewer(NamedTuple):
     level: Edition
     person: str | None = None
     admin: bool = False
+    confidential: bool = False
 
 
 class Reply(NamedTuple):
@@ -58,6 +68,7 @@ class Site:
         self._claim: str | None = None
         self._sent: list[dict[str, object]] = []
         rows = json.loads((release.path / PERSONAL / ACCOUNTS).read_text(encoding="utf-8"))
+        self._confidential = viewer.level is Edition.VSE and (viewer.confidential or viewer.admin)
         self._accounts = cast(list[dict[str, str | None]], rows)
         if viewer.person is not None and self._account(viewer.person) is None:
             raise RodokmenError(
@@ -80,7 +91,18 @@ class Site:
             return Reply(200, text.encode(), _HTML)
         if path.startswith("/media/"):
             return self._picture(path.removeprefix("/media/"))
+        if path.startswith(f"/{CONFIDENTIAL}/"):
+            return self._secret(path.removeprefix(f"/{CONFIDENTIAL}/"))
         return self._file(path)
+
+    def _secret(self, name: str) -> Reply:
+        """Whoever may not see it gets the same answer whether the page is there or not."""
+        if not self._confidential:
+            return _forbidden()
+        path = self._release.confidential / name / ("index.html" if name.endswith("/") or not name else "")
+        if not _SECRET.fullmatch(name) or not path.is_file():
+            return self._missing()
+        return Reply(200, path.read_bytes(), _kind(path))
 
     def _picture(self, name: str) -> Reply:
         path = self._release.media / name
@@ -130,6 +152,7 @@ class Site:
             "salutation": None,
             "level": viewer.level.value,
             "admin": viewer.admin,
+            "confidential": self._confidential,
             "pending": 2 if viewer.admin else 0,
             "previous_visit": None,
             "has_person": viewer.person is not None,

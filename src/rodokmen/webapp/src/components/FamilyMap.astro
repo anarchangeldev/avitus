@@ -26,7 +26,7 @@ const { height = '70vh', compact = false, lazy = false } = Astro.props;
 
 <script>
   import L from 'leaflet';
-  import { lifeFrom } from '../lib/lives.ts';
+  import { GUESS, lifeFrom } from '../lib/lives.ts';
   import { type MapData, markerPosition, popupHtml, ROOT_COLOR, tooltipText } from '../lib/map.ts';
 
   async function draw(el: HTMLElement): Promise<void> {
@@ -90,13 +90,14 @@ const { height = '70vh', compact = false, lazy = false } = Astro.props;
     if (asked) {
       const chosen = asked.spot === null ? null : asked.life.spots[asked.spot]!;
       map.fitBounds(L.latLngBounds(chosen ? [chosen.at] : asked.life.spots.map(({ at }) => at)), { padding: [40, 40], maxZoom: chosen?.exact ? 17 : 13 });
-      const spots = asked.life.spots.map(({ at, place, events }) => {
+      const spots = asked.life.spots.map(({ at, place, guess, events }) => {
         const popup = document.createElement('div');
         const [name, where] = [document.createElement('strong'), document.createElement('div')];
         name.textContent = asked.life.name;
         where.textContent = `${place}: ${events.map(({ label, date }) => [label, date].filter(Boolean).join(' ')).join(', ')}`;
         popup.append(name, where);
-        return L.circleMarker(at, { radius: 13, color: '#3b2e22', weight: 4, fillColor: '#f2b45c', fillOpacity: 1 }).bindPopup(popup).addTo(map);
+        if (guess) popup.append(Object.assign(document.createElement('em'), { textContent: GUESS }));
+        return L.circleMarker(at, { radius: 13, color: '#3b2e22', weight: 4, fillColor: '#f2b45c', fillOpacity: guess ? 0.35 : 1, dashArray: guess ? '4 6' : undefined }).bindPopup(popup).addTo(map);
       });
       spots[asked.spot ?? 0]!.openPopup();
     } else if (points.length) map.fitBounds(L.latLngBounds(points), { padding: [20, 20], maxZoom: 11 });

@@ -33,7 +33,7 @@ _PHRASES: Final = (
     "Rodina", "Rodiče", "Otec", "Matka", "zatím neznám[ýá]", "neznám[ýá]", "Partner(?:ka)?", "Manžel(?:ka)?",
     "Děti", "Dítě", "druhý rodič neuveden", "Sourozenci", "Předci", "Rodinné dokumenty", "Rodina, ze které pochází",
     "Jejich rodina", r"Zobrazit ve stromu(?: \(sourozenci, děti, příbuzní\)?)?", "sourozenci, děti, příbuzní",
-    "Celý vějíř předků", r"U žijících uvádíme jen jméno a příbuzenství\.?", "To jsem já", "Jsi .{1,60}\\?",
+    "Celý vějíř předků", r"U žijících uvádíme jen jméno a příbuzenství\.?", "To jsem já", "Důvěrné", "Jsi .{1,60}\\?",
     "Ano, to jsem já", "Zpět", "nejisté spojení", r"V rodokmenu (?:dvakrát|víckrát)(?: – pedigree collapse)?",
     NO_NAME.strip("()"), "pedigree collapse", "je předkem přes", "i přes", "a přes", r"Barvy = rody\.?",
     "prázdné", "zatím neznáme", "bledší a kurzívou", "pravděpodobné nebo jen z cizího stromu", "čárkovaně",
