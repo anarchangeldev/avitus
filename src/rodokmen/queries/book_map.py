@@ -98,7 +98,7 @@ def book_map(store: Store, place: str | None, limit: int | None, *, surname: str
     """The maps of one place (its ID or name), or of all, each event apart. With `surname` only a search for that
     family counts as reading."""
     places = {p.id: p.current_name for p in each(store, EntityKind.PLACE, Place)}
-    wanted = set(places) if place is None else _named(store, place)
+    wanted = set(places) if place is None else places_named(store, place)
     found, unclear = known_books(store, wanted)
     order = sorted(found, key=lambda k: (normalize(places[k[0]]), id_key(k[0]), _EVENTS.index(k[1])))
     searched = Searched(store)
@@ -190,7 +190,8 @@ def _map(
     )
 
 
-def _named(store: Store, text: str) -> set[PlaceId]:
+def places_named(store: Store, text: str) -> set[PlaceId]:
+    """The places of that ID or name, in any of their names."""
     places, wanted = tuple(each(store, EntityKind.PLACE, Place)), normalize(text)
     found = {p.id for p in places if p.id == text or any(normalize(n.text) == wanted for n in p.names)}
     if not found:

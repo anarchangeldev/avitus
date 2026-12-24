@@ -180,6 +180,20 @@ def godparents_command(detail: Annotated[bool, typer.Option("--detail", help="Ce
     run(lambda: run_godparents(Path.cwd(), detail))
 
 
+@app.command("house")
+def house_command(
+    place: Annotated[str | None, typer.Argument(metavar="[OBEC]", help="Název nebo mi-…; jinak všechny obce.")] = None,
+    number: Annotated[str | None, typer.Argument(metavar="[ČÍSLO]", help="Vypíše, kdo v domě byl a kdy.")] = None,
+    surname: Annotated[str | None, typer.Option("--surname", help="Jen domy, kde se objevil tenhle rod.")] = None,
+    unsure: Annotated[bool, typer.Option("--unsure", help="Jen lidé, u kterých zápis obec neuvádí.")] = False,
+    detail: Annotated[bool, typer.Option("--detail", help="Celé seznamy.")] = False,
+) -> None:
+    """Domy v zápisech: kdo se pod stejným číslem objevil a kdy. Stopa k příbuzným, ne důkaz."""
+    from rodokmen.commands.ideas import run_houses
+
+    run(lambda: run_houses(Path.cwd(), place, number, surname=surname, unsure=unsure, detail=detail))
+
+
 @app.command("rereads")
 def rereads_command(detail: Annotated[bool, typer.Option("--detail", help="Celé seznamy.")] = False) -> None:
     """Zápisy, které stojí za druhé čtení ze snímku na disku: různá čtení příjmení a nejistá místa."""

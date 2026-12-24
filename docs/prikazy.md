@@ -34,6 +34,9 @@ Aplikace data nikdy necommituje do gitu; git jen čte a instaluje hooky.
   nich visí; zápisy bez přepisu; události bez dokladu s rozmezím let, od nejsnazší: kniha už je v databázi, je potřeba ji
   najít, známé knihy už někdo prošel, chybí obec nebo příjmení, možná ještě na matričním úřadě.
 - `rodokmen godparents` — kmotři a svědci, kteří se vracejí nebo nesou příjmení rodiny.
+- `rodokmen house [OBEC] [ČÍSLO]` — kdo se v zápisech objevil pod stejným číslem domu a kdy; bez čísla domy s více
+  zápisy, `--surname RODU` jen domy, kde byl ten rod. Matrika často píše jen číslo bez obce: řádek pak říká, že obec je
+  z poznámky nebo jen odvozená, a `--unsure` vypíše, co ověřit.
 - `rodokmen rereads` — zápisy, které stojí za druhé čtení ze snímku na disku, bez archivu: napřed osoby, jejichž
   příjmení je čteno různě, pak předci a nejistá místa.
 - `rodokmen coverage [OBEC] [--surname RODU]` — mapa knih po obcích, zvlášť narození, sňatky a úmrtí: které roky kryjí
