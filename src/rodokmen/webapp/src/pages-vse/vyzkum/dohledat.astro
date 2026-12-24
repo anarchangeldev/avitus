@@ -1,0 +1,75 @@
+---
+// Co ještě najít: události předků, které nikdo nečetl v prameni, od nejsnazších; slabé vazby a zápisy bez přepisu.
+import Heading from '../../components/research/Heading.astro';
+import PersonLink from '../../components/PersonLink.astro';
+import Base from '../../layouts/Base.astro';
+import { sourceUrl } from '../../lib/browse.ts';
+import { site } from '../../lib/data.ts';
+import { certaintyLabel, href } from '../../lib/format.ts';
+import { plural, RECORD_KIND } from '../../lib/labels.ts';
+
+const { to_find: toFind, sources, records } = site.research!;
+const titles = new Map(sources.map((source) => [source.id, source.title]));
+const byId = new Map(records.map((record) => [record.id, record]));
+const unread = toFind.unread.map((id) => byId.get(id)!).filter(Boolean);
+const EVENTS: [string, string, string] = ['událost', 'události', 'událostí'];
+const SHOWN_BOOKS = 3;
+---
+<Base title="Co ještě najít" wide>
+  <Heading title="Co ještě najít">
+    Narození, svatby a úmrtí předků, které zatím nikdo nečetl v matrice nebo jiném prameni. Nahoře je to nejsnazší.
+  </Heading>
+  <p class="small muted">Roky a obce jsou odhad podle dětí, svateb a dalších událostí: říkají, kde začít, ne kdy se to stalo.</p>
+  {unread.length > 0 && (
+    <section>
+      <h2>Zápisy bez přepisu, stačí je přečíst <span class="muted small">({unread.length})</span></h2>
+      <ul class="facts">
+        {unread.map((record) => <li><a href={href.record(record.id)}>{record.title}</a>{record.date && <span class="small muted"> {record.date}</span>}</li>)}
+      </ul>
+    </section>
+  )}
+  {toFind.groups.map((group, index) => (
+    <details class="cn" open={index === 0}>
+      <summary><h2>{group.title}</h2> <span class="muted small">{plural(group.gaps.length, EVENTS)}</span></summary>
+      <ul class="facts">
+        {group.gaps.map((gap) => (
+          <li>
+            <strong>{RECORD_KIND[gap.event]}</strong>{' '}
+            <PersonLink person={gap.person} />{gap.partner && <Fragment> a <PersonLink person={gap.partner} /></Fragment>}
+            <div class="small muted">
+              {[gap.years && `hledat ${gap.years}`, gap.place, gap.certainty ? `zatím ${certaintyLabel(gap.certainty)}` : 'zatím nevíme nic'].filter(Boolean).join(' · ')}
+            </div>
+            {gap.books.length > 0 && (
+              <div class="small">
+                {gap.books.slice(0, SHOWN_BOOKS).map((id, i) => <Fragment>{i > 0 && ', '}<a href={sourceUrl(id)}>{titles.get(id)}</a></Fragment>)}
+                {gap.books.length > SHOWN_BOOKS && ` a ${gap.books.length - SHOWN_BOOKS} dalších`}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </details>
+  ))}
+  {toFind.links.length > 0 && (
+    <details class="cn">
+      <summary><h2>Nejisté vazby na rodiče</h2> <span class="muted small">{toFind.links.length}</span></summary>
+      <p class="small muted">Nahoře ty, na kterých visí nejvíc dalších předků.</p>
+      <ul class="facts">
+        {toFind.links.map((link) => (
+          <li>
+            <PersonLink person={link.child} /> a rodič <PersonLink person={link.parent} />
+            <div class="small muted">{certaintyLabel(link.certainty)} · {plural(link.ancestors, ['předek', 'předci', 'předků'])}</div>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )}
+  {toFind.groups.length + toFind.links.length + unread.length === 0 && <p class="muted">Na přímé linii nic nechybí.</p>}
+</Base>
+
+<style>
+  .cn { border-top: 1px solid var(--line); }
+  .cn summary { min-height: 2.75rem; padding: 0.8rem 0; cursor: pointer; }
+  .cn summary h2 { display: inline; margin: 0; }
+  li { overflow-wrap: anywhere; }
+</style>

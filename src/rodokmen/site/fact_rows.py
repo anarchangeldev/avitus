@@ -228,7 +228,7 @@ def _text(ctx: SiteContext, fact: AnyFact) -> Html:
     parts: list[Html] = []
     match fact:
         case EventFact(value=event):
-            if event.age is not None:
+            if event.age is not None and fact.person not in ctx.restricted.ageless:
                 parts.append(f"věk {to_inline(ctx, event.age.original, entity=fact.id, field='value.age')}")
             if event.cause:
                 parts.append(f"příčina: {to_inline(ctx, event.cause, entity=fact.id, field='value.cause')}")
@@ -262,7 +262,7 @@ def source_labels(ctx: SiteContext, facts: Iterable[AnyFact]) -> tuple[SourceLab
 def _source(ctx: SiteContext, certainty: Certainty, record: Record) -> SourceLabel:
     source = ctx.store.get_as(Source, record.source)
     word = _word(certainty, source.kind)
-    if not ctx.full:
+    if not ctx.full or record.id in ctx.restricted.records:
         return SourceLabel(certainty=certainty, label=word, detail=None, record=None, url=None)
     title = plain(ctx, source.title, entity=source.id, field="title")
     return SourceLabel(

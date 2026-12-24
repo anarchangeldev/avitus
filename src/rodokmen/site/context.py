@@ -2,6 +2,7 @@
 
 The edition is decided here: a part asks `link`, `facts`, `has_page`… and gets only what its edition may say. A fact
 that is disproved, negated or restricted is not in `facts` at all, so nothing (years, names, the map) is made of it.
+What would tell a restricted one (`restricted`) is not here either: other facts, the shown name, records, pictures.
 """
 
 from collections import defaultdict
@@ -11,6 +12,7 @@ from functools import cached_property
 from typing import Final
 
 from rodokmen.errors import RodokmenError
+from rodokmen.exchange.export.restricted import Restricted, restricted_facts
 from rodokmen.model.common import MediaFile, Place, Surname
 from rodokmen.model.conclusions import (
     AttributeFact,
@@ -57,7 +59,6 @@ from rodokmen.queries.kinship import KinGraph
 from rodokmen.queries.lineage import kekule
 from rodokmen.rules.living_names import NameWatch
 from rodokmen.rules.name_forms import fold
-from rodokmen.rules.privacy import is_withheld
 from rodokmen.rules.warnings.base import ReadOnce
 from rodokmen.site.exceptions import load_exceptions
 from rodokmen.site.model import ANONYMOUS, Edition, Html, PersonLink, SiteProblem
@@ -119,6 +120,11 @@ class SiteContext:
 
     @cached_property
     def persons(self) -> dict[PersonId, Person]:
+        """Without a shown name that a restricted fact is to keep secret."""
+        return {**self._everybody, **self.restricted.renamed}
+
+    @cached_property
+    def _everybody(self) -> dict[PersonId, Person]:
         return {p.id: p for p in self.all(EntityKind.PERSON, Person)}
 
     @cached_property
@@ -185,13 +191,31 @@ class SiteContext:
 
     @cached_property
     def _facts(self) -> dict[PersonId, list[AnyFact]]:
+        def may_be_shown(fact: AnyFact) -> bool:
+            wrong = fact.negated or fact.certainty is Certainty.DISPROVED
+            return not wrong and fact.id not in self.restricted.facts
+
+        return {who: [f for f in facts if may_be_shown(f)] for who, facts in self._all_facts.items()}
+
+    @cached_property
+    def _all_facts(self) -> dict[PersonId, list[AnyFact]]:
         found: dict[PersonId, list[AnyFact]] = defaultdict(list)
-        for id in self.store.conn.execute("select distinct id from fact where negated = 0").fetchall():
+        for id in self.store.conn.execute("select distinct id from fact").fetchall():
             fact = self.store.get(parse_id(str(id[0])))
             assert isinstance(fact, NameFact | EventFact | AttributeFact)
-            if fact.certainty is not Certainty.DISPROVED and not is_withheld(fact):
-                found[fact.person].append(fact)
+            found[fact.person].append(fact)
         return {who: sorted(facts, key=lambda f: id_key(f.id)) for who, facts in found.items()}
+
+    @cached_property
+    def restricted(self) -> Restricted:
+        """The restricted facts and what else would tell them, as in an export."""
+        records = {r.id: r for r in self.all(EntityKind.RECORD, Record)}
+        found_in: dict[PersonId, list[tuple[Persona, Record]]] = defaultdict(list)
+        for persona in self._all_personas:
+            for state in _MAY_BE:
+                for i in self._identified[state].get(persona.id, ()):
+                    found_in[i.person].append((persona, records[persona.record]))
+        return restricted_facts(self._everybody, self._all_facts, found_in)
 
     def facts(self, person: PersonId) -> tuple[AnyFact, ...]:
         """Those that may be on a website, in ID order."""
@@ -307,6 +331,10 @@ class SiteContext:
 
     @cached_property
     def personas(self) -> tuple[Persona, ...]:
+        return tuple(p for p in self._all_personas if p.record not in self.restricted.records)
+
+    @cached_property
+    def _all_personas(self) -> tuple[Persona, ...]:
         return tuple(self.all(EntityKind.PERSONA, Persona))
 
     @cached_property
@@ -349,7 +377,7 @@ class SiteContext:
     def _living_in_records(self) -> dict[RecordId, tuple[PersonId, ...]]:
         """Also those only somebody proposed."""
         found: dict[RecordId, dict[PersonId, None]] = defaultdict(dict)
-        for persona in self.personas:
+        for persona in self._all_personas:
             for state in _MAY_BE:
                 for i in self._identified[state].get(persona.id, ()):
                     if self.is_living(i.person):
@@ -384,9 +412,9 @@ class SiteContext:
 
     @cached_property
     def records(self) -> dict[RecordId, Record]:
-        """Those of the research; the records of a foreign tree have no page."""
+        """Those of the research; the records of a foreign tree have no page, nor those of a restricted fact."""
         found = self.all(EntityKind.RECORD, Record)
-        return {r.id: r for r in found if r.kind not in _TREE_RECORDS}
+        return {r.id: r for r in found if r.kind not in _TREE_RECORDS and r.id not in self.restricted.records}
 
     def record_order(self, record: Record) -> tuple[object, ...]:
         """By date; the date of a private record must not show even in the order, so it goes with the undated."""
@@ -398,7 +426,14 @@ class SiteContext:
 
     def media(self, ids: Iterable[MediaId]) -> tuple[MediaId, ...]:
         """Those that go on the website."""
-        return tuple(id for id in ids if self.full and self.store.get_as(MediaFile, id).publish)
+        if not self.full:
+            return ()
+        return tuple(i for i in ids if i not in self._withheld_media and self.store.get_as(MediaFile, i).publish)
+
+    @cached_property
+    def _withheld_media(self) -> frozenset[MediaId]:
+        withheld = self.restricted.records
+        return frozenset(m for id in withheld for m in self.store.get_as(Record, id).media)
 
     @cached_property
     def articles(self) -> dict[ArticleId, Article]:

@@ -8013,6 +8013,52 @@
     "glanced": [],
     "unread": []
    }
-  ]
+  ],
+  "to_find": {
+   "groups": [
+    {
+     "title": "Kniha je v databázi",
+     "gaps": [
+      {
+       "person": {
+        "id": "os-0016",
+        "name": "Alžběta Malá",
+        "years": "* 1855",
+        "living": false
+       },
+       "partner": null,
+       "event": "death",
+       "years": "1850–1914",
+       "place": "Testov",
+       "certainty": null,
+       "books": [
+        "zd-0001"
+       ]
+      }
+     ]
+    }
+   ],
+   "links": [
+    {
+     "child": {
+      "id": "os-0012",
+      "name": "Josef Hájek",
+      "years": "1888–1916",
+      "living": false
+     },
+     "parent": {
+      "id": "os-0017",
+      "name": "Tomáš Hájek",
+      "years": "1860–1931",
+      "living": false
+     },
+     "certainty": "disputed",
+     "ancestors": 1
+    }
+   ],
+   "unread": [
+    "ci-000008"
+   ]
+  }
  }
 }

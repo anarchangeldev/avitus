@@ -22,6 +22,7 @@ from rodokmen.queries.facts import conflicts
 from rodokmen.site.books import book_maps
 from rodokmen.site.context import SiteContext, period_text
 from rodokmen.site.fact_rows import values_of, where
+from rodokmen.site.gaps import to_find
 from rodokmen.site.model import (
     ConflictView,
     Considered,
@@ -66,6 +67,7 @@ def research(ctx: SiteContext) -> Research | None:
         conflicts=_conflicts(ctx),
         mentions=_mentions(ctx),
         books=book_maps(ctx),
+        to_find=to_find(ctx),
     )
 
 
@@ -288,6 +290,8 @@ def _mention(ctx: SiteContext, persona: Persona, record: Record) -> MentionView:
 
 def _about(ctx: SiteContext, persona: Persona) -> str:
     """„sedlák, Lhotka č. 5, 40 let“"""
+    identification = ctx.identified(persona.id)
+    ageless = identification is not None and identification.person in ctx.restricted.ageless
     said: list[str] = []
     for d in persona.details:
         match d:
@@ -295,7 +299,7 @@ def _about(ctx: SiteContext, persona: Persona) -> str:
                 said.append(text)
             case PlaceDetail(kind=DetailKind.RESIDENCE, value=home):
                 said.append(ctx.place_text(home))
-            case AgeDetail(value=age):
+            case AgeDetail(value=age) if not ageless:
                 said.append(f"věk {age.original}")
             case _:
                 pass

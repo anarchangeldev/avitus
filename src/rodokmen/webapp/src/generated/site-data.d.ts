@@ -335,6 +335,7 @@ export interface Research {
   conflicts: ConflictView[];
   mentions: MentionView[];
   books: BookMapView[];
+  to_find: ToFind;
 }
 export interface RecordView {
   id: string;
@@ -446,4 +447,31 @@ export interface BookView {
 export interface YearRange {
   start: number;
   end: number;
+}
+export interface ToFind {
+  groups: GapGroup[];
+  links: WeakLinkView[];
+  unread: string[];
+}
+export interface GapGroup {
+  title: string;
+  gaps: GapView[];
+}
+/**
+ * An event of an ancestor nobody has read in a source yet.
+ */
+export interface GapView {
+  person: PersonLink;
+  partner: PersonLink | null;
+  event: RecordKind;
+  years: string;
+  place: string;
+  certainty: Certainty | null;
+  books: string[];
+}
+export interface WeakLinkView {
+  child: PersonLink;
+  parent: PersonLink;
+  certainty: Certainty;
+  ancestors: number;
 }

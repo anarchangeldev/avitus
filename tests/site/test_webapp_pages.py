@@ -247,7 +247,7 @@ def test_database_is_in_the_full_edition_only(built_site: dict[str, Path]) -> No
     data = json.loads((vse / found[1].lstrip("/")).read_text(encoding="utf-8"))
     assert data["records"] and data["mentions"] and data["sources"]
     assert not any(person["years"] or person["line"] for person in data["persons"] if person["living"])
-    for page in ("vyzkum/databaze", "vyzkum/knihy", "vyzkum/pramen"):
+    for page in ("vyzkum/databaze", "vyzkum/knihy", "vyzkum/pramen", "vyzkum/dohledat"):
         assert (vse / page).is_dir() and not (prehled / page).exists()
     assert not list(prehled.glob("_astro/browse*"))
     texts = [p.read_text(encoding="utf-8") for p in prehled.rglob("*") if p.suffix in (".html", ".js", ".json")]
@@ -258,6 +258,13 @@ def test_record_says_who_is_in_it_and_why(built_site: dict[str, Path]) -> None:
     page = main(built_site["vse"], "/zapis/ci-000101/")
     assert "Kdo je v zápisu" in page and "shoda jména a místa" in page and 'id="osoba-1"' in page
     assert "/vyzkum/pramen/" in page
+
+
+def test_what_is_to_be_found_leads_to_the_person_and_the_book(built_site: dict[str, Path]) -> None:
+    page, found = main(built_site["vse"], "/vyzkum/dohledat/"), hrefs(built_site["vse"], "/vyzkum/dohledat/")
+    assert "hledat 1850–1914 · Testov · zatím nevíme nic" in page
+    assert {"/osoba/os-0016/", "/vyzkum/pramen/zd-0001/", "/zapis/ci-000008/"} <= {*found}
+    assert "/vyzkum/dohledat/" in hrefs(built_site["vse"], "/vyzkum/")
 
 
 def test_books_of_a_village_are_drawn(built_site: dict[str, Path]) -> None:

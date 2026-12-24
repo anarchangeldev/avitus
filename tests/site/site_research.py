@@ -31,6 +31,8 @@ from rodokmen.site.model import (
     ConflictView,
     Considered,
     Edition,
+    GapGroup,
+    GapView,
     Html,
     LeadView,
     MediaView,
@@ -45,6 +47,8 @@ from rodokmen.site.model import (
     SearchView,
     SourceView,
     Sponsor,
+    ToFind,
+    WeakLinkView,
 )
 from tests.site.entities import sample_entities
 from tests.site.family import (
@@ -155,7 +159,8 @@ class ResearchSample:
 
     def with_page(self) -> list[Record]:
         tree = (RecordKind.FAMILY_TREE_PERSON, RecordKind.FAMILY_TREE_FAMILY)
-        return [r for r in self.records.values() if r.kind not in tree]
+        secret = RecordId("ci-000107")  # what a restricted fact stands on
+        return [r for r in self.records.values() if r.kind not in tree and r.id != secret]
 
     def persons_in(self, id: RecordId) -> list[int]:
         return [self.person_of[p.id] for p in self.personas if p.record == id and p.id in self.person_of]
@@ -217,6 +222,18 @@ class ResearchSample:
             ),
             mentions=tuple(self.mention(p) for p in self.personas if self.is_listed(p)),
             books=(self.books(),),
+            to_find=self.to_find(),
+        )
+
+    def to_find(self) -> ToFind:
+        """Only some of it: `test_site_gaps` says what the website finds."""
+        gap = GapView(
+            person=self.link(16), partner=None, event=RecordKind.DEATH, years="1850–1914", place="Testov",
+            certainty=None, books=(SourceId("zd-0001"),),
+        )  # fmt: skip
+        link = WeakLinkView(child=self.link(12), parent=self.link(17), certainty=Certainty.DISPUTED, ancestors=1)
+        return ToFind(
+            groups=(GapGroup(title="Kniha je v databázi", gaps=(gap,)),), links=(link,), unread=(RecordId("ci-000008"),)
         )
 
     def books(self) -> BookMapView:

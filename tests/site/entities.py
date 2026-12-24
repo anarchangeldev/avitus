@@ -341,7 +341,11 @@ def _special_records() -> Iterator[Entity]:
         certainty=Certainty.FAMILY,
         evidence=told,
     )
-    secret = fact(FactKind.OTHER, "tv-000403", pid(8), value=AttributeValue(text="tajný údaj"), evidence=told)
+    # what a restricted fact stands on is nowhere either
+    yield record(107, 6, RecordKind.FAMILY_STORY, title="Tajné vyprávění", summary="{os-0008} má tajný údaj.")
+    yield from _seen(110, "ci-000107", 8, PersonaRole.PRINCIPAL)
+    whispered = (EvidenceRef(record=RecordId("ci-000107"), persona=PersonaId("vy-000110")),)
+    secret = fact(FactKind.OTHER, "tv-000403", pid(8), value=AttributeValue(text="tajný údaj"), evidence=whispered)
     yield evolve(secret, restriction=Restriction.CONFIDENTIAL)
     wrong = AttributeValue(text="vyvrácený údaj")
     yield fact(FactKind.RANK, "tv-000404", pid(8), value=wrong, certainty=Certainty.DISPROVED, evidence=told)

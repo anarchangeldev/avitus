@@ -8,9 +8,11 @@ const research = site.research!;
 const open = research.leads.filter((lead) => lead.state === 'new' || lead.state === 'in_progress').length;
 const undecided = research.conflicts.filter((conflict) => !conflict.decided).length;
 const people = research.mentions.length;
+const missing = research.to_find.groups.reduce((sum, group) => sum + group.gaps.length, 0);
 const tiles = [
   ['/vyzkum/databaze/', 'Databáze', `${plural(people, ['osoba', 'osoby', 'osob'])} v zápisech`, 'Hledání ve všem najednou: lidé, zápisy s přepisem, kdo je kdo a proč, kmotři, hledání i prameny.'],
   ['/vyzkum/knihy/', 'Mapa knih', plural(new Set(research.books.map((map) => map.place)).size, ['obec', 'obce', 'obcí']), 'Které roky matrik máme, co je přečtené a co na přečtení čeká.'],
+  ['/vyzkum/dohledat/', 'Co ještě najít', plural(missing, ['událost', 'události', 'událostí']), 'Narození, svatby a úmrtí předků, které zatím nikdo nečetl v matrice, od nejsnazšího.'],
   ['/vyzkum/stopy/', 'Stopy a otázky', plural(open, ['otevřená', 'otevřené', 'otevřených']), 'Co právě prověřujeme: otázky, hypotézy a vodítka, která čekají na doklad.'],
   ['/vyzkum/zapisy/', 'Zápisy', plural(research.records.length, ['zápis', 'zápisy', 'zápisů']), 'Matriční a jiné zápisy, které jsme přečetli: přepis, shrnutí a odkaz na snímek.'],
   ['/vyzkum/zdroje/', 'Zdroje', plural(research.sources.length, ['pramen', 'prameny', 'pramenů']), 'Matriky, rodinné stromy a vyprávění – odkud údaje pocházejí.'],

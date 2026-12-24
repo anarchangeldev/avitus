@@ -6,16 +6,17 @@ from rodokmen.labels import czech
 from rodokmen.model.base import evolve
 from rodokmen.model.conclusions import AttributeFact, AttributeValue, EventFact, EventValue, NameValue, Person
 from rodokmen.model.dates_cs import parse_cs
-from rodokmen.model.enums import Certainty, DetailKind, FactKind, PersonaRole, Restriction
+from rodokmen.model.enums import Certainty, DetailKind, FactKind, PersonaRole, RecordKind, Restriction
 from rodokmen.model.ids import PersonaId, PersonId, PlaceId, RecordId
 from rodokmen.model.kinds import Entity
 from rodokmen.model.refs import EvidenceRef
 from rodokmen.model.sources import Persona
-from rodokmen.model.values import PersonName, PlaceRef, TextDetail
+from rodokmen.model.values import Age, PersonName, PlaceRef, TextDetail
 from rodokmen.site.families import ancestor_slots
 from rodokmen.site.model import ANONYMOUS, CoupleView, Edition, PersonPage
 from rodokmen.site.people import person_pages
-from tests.factories import fact, persona
+from rodokmen.site.research import research
+from tests.factories import fact, identification, persona, record
 from tests.site.family import PEOPLE, pid
 from tests.site.project import note, sampled, site_context
 from tests.site.sample import sample_site
@@ -93,6 +94,30 @@ def test_restricted_fact_is_nowhere(tmp_path: Path) -> None:
         assert czech(FactKind.EMIGRATION) not in page.model_dump_json().lower()
         assert page.years == "* 1885"
         assert page.facts[-1].text == "zatím nevíme"
+
+
+@pytest.mark.parametrize("edition", list(Edition))
+def test_what_tells_a_restricted_birth_is_nowhere(tmp_path: Path, edition: Edition) -> None:
+    """The baptism, the register, the grave and the age; what else the register says stays."""
+    who, own = pid(8), (EvidenceRef(record=RecordId("ci-000008"), persona=PersonaId("vy-000008")),)
+    when = EventValue(date=parse_cs("6. 10. 1885"))
+    changed = (
+        sampled(EventFact, "tv-000108", restriction=Restriction.PRIVACY),
+        fact(FactKind.BAPTISM, "tv-000901", who, value=when, evidence=own),
+        fact(FactKind.ORIGIN, "tv-000902", who, value=AttributeValue(text="z mlýna"), evidence=own),
+        sampled(EventFact, "tv-000208", value=EventValue(date=parse_cs("1950"), age=Age(original="64 let", years=64))),
+        evolve(record("ci-000901", "zd-0006", RecordKind.GRAVESTONE), title="Hrob s letopočtem 1885"),
+        persona("vy-000901", "ci-000901"),
+        identification("zt-0901", "vy-000901", who),
+    )
+    with site_context(tmp_path, edition, *changed) as ctx:
+        page = next(p for p in person_pages(ctx) if p.id == who)
+        found = research(ctx)
+        said = page.model_dump_json() + (found.model_dump_json() if found is not None else "")
+    assert page.years == "1884–1950"  # what another source says is open, as in an export
+    assert "z mlýna" in said
+    for secret in ("1885", "64 let", "ci-000008", "ci-000901", "fol. 18"):
+        assert secret not in said, secret
 
 
 def test_overview_sources_are_words_only(tmp_path: Path) -> None:

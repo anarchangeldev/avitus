@@ -119,7 +119,8 @@ def is_of_death(persona: Persona, record: Record) -> bool:
 
 
 def _is_of_birth(persona: Persona, record: Record) -> bool:
-    return persona.role in _BORN_IN.get(record.kind, ())
+    """Or tells it by the way, as a grave does."""
+    return persona.role in _BORN_IN.get(record.kind, ()) or record.kind in _OF_THE_DEAD
 
 
 def _with_telling(facts: Mapping[PersonId, Sequence[AnyFact]], own: Set[FactId]) -> dict[FactId, AnyFact]:

@@ -258,6 +258,7 @@ def test_command_counts_what_stayed_at_home(store: Store, cli: Callable[[list[st
         (RecordKind.DEATH, FactKind.BURIAL, PersonaRole.PRINCIPAL),
         (RecordKind.GRAVESTONE, FactKind.DEATH, PersonaRole.DEPICTED),
         (RecordKind.OBITUARY, FactKind.DEATH, PersonaRole.MENTION),
+        (RecordKind.GRAVESTONE, FactKind.BIRTH, PersonaRole.DEPICTED),
     ],
 )
 def test_other_records_of_a_withheld_event_stay_at_home(

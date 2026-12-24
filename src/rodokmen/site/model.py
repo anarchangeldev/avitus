@@ -360,6 +360,36 @@ class BookMapView(Frozen):
     unread: tuple[YearRange, ...]
 
 
+class GapView(Frozen):
+    """An event of an ancestor nobody has read in a source yet."""
+
+    person: PersonLink
+    partner: PersonLink | None  # of a wedding
+    event: RecordKind
+    years: str  # to look through; empty when they would tell something of a living person
+    place: str
+    certainty: Certainty | None  # of what is known; None = nothing is
+    books: tuple[SourceId, ...]  # to open
+
+
+class GapGroup(Frozen):
+    title: str  # what to do about them
+    gaps: tuple[GapView, ...]
+
+
+class WeakLinkView(Frozen):
+    child: PersonLink
+    parent: PersonLink
+    certainty: Certainty
+    ancestors: int  # who would go with the link
+
+
+class ToFind(Frozen):
+    groups: tuple[GapGroup, ...]  # from the easiest
+    links: tuple[WeakLinkView, ...]
+    unread: tuple[RecordId, ...]  # records without a transcript
+
+
 class LeadView(Frozen):
     id: LeadId
     kind: LeadKind
@@ -434,6 +464,7 @@ class Research(Frozen):
     conflicts: tuple[ConflictView, ...]
     mentions: tuple[MentionView, ...]
     books: tuple[BookMapView, ...]
+    to_find: ToFind
 
 
 class SiteInfo(Frozen):
