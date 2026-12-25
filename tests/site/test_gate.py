@@ -474,6 +474,51 @@ def test_date_of_a_living_person_stops_the_full_edition(name: str, content: str,
     assert rules() == {"living_detail"}
 
 
+def table(*rows: tuple[str, ...]) -> str:
+    return f"<table>{''.join(f'<tr>{"".join(f"<td>{c}</td>" for c in row)}</tr>' for row in rows)}</table>"
+
+
+def test_date_of_the_next_entry_is_not_of_the_one_before(release: ReleaseDir, rules: Rules) -> None:
+    main = table(("—", "křest", EVA), ("3. 4. 1983", "sňatek", "Praha"), ("1984", "křest", "Praha"))
+    put(release.edition(Edition.VSE) / "x.html", page("Nic", main))
+    assert rules() == set()
+
+
+@pytest.mark.parametrize(
+    "main",
+    [
+        table(("3. 4. 1983", "křest", EVA), ("1. 1. 1850", "sňatek", "Praha")),  # its own date
+        table(("1. 1. 1850", "křest", EVA, "3. 4. 1983"), ("1. 1. 1851", "sňatek", "Praha")),
+        table(("1. 1. 1850", "křest", f"{EVA}<p>1983</p>"), ("1. 1. 1851", "sňatek", "Praha")),
+        table(("nar. asi 1983", "křest", EVA), ("1. 1. 1850", "sňatek", "Praha")),
+        table((EVA,), ("3. 4. 1983", "narození", "Praha")),  # the first row is a heading, not an entry
+        table((EVA, "Praha", EVA), ("3. 4. 1983", "narození", "Praha")),
+        table(("—", EVA), ("* 1983", "Praha")),
+        table(("—", EVA), ("nar. 1983", "Praha")),
+        table(("—", EVA), ("3. 4. 1983",)),  # nothing the date would belong to
+        table(("—", EVA)) + table(("3. 4. 1983", "narození")),
+        table(("—", EVA)) + "<p>3. 4. 1983</p>",
+        table(("—", EVA), (table(("3. 4. 1983", "narození")), "Praha")),
+        f"<ul><li>{EVA}</li><li>3. 4. 1983</li></ul>",
+        f"<dl><dt>{EVA}</dt><dd>3. 4. 1983</dd></dl>",
+    ],
+)
+def test_date_that_may_be_of_the_living_person_before_it_stops(main: str, release: ReleaseDir, rules: Rules) -> None:
+    put(release.edition(Edition.VSE) / "x.html", page("Nic", main))
+    assert rules() == {"living_detail"}
+
+
+def test_exception_for_an_entry_holds_whatever_comes_after_it(release: ReleaseDir, family: Family) -> None:
+    def hint(following: str) -> str:
+        main = table(("28. 11. 1911", "sňatek", EVA), (following, "křest", "Praha"))
+        put(release.edition(Edition.VSE) / "x.html", page("Nic", main))
+        list_files(release)
+        [problem] = problems(release, family)
+        return problem.hint
+
+    assert hint("30. 6. 1912") == hint("24. 12. 1911")
+
+
 def test_dates_of_the_dead_next_to_a_living_person_pass(release: ReleaseDir, rules: Rules) -> None:
     main = (
         f'<p>Dcera: {EVA}<br>Matka: <a href="/osoba/os-0004/">Marie Hájková 1955–2015</a></p>'

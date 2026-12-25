@@ -30,6 +30,7 @@ def register(app: typer.Typer, run: Callable[[Callable[[], Output]], None]) -> N
         drop: Annotated[str, typer.Argument(metavar="ODSTRANIT", help="Příjmení, které zanikne (pj-…).")],
     ) -> None:
         """Totéž příjmení dvakrát, nebo založené omylem: zbude jedno a staré ID na něj vede."""
-        from rodokmen.commands.surname import run_surname_merge
+        from rodokmen.commands.merge_two import run_merge
+        from rodokmen.write.merge_two import SURNAMES
 
-        run(lambda: run_surname_merge(Path.cwd(), keep, drop))
+        run(lambda: run_merge(Path.cwd(), SURNAMES, keep, drop))

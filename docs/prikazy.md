@@ -73,6 +73,9 @@ Aplikace data nikdy necommituje do gitu; git jen čte a instaluje hooky.
   u jednoho pramene a staré ID na něj vede. Doplní, co ponechaný neuvádí, a vypíše, co druhý uváděl jinak. Liší-li se
   signatura, archiv nebo druh, odmítne. Dvojice (stejná adresa, nebo signatura v témže archivu) hlásí `check`
   (`same_source`) a hned i zápis nového pramene.
+- `rodokmen place merge PONECHAT ODSTRANIT` — totéž místo dvakrát: zbude jedno se jmény, polohou a odkazy obou a staré ID
+  na něj vede. Bez společného jména, nebo když se liší druh, poloha či nadřazené místo, odmítne; jinou podobu jména
+  nejdřív doplň přes `rodokmen edit`.
 - `rodokmen letter add "KDO" "O ČEM" [--waiting "NA CO"] [--received] [--day RRRR-MM-DD] [--for os-…]`, `letter list`,
   `letter done ČÍSLO "VÝSLEDEK"` — s kým se o rodokmenu píše a na co se čeká. Nic neposílá. Je jen
   v `soukrome/korespondence.json`; když by ho git vzal, příkaz nic nezapíše.

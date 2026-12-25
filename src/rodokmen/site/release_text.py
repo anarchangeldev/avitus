@@ -100,6 +100,7 @@ class Block(NamedTuple):
     rest: tuple[str, ...] = ()  # the pieces of it that are not in links to people and family lines
     whole: bool = False  # made of two pieces that only together may be a name: a part of it says nothing
     marks: tuple[Mark, ...] = ()  # links that prove whose name they say; counted in letters without the spaces
+    row: tuple[int, int] | None = None  # which table and which row of the page it is in
 
 
 class FileText(NamedTuple):
@@ -442,6 +443,7 @@ class _Page(HTMLParser):
         self._named = False  # inside a link to a person or a family line
         self.rows: list[tuple[Block, ...]] = []
         self._cells: list[Block] | None = None  # of the row that is open
+        self._row = (0, 0)  # how many tables and rows have begun
         self._code: str | None = None  # of the script or style that is open
 
     @override
@@ -471,8 +473,11 @@ class _Page(HTMLParser):
             self._named = True
         if tag == "a":
             self._begun = len(self._parts), values.get("href", "")
+        if tag == "table":
+            self._row = self._row[0] + 1, self._row[1]
         if tag == "tr":
             self._cells = []
+            self._row = self._row[0], self._row[1] + 1
         if tag in ("script", "style"):
             self._code = values.get("type", "") if tag == "script" else "css"
 
@@ -617,6 +622,6 @@ class _Page(HTMLParser):
                 self._where, tight.replace(_JOIN, ""), tight.replace(_JOIN, " "),
                 marked.replace(_JOIN, " ").replace(_LINE, "\n\n"), frozenset(self._open),
                 rest,
-            )._replace(marks=marks))  # fmt: skip
+            )._replace(marks=marks, row=None if self._cells is None else self._row))  # fmt: skip
             if self._cells is not None:
                 self._cells.append(self.blocks[-1])

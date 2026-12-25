@@ -8,14 +8,13 @@ from pydantic import JsonValue
 from rodokmen.archives.base import ArchiveContext
 from rodokmen.archives.nominatim import (
     FAR_KM,
-    SAME_PLACE_KM,
     Candidate,
     GeocodeResult,
     NamedCoords,
-    distance_km,
     geocode,
 )
 from rodokmen.errors import RodokmenError
+from rodokmen.geo import SAME_PLACE_KM, distance_km
 from rodokmen.model.base import Frozen
 from rodokmen.model.common import Place
 from rodokmen.model.enums import CoordsSource, PlaceKind

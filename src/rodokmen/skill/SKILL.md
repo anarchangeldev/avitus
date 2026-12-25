@@ -47,7 +47,7 @@ stovkách snímků. Není-li online, zkus rejstřík, druhopis nebo křty souroz
 6. Nenajdeš: i tak `search cover` (snímky, roky, první a poslední zápis) a `search end not_found --finding "…"`.
 
 Oprava: `rodokmen edit`; kdo je kdo: `persona candidates`, `identify`; víc hodnot: `prefer`; totéž dvakrát: `fact merge`,
-`record merge`, `source merge`, `person merge`, `surname merge`, dva lidé v jednom: `person split`; co víme: `person show`, `lineage`, `show` (u příjmení `pj-…` i kde a kdy se objevuje);
+`record merge`, `source merge`, `place merge`, `person merge`, `surname merge`, dva lidé v jednom: `person split`; co víme: `person show`, `lineage`, `show` (u příjmení `pj-…` i kde a kdy se objevuje);
 nové místo: `place geocode`, staré domy: `--houses`; zpráva o výzkumu pro rodinu nebo archiv: `report`.
 
 ## Pravidla kvality

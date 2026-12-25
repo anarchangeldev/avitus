@@ -36,3 +36,14 @@ def register(app: typer.Typer, run: Callable[[Callable[[], Output]], None]) -> N
             raise typer.BadParameter("chybí OBEC, nebo --houses")
         else:
             run(lambda: run_place_geocode(Path.cwd(), name, near=near, place=place))
+
+    @group.command("merge")
+    def merge_command(  # pyright: ignore[reportUnusedFunction]
+        keep: Annotated[str, typer.Argument(metavar="PONECHAT", help="Místo, které zůstane (mi-…).")],
+        drop: Annotated[str, typer.Argument(metavar="ODSTRANIT", help="Totéž místo, které do něj splyne (mi-…).")],
+    ) -> None:
+        """Totéž místo dvakrát: zbude jedno se jmény a odkazy obou; co se liší, vypíše."""
+        from rodokmen.commands.merge_two import run_merge
+        from rodokmen.write.merge_two import PLACES
+
+        run(lambda: run_merge(Path.cwd(), PLACES, keep, drop))

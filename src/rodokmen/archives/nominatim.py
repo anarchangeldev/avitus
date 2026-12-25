@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
 from rodokmen.archives.base import ArchiveContext
 from rodokmen.errors import RodokmenError
-from rodokmen.geo import distance_km
+from rodokmen.geo import SAME_PLACE_KM, distance_km
 from rodokmen.model.base import Frozen
 from rodokmen.model.enums import CoordsSource
 from rodokmen.model.values import Coords
@@ -24,7 +24,6 @@ _SEARCH = f"https://{SITE}/search?"
 _HEADERS: Headers = (("User-Agent", "rodokmen/1.0 (family genealogy map, occasional geocoding)"),)
 _NEIGHBOURS = "sk,pl,at,de,hu"
 FAR_KM = 50  # farther than this from every other place = probably another village of the same name
-SAME_PLACE_KM = 5  # a village comes as a point and as its border: hits this close and of one name are one place
 _LIMIT = 5
 
 # types of class "place" that are settlements; "locality" is left out on purpose: an unpopulated named spot

@@ -5,6 +5,7 @@ from typing import Final
 
 from rodokmen.model.values import Coords
 
+SAME_PLACE_KM: Final = 5  # a village comes as a point and as its border: this close and of one name is one place
 _EARTH_KM: Final = 6371
 
 

@@ -25,6 +25,7 @@ from rodokmen.site.gate_text import (
     around,
     news_dates,
     objects,
+    own_date,
     picture_problem,
     says_only_who,
     sentences,
@@ -432,12 +433,15 @@ class _Gate:
                         self._detail(file, block, c.person.id, text)
             if block.where.startswith("<"):
                 continue  # an attribute says nothing about what stands before it
-            if before is not None and tells_only_when(block.texts[0]):
+            when = block.texts[0]
+            if before is not None and tells_only_when(when):
+                when = own_date(content.rows, before, block) or when  # an entry of a table has a date of its own
+            if before is not None and tells_only_when(block.texts[0]) and tells_when(when):
                 for hit in self._find(self._watch.find, before.texts[-1], before):
                     if not self._has_namesake(before.texts[-1], before, hit):
-                        self._detail(file, before, hit.person, f"{before.texts[0]} | {block.texts[0]}")
+                        self._detail(file, before, hit.person, f"{before.texts[0]} | {when}")
                 for c in self._by_records(before, before.texts[-1]):
-                    self._detail(file, before, c.person.id, f"{before.texts[0]} | {block.texts[0]}")
+                    self._detail(file, before, c.person.id, f"{before.texts[0]} | {when}")
             before = block
         self._count()
         for fields in (f for value in content.data for f in objects(value)):

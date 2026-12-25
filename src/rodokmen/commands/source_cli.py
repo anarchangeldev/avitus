@@ -24,6 +24,7 @@ def register(app: typer.Typer, run: Callable[[Callable[[], Output]], None]) -> N
         drop: Annotated[str, typer.Argument(metavar="ODSTRANIT", help="Tatáž kniha, která do něj splyne (zd-…).")],
     ) -> None:
         """Tatáž kniha dvakrát: zbude jeden pramen se zápisy a pokrytím obou; co se liší, vypíše."""
-        from rodokmen.commands.source import run_source_merge
+        from rodokmen.commands.merge_two import run_merge
+        from rodokmen.write.merge_two import SOURCES
 
-        run(lambda: run_source_merge(Path.cwd(), keep, drop))
+        run(lambda: run_merge(Path.cwd(), SOURCES, keep, drop))

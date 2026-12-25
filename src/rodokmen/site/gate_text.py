@@ -17,7 +17,7 @@ from rodokmen.rules.name_text import read_text
 from rodokmen.site.exceptions import ExceptionRule, Exceptions
 from rodokmen.site.model import Edition, SiteProblem
 from rodokmen.site.release import is_release_id
-from rodokmen.site.release_text import Known, read_html
+from rodokmen.site.release_text import Block, Known, read_html
 
 _YEAR: Final = re.compile(r"(?<!\d)(?:1[5-9]|20)\d\d(?!\d)")
 _DAY: Final = re.compile(
@@ -25,6 +25,8 @@ _DAY: Final = re.compile(
 )
 _PHONE: Final = re.compile(r"(?<!\d)[1-9]\d\d\s?\d{3}\s?\d{3}(?!\d)")
 _ONLY_DATES: Final = re.compile(r"(?:[\W\d_]|\b(?:asi|kolem|před|po|nar|zem)\b)*", re.IGNORECASE)
+_OF_WHOM: Final = re.compile(r"[*†✝]|\b(?:nar|zem)\b", re.IGNORECASE)  # a date that needs somebody before it
+_NO_DATE: Final = re.compile(r"[–—-]")
 FACTS: Final = re.compile(
     rf"(?:{'|'.join(label(k) for k in FactKind if k not in (FactKind.NAME, FactKind.TITLE, FactKind.OTHER))})\b",
     re.IGNORECASE,
@@ -90,6 +92,19 @@ def tells_when(text: str) -> bool:
 
 def tells_only_when(text: str) -> bool:
     return tells_when(text) and _ONLY_DATES.fullmatch(text) is not None
+
+
+def own_date(rows: Iterable[tuple[Block, ...]], before: Block, date: Block) -> str | None:
+    """What a table of entries („day | what | who“) says of the entry `before` is in, when the `date` that follows it
+    opens the next entry: the date of its own entry, or a dash. None when the `date` may belong to `before`."""
+    if before.row is None or date.row is None or before.row == date.row or before.row[0] != date.row[0]:
+        return None
+    entries = {cells[0].row: cells for cells in rows if cells}
+    entry, following = entries.get(before.row, ()), entries.get(date.row, ())
+    if len(entry) < 2 or len(following) < 2 or following[0] is not date or _OF_WHOM.search(date.texts[0]):
+        return None
+    own = entry[0].texts[0]
+    return own if tells_when(own) or _NO_DATE.fullmatch(own) else None
 
 
 def tells_contact(text: str) -> bool:

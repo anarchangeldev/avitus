@@ -52,7 +52,7 @@ def test_a_misread_surname_leaves_nothing_behind(cli: Cli, make: Callable[..., P
 
     assert r.exit_code == 0, r.stdout
     out = json.loads(r.stdout)
-    assert (out["stems"], out["references"]) == ([], ["po-0001"])
+    assert (out["taken"], out["references"]) == ({}, ["po-0001"])
     assert out["lost"] == {"name": "Wrona", "note": "špatně přečtené"}
     assert _surname(root, "pj-0001").stems == ("vran",)
     assert not (root / "data/surname/pj-0003.json").exists()
@@ -65,7 +65,7 @@ def test_records_keep_their_spelling_and_the_family_gets_it(cli: Cli, make: Call
     r = cli(["surname", "merge", "pj-0001", "pj-0002"])
 
     assert r.exit_code == 0, r.stdout
-    assert json.loads(r.stdout)["stems"] == ["wran"]  # „wranik“ stands in no record
+    assert json.loads(r.stdout)["taken"] == {"stems": ["wran"]}  # „wranik“ stands in no record
     assert _surname(root, "pj-0001").stems == ("vran", "wran")
     with open_store(load_project(root)) as store, store.read():
         moved = store.get(PersonaId("vy-000002"))
