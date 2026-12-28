@@ -1,5 +1,4 @@
 import json
-import os
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
@@ -33,6 +32,7 @@ from rodokmen.storage.store import Store
 from tests.factories import attr, birth, evidence_chain, lead, person, search, write_entity
 from tests.gitutil import commit_all, git, init_repo, isolate_git
 from tests.project import make_project, open_store
+from tests.rights import can_be_denied
 
 
 @pytest.fixture(autouse=True)
@@ -219,7 +219,7 @@ def test_long_texts_are_cut_until_detail(tmp_path: Path) -> None:
     assert [*texts, first.text, first.lead.title] == [long] * 5
 
 
-@pytest.mark.skipif(os.geteuid() == 0, reason="root reads any file")
+@pytest.mark.skipif(not can_be_denied(), reason="this user reads any file")
 def test_unreadable_lead_or_search_file_is_left_out(tmp_path: Path) -> None:
     project = make_project(tmp_path, *_sample(), search("hl-0003"))
     with open_store(project):

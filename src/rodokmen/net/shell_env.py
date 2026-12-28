@@ -4,6 +4,7 @@ import hashlib
 import os
 import shlex
 import shutil
+import sys
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -11,9 +12,14 @@ from rodokmen.errors import RodokmenError
 from rodokmen.net.state import state_dir
 from rodokmen.net.wrap import BRAKE_COMMAND, WGET_REFUSED
 from rodokmen.system import SYSTEM
+from rodokmen.system.base import PYTHON
 
 REAL_CURL = "RODOKMEN_REAL_CURL"  # the curl on PATH inside a braked shell script is ours
 _SHELL_FOLDER = "shell-"
+_REFUSE_WGET = (
+    sys.executable, "-I", "-X", "utf8", "-c",
+    f"import sys; print({f'slusne: {WGET_REFUSED}'!a}, file=sys.stderr); sys.exit(2)",
+)  # fmt: skip
 
 
 def real_curl() -> str | None:
@@ -41,12 +47,6 @@ def shell_environment(path: str) -> dict[str, str]:
     A replacement stays on the disk, beside the state of the brake: a job in the background may outlive the script,
     and with a removed replacement it would find the real curl. The folder is named by its content, so installations
     of the application do not overwrite each other's."""
-    if not SYSTEM.scripts_as_programs:  # the real curl would run instead of ours
-        raise RodokmenError(
-            "scripts_unbraked",
-            "Skript se nespustil: na tomhle systému by curl v něm šel mimo brzdu.",
-            "použij rodokmen archive, nebo rodokmen brake curl pro jednu adresu",
-        )
     root = state_dir()
     if root is None:
         raise RodokmenError(
@@ -54,26 +54,25 @@ def shell_environment(path: str) -> dict[str, str]:
             "Náhradu za curl není kam zapsat, skript by šel mimo brzdu, a proto se nespustil.",
             "povol zápis do ~/.cache/rodokmen_slusne",
         )
-    brake = shlex.join(BRAKE_COMMAND)
-    # without arguments Python reads its code from stdin; "--" keeps --help for Python
-    python = f'#!/bin/sh\n[ $# -gt 0 ] || set -- -\nexec {brake} run -- "$@"\n'
     replacements = {
-        "curl": f'#!/bin/sh\nexec {brake} curl "$@"\n',
-        "python": python,
-        "python3": python,
-        "wget": f"#!/bin/sh\necho {shlex.quote(f'slusne: {WGET_REFUSED}')} >&2\nexit 2\n",
+        **SYSTEM.launchers("curl", [*BRAKE_COMMAND, "curl"]),
+        **SYSTEM.launchers("wget", _REFUSE_WGET),
     }
+    for name in SYSTEM.python_names:
+        # without arguments Python reads its code from stdin; "--" keeps --help for Python
+        replacements |= SYSTEM.launchers(name, [*BRAKE_COMMAND, "run", "--"], alone="-")
     digest = hashlib.sha256("".join(replacements.values()).encode()).hexdigest()
     folder = root.absolute() / (_SHELL_FOLDER + digest[:12])
     # read by every non-interactive bash, also a nested one: puts the replacements back to the front of PATH
-    start = f'PATH={shlex.quote(str(folder))}:"$PATH"; export PATH\n'
+    start = f'PATH={shlex.quote(SYSTEM.shell_path(folder))}:"$PATH"; export PATH\n'
     folder.mkdir(exist_ok=True)
     for name, content in replacements.items():
         _put(folder / name, content, 0o755)
     _put(folder / "env.sh", start, 0o644)
     environment = {
         "PATH": f"{folder}{os.pathsep}{path}",
-        "BASH_ENV": str(folder / "env.sh"),
+        "BASH_ENV": SYSTEM.shell_path(folder / "env.sh"),
+        PYTHON: sys.executable,
     }
     real = real_curl()
     return {**environment, REAL_CURL: real} if real else environment

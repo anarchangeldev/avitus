@@ -6,7 +6,7 @@ import os
 import sys
 from typing import Final
 
-from rodokmen.system.posix import PosixSystem
+from rodokmen.system.posix import PosixSystem  # pyright: ignore - not there on Windows
 
 assert sys.platform != "win32"  # for the type checker
 

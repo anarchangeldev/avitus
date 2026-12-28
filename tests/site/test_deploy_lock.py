@@ -10,6 +10,7 @@ import pytest
 
 from rodokmen.errors import RodokmenError
 from rodokmen.site.server import CommandFailed, Commands
+from rodokmen.system import SYSTEM
 from tests.site.deployment import OLD, Deployment, During, Folder, deploy_by, is_locked, lock_of
 
 
@@ -66,10 +67,13 @@ def test_lock_that_stays_is_said(deployment: Deployment) -> None:
     assert "deploy.lock" in (out.warning or "") and deployment.server.current == deployment.release.id
 
 
+FIRST = SYSTEM.ending_signals[0]  # a closed terminal, where the system says so
+
+
 def _send(*numbers: signal.Signals) -> Callable[[], None]:
     def send() -> None:
         for number in numbers:
-            os.kill(os.getpid(), number)
+            signal.raise_signal(number)
 
     return send
 
@@ -81,14 +85,14 @@ def handlers() -> Generator[dict[signal.Signals, object]]:
     def ignore(number: int, frame: object) -> None:
         pytest.fail(f"signál {number} nikdo nepřevzal")
 
-    mine = {n: ignore for n in (signal.SIGHUP, signal.SIGTERM, signal.SIGINT)}
+    mine = {n: ignore for n in SYSTEM.ending_signals}
     before = {n: signal.signal(n, ignore) for n in mine}
     yield dict(mine)
     for number, handler in before.items():
         signal.signal(number, handler)
 
 
-@pytest.mark.parametrize("number", [signal.SIGHUP, signal.SIGTERM])
+@pytest.mark.parametrize("number", [n for n in SYSTEM.ending_signals if n is not signal.SIGINT])
 def test_signal_before_the_check_takes_the_release_back(
     number: signal.Signals, deployment: Deployment, handlers: dict[signal.Signals, object]
 ) -> None:
@@ -105,9 +109,9 @@ def test_second_signal_does_not_stop_the_way_back(
 ) -> None:
     deployment.server.open = ()
     again = During(deployment.server, "ln -sfn -- releases/20260301T000000Z", _send(signal.SIGTERM))  # the way back
-    first = During(deployment.server, "curl", _send(signal.SIGHUP))
+    first = During(deployment.server, "curl", _send(FIRST))
     first.server = again  # pyright: ignore[reportAttributeAccessIssue]
-    with pytest.raises(RodokmenError, match="SIGHUP"):
+    with pytest.raises(RodokmenError, match=FIRST.name):
         deploy_by(deployment, first)
     assert again.done and deployment.server.current == OLD[-1] and not is_locked(deployment)
 
@@ -148,7 +152,7 @@ class After(During):
         return out
 
 
-@pytest.mark.parametrize("number", [signal.SIGHUP, signal.SIGINT])
+@pytest.mark.parametrize("number", SYSTEM.ending_signals)
 def test_signal_right_after_the_lock_releases_it(
     number: signal.Signals, deployment: Deployment, handlers: dict[signal.Signals, object]
 ) -> None:
@@ -177,13 +181,14 @@ def test_lock_of_somebody_else_is_never_released(
     def taken() -> None:
         lock_of(deployment).unlink(missing_ok=True)
         lock_of(deployment).symlink_to(theirs)
-        os.kill(os.getpid(), signal.SIGTERM)
+        signal.raise_signal(signal.SIGTERM)
 
     with pytest.raises(RodokmenError):
         deploy_by(deployment, During(deployment.server, words, taken))
     assert str(lock_of(deployment).readlink()) == theirs
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="groups cannot be compared there")
 def test_commands_do_not_get_the_ctrl_c_of_the_terminal() -> None:
     say = "import os; print(os.getpgid(0))"
     assert int(Commands().run([sys.executable, "-c", say])) != os.getpgid(0)
@@ -195,12 +200,12 @@ def test_signal_during_the_way_back_of_a_failure_waits(
     deployment.server.open = ("/index.html",)
     back = "ln -sfn -- releases/20260301T000000Z"
     with pytest.raises(RodokmenError, match="401"):
-        deploy_by(deployment, During(deployment.server, back, _send(signal.SIGHUP)))
+        deploy_by(deployment, During(deployment.server, back, _send(FIRST)))
     assert deployment.server.current == OLD[-1] and not is_locked(deployment)
 
 
 def test_ignored_hangup_stays_ignored(deployment: Deployment, handlers: dict[signal.Signals, object]) -> None:
-    signal.signal(signal.SIGHUP, signal.SIG_IGN)  # nohup
-    deploy_by(deployment, During(deployment.server, "curl", _send(signal.SIGHUP)))
+    signal.signal(FIRST, signal.SIG_IGN)  # nohup
+    deploy_by(deployment, During(deployment.server, "curl", _send(FIRST)))
     assert deployment.server.current == deployment.release.id
-    assert signal.getsignal(signal.SIGHUP) is signal.SIG_IGN
+    assert signal.getsignal(FIRST) is signal.SIG_IGN

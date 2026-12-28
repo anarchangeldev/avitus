@@ -1,4 +1,3 @@
-import fcntl
 import io
 import json
 import os
@@ -14,12 +13,14 @@ import pytest
 
 from rodokmen.cli_run import run_command
 from rodokmen.errors import RodokmenError
+from rodokmen.locks import lock as take
 from rodokmen.model.base import evolve
 from rodokmen.net.brake import Brake, CacheStat, RecentSite, Stopped, StoppedSite, reset_process_state
 from rodokmen.net.clock import FakeClock
 from rodokmen.net.rules import Rules, load_rules
 from rodokmen.net.state import BrakeState, StateStore
 from rodokmen.output import Output
+from tests.old_flock import FLOCK
 
 START = datetime(2026, 12, 20, 10, 0, tzinfo=UTC).timestamp()
 QUERY = "https://aron.vychodoceskearchivy.cz/api/aron/apu/1"
@@ -142,7 +143,7 @@ def test_waits_without_the_lock(rules: Rules, store: StateStore, tmp_path: Path)
     class Probe(FakeClock):
         def sleep(self, s: float) -> None:
             with (tmp_path / "mza.cz.json.lock").open("ab") as lock:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)  # raises when the brake still holds it
+                take(lock.fileno(), timeout_s=0)  # raises when the brake still holds it
             seen.append(json.loads((tmp_path / "mza.cz.json").read_text())["dalsi_dotaz"])
             super().sleep(s)
 
@@ -218,15 +219,17 @@ for _ in range(int(sys.argv[2])):
     print(clock.now())
 """
 # Copied from `pockej` of tools/slusne.py (with its _Zamek, _nacti and _uloz), only with a fixed clock and one site.
-OLD_BRAKE_LOOP = """
-import fcntl, json, os, sys
+OLD_BRAKE_LOOP = (
+    FLOCK
+    + """
+import json, os, sys
 
 path, now = os.path.join(sys.argv[1], "mza.cz.json"), 1000.0
 print("ready", flush=True)
 sys.stdin.readline()
 for _ in range(int(sys.argv[2])):
     with open(path + ".lock", "a+b") as lock:
-        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        flock(lock)
         try:
             with open(path, encoding="utf-8") as f:
                 st = json.load(f)
@@ -240,6 +243,7 @@ for _ in range(int(sys.argv[2])):
     now = slot
     print(now)
 """
+)
 
 
 def test_slot_reserved_under_lock(tmp_path: Path) -> None:

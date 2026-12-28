@@ -28,6 +28,7 @@ from rodokmen.net.rules import Rules
 from rodokmen.net.shell_env import braked_environment
 from rodokmen.net.transport import in_own_request, split_url
 from rodokmen.net.wrap import rewrite_argv
+from rodokmen.system import SYSTEM
 
 _PENDING = "_rodokmen_pending"
 _CONNECTING = "_rodokmen_connecting"
@@ -276,6 +277,8 @@ def _guard_subprocesses() -> Callable[[], None]:
         env = options.get("env")
         if isinstance(env, Mapping):  # it would lose the replacements and find the real curl
             options["env"] = braked_environment(cast(Mapping[str | bytes, str | bytes], env))
+        if isinstance(args, str) and not options.get("shell"):
+            args = SYSTEM.argv(args)
         if isinstance(args, list | tuple) and args and not options.get("shell"):
             argv = list(cast(Sequence[str | bytes | os.PathLike[str]], args))
             program = options.get("executable")

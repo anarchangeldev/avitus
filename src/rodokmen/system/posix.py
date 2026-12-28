@@ -2,6 +2,7 @@
 
 import fcntl
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -16,7 +17,6 @@ class PosixSystem(System):
     ending_signals = (signal.SIGHUP, signal.SIGTERM, signal.SIGINT)
     new_group = 0  # `start_new_session` does it alone
     opens_folders = True
-    scripts_as_programs = True
 
     def take_lock(self, fd: int, at: int, *, wait: bool) -> None:
         fcntl.flock(fd, fcntl.LOCK_EX if wait else fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -42,3 +42,6 @@ class PosixSystem(System):
     def end_group(self, process: subprocess.Popen[bytes]) -> None:
         os.killpg(process.pid, signal.SIGTERM)
         process.wait()
+
+    def find_bash(self) -> str:
+        return shutil.which("bash") or "bash"

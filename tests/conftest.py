@@ -20,18 +20,18 @@ from rodokmen.system.base import System
 from tests.project import Finished
 
 if sys.platform == "win32":
-    _REAL_HOME = Path.home()
+    REAL_HOME = Path.home()
 else:
     import pwd
 
-    _REAL_HOME = Path(pwd.getpwuid(os.getuid()).pw_dir)  # HOME may lead elsewhere
+    REAL_HOME = Path(pwd.getpwuid(os.getuid()).pw_dir)  # HOME may lead elsewhere
 
 # Compiled tests are kept even where Python is told not to: each of the workers translated all of them for 5 seconds.
 sys.dont_write_bytecode = False
 sys.pycache_prefix = str(Path(__file__).parents[1] / ".pytest_cache" / "pyc")
 
 _REAL_BROWSER_CACHES = tuple(
-    str(_REAL_HOME / base / name)
+    str(REAL_HOME / base / name)
     for base, names in (
         ("Library/Caches", ("Google", "Microsoft Edge", "BraveSoftware", "Chromium")),
         (".cache", ("google-chrome", "microsoft-edge", "BraveSoftware", "chromium")),

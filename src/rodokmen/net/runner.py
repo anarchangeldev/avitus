@@ -6,7 +6,6 @@ import contextlib
 import os
 import re
 import runpy
-import shutil
 import signal
 import subprocess
 import sys
@@ -88,7 +87,7 @@ def run_bash(args: Sequence[str]) -> int:
     # could not read the keyboard.
     own_group = not (sys.__stdin__ and sys.__stdin__.isatty())
     environment = {**os.environ, **shell_environment(os.environ.get("PATH", os.defpath))}
-    return _run([shutil.which("bash") or "bash", *args], env=environment, own_group=own_group)[0]
+    return _run([SYSTEM.find_bash(), *args], env=environment, own_group=own_group)[0]
 
 
 def run_python(args: Sequence[str]) -> int:
@@ -181,7 +180,11 @@ def _run(
         for number in before:
             signal.signal(number, forward)
         process = subprocess.Popen(
-            command, env=env, stderr=subprocess.PIPE if read_stderr else None, process_group=0 if own_group else None
+            command,
+            env=env,
+            stderr=subprocess.PIPE if read_stderr else None,
+            process_group=0 if own_group else None,
+            creationflags=SYSTEM.new_group if own_group else 0,
         )
         for number in early:
             forward(number, None)

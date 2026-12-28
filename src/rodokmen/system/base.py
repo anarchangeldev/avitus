@@ -1,10 +1,15 @@
 """What the application needs from the operating system."""
 
 import os
+import shlex
 import signal
 import subprocess
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Final
+
+PYTHON: Final = "RODOKMEN_PYTHON"  # the variable with the path of this Python, for `System.launchers`
 
 
 class System(ABC):
@@ -14,8 +19,8 @@ class System(ABC):
     """`creationflags` that go with `start_new_session`, so that Ctrl+C does not reach the started program."""
     opens_folders: bool
     """A folder can be opened like a file: synced, or locked."""
-    scripts_as_programs: bool
-    """A shell script on PATH can stand in for a program of the same name."""
+    python_names: tuple[str, ...] = ("python", "python3")
+    """The names people start Python by."""
 
     def use_utf8(self) -> None:  # noqa: B027 - most systems have nothing to do
         """Make the standard streams speak UTF-8, as Claude and the hooks do."""
@@ -51,3 +56,23 @@ class System(ABC):
     @abstractmethod
     def end_group(self, process: subprocess.Popen[bytes]) -> None:
         """End a program started in a group of its own, with everything it started."""
+
+    def argv(self, command: str) -> list[str]:
+        """The arguments of a program started by one string without a shell."""
+        return [command]
+
+    # ------------------------------------------------------------ shells
+
+    @abstractmethod
+    def find_bash(self) -> str:
+        """The bash for scripts of the user; `RodokmenError` when there is none."""
+
+    def shell_path(self, path: Path) -> str:
+        """The path as bash writes it."""
+        return str(path)
+
+    def launchers(self, name: str, command: Sequence[str], alone: str = "") -> dict[str, str]:
+        """Files, by their name, that start `command` wherever a shell looks for the program `name`; the argument
+        `alone` goes in when there is no other. The first of the command is this Python."""
+        default = f"[ $# -gt 0 ] || set -- {shlex.quote(alone)}\n" if alone else ""
+        return {name: f'#!/bin/sh\n{default}exec {shlex.join(command)} "$@"\n'}

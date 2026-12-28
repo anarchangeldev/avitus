@@ -1,18 +1,15 @@
 """The autouse fixture `isolated`: nothing in the tests may touch the caches the family's research runs on."""
 
 import os
-import pwd
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
 
 from rodokmen.archives.browser import default_cache_folders
 from rodokmen.net.cache import cache_root
 from rodokmen.net.state import state_dir
-
-REAL_HOME = Path(pwd.getpwuid(os.getuid()).pw_dir)
+from tests.conftest import REAL_HOME
 
 
 def test_state_and_cache_away_from_the_real_home() -> None:
