@@ -10,6 +10,7 @@ from pathlib import Path
 from rodokmen.errors import RodokmenError
 from rodokmen.net.state import state_dir
 from rodokmen.net.wrap import BRAKE_COMMAND, WGET_REFUSED
+from rodokmen.system import SYSTEM
 
 REAL_CURL = "RODOKMEN_REAL_CURL"  # the curl on PATH inside a braked shell script is ours
 _SHELL_FOLDER = "shell-"
@@ -40,6 +41,12 @@ def shell_environment(path: str) -> dict[str, str]:
     A replacement stays on the disk, beside the state of the brake: a job in the background may outlive the script,
     and with a removed replacement it would find the real curl. The folder is named by its content, so installations
     of the application do not overwrite each other's."""
+    if not SYSTEM.scripts_as_programs:  # the real curl would run instead of ours
+        raise RodokmenError(
+            "scripts_unbraked",
+            "Skript se nespustil: na tomhle systému by curl v něm šel mimo brzdu.",
+            "použij rodokmen archive, nebo rodokmen brake curl pro jednu adresu",
+        )
     root = state_dir()
     if root is None:
         raise RodokmenError(
@@ -76,7 +83,7 @@ def _put(path: Path, content: str, mode: int) -> None:
     """Atomic: a script that runs meanwhile must not find half of it."""
     tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
     try:
-        tmp.write_text(content, encoding="utf-8")
+        tmp.write_text(content, encoding="utf-8", newline="\n")
         tmp.chmod(mode)
         os.replace(tmp, path)
     except BaseException:

@@ -2,7 +2,7 @@ name: Testy
 
 on:
   push:
-    branches: [main]
+    branches: [main, windows]
   pull_request:
   workflow_dispatch:
   schedule:
@@ -24,7 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         # macOS runners are scarce: a push that waits for one in vain would show as a failure
-        os: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-latest"]' || '["ubuntu-latest", "macos-latest"]') }}
+        os: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest", "windows-latest", "macos-latest"]') }}
     env:
       PYTHONUTF8: "1"
     steps:

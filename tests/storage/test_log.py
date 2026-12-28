@@ -1,17 +1,20 @@
-import fcntl
 import gzip
-import os
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
+from io import FileIO
 from pathlib import Path
+from typing import TYPE_CHECKING, ClassVar
 
 import pytest
 
 from rodokmen.errors import RodokmenError
+from rodokmen.locks import BEYOND, lock, unlock
 from rodokmen.model.enums import SearchResult
 from rodokmen.model.log import NetworkLog, SearchEndLog
-from rodokmen.storage import log as log_module
 from rodokmen.storage.log import append_log, read_log
+
+if TYPE_CHECKING:
+    from _typeshed import ReadableBuffer
 
 
 def test_append_log_one_line_per_entry(tmp_path: Path) -> None:
@@ -96,38 +99,42 @@ def test_append_keeps_a_complete_last_line_without_newline(tmp_path: Path) -> No
     assert path.read_bytes() == line * 3
 
 
-def test_append_log_single_write(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Concurrent writers rely on one `write` of the whole line on an `O_APPEND` descriptor (no interleaving)."""
-    real_open, real_write = os.open, os.write
-    flags_of: dict[int, int] = {}
-    writes: list[tuple[int, bytes]] = []
+class SpiedFile(FileIO):
+    """Notes what one `write` takes, or takes one byte less."""
 
-    def spy_open(path: Path, flags: int, mode: int = 0o777) -> int:
-        fd = real_open(path, flags, mode)
-        flags_of[fd] = flags
-        return fd
+    writes: ClassVar[list[tuple[str, bytes]]] = []
+    lost = 0
 
-    def spy_write(fd: int, data: bytes) -> int:
-        writes.append((fd, data))
-        return real_write(fd, data)
-
-    with monkeypatch.context() as m:
-        m.setattr(log_module.os, "open", spy_open)
-        m.setattr(log_module.os, "write", spy_write)
-        url = "https://example.org/" + "a" * 100_000  # longer than any write buffer
-        p = append_log(tmp_path, NetworkLog(event="network", at=datetime(2026, 12, 19, tzinfo=UTC), url=url))
-
-    [(fd, data)] = writes
-    assert flags_of[fd] & os.O_APPEND
-    assert data == (tmp_path / p).read_bytes() and data.endswith(b"\n")
+    def write(self, b: "ReadableBuffer", /) -> int:
+        data = bytes(b)
+        self.writes.append((self.mode, data))
+        return super().write(data[: len(data) - self.lost])
 
 
-def test_append_log_checks_short_write(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    def short_write(fd: int, data: bytes) -> int:
-        return len(data) - 1
+@pytest.fixture
+def spied(monkeypatch: pytest.MonkeyPatch) -> type[SpiedFile]:
+    def open_spied(path: Path, mode: str, buffering: int) -> SpiedFile:
+        assert buffering == 0
+        return SpiedFile(path, mode.replace("b", ""))
 
-    monkeypatch.setattr(log_module.os, "write", short_write)
-    with pytest.raises(OSError):
+    monkeypatch.setattr(SpiedFile, "writes", [])
+    monkeypatch.setattr(Path, "open", open_spied)
+    return SpiedFile
+
+
+def test_append_log_single_write(tmp_path: Path, spied: type[SpiedFile]) -> None:
+    """Concurrent writers rely on one `write` of the whole line to a file open for appending (no interleaving)."""
+    url = "https://example.org/" + "a" * 100_000  # longer than any write buffer
+    p = append_log(tmp_path, NetworkLog(event="network", at=datetime(2026, 12, 19, tzinfo=UTC), url=url))
+    [(mode, data)] = spied.writes
+    assert mode == "ab+"
+    with open(tmp_path / p, "rb") as written:  # `Path.open` is the spy
+        assert data == written.read() and data.endswith(b"\n")
+
+
+def test_append_log_checks_short_write(tmp_path: Path, spied: type[SpiedFile], monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(spied, "lost", 1)
+    with pytest.raises(OSError, match="zapsáno jen"):
         append_log(tmp_path, NetworkLog(event="network", at=datetime(2026, 12, 19, tzinfo=UTC), url="https://e.org"))
 
 
@@ -159,12 +166,12 @@ def test_append_waits_for_the_line_in_progress(tmp_path: Path) -> None:
     path = tmp_path / append_log(tmp_path, entry)
     line = path.read_bytes()
     with path.open("ab", buffering=0) as f, ThreadPoolExecutor(1) as pool:
-        fcntl.flock(f, fcntl.LOCK_EX)
+        lock(f.fileno(), at=BEYOND)
         f.write(line[:10])
         appended = pool.submit(append_log, tmp_path, entry)
         with pytest.raises(TimeoutError):
             appended.result(timeout=0.2)
         f.write(line[10:])
-        fcntl.flock(f, fcntl.LOCK_UN)
+        unlock(f.fileno(), at=BEYOND)
         appended.result(timeout=5)
     assert path.read_bytes() == line * 3

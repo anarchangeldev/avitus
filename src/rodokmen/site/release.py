@@ -8,7 +8,6 @@
 <web>/media/                                             pictures and documents, shared by the releases
 """
 
-import os
 import re
 from collections.abc import Iterator
 from datetime import UTC, datetime
@@ -17,6 +16,7 @@ from typing import Final, NamedTuple
 
 from rodokmen.errors import RodokmenError
 from rodokmen.site.model import Edition
+from rodokmen.system import SYSTEM
 
 WEB_FOLDER: Final = Path(".rodokmen", "web")
 PERSONAL: Final = "osobni"
@@ -79,11 +79,8 @@ def is_release_id(text: str) -> bool:
 
 
 def point_to(web: Path, id: str) -> None:
-    """Make `id` the current release of `web`, at once."""
-    aside = web / f".current-{id}"
-    aside.unlink(missing_ok=True)
-    aside.symlink_to(Path("releases") / id)
-    os.replace(aside, web / "current")
+    """Make `id` the current release of `web`."""
+    SYSTEM.point(web / "current", Path("releases") / id)
 
 
 def current(root: Path) -> ReleaseDir:

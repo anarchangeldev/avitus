@@ -13,8 +13,8 @@ import contextlib
 import json
 import os
 import re
-import signal
 import sys
+import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -39,6 +39,7 @@ _TAB_LINE = re.compile(r'^\s*•\s*tabId (\S+): .*\("([^"\n]*)"\)\s*$', re.M)
 _EXECUTED = re.compile(r"^- Executed on tabId: (\S+)\s*$", re.M)
 _TAB_JSON = re.compile(r'"tabId":\s*"?([\w-]+)"?,(?:\s*"title":\s*"(?:[^"\\]|\\.)*",)?\s*"(?:origin|url)":\s*"([^"]*)"')
 _CURRENT = ""  # the tab of a call that names none
+_timer: threading.Timer | None = None
 
 _ADVICE = "Brzda proti zablokování čeká před krokem na archivu sama, neobcházej ji (jiný nástroj, prohlížeč, postup)."
 
@@ -92,7 +93,7 @@ def main() -> None:
     except BaseException as exc:
         _print_error(f"Hlídač prohlížeče selhal ({type(exc).__name__}), krok proto neproběhl.")
         code = 2
-    signal.setitimer(signal.ITIMER_REAL, 0)
+    _alarm(None)
     sys.exit(code)
 
 
@@ -301,12 +302,18 @@ def _limits_in_settings(cwd: Path) -> list[float]:
     return [float(timeout) for timeout in timeouts if isinstance(timeout, int | float)]
 
 
-def _alarm(seconds: float) -> None:
-    signal.signal(signal.SIGALRM, _out_of_time)
-    signal.setitimer(signal.ITIMER_REAL, seconds)
+def _alarm(seconds: float | None) -> None:
+    """End the hook after so many seconds from now, whatever was set before; `None` lets it be."""
+    global _timer
+    if _timer is not None:
+        _timer.cancel()
+    _timer = None if seconds is None else threading.Timer(seconds, _out_of_time)
+    if _timer is not None:
+        _timer.daemon = True
+        _timer.start()
 
 
-def _out_of_time(_signum: int, _frame: object) -> None:
+def _out_of_time() -> None:
     _print_error("Hlídač prohlížeče nestihl odpovědět, krok proto neproběhl. Zkus ho za chvíli znovu.")
     os._exit(2)
 

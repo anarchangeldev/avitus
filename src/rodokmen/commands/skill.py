@@ -85,7 +85,7 @@ def _is_inner(name: str) -> bool:
 
 
 def _mark(folder: Path, files: set[str] | tuple[str, ...]) -> None:
-    (folder / MARKER_FILE).write_text("\n".join((_MARKER, *sorted(files))) + "\n", encoding="utf-8")
+    (folder / MARKER_FILE).write_text("\n".join((_MARKER, *sorted(files))) + "\n", encoding="utf-8", newline="\n")
 
 
 def _copy(folder: Path, name: str) -> None:

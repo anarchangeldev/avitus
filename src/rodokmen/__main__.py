@@ -2,8 +2,11 @@
 
 import sys
 
+from rodokmen.system import SYSTEM
+
 
 def main() -> None:
+    SYSTEM.use_utf8()
     if sys.argv[1:] == ["brake", "guard"]:  # runs before every command of Claude: without loading the application
         from rodokmen.net import guard
 

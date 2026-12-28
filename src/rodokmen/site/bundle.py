@@ -1,7 +1,6 @@
 """Makes a release (plan 6, task 18): both editions built aside, checked, and only then moved among the releases."""
 
 import contextlib
-import fcntl
 import os
 import re
 import shutil
@@ -12,6 +11,7 @@ from typing import Final, NamedTuple
 from pydantic import TypeAdapter
 
 from rodokmen.errors import RodokmenError
+from rodokmen.locks import lock, unlock
 from rodokmen.project import Project
 from rodokmen.site.astro import LANDSCAPE, build_editions
 from rodokmen.site.build import Builds
@@ -158,16 +158,16 @@ def _compose(web: Path, folder: Path, content: Content, landscape: Path) -> Rele
     data: dict[Edition, Path] = {}
     for edition, of in content.editions.items():
         data[edition] = folder.parent / f"{edition.value}.json"
-        data[edition].write_text(of.data, encoding="utf-8")
+        data[edition].write_text(of.data, encoding="utf-8", newline="\n")
     for edition, built in build_editions(web, data, landscape).items():
         shutil.move(built, folder / edition.value)
         personal = folder / PERSONAL / edition.value
         personal.mkdir(parents=True)
         for name, text in content.editions[edition].personal.items():
-            (personal / f"{name}.json").write_text(text, encoding="utf-8")
+            (personal / f"{name}.json").write_text(text, encoding="utf-8", newline="\n")
         paths = "".join(f"{p}\n" for p in edition_paths(folder / edition.value))
-        (folder / manifest_name(edition)).write_text(paths, encoding="utf-8")
-    (folder / PERSONAL / ACCOUNTS).write_text(content.accounts, encoding="utf-8")
+        (folder / manifest_name(edition)).write_text(paths, encoding="utf-8", newline="\n")
+    (folder / PERSONAL / ACCOUNTS).write_text(content.accounts, encoding="utf-8", newline="\n")
     made = ReleaseDir(folder, web / "media", content.media)
     if content.confidential is not None:
         _compose_confidential(made.confidential, content.confidential, web / CONFIDENTIAL)
@@ -177,7 +177,7 @@ def _compose(web: Path, folder: Path, content: Content, landscape: Path) -> Rele
 def _compose_confidential(folder: Path, part: ConfidentialPart, prepared: Path) -> None:
     for name, page in part.pages.items():
         (folder / name).parent.mkdir(parents=True, exist_ok=True)
-        (folder / name).write_text(page, encoding="utf-8")
+        (folder / name).write_text(page, encoding="utf-8", newline="\n")
     (folder / CONFIDENTIAL_FILES).mkdir()
     for name in part.files:
         shutil.copyfile(prepared / name, folder / CONFIDENTIAL_FILES / name)
@@ -192,9 +192,9 @@ def locked_web(web: Path) -> Generator[None]:
     if held in _HELD:
         yield
         return
-    with (web / _LOCK).open("a") as lock:
+    with (web / _LOCK).open("a") as file:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            lock(file.fileno(), timeout_s=0)
         except BlockingIOError:
             raise RodokmenError(
                 "build_running", "Web právě sestavuje nebo nasazuje jiný proces.", "počkej, až skončí, a zkus to znovu"
@@ -204,3 +204,4 @@ def locked_web(web: Path) -> Generator[None]:
             yield
         finally:
             _HELD.discard(held)
+            unlock(file.fileno())

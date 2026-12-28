@@ -1,7 +1,5 @@
 import contextlib
-import fcntl
 import os
-import pwd
 import shutil
 import sqlite3
 import sys
@@ -17,13 +15,21 @@ from rodokmen.cli import app
 from rodokmen.net import brake, cache, netlog, state
 from rodokmen.research.current import SEARCH_ENV, SESSION_ENV
 from rodokmen.storage import index
+from rodokmen.system import SYSTEM
+from rodokmen.system.base import System
 from tests.project import Finished
+
+if sys.platform == "win32":
+    _REAL_HOME = Path.home()
+else:
+    import pwd
+
+    _REAL_HOME = Path(pwd.getpwuid(os.getuid()).pw_dir)  # HOME may lead elsewhere
 
 # Compiled tests are kept even where Python is told not to: each of the workers translated all of them for 5 seconds.
 sys.dont_write_bytecode = False
 sys.pycache_prefix = str(Path(__file__).parents[1] / ".pytest_cache" / "pyc")
 
-_REAL_HOME = Path(pwd.getpwuid(os.getuid()).pw_dir)
 _REAL_BROWSER_CACHES = tuple(
     str(_REAL_HOME / base / name)
     for base, names in (
@@ -92,13 +98,16 @@ def isolated(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.Monke
     """No test, nor a process it starts, may reach the real state of the brake or the real image cache,
     nor inherit the current search of the session that runs the tests."""
     base = _empty_env(tmp_path_factory)
-    monkeypatch.setenv("HOME", str(base / "home"))
-    monkeypatch.setenv("TMPDIR", str(base / "tmp"))
+    for home in ("HOME", "USERPROFILE"):
+        monkeypatch.setenv(home, str(base / "home"))
+    for tmp in ("TMPDIR", "TEMP", "TMP"):
+        monkeypatch.setenv(tmp, str(base / "tmp"))
+    monkeypatch.delenv("LOCALAPPDATA", raising=False)
     monkeypatch.setattr(tempfile, "tempdir", str(base / "tmp"))
     for name in ("RODOKMEN_BRAKE_STATE", "RODOKMEN_SNIMKY", "RODOKMEN_SNIMKY_GB", SEARCH_ENV, SESSION_ENV):
         monkeypatch.delenv(name, raising=False)
     # A test needs no protection from a power cut: thousands of waits for the drive were most of the time of the suite.
-    monkeypatch.delattr(fcntl, "F_FULLFSYNC", raising=False)
+    monkeypatch.setattr(type(SYSTEM), "full_sync", System.full_sync)
     monkeypatch.setattr(os, "fsync", os.fstat)  # still refuses a closed descriptor
     monkeypatch.setattr(index, "_connect", _connect_without_waiting)
     _reset_process()

@@ -112,6 +112,6 @@ def run_hooks_install(start: Path) -> HooksOutput:
     hooks.mkdir(parents=True, exist_ok=True)
     for name in HOOK_NAMES:
         path = hooks / name
-        path.write_text(hook_script(folder), encoding="utf-8")
+        path.write_text(hook_script(folder), encoding="utf-8", newline="\n")
         os.chmod(path, 0o755)
     return HooksOutput(installed=HOOK_NAMES)

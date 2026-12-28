@@ -286,12 +286,12 @@ def init_project(path: Path, name: str) -> InitOutput:
             (path / folder).mkdir()
             created.append(folder + "/")
     config = ProjectConfig(data_format=DATA_FORMAT, name=name, uid_namespace=uuid4())
-    config_path.write_text(config_toml(config), encoding="utf-8")
+    config_path.write_text(config_toml(config), encoding="utf-8", newline="\n")
     created.append(CONFIG_FILE)
     gitignore = path / ".gitignore"
     existing = gitignore.read_text(encoding="utf-8") if gitignore.exists() else ""
     missing = [entry for entry in GITIGNORE_ENTRIES if entry not in existing.splitlines()]
     if missing:
         prefix = existing if existing == "" or existing.endswith("\n") else existing + "\n"
-        gitignore.write_text(prefix + "\n".join(missing) + "\n", encoding="utf-8")
+        gitignore.write_text(prefix + "\n".join(missing) + "\n", encoding="utf-8", newline="\n")
     return InitOutput(root=path.resolve(), created=created)

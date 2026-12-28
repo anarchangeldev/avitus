@@ -22,6 +22,7 @@ from rodokmen.net.curl import about_curl, curl_arguments, parse_curl, split_stde
 from rodokmen.net.script_guard import Gate
 from rodokmen.net.shell_env import real_curl, shell_environment
 from rodokmen.net.wrap import brakes_itself, python_code
+from rodokmen.system import SYSTEM
 
 # switches after which Python only says something about itself, or refuses them
 _ABOUT_PYTHON = re.compile(r"-[bBdEiIOPqRsSuvx]*[Vh?]+|--.*")
@@ -169,14 +170,12 @@ def _run(
         with contextlib.suppress(ProcessLookupError):  # it has just ended
             if process is None:
                 early.append(signum)
-            elif own_group:
-                os.killpg(process.pid, signum)
-            elif signum != signal.SIGINT or forward_interrupt:  # Ctrl+C reaches the program by itself
-                process.send_signal(signum)
+            elif own_group or signum != signal.SIGINT or forward_interrupt:  # Ctrl+C reaches the program by itself
+                SYSTEM.send(process, signum, group=own_group)
 
     before = {}
     if threading.current_thread() is threading.main_thread():
-        handlers = {number: signal.getsignal(number) for number in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)}
+        handlers = {number: signal.getsignal(number) for number in SYSTEM.ending_signals}
         before = {number: handler for number, handler in handlers.items() if handler not in (None, signal.SIG_IGN)}
     try:
         for number in before:

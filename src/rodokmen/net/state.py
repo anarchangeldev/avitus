@@ -4,7 +4,6 @@ Both brakes run over the same files at once, so nothing here may change on its o
 of them has to hold for the other."""
 
 import contextlib
-import fcntl
 import json
 import os
 import re
@@ -17,7 +16,9 @@ from pathlib import Path
 
 from pydantic import ConfigDict, JsonValue, ValidationError
 
+from rodokmen.locks import locked
 from rodokmen.model.base import Frozen, evolve
+from rodokmen.system import SYSTEM
 
 _FOLDER = "rodokmen_slusne"
 _DAMAGED = "poškozený soubor stavu, mohl držet stopku"
@@ -89,7 +90,7 @@ def state_dir() -> Path | None:
 
 
 def preferred_dir() -> Path:
-    return Path(os.environ.get("RODOKMEN_BRAKE_STATE") or Path.home() / ".cache" / _FOLDER)
+    return Path(os.environ.get("RODOKMEN_BRAKE_STATE") or SYSTEM.cache_folder() / _FOLDER)
 
 
 def peek_state_dir() -> Path | None:
@@ -385,8 +386,7 @@ def _keys_in(folder: Path) -> list[str]:
 
 @contextlib.contextmanager
 def _file_lock(folder: Path, name: str) -> Generator[None]:
-    with _threads, (folder / f"{name}.json.lock").open("ab") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)  # released by closing the file
+    with _threads, (folder / f"{name}.json.lock").open("ab") as lock, locked(lock.fileno()):
         yield
 
 
