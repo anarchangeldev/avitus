@@ -166,7 +166,8 @@ git commit -m "Založení rodokmenu"
 
 Když se git zeptá, kdo jsi, zadej jméno a e-mail příkazy, které sám vypíše, a poslední řádek zopakuj.
 
-Vznikne složka `data/` (rodokmen), `soukrome/` (co nesmí ven ani do gitu), nastavení `rodokmen.toml` a návody pro Clauda.
+Vznikne složka `data/` (rodokmen), `soukrome/` (co nesmí ven ani do gitu), nastavení `rodokmen.toml` a návody pro Clauda
+s hlídačem, který ho nepustí na weby archivů mimo brzdu.
 Soubory v `data/` ručně neupravuj, zapisuje do nich aplikace.
 
 ## První osoba

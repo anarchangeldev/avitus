@@ -175,7 +175,8 @@ git commit -m "First commit"
 If git asks who you are, enter your name and e-mail with the commands it prints and repeat the last line.
 
 You get the folder `data/` (the tree), `soukrome/` (private: what must never go out, not even to git), the settings
-`rodokmen.toml` and the instructions for Claude. Don't edit files in `data/` by hand, the application writes them.
+`rodokmen.toml` and the instructions for Claude, with a guard that keeps it from the archive sites except through the
+brake. Don't edit files in `data/` by hand, the application writes them.
 
 ## Your first person
 
