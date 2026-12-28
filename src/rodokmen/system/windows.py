@@ -9,7 +9,7 @@ import signal
 import subprocess
 import sys
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from io import TextIOWrapper
 from pathlib import Path
 
@@ -52,14 +52,10 @@ class WindowsSystem(System):
 
     def replace(self, source: Path | str, target: Path) -> None:
         """Nobody may have the target open meanwhile, not even to read it, such as an antivirus."""
-        deadline = time.monotonic() + _PATIENCE_S
-        while True:
-            try:
-                return os.replace(source, target)
-            except PermissionError:
-                if time.monotonic() > deadline:
-                    raise
-                time.sleep(0.005)
+        _patiently(lambda: os.replace(source, target))
+
+    def read(self, path: Path) -> bytes:
+        return _patiently(path.read_bytes)
 
     def send(self, process: subprocess.Popen[bytes], signum: int, *, group: bool) -> None:
         """Ctrl+C reaches the program by itself and cannot be sent, anything else ends it."""
@@ -108,6 +104,18 @@ class WindowsSystem(System):
             return super().launchers(name, command, alone) | {f"{name}.exe": program.read_bytes()}
         except OSError as exc:
             raise _missing("launcher_missing", f"Chybí {program}.", "nainstaluj Avitus znovu") from exc
+
+
+def _patiently[T](do: Callable[[], T]) -> T:
+    """Again while somebody else holds the file."""
+    deadline = time.monotonic() + _PATIENCE_S
+    while True:
+        try:
+            return do()
+        except PermissionError:
+            if time.monotonic() > deadline:
+                raise
+            time.sleep(0.005)
 
 
 def _missing(code: str, message: str, hint: str) -> Exception:

@@ -180,10 +180,10 @@ def test_unreadable_state_sends_nothing(
 ) -> None:
     refuse(brake)
 
-    def denied(*_: object, **__: object) -> str:
+    def denied(*_: object, **__: object) -> bytes:
         raise PermissionError(13, "Permission denied")
 
-    monkeypatch.setattr(Path, "read_text", denied)  # writing still works, so the stop could be overwritten
+    monkeypatch.setattr(Path, "read_bytes", denied)  # writing still works, so the stop could be overwritten
     for wait in (brake.wait, brake.wait_browser):
         with pytest.raises(RodokmenError) as caught:
             wait("mza.cz")

@@ -21,7 +21,7 @@ def test_stand_in_passes_arguments_and_the_exit_code(capfd: pytest.CaptureFixtur
     assert stand_in("WGET.EXE", ["https://archiv.invalid/"]) == 2
     assert WGET_REFUSED in capfd.readouterr().err
     assert stand_in("python", ["-c", "import sys; print(sys.argv); sys.exit(4)", "š"]) == 4
-    assert capfd.readouterr().out == "['-c', 'š']\n"
+    assert capfd.readouterr().out.splitlines() == ["['-c', 'š']"]
 
 
 @windows_only

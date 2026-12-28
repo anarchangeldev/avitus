@@ -13,6 +13,7 @@ from pydantic import ValidationError
 
 from rodokmen.model.base import evolve
 from rodokmen.net.state import BrakeState, StateHandle, StateStore, reset_process_state, state_dir
+from rodokmen.system import SYSTEM
 from tests.old_flock import FLOCK
 from tests.rights import deny
 
@@ -310,7 +311,7 @@ def test_atomic_write(tmp_path: Path) -> None:
     def read_without_lock() -> int:
         reads = 0
         while not done.is_set():
-            json.loads(path.read_text(encoding="utf-8"))
+            json.loads(SYSTEM.read(path))
             reads += 1
         return reads
 

@@ -102,16 +102,18 @@ class Folder:
                 assert all(self.local(p).exists() for p in rest[1:])
             case "mv":
                 assert "-T" in options
+                if self.local(rest[1]).is_symlink():
+                    self.local(rest[1]).unlink()  # Windows renames over none
                 self.local(rest[0]).rename(self.local(rest[1]))
             case "readlink":
                 if not self.local(rest[0]).is_symlink():
                     raise CommandFailed(args, 1, "")
-                return f"{self.local(rest[0]).readlink()}\n"
+                return f"{self.local(rest[0]).readlink().as_posix()}\n"
             case "ln":
                 if "-sT" in options and os.path.lexists(self.local(rest[1])):
                     raise CommandFailed(args, 1, "File exists")
                 self.local(rest[1]).unlink(missing_ok=True)
-                self.local(rest[1]).symlink_to(rest[0])
+                self.link(self.local(rest[1]), rest[0])
             case "ls":
                 if not self.local(rest[0]).is_dir():
                     raise CommandFailed(args, 2, "")
@@ -125,6 +127,10 @@ class Folder:
             case _:
                 raise AssertionError(args)
         return ""
+
+    def link(self, link: Path, target: str) -> None:
+        """Windows has links of two kinds, and in them its own separators."""
+        link.symlink_to(Path(target), target_is_directory=(link.parent / target).is_dir())
 
     @property
     def current(self) -> str:
@@ -177,7 +183,7 @@ class Deployment:
             page.parent.mkdir(parents=True)
             page.write_text(f'<img src="/media/{picture}">')
             (self.server.root / "media" / picture).write_text(picture)
-        (self.server.root / "current").symlink_to(f"releases/{OLD[-1]}")
+        self.server.link(self.server.root / "current", f"releases/{OLD[-1]}")
 
     def run(self, *, dry_run: bool = False) -> DeployOutput:
         def publish() -> None:

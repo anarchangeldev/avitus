@@ -46,6 +46,10 @@ class System(ABC):
         """Rename over a file that may exist, at once: a reader gets the old one or the new one."""
         os.replace(source, target)
 
+    def read(self, path: Path) -> bytes:
+        """A file that somebody may `replace` right now."""
+        return path.read_bytes()
+
     # ------------------------------------------------------------ processes
 
     @abstractmethod

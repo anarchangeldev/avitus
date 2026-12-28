@@ -9,13 +9,13 @@
   <a href="https://github.com/anarchangeldev/avitus/actions/workflows/testy.yml"><img alt="Testy" src="https://img.shields.io/github/actions/workflow/status/anarchangeldev/avitus/testy.yml?branch=main&style=flat-square&label=testy"></a>
   <a href="LICENSE"><img alt="Licence: PolyForm Noncommercial" src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial-a9321d?style=flat-square"></a>
   <a href="https://www.python.org/"><img alt="Python 3.13+" src="https://img.shields.io/badge/python-3.13%2B-3776AB?style=flat-square&logo=python&logoColor=white"></a>
-  <a href="#co-potřebuješ"><img alt="macOS" src="https://img.shields.io/badge/platforma-macOS-18203a?style=flat-square&logo=apple&logoColor=white"></a>
+  <a href="#co-potřebuješ"><img alt="macOS a Windows" src="https://img.shields.io/badge/platforma-macOS%20%7C%20Windows-18203a?style=flat-square"></a>
   <a href="#jak-se-s-claudem-pracuje"><img alt="Pracuje s ním Claude" src="https://img.shields.io/badge/pracuje%20s%20n%C3%ADm-Claude-855300?style=flat-square&logo=anthropic&logoColor=white"></a>
   <a href="#soukromí"><img alt="Data zůstávají u tebe" src="https://img.shields.io/badge/data-ve%20tv%C3%A9m%20po%C4%8D%C3%ADta%C4%8Di-26663f?style=flat-square"></a>
 </p>
 
 <p align="center">
-  <a href="#instalace-na-macos"><b>Instalace</b></a> · <a href="#první-osoba">První osoba</a> · <a href="#ohled-na-archivy">Archivy</a> · <a href="#rodinný-web">Rodinný web</a> · <a href="#soukromí">Soukromí</a> · <a href="docs/prikazy.md">Příkazy</a> · <a href="README_EN.md">English</a>
+  <a href="#instalace"><b>Instalace</b></a> · <a href="#první-osoba">První osoba</a> · <a href="#ohled-na-archivy">Archivy</a> · <a href="#rodinný-web">Rodinný web</a> · <a href="#soukromí">Soukromí</a> · <a href="docs/prikazy.md">Příkazy</a> · <a href="README_EN.md">English</a>
 </p>
 
 **Avitus** (latinsky „po předcích, zděděný“, dřív Matrikář) pomáhá lidem, kteří hledají své předky v českých matrikách a
@@ -29,7 +29,7 @@ je i s prameny a nakonec z nich složí rodinný web. Programovat umět nemusí�
   </picture>
 </p>
 
-> Avitus je mladý. Vyzkoušený je na macOS a na jednom skutečném rodokmenu. Počítej s tím, že se ještě mění.
+> Avitus je mladý. Vyzkoušený je na macOS a na jednom skutečném rodokmenu, na Windows zatím jen krátce. Počítej s tím, že se ještě mění.
 > Příkaz v Terminálu se jmenuje `avitus`. V návodech a hláškách uvidíš i `rodokmen`, dělá totéž.
 
 ## Co umí
@@ -67,14 +67,16 @@ strom, mapa, web i export do GEDCOM se skládají ze stejných dat, takže se ne
 
 ## Co potřebuješ
 
-- počítač s **macOS**. **Linux** by měl fungovat, ale není vyzkoušený. Přímo na **Windows** aplikace zatím nefunguje;
-  přes WSL (Linux uvnitř Windows) by mohla, vyzkoušené to není,
+- počítač s **macOS** nebo **Windows** 10 či 11. Windows jsou nové a vyzkoušené jen krátce, co tam zatím nejde, je
+  [níž](#windows). **Linux** by měl fungovat, automatické testy na něm procházejí,
 - **Claude Code** a účet, který ho umožňuje: <https://code.claude.com/docs>,
 - **git**, který si pamatuje historii změn, a **uv**, který aplikaci nainstaluje i s Pythonem,
 - pro rodinný web navíc **Node** 22.18 nebo novější: <https://nodejs.org>,
 - pro archivy, které se čtou jen v prohlížeči, **Chrome** s doplňkem Claude in Chrome.
 
-## Instalace na macOS
+## Instalace
+
+### macOS
 
 Otevři aplikaci Terminál. Každý řádek vlož zvlášť a potvrď klávesou Enter.
 
@@ -106,6 +108,35 @@ Otevři aplikaci Terminál. Každý řádek vlož zvlášť a potvrď klávesou 
 
    Každý řádek začíná `ok`, `warn`, nebo `error`. Řádek o projektu teď hlásí, že žádný není. To je v pořádku, založíš ho
    za chvíli.
+
+### Windows
+
+Z nabídky Start otevři **PowerShell**. Instaluj odsud, ne přes Clauda: co nainstaluje jeho aplikace, může zůstat
+schované jen pro ni.
+
+1. Git, uv a Node (ten je jen pro rodinný web). Potom PowerShell zavři a znovu otevři:
+
+   ```powershell
+   winget install Git.Git astral-sh.uv OpenJS.NodeJS.LTS
+   ```
+
+2. Avitus:
+
+   ```powershell
+   uv tool install git+https://github.com/anarchangeldev/avitus
+   ```
+
+   Napíše-li uv, že složka s programy není v PATH, spusť `uv tool update-shell` a PowerShell znovu otevři.
+
+3. Kontrola, stejná jako na macOS:
+
+   ```powershell
+   avitus --text doctor
+   ```
+
+Na Windows zatím nejde převést na web fotky HEIC (ulož je jako JPEG) a poskládat snímek z mezipaměti prohlížeče.
+
+### Nová verze
 
 Novou verzi nainstaluje `uv tool upgrade avitus`. Pak ve složce projektu pusť `avitus skill install`, ať má nové
 návody i Claude.
@@ -290,6 +321,6 @@ Avitus na skillu staví a jde vlastní cestou. Co jsme přidali a proč:
 - **Kratší návod pro Clauda.** Co jde spočítat nebo ověřit, dělá příkaz, a Claudovi zbývá víc místa na čtení a úvahu.
 - **Nový rodinný web** se stromem, řekou času a 3D mapou.
 
-Chceš-li začít co nejjednodušeji nebo máš Windows, podívej se i na původní skill.
+Chceš-li začít co nejjednodušeji, podívej se i na původní skill.
 
 Převzaté části jsou pod licencí MIT, její text je v [src/rodokmen/skill/LICENSE](src/rodokmen/skill/LICENSE).

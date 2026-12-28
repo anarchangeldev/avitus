@@ -2,6 +2,7 @@
 
 import base64
 import json
+import sys
 from collections.abc import Callable
 from io import BytesIO
 from pathlib import Path
@@ -314,6 +315,9 @@ def test_from_the_command_line(root: Path, cli: Callable[[list[str]], Result]) -
     assert r.exit_code == 0, r.stdout
     assert (root / "a.jpg").exists() and (root / "a-prehled.jpg").exists()
 
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the cache of a browser on Windows is not read yet")
+def test_from_chrome_from_the_command_line(root: Path, cli: Callable[[list[str]], Result]) -> None:
     command = ["cache", "from-chrome", OPAVA, IMAGE_PATH, "800x600", "--full", "--out", "b.jpg"]
     r = cli(command)
     assert r.exit_code == 2 and json.loads(r.stdout)["error"] == "no_browser_cache"
