@@ -13,7 +13,6 @@ from collections.abc import Sequence
 from io import TextIOWrapper
 from pathlib import Path
 
-from rodokmen.errors import RodokmenError
 from rodokmen.system.base import System
 
 assert sys.platform == "win32"  # for the type checker
@@ -25,6 +24,7 @@ class WindowsSystem(System):
     ending_signals = (signal.SIGTERM, signal.SIGINT)
     new_group = subprocess.CREATE_NEW_PROCESS_GROUP
     opens_folders = False  # nor do their entries need a sync, NTFS keeps a journal of them
+    reuses_ports = False  # it would let two servers have one port
     python_names = ("python", "python3", "py")
 
     def use_utf8(self) -> None:
@@ -93,7 +93,7 @@ class WindowsSystem(System):
         for path in (*([Path(chosen)] if chosen else []), *(folder / "bin" / "bash.exe" for folder in folders)):
             if path.is_file():
                 return str(path)
-        raise RodokmenError("bash_missing", "Bash z Gitu pro Windows tady není.", "nainstaluj Git z git-scm.com")
+        raise _missing("bash_missing", "Bash z Gitu pro Windows tady není.", "nainstaluj Git z git-scm.com")
 
     def shell_path(self, path: Path) -> str:
         """`C:\\x` is `/c/x` in the bash of Git."""
@@ -107,4 +107,10 @@ class WindowsSystem(System):
         try:
             return super().launchers(name, command, alone) | {f"{name}.exe": program.read_bytes()}
         except OSError as exc:
-            raise RodokmenError("launcher_missing", f"Chybí {program}.", "nainstaluj Avitus znovu") from exc
+            raise _missing("launcher_missing", f"Chybí {program}.", "nainstaluj Avitus znovu") from exc
+
+
+def _missing(code: str, message: str, hint: str) -> Exception:
+    from rodokmen.errors import RodokmenError  # only now: the guard runs before every command and has to be quick
+
+    return RodokmenError(code, message, hint)

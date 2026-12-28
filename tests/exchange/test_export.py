@@ -48,6 +48,7 @@ from tests.exchange import export_project as fx
 from tests.factories import attr, parent_child
 from tests.gitutil import init_repo
 from tests.project import open_store
+from tests.rights import deny
 
 GOLDEN = Path(__file__).parents[1] / "data" / "gedcom" / "golden"
 TODAY = date(2026, 12, 20)
@@ -930,7 +931,8 @@ def test_cli_target_folder_cannot_be_used(cli: Cli, root: Path) -> None:
     (root / "pracovni").write_text("soubor", encoding="utf-8")
     assert error(cli(["export", "gedcom"])) == "cannot_write"
     locked = root / "zamceno"
-    locked.mkdir(mode=0o500)
+    locked.mkdir()
+    deny(locked, 0o500)
     r = cli(["export", "gedcom", "--out", "zamceno/x.ged"])
     assert error(r) == "cannot_write" and json.loads(r.stdout)["hint"]
 

@@ -14,6 +14,7 @@ from pydantic import ValidationError
 from rodokmen.model.base import evolve
 from rodokmen.net.state import BrakeState, StateHandle, StateStore, reset_process_state, state_dir
 from tests.old_flock import FLOCK
+from tests.rights import deny
 
 # The old brake (slusne.py: _cesta, _Zamek, _nacti, _uloz) with nothing but the standard library.
 OLD_BRAKE = (
@@ -416,7 +417,7 @@ def read_only(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[Path
     folder.mkdir()
     (folder / "a.cz.json").write_text('{"stop": 5000.0, "duvod": "HTTP 429"}', encoding="utf-8")
     monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(folder))
-    folder.chmod(0o500)
+    deny(folder, 0o500)
     yield folder
     folder.chmod(0o700)
 

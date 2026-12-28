@@ -661,7 +661,7 @@ def test_steps_for_a_zip_and_for_gedcom_7(project: Project) -> None:
     build = built(project())
     assert build.diff is not None
     packed = diff_report(build.diff, build.opts, Path("/ven/rozdil.zip"))
-    assert "Rozbal `/ven/rozdil.zip`" in packed and "`rodokmen.ged`" in packed
+    assert f"Rozbal `{Path('/ven/rozdil.zip')}`" in packed and "`rodokmen.ged`" in packed
     assert "Rozbal" not in diff_report(build.diff, build.opts, Path("/ven/rozdil.ged"))
     seven = evolve(build.opts, version=GedcomVersion.V7)
     report = diff_report(build.diff, seven, Path("/ven/rozdil.zip"))

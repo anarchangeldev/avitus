@@ -16,6 +16,7 @@ from rodokmen.net.cache import (
     is_complete_file,
     reset_store_count,
 )
+from tests.rights import deny
 
 JPG = b"\xff\xd8\xff" + b"x" * 10 + b"\xff\xd9"
 PNG = b"\x89PNG\r\n\x1a\n" + b"x" * 100 + b"IEND\xaeB`\x82"
@@ -260,7 +261,8 @@ def test_root_and_limit_from_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     assert cache_limit() == 512 * 1024**2
     monkeypatch.setenv("RODOKMEN_SNIMKY", "")
     monkeypatch.delenv("RODOKMEN_SNIMKY_GB")
-    monkeypatch.setenv("HOME", str(tmp_path))
+    for home in ("HOME", "USERPROFILE"):
+        monkeypatch.setenv(home, str(tmp_path))
     assert cache_root() == tmp_path / ".cache" / "rodokmen_snimky"
     assert cache_limit() == 5 * 1024**3
 
@@ -289,9 +291,7 @@ def test_find_keeps_a_file_it_cannot_read(tmp_path: Path) -> None:
     images = ImageCache(tmp_path, 10**6)
     path = images.store_key("ahmp/a.jpg", JPG)
     assert path is not None
-    path.chmod(0)
-    if os.access(path, os.R_OK):
-        pytest.skip("runs as root")
+    deny(path)
     assert images.find_key("ahmp/a.jpg") is None
     path.chmod(0o600)
     assert path.read_bytes() == JPG

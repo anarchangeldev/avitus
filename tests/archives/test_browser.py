@@ -297,11 +297,10 @@ def test_compose_accepts_path_without_leading_slash(tmp_path: Path, path: str) -
     assert_quadrants(compose_from_browser(path, 800, 600, folders=[tmp_path]).data, (400, 300))
 
 
-def test_compose_on_windows(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    fill(tmp_path, 1, 400, 300)
+def test_compose_on_windows(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(sys, "platform", "win32")
     with pytest.raises(RodokmenError, match="Windows") as err:
-        compose_from_browser(IMAGE_PATH, 800, 600, folders=[tmp_path])
+        compose_from_browser(IMAGE_PATH, 800, 600)
     assert err.value.code == "unsupported_browser_cache"
 
 

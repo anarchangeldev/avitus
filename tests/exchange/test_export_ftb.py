@@ -85,7 +85,7 @@ def written(store: Store, out: Path, **more: object) -> FolderResult:
 
 
 def files_in(folder: Path) -> list[str]:
-    return sorted(str(p.relative_to(folder)) for p in folder.rglob("*"))
+    return sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*"))
 
 
 def people(ged: Path) -> dict[str, GedNode]:
@@ -105,7 +105,7 @@ def test_folder_matches_golden(store: Store, tmp_path: Path) -> None:
     out = tmp_path / "ven"
     result = written(store, out, root=fx.FATHER)
     assert result.ged == out / "rodokmen.ged" and result.media_count == 4 and result.missing == ()
-    here = result.ged.read_bytes().replace(str(out).encode(), b"/EXPORT")
+    here = result.ged.read_bytes().replace(str(out).encode(), b"/EXPORT").replace(b"\\media\\", b"/media/")
     assert here == (GOLDEN / "ftb_folder.ged").read_bytes()
 
 

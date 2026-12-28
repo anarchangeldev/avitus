@@ -2,7 +2,6 @@
 
 import base64
 import json
-import os
 from collections.abc import Callable
 from io import BytesIO
 from pathlib import Path
@@ -14,6 +13,7 @@ from typer.testing import Result
 from rodokmen.commands.cache import run_cache_find, run_cache_from_chrome, run_cache_store
 from rodokmen.errors import RodokmenError
 from rodokmen.net.state import StateStore
+from tests.rights import deny
 
 UUID = "0123456789abcdef0123456789abcdef"
 OPAVA = f"https://digi.archives.cz/da/showZoomifySeparate?imageNumberSeparate=7&myImageUuid={UUID}"
@@ -124,9 +124,7 @@ def test_unreadable_cached_file_is_not_replaced(root: Path, images: Path) -> Non
     """Its size cannot be told, so it could be the larger one."""
     path = run_cache_store(root, result_file(root, jpeg(80, 60), OPAVA)).path
     source = result_file(root, jpeg(40, 30), OPAVA)
-    path.chmod(0)
-    if os.access(path, os.R_OK):
-        pytest.skip("runs as root")
+    deny(path)
     with pytest.raises(RodokmenError) as err:
         run_cache_store(root, source)
     path.chmod(0o600)

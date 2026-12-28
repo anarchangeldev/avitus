@@ -99,7 +99,7 @@ SPLIT = "Od podzimu se <b>léčí</b> v&nbsp;sanatoriu\n na <a href='/'>kraji</a
         ("osobni/vse/os-0020.json", json.dumps({"format": 1, "pozn": SENTENCE})),
         ("osobni/osoby.json", json.dumps([{"id": LIVING, "name": SENTENCE}])),
         ("soubory-vse.txt", f"/{SENTENCE}\n"),
-        (f"vse/{SENTENCE}/index.html", page("Nic", "")),
+        (f"vse/{SENTENCE}-/index.html", page("Nic", "")),
     ],
 )  # fmt: skip
 def test_sentence_is_found_everywhere(release: ReleaseDir, secrets: Secrets, name: str, content: str | bytes) -> None:

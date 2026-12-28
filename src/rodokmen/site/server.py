@@ -16,7 +16,7 @@ import tempfile
 from collections.abc import Collection, Iterable, Iterator, Sequence
 from datetime import UTC, datetime
 from itertools import batched
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from typing import Final, Protocol
 from urllib.parse import quote
 
@@ -175,12 +175,10 @@ class Server:
         """Only what is not there yet: a name says what is in the file."""
         if not release.prepared:
             return
-        with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".txt") as names:
-            names.writelines(f"{name}\n" for name in sorted(release.prepared))
-            names.flush()
-            self._rsync(
-                _AS_PUBLIC, ["--ignore-existing", f"--files-from={names.name}", f"{release.media}/"], self._media
-            )
+        with tempfile.TemporaryDirectory() as folder:
+            names = Path(folder, "media.txt")
+            names.write_text("".join(f"{name}\n" for name in sorted(release.prepared)), encoding="utf-8", newline="\n")
+            self._rsync(_AS_PUBLIC, ["--ignore-existing", f"--files-from={names}", f"{release.media}/"], self._media)
         self._on("chmod", "-R", _PUBLIC, self._media)
 
     def send_release(self, release: ReleaseDir, running: str | None) -> None:

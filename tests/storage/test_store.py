@@ -46,7 +46,7 @@ from tests.factories import (
     write_entity,
 )
 from tests.project import make_project, open_store
-from tests.rights import can_be_denied
+from tests.rights import deny
 
 
 def project_of(root: Path) -> Project:
@@ -454,12 +454,10 @@ def test_index_floor_read_once_per_transaction(store: Store, monkeypatch: pytest
 
 
 def test_get_unreadable_file_is_invalid_file(store_root: Path) -> None:
-    if not can_be_denied():
-        pytest.skip("this user reads any file")
     seed(store_root)
     s = Store.open(project_of(store_root))
     target = store_root / "data/person/os-0001.json"
-    target.chmod(0)
+    deny(target)
     try:
         with pytest.raises(RodokmenError) as e:
             s.get(PersonId("os-0001"))
@@ -724,7 +722,7 @@ def test_failure_after_the_commit_point_is_unfinished(
         real = os.replace
 
         def replace(src: Path, dst: Path) -> None:
-            if not str(dst).endswith(JOURNAL):
+            if not dst.as_posix().endswith(JOURNAL):
                 _fail()
             real(src, dst)
 

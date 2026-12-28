@@ -365,9 +365,10 @@ def _lines(path: Path) -> Iterator[tuple[int, bytes | None]]:
 def _write_new(target: Path, data: bytes) -> None:
     """Create the file; one that is there already (or a symlink) is left alone."""
     target.parent.mkdir(parents=True, exist_ok=True)
-    with target.open("xb") as f:
-        try:
+    f = target.open("xb")
+    try:
+        with f:
             f.write(data)
-        except BaseException:
-            target.unlink()
-            raise
+    except BaseException:
+        target.unlink()  # closed by now: Windows deletes no open file
+        raise

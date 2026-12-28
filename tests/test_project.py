@@ -198,6 +198,7 @@ def test_ensure_namespace_adds_one_line_and_keeps_the_rest(tmp_path: Path, text:
     path = tmp_path / "rodokmen.toml"
     path.write_bytes(text.encode())
     path.chmod(0o640)
+    mode = path.stat().st_mode  # Windows has fewer of them
     stale = load_project(tmp_path)
 
     project, created = ensure_uid_namespace(stale)
@@ -211,7 +212,7 @@ def test_ensure_namespace_adds_one_line_and_keeps_the_rest(tmp_path: Path, text:
     assert written.replace(line, b"") == text.encode()
     assert load_project(tmp_path) == project
     assert project.config == evolve(stale.config, uid_namespace=namespace)
-    assert path.stat().st_mode & 0o777 == 0o640
+    assert path.stat().st_mode == mode
     assert [p.name for p in tmp_path.iterdir()] == ["rodokmen.toml"]
     assert ensure_uid_namespace(stale) == (project, False)
 

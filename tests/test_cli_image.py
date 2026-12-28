@@ -488,7 +488,7 @@ def test_cli_commands_and_text(cli: Callable[[list[str]], Result], root: Path, m
     assert (root / "vyrezy" / "k.jpg").is_file()
 
     text = cli(["--text", "image", "overview", "page_1.jpg"])
-    assert re.fullmatch(r".*/pracovni/nahled_page_1~[0-9a-f]{6}\.jpg \(400×300 px\)", text.stdout.strip())
+    assert re.fullmatch(r".*[/\\]pracovni[/\\]nahled_page_1~[0-9a-f]{6}\.jpg \(400×300 px\)", text.stdout.strip())
     folio = cli(["--text", "image", "folio", "14=5r", "9v", "--pagina"])
     assert folio.exit_code == 2
     folio = cli(["--text", "image", "folio", "14=5", "9", "--pagina"])

@@ -65,7 +65,7 @@ def test_only_the_ged_on_request(cli: Cli, root: Path) -> None:
     assert "samotné obrázky u něj nejsou" in json.loads(r.stdout)["warnings"][-1]
     assert (root / "x.ged").read_bytes().startswith(b"0 HEAD\n")
     r = cli(["export", "gedcom", "--no-media"])
-    assert json.loads(r.stdout)["out"].endswith("pracovni/rodokmen.ged")
+    assert Path(json.loads(r.stdout)["out"]) == root / "pracovni/rodokmen.ged"
     assert error(cli(["export", "gedcom", "--no-media", "--out", "x.zip"])) == "usage"
 
 

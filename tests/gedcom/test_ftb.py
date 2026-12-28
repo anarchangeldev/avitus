@@ -1,6 +1,7 @@
 import hashlib
 import shutil
 import sqlite3
+import sys
 from pathlib import Path
 
 import pytest
@@ -222,7 +223,8 @@ def test_last_changes_beside_the_backup_are_read(backup: Path, tmp_path: Path) -
 
 
 def test_path_with_uri_characters(backup: Path, tmp_path: Path) -> None:
-    odd = tmp_path / "a b #1 ?mode=rw %41" / "strom #2?.ftb"
+    query = "" if sys.platform == "win32" else "?mode=rw"  # no name may have a question mark there
+    odd = tmp_path / f"a b #1 {query} %41" / f"strom #2{query}.ftb"
     odd.parent.mkdir()
     shutil.copy(backup, odd)
     assert len(read_ftb(odd, None).individuals) == 4

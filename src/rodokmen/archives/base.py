@@ -45,6 +45,7 @@ from rodokmen.model.values import Region
 from rodokmen.net.cache import is_complete, is_complete_file
 from rodokmen.net.http import Fetcher, Headers
 from rodokmen.net.rules import Rules
+from rodokmen.system import SYSTEM
 
 PARTIAL_FAILURES = ("network", "archive_error", "unexpected_answer")
 """Failures of a later page or title after which the hits found so far are still worth returning."""
@@ -232,7 +233,7 @@ class Descriptions:
         try:
             self._folder.mkdir(parents=True, exist_ok=True)
             temp.write_bytes(data.encode() if isinstance(data, str) else data)
-            temp.replace(path)
+            SYSTEM.replace(temp, path)
         except OSError:
             with suppress(OSError):
                 temp.unlink()

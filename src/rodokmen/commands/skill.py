@@ -80,8 +80,8 @@ def _ours(folder: Path) -> tuple[str, ...] | None:
 
 def _is_inner(name: str) -> bool:
     """The marker is a file anybody can edit: it must not lead out of the folder."""
-    path = PurePosixPath(name)
-    return bool(path.parts) and not path.is_absolute() and ".." not in path.parts
+    path = Path(name)  # not a POSIX one: Windows has more ways out
+    return bool(path.parts) and not path.anchor and ".." not in path.parts
 
 
 def _mark(folder: Path, files: set[str] | tuple[str, ...]) -> None:

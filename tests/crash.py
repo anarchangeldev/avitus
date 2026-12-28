@@ -1,6 +1,7 @@
 """Simulated crashes, shared by the storage and migration tests."""
 
 import os
+from pathlib import Path
 
 import pytest
 
@@ -16,7 +17,7 @@ def crash_on_replace(monkeypatch: pytest.MonkeyPatch, after: int) -> None:
 
     def replace(src: str | os.PathLike[str], dst: str | os.PathLike[str]) -> None:
         nonlocal done
-        if os.fspath(dst).endswith(JOURNAL):
+        if Path(dst).as_posix().endswith(JOURNAL):
             real(src, dst)
             return
         if done >= after:

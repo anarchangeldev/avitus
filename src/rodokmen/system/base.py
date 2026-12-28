@@ -16,6 +16,8 @@ class System(ABC):
     """`creationflags` that go with `start_new_session`, so that Ctrl+C does not reach the started program."""
     opens_folders: bool
     """A folder can be opened like a file: synced, or locked."""
+    reuses_ports: bool = True
+    """`SO_REUSEADDR` opens a port again right after its server ended, and only then."""
     python_names: tuple[str, ...] = ("python", "python3")
     """The names people start Python by."""
 

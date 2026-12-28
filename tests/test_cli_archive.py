@@ -1,6 +1,7 @@
 import io
 import json
 import re
+import shlex
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
@@ -709,14 +710,14 @@ def test_expired_link_ends_the_batch_and_says_how_to_go_on(
     assert [frame["path"] for frame in data["frames"]] == [f"{prefix}_1.jpg"]
     assert (data["failure"]["frame"], data["failure"]["error"]) == (2, "link_expired")
     assert "vytáhni nové adresy z prohlížeče" in data["failure"]["message"]
-    assert f"--prefix {prefix}" in data["resume"] and "nové adresy" in data["resume"]
+    assert f"--prefix {shlex.quote(str(prefix))}" in data["resume"] and "nové adresy" in data["resume"]
     assert len(transport.sent) == 2
     assert TOKEN not in result.output
 
     out = cli(["--text", "archive", "batch", "matricula", str(scans)]).stdout
     assert out.startswith("Pozn.: Snímků, které už na disku byly: 1.")
     assert f"{prefix}_1.jpg" in out and "už tu byl" in out  # not downloaded again
-    assert "prošlý odkaz" in out and f"--prefix {prefix}" in out
+    assert "prošlý odkaz" in out and f"--prefix {shlex.quote(str(prefix))}" in out
     assert TOKEN not in out
 
 

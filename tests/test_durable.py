@@ -34,7 +34,7 @@ def test_a_commit_asks_the_drive_a_few_times_whatever_its_size(tmp_path: Path, c
     writes = tuple((PurePosixPath(f"data/note/{i}.json"), b"{}") for i in range(files))
     commit_files(tmp_path, writes, ())
     assert calls.count("full") == (
-        5 if SYSTEM.opens_folders else 2
+        5 if SYSTEM.opens_folders else 1
     )  # tmp files, the journal, its folder (commit point), targets, journal gone
     assert calls.count("plain") == files
 

@@ -2,6 +2,7 @@ import json
 import os
 import stat
 import subprocess
+import sys
 from collections.abc import Callable
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from rodokmen.commands.hooks import HOOK_NAMES, run_hooks_install
 from rodokmen.errors import RodokmenError
 from rodokmen.project import init_project
 from tests.gitutil import commit_all, git, init_repo, isolate_git
+from tests.programs import put_program
 
 MARKER = "# rodokmen-hook v1"
 
@@ -37,7 +39,7 @@ def test_install_writes_executable_hooks(git_project: Path) -> None:
         text = path.read_text(encoding="utf-8")
         assert text.startswith("#!/bin/sh\n") and MARKER in text and "check --integrity" in text
         assert text.rstrip().endswith("exit 0")
-        assert path.stat().st_mode & stat.S_IXUSR
+        assert sys.platform == "win32" or path.stat().st_mode & stat.S_IXUSR
 
 
 def test_reinstall_overwrites_own_hook(git_project: Path) -> None:
@@ -90,12 +92,8 @@ def test_cli_hooks_install(
 def test_hook_message_depends_on_exit_code(git_project: Path, code: int, expected: str) -> None:
     run_hooks_install(git_project)
     fake = git_project.parent / "bin"
-    fake.mkdir()
-    (fake / "rodokmen").write_text(f"#!/bin/sh\nexit {code}\n", encoding="utf-8")
-    (fake / "rodokmen").chmod(0o755)
-    env = {**os.environ, "PATH": f"{fake}:{os.environ['PATH']}"}
-    hook = hooks_dir(git_project) / "post-merge"
-    done = subprocess.run([str(hook)], cwd=git_project, env=env, capture_output=True, text=True, check=False)
+    put_program(fake, "rodokmen", f"exit {code}")
+    done = _hook_of_git(git_project, fake)
     assert done.returncode == 0
     assert (expected in done.stderr) if expected else done.stderr == ""
     assert code != 2 or "porušenou" not in done.stderr
@@ -110,7 +108,7 @@ def test_project_in_a_subfolder_is_checked_from_it(tmp_path: Path, monkeypatch: 
     init_repo(repo)
     run_hooks_install(root)
     done, seen = run_hook(repo, tmp_path)
-    assert (done.returncode, done.stderr, seen) == (0, "", f"{root.resolve()}\n")
+    assert (done.returncode, done.stderr, seen) == (0, "", root.resolve())
 
 
 def test_real_merge_checks_the_project_in_a_subfolder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -136,7 +134,7 @@ def test_hook_without_the_project_folder_only_says_so(tmp_path: Path, monkeypatc
     run_hooks_install(repo / "sub")
     (repo / "sub" / "rodokmen.toml").unlink()
     done, seen = run_hook(repo, tmp_path)
-    assert (done.returncode, seen) == (0, "")
+    assert (done.returncode, seen) == (0, None)
     assert "sub" in done.stderr and "přeskakuju" in done.stderr
 
 
@@ -167,7 +165,7 @@ def test_hook_of_a_moved_project_is_replaced(tmp_path: Path, monkeypatch: pytest
     (repo / "old").rename(repo / "new")
     run_hooks_install(repo / "new")
     _, seen = run_hook(repo, tmp_path)
-    assert seen == f"{(repo / 'new').resolve()}\n"
+    assert seen == (repo / "new").resolve()
 
 
 def test_relative_hooks_path_counts_from_the_root_of_the_repository(
@@ -183,13 +181,16 @@ def test_relative_hooks_path_counts_from_the_root_of_the_repository(
     assert not (repo / "sub" / "githooks").exists()
 
 
-def run_hook(repo: Path, tmp_path: Path) -> tuple[subprocess.CompletedProcess[str], str]:
+def run_hook(repo: Path, tmp_path: Path) -> tuple[subprocess.CompletedProcess[str], Path | None]:
     """The hook as git runs it (from the root), with a fake `rodokmen` that notes its folder."""
     fake, seen = tmp_path / "bin", tmp_path / "seen"
-    fake.mkdir(exist_ok=True)
-    (fake / "rodokmen").write_text(f'#!/bin/sh\npwd -P > "{seen}"\n', encoding="utf-8")
-    (fake / "rodokmen").chmod(0o755)
-    env = {**os.environ, "PATH": f"{fake}:{os.environ['PATH']}"}
-    hook = hooks_dir(repo) / "post-merge"
-    done = subprocess.run([str(hook)], cwd=repo, env=env, capture_output=True, text=True, check=False)
-    return done, seen.read_text(encoding="utf-8") if seen.exists() else ""
+    put_program(fake, "rodokmen", f'(pwd -W 2>/dev/null || pwd -P) > "{seen.as_posix()}"')  # -W is of Windows
+    done = _hook_of_git(repo, fake)
+    return done, Path(seen.read_text(encoding="utf-8").rstrip("\n")) if seen.exists() else None
+
+
+def _hook_of_git(repo: Path, programs: Path) -> subprocess.CompletedProcess[str]:
+    env = {**os.environ, "PATH": f"{programs}{os.pathsep}{os.environ['PATH']}"}
+    return subprocess.run(
+        ["git", "hook", "run", "post-merge"], cwd=repo, env=env, capture_output=True, encoding="utf-8", check=False
+    )

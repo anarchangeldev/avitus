@@ -193,13 +193,13 @@ def compose_from_browser(
             f"neplatný snímek: „{image_path}“, rozměr {width}x{height}",
             "zadej celou cestu Z.imagePath (/ximage/….jpg) a Z.imageW x Z.imageH z prohlížeče snímků",
         )
-    if sys.platform == "win32":
-        raise RodokmenError(
-            "unsupported_browser_cache",
-            "mezipaměť prohlížeče na Windows zatím neumím číst",
-            "snímek čti ze snímků obrazovky",
-        )
     if folders is None:
+        if sys.platform == "win32":
+            raise RodokmenError(
+                "unsupported_browser_cache",
+                "mezipaměť prohlížeče na Windows zatím neumím číst",
+                "snímek čti ze snímků obrazovky",
+            )
         folders = default_cache_folders()
     if not folders:
         raise RodokmenError(

@@ -5,7 +5,7 @@ import pytest
 from rodokmen.errors import RodokmenError
 from rodokmen.model.kinds import EntityKind
 from rodokmen.storage.layout import ID_REDIRECTS, OLD_URLS, entity_path, iter_entity_files, parse_entity_path
-from tests.rights import can_be_denied
+from tests.rights import deny
 
 
 def test_entity_path_round_trip() -> None:
@@ -66,11 +66,9 @@ def test_symlink_loop_is_reported(tmp_path: Path, rel: str) -> None:
 
 
 def test_folder_without_rights_is_reported(tmp_path: Path) -> None:
-    if not can_be_denied():
-        pytest.skip("this user reads any folder")
     _touch(tmp_path, "data/person/os-0001.json")
     folder = tmp_path / "data/person"
-    folder.chmod(0)
+    deny(folder)
     try:
         with pytest.raises(RodokmenError) as e:
             list(iter_entity_files(tmp_path))

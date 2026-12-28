@@ -156,6 +156,8 @@ class _Gate:
         """How often a name was let through: of somebody old, and in the overview of a dead namesake without a proof."""
         found: list[SiteProblem] = []
         for edition, said in self._old.items():
+            if not said:
+                continue
             names = _by_person(said)
             message = f"{names.total()}× jméno předka staršího 100 let, které připomíná žijící osobu: {_counts(names)}."
             hint = "nic, jen pro kontrolu: předek je určený celým jménem, roky nebo odkazem na kartu"
