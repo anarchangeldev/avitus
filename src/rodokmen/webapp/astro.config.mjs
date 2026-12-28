@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { defineConfig } from 'astro/config';
+import * as pagefind from 'pagefind';
 
 import { fullPages } from './src/integrations/full-pages.ts';
 import { browseData } from './src/lib/browse.ts';
@@ -42,13 +43,30 @@ if (site) {
   else rmSync(files.browse, { force: true });
 }
 
+// Voláním z kódu, ne příkazem v package.json: zápis proměnné v něm má každý shell jiný.
+async function addSearch(folder) {
+  const fine = ({ errors, ...rest }) => {
+    if (errors.length) throw new Error(`Hledání na webu se nepodařilo připravit: ${errors.join('; ')}`);
+    return rest;
+  };
+  try {
+    const { index } = fine(await pagefind.createIndex());
+    const { page_count: pages } = fine(await index.addDirectory({ path: folder }));
+    if (!pages) throw new Error(`Hledání na webu nenašlo ve složce ${folder} žádnou stránku.`);
+    fine(await index.writeFiles({ outputPath: resolve(folder, 'pagefind') }));
+  } finally {
+    await pagefind.close();
+  }
+}
+
 const publish = {
   name: 'rodokmen-publish',
   hooks: {
-    'astro:build:done': () => {
+    'astro:build:done': async () => {
       rmSync(target, { recursive: true, force: true });
       cpSync(staging, target, { recursive: true });
       rmSync(staging, { recursive: true, force: true });
+      await addSearch(target);
     },
   },
 };
