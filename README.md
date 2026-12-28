@@ -112,8 +112,21 @@ Otevři aplikaci Terminál. Každý řádek vlož zvlášť a potvrď klávesou 
 
 ### Windows
 
-Z nabídky Start otevři **PowerShell**. Instaluj odsud a neříkej o to Claudovi: programy nainstalované
-z aplikace Claude fungují jen v ní, v PowerShellu pak ne.
+**Nejjednodušší je nechat to na Claudovi.** Nainstaluj si aplikaci Claude (<https://claude.com/download>), založ prázdnou
+složku pro rodokmen, otevři ji v části Code, vlož tenhle text a potvrzuj, o co si Claude řekne:
+
+```text
+Nainstaluj mi Avitus podle README na https://github.com/anarchangeldev/avitus. Zkontroluj, jestli mám Git, uv a Node,
+a co chybí, doinstaluj přes winget. Nic z Avitu nesmí ležet v AppData, jinak by fungoval jen v aplikaci Claude: natrvalo
+nastav UV_TOOL_DIR=C:\uv\tools a UV_PYTHON_INSTALL_DIR=C:\uv\python, instaluj s --managed-python a spusť
+uv tool update-shell. Pak ověř avitus --text doctor a v téhle složce založ projekt a git. Na název rodokmenu a na jméno
+a e-mail pro git se mě zeptej.
+```
+
+Potom můžeš přeskočit rovnou na [první osobu](#první-osoba). Vyzkoušené je to na počítači, kde Git, uv a Node už byly.
+Když se Claude u některého z nich zasekne, nainstaluj ho ručně podle kroku 1.
+
+**Ručně:** z nabídky Start otevři **PowerShell**.
 
 1. Git, uv a Node (ten je jen pro rodinný web). Zeptá-li se winget na podmínky, napiš `Y`, a potvrď okno správce. Potom
    PowerShell zavři a znovu otevři:
@@ -172,7 +185,7 @@ Soubory v `data/` ručně neupravuj, zapisuje do nich aplikace.
 
 ## První osoba
 
-Ve složce projektu spusť Clauda:
+Ve složce projektu spusť Clauda (v aplikaci Claude stačí složku otevřít v části Code):
 
 ```sh
 claude

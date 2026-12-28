@@ -119,8 +119,21 @@ Open the Terminal application. Paste each line separately and confirm it with En
 
 ### Windows
 
-Open **PowerShell** from the Start menu. Install from here and do not ask Claude to do it: programs installed
-from the Claude application work only inside it, not in PowerShell.
+**The easiest way is to leave it to Claude.** Install the Claude application (<https://claude.com/download>), make an empty
+folder for the family tree, open it in the Code part, paste this text and confirm what Claude asks for:
+
+```text
+Install Avitus for me by the README at https://github.com/anarchangeldev/avitus. Check whether I have Git, uv and Node
+and install what is missing with winget. Nothing of Avitus may be in AppData, or it would work only in the Claude
+application: set UV_TOOL_DIR=C:\uv\tools and UV_PYTHON_INSTALL_DIR=C:\uv\python permanently, install with
+--managed-python and run uv tool update-shell. Then check avitus --text doctor and create the project and a git
+repository in this folder. Ask me for the name of the family tree and for my name and e-mail for git.
+```
+
+Then you can go straight to [your first person](#your-first-person). It was tried on a computer that had Git, uv and Node
+already. If Claude gets stuck on one of them, install it by hand as in step 1.
+
+**By hand:** open **PowerShell** from the Start menu.
 
 1. Git, uv and Node (only for the family website). If winget asks about terms, type `Y`, and confirm the administrator
    window. Then close PowerShell and open it again:
@@ -180,7 +193,7 @@ brake. Don't edit files in `data/` by hand, the application writes them.
 
 ## Your first person
 
-Start Claude in the project folder:
+Start Claude in the project folder (in the Claude application, open the folder in the Code part):
 
 ```sh
 claude
