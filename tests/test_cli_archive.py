@@ -707,7 +707,7 @@ def test_expired_link_ends_the_batch_and_says_how_to_go_on(
 
     data = error(result)
     prefix = folder / "pracovni" / "archiv" / "matricula-kniha"  # named by the list: two books stay apart
-    assert [frame["path"] for frame in data["frames"]] == [f"{prefix}_1.jpg"]
+    assert [frame["path"] for frame in data["frames"]] == [f"{prefix.as_posix()}_1.jpg"]
     assert (data["failure"]["frame"], data["failure"]["error"]) == (2, "link_expired")
     assert "vytáhni nové adresy z prohlížeče" in data["failure"]["message"]
     assert f"--prefix {shlex.quote(str(prefix))}" in data["resume"] and "nové adresy" in data["resume"]

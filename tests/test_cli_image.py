@@ -60,7 +60,7 @@ def test_crop_writes_full_and_web_picture(root: Path, capsys: pytest.CaptureFixt
     out = run(partial(run_crop, root / "pracovni", src, "so-entry", "0,0,0.5,0.75", False), capsys)
 
     full, small = root / "zdroje" / "so-entry.jpg", root / "vyrezy" / "so-entry.jpg"
-    assert [f["path"] for f in out["files"]] == [str(full), str(small)]
+    assert [f["path"] for f in out["files"]] == [full.as_posix(), small.as_posix()]
     region = {"x": 0, "y": 0, "width": 2000, "height": 2250}
     assert [f["region"] for f in out["files"]] == [region, region]
     assert size_of(full) == (2000, 2250)
