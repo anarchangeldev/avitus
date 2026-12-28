@@ -75,6 +75,18 @@ Aby to šlo dodržet i s tvým kódem nebo textem, platí pro příspěvky tohle
 
 Souhlas dáš zaškrtnutím políčka v pull requestu, bez něj změnu nepřevezmeme. Hlášení chyb a nápadů se to netýká.
 
+## Kalendář dějin
+
+Chybí tam mor, požár města nebo změna, která zamíchala matrikami? Kalendář je jeden soubor,
+[udalosti.toml](src/rodokmen/skill/reference/udalosti.toml), a jeho hlavička vysvětluje každé pole. Programovat nemusíš,
+stačí poslat událost v issue:
+
+- rok nebo roky, co se stalo a kde (země, kraj, okres nebo obec),
+- jestli je to milník, zajímavost, nebo jen pomůcka pro hledání,
+- odkaz na pramen. Bez něj událost nepřevezmeme.
+
+Události jedné rodiny sem nepatří. Ty si dej do `udalosti.toml` ve složce svého projektu, zůstanou jen u tebe.
+
 ## Šetrnost k archivům
 
 Archivy dávají matriky na web zdarma. Kvůli nám nesmí zpomalit ani nikoho zablokovat.

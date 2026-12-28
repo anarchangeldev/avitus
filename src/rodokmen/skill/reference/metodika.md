@@ -38,7 +38,8 @@
 ## Co změnilo zápisy – události
 `udalosti.toml`: kdy a kde se měnily matriky, čísla domů, jména, víra nebo hranice a co z toho plyne pro hledání.
 Události života jedné osoby i s radou vypíše `rodokmen person era os-…`. Než dva zápisy přes takový rok spojíš nebo
-rozpojíš, podívej se tam.
+rozpojíš, podívej se tam. Událost jedné obce nebo rodiny (požár, stavba továrny) zapiš s pramenem do `udalosti.toml` ve
+složce projektu, tvar je v hlavičce společného souboru. Na web jdou milníky a zajímavosti, `hledání` nikdy.
 
 ## Ztotožnění – kdy je to tatáž osoba
 - **Výchozí pravidlo:** dvě osoby stejného jména spoj jen podle **dvou nezávislých znaků** – číslo domu, oba rodiče,

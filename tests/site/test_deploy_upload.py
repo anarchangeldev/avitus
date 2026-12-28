@@ -26,7 +26,10 @@ class RealRsync:
         self.program = program
         self.sent: list[int] = []
         self.shell = folder / "to-server"
-        self.shell.write_text('#!/bin/sh\nshift 3\nexec sh -c "$*"\n')  # ssh -o BatchMode=yes HOST COMMAND…
+        # the options and the host go first: `root@server` from the rsync of macOS, `-l root server` from the other one
+        self.shell.write_text(
+            f'#!/bin/sh\nwhile [ $# -gt 0 ] && [ "$1" != "{program}" ]; do shift; done\nexec sh -c "$*"\n'
+        )
         self.shell.chmod(0o755)
 
     def run(self, args: Sequence[str]) -> str:

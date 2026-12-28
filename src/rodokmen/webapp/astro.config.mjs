@@ -36,7 +36,7 @@ if (site) {
   const ancestors = Object.fromEntries(site.persons.map((person) => [person.id, person.ancestors]));
   mkdirSync(resolve(cache, 'data'), { recursive: true });
   writeFileSync(files.tree, JSON.stringify({ tree: site.tree, lines }));
-  writeFileSync(files.river, JSON.stringify({ ...riverLayout(site.tree, lines), photos: riverPhotos(site) }));
+  writeFileSync(files.river, JSON.stringify({ ...riverLayout(site.tree, lines), photos: riverPhotos(site), history: site.history.filter((one) => one.weight === 3) }));
   writeFileSync(files.fans, JSON.stringify(ancestors));
   if (edition === 'vse') writeFileSync(files.browse, JSON.stringify(browseData(site)));
   else rmSync(files.browse, { force: true });

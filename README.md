@@ -274,7 +274,10 @@ zdarma, a kdo na tom vydělává, třeba placeným hledáním předků, ať se m
 Nápad vést člověka rodokmenem s pomocí Clauda a velká část návodů pochází ze skillu Jindřicha Šaršona:
 <https://github.com/sarsonj/rodokmen-skill>. Bez něj by Avitus nevznikl. Děkujeme!
 
-Avitus na něm staví a jde vlastní cestou. Co jsme přidali a proč:
+Za ukázku k dějinám v Cestě časem (kdo z předků tehdy žil) a za plzeňské události v kalendáři děkujeme uživateli GitHubu
+[panpropiska-svg](https://github.com/panpropiska-svg).
+
+Avitus na skillu staví a jde vlastní cestou. Co jsme přidali a proč:
 
 - **Model podle genealogických standardů** (GENTECH, GEDCOM X, Evidence Explained, Genealogical Proof Standard). Zápis,
   zmínka a závěr jsou zvlášť, takže je vždy vidět, co stojí v matrice a co je náš úsudek. Omyl jde vzít zpět.

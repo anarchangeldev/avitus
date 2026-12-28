@@ -1,6 +1,6 @@
 // Cesta časem: od hlavní osoby (nebo diváka) po předcích zpět. Jen výpočty nad daty vydání, ať jdou zkoušet bez
 // sestavení. Co v datech není, to se tu nedomýšlí: chybějící rok je „před rokem dítěte“, nebo žádný.
-import type { Certainty, FactRow, MediaView, PersonPage, RecordView, Sex, Slot } from '../generated/site-data';
+import type { Certainty, FactRow, MediaView, Milestone, PersonPage, RecordView, Sex, Slot } from '../generated/site-data';
 import { generationOf } from './card.ts';
 import { fold } from './format.ts';
 import { NOWHERE, placesOf, type Places, type ToMap } from './journey-map.ts';
@@ -243,34 +243,33 @@ export function timeline(path: (Stop | undefined)[]): Mark[] {
   });
 }
 
-export interface Epoch {
-  year: number;
-  text: string;
-  weight: number;
+/** Milníky z kalendáře dějin; o předcích neříkají nic. Větší `weight` se ukáže dřív, když jich je na mezeru moc. */
+export function epochsBetween(history: Milestone[], later: number | null, earlier: number | null): Milestone[] {
+  if (later === null || earlier === null) return [];
+  return history.filter((epoch) => epoch.year < later && epoch.year > earlier)
+    .sort((a, b) => b.weight - a.weight).slice(0, 3).sort((a, b) => b.year - a.year);
 }
 
-/** Obecně známé události; o předcích neříkají nic. Větší `weight` se ukáže dřív, když jich je na mezeru moc. */
-const EPOCHS: readonly Epoch[] = [
-  { year: 1989, text: 'sametová revoluce', weight: 2 },
-  { year: 1968, text: 'okupace Československa', weight: 2 },
-  { year: 1945, text: 'konec druhé světové války', weight: 3 },
-  { year: 1918, text: 'vzniká Československo', weight: 3 },
-  { year: 1914, text: 'začíná první světová válka', weight: 2 },
-  { year: 1881, text: 'otevírá se Národní divadlo', weight: 1 },
-  { year: 1866, text: 'bitva u Hradce Králové', weight: 2 },
-  { year: 1848, text: 'konec roboty', weight: 3 },
-  { year: 1845, text: 'do Prahy přijíždí první vlak', weight: 2 },
-  { year: 1805, text: 'bitva u Slavkova', weight: 1 },
-  { year: 1781, text: 'Josef II. ruší nevolnictví', weight: 3 },
-  { year: 1740, text: 'na trůn nastupuje Marie Terezie', weight: 2 },
-  { year: 1648, text: 'konec třicetileté války', weight: 3 },
-  { year: 1620, text: 'bitva na Bílé hoře', weight: 3 },
-];
+export interface Alive {
+  stop: Stop;
+  age: number;
+  approx: boolean;
+}
 
-export function epochsBetween(later: number | null, earlier: number | null): Epoch[] {
-  if (later === null || earlier === null) return [];
-  return EPOCHS.filter((epoch) => epoch.year < later && epoch.year > earlier)
-    .sort((a, b) => b.weight - a.weight).slice(0, 3).sort((a, b) => b.year - a.year);
+/** Kdo z předků v tom roce doloženě žil, od nejmladšího. Neznámé úmrtí se neodhaduje: rozhodne až později narozené
+ *  dítě, a bez něj se člověk vynechá. Nápad i ukázka: panpropiska-svg, https://github.com/anarchangeldev/avitus/issues/1 */
+export function aliveIn(year: number, slots: Slot[], stops: Stops): Alive[] {
+  const lives = new Map(slots.flatMap((slot) => {
+    const stop = slot.person.living || !slot.person.id ? undefined : stops.get(slot.person.id);
+    const [, about, born, died] = stop?.years.match(/^(asi )?(?:\* ?)?(\d{4})(?:–(\d{4}))?(?!\d)/) ?? [];
+    return stop && born ? [[slot.number, { stop, born: Number(born), died: Number(died) || null, approx: !!about }] as const] : [];
+  }));
+  const alive = new Map<string, Alive>();
+  for (const [number, { stop, born, died, approx }] of lives) {
+    const child = lives.get(number >> 1);
+    if (born < year && (died ? died > year : !!child && child.born > year)) alive.set(stop.id, { stop, age: year - born, approx });
+  }
+  return [...alive.values()].sort((a, b) => a.age - b.age);
 }
 
 /** Rok na počítadle podle polohy na stránce: ve scéně stojí, mezi scénami běží. */

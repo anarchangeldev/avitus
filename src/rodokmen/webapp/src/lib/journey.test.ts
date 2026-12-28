@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import type { FactRow, MediaView, Mention, PersonPage, RecordView, Slot, SourceLabel } from '../generated/site-data';
 import {
-  stopsFromSlots, ancestorWord, branches, continueFrom, epochsBetween, oldestOf, pathTo, quoteOf, signs, stopOf, timeline, tradeOf, yearAt,
+  stopsFromSlots, ancestorWord, branches, continueFrom, aliveIn, epochsBetween, oldestOf, pathTo, quoteOf, signs, stopOf, timeline, tradeOf, yearAt,
   type Stop,
 } from './journey.ts';
 
@@ -13,7 +13,7 @@ const fact = (kind: FactRow['kind'], date = '', text = '', place = ''): FactRow 
 const page = (id: string, facts: FactRow[] = [], more: Partial<PersonPage> = {}): PersonPage => ({
   id, name: id, surname_unknown: false, sex: 'M', years: '', living: false, line: null, certainty: 'documented', also: [], uncertain: null, facts,
   notes: [], father: null, mother: null, parents_family: null, couples: [], siblings: [], ancestors: [], articles: [],
-  media: [], mentions: [], company: [], research: null, ...more,
+  media: [], mentions: [], company: [], times: [], research: null, ...more,
 });
 const slot = (number: number, more: Partial<Slot> = {}): Slot =>
   ({ number, person: { id: `os-${number}`, name: `N${number}`, years: '', living: false }, certainty: 'documented', line: null, ...more });
@@ -129,11 +129,23 @@ test('nothing but the name is taken from a living person', () => {
   assert.deepEqual([stop.year, stop.born, stop.trade, stop.signs, stop.quote, stop.picture], [null, null, '', [], null, null]);
 });
 
+const history = [1989, 1945, 1918, 1914, 1848, 1781].map((year) => ({ year, text: `rok ${year}`, weight: 2 }));
+
 test('events of the world between two years, at most three, the later first', () => {
-  assert.deepEqual(epochsBetween(1922, 1893).map((epoch) => epoch.year), [1918, 1914]);
-  assert.ok(epochsBetween(2000, 1700).length === 3);
-  assert.deepEqual(epochsBetween(1850, 1850), []);
-  assert.deepEqual(epochsBetween(null, 1850), []);
+  assert.deepEqual(epochsBetween(history, 1922, 1893).map((epoch) => epoch.year), [1918, 1914]);
+  assert.ok(epochsBetween(history, 2000, 1700).length === 3);
+  assert.deepEqual(epochsBetween(history, 1850, 1850), []);
+  assert.deepEqual(epochsBetween(history, null, 1850), []);
+});
+
+test('who was alive: an unknown death is not guessed, only a later child proves it', () => {
+  const stops = new Map([['os-1', '1900–1970'], ['os-2', '1870–1910'], ['os-3', '* 1872'], ['os-4', '* 1840'], ['os-5', 'asi 1845–1920'], ['os-6', '']]
+    .map(([id, years]) => [id!, stopOf(page(id!, [], { years }), new Map(), [])]));
+  const slots = [1, 2, 3, 4, 5, 6].map((number) => slot(number));
+  const at = (year: number) => aliveIn(year, slots, stops).map(({ stop, age, approx }) => `${stop.id} ${approx ? 'asi ' : ''}${age}`);
+  assert.deepEqual(at(1914), ['os-1 14', 'os-5 asi 69']);
+  assert.deepEqual(at(1866), ['os-5 asi 21', 'os-4 26']);
+  assert.deepEqual(at(1700), []);
 });
 
 test('the counter stands in a scene and runs between two', () => {

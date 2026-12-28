@@ -1,6 +1,6 @@
 // Cesta časem v prohlížeči: větev z adresy, vlastní předci diváka, počítadlo let a tlačítka. Bez něj je stránka
 // obyčejný text s výchozí cestou.
-import type { Slot } from '../generated/site-data';
+import type { Milestone, Slot } from '../generated/site-data';
 import { branches, yearAt, type Stops } from './journey.ts';
 import { branchesHtml, journeyHtml, type JourneyFile, type Line } from './journey-view.ts';
 import type { MapBase } from './journey-map.ts';
@@ -17,6 +17,7 @@ export async function startJourney(root: HTMLElement): Promise<void> {
   const one = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const lines = JSON.parse(root.dataset.lines!) as Line[];
   const map = JSON.parse(root.dataset.map!) as MapBase;
+  const milestones = JSON.parse(root.dataset.history!) as Milestone[];
   const today = Number(root.dataset.today);
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const stage = one('.j-stage');
@@ -35,7 +36,7 @@ export async function startJourney(root: HTMLElement): Promise<void> {
     // Kdo není mezi divákovými předky, může být mezi předky hlavní osoby (odkaz z karty).
     const isMine = own && (!chosen || own.some((slot) => slot.person.id === chosen));
     const slots = isMine ? own! : loaded.slots;
-    const told = journeyHtml(slots, loaded.stops, chosen, { lines, relations: isMine ? relations : null, full: root.dataset.full === 'true', help: root.dataset.help ?? null, map }, today);
+    const told = journeyHtml(slots, loaded.stops, chosen, { lines, relations: isMine ? relations : null, full: root.dataset.full === 'true', help: root.dataset.help ?? null, map, history: milestones }, today);
     if (!told) return false;
     stage.innerHTML = told.html;
     one('.j-reach').textContent = told.title;

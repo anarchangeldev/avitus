@@ -1,4 +1,4 @@
-"""The country of today a place lies in."""
+"""Where a place lies: the country of today and everything above the place."""
 
 from rodokmen.model.common import Place
 from rodokmen.model.enums import PlaceKind
@@ -16,3 +16,13 @@ def land_of(store: Store, id: PlaceId, below: frozenset[PlaceId] = frozenset()) 
     if place.coords and place.coords.label:  # „Lhota, okres Kolín, Česko“
         return place.coords.label.rsplit(", ", 1)[-1]
     return next((land for p in place.parents if (land := land_of(store, p.place, below | {id}))), None)
+
+
+def areas_of(store: Store, id: PlaceId, below: frozenset[PlaceId] = frozenset()) -> frozenset[str]:
+    """The names of the place and of what it lies in: „Lhota“, „okres Kolín“, „Česko“."""
+    place = find(store, Place, id)
+    if place is None or id in below:
+        return frozenset()
+    label = place.coords.label if place.coords else None
+    above = (areas_of(store, p.place, below | {id}) for p in place.parents)
+    return frozenset({place.current_name, *(label.split(", ") if label else ())}).union(*above)

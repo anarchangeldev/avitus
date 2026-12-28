@@ -1,6 +1,6 @@
 // Řeka rodu v prohlížeči: kreslení na plátno, ovládání a karta. Rozmístění přijde hotové, pravidla jsou v river-camera.ts
 // a kin-path.ts. Obsah plátna čtečce řekne živý text a karta, klávesnice chodí po lidech šipkami.
-import type { Tree, TreePerson } from '../generated/site-data';
+import type { Milestone, Tree, TreePerson } from '../generated/site-data';
 import { escapeHtml as esc, fold, href } from './format.ts';
 import { bloodline, kinGraph, type KinPath, kinPath } from './kin-path.ts';
 import { plural } from './labels.ts';
@@ -25,10 +25,6 @@ const QUIET = '#b9ac98';
 const GOLD = '#e0952f';
 const SERIF = "Georgia, 'Times New Roman', serif";
 const SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
-const HISTORY: [number, string][] = [
-  [1781, 'zrušeno nevolnictví'], [1848, 'zrušena robota'], [1914, 'začíná první světová válka'],
-  [1918, 'vzniká Československo'], [1939, 'začíná druhá světová válka'], [1989, 'sametová revoluce'],
-];
 
 interface Point extends TreePerson {
   x: number; y: number; wx: number; wy: number; sx: number; sy: number;
@@ -46,7 +42,7 @@ export async function showRiver(
     const response = await fetch(url);
     if (!response.ok) throw new Error(`${url}: ${response.status}`);
     return response.json();
-  })) as [{ tree: Tree }, River & { photos: Record<string, string> }];
+  })) as [{ tree: Tree }, River & { photos: Record<string, string>; history: Milestone[] }];
   const find = <E extends HTMLElement>(selector: string) => root.querySelector<E>(selector)!;
   const stage = find('.river-stage'), canvas = find<HTMLCanvasElement>('canvas'), card = find('.river-card');
   const ctx = canvas.getContext('2d')!;
@@ -226,7 +222,7 @@ export async function showRiver(
     ctx.fillStyle = muted;
     ctx.globalAlpha = 0.65;
     let last = -Infinity;
-    for (const [at, text] of HISTORY) {
+    for (const { year: at, text } of river.history) {
       const y = lineY(at);
       if (at < first || y - last < 16) continue;
       last = y;

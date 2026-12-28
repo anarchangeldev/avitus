@@ -1,6 +1,6 @@
 [project]
 name = "avitus"
-version = "0.1.0"
+version = "0.2.0"
 description = "Genealogy research API for Claude: typed evidence/conclusion model, archive tools, family website export."
 readme = "README.md"
 # The application itself; the taken parts (MIT) and the fonts (OFL) are listed in NOTICE.md.

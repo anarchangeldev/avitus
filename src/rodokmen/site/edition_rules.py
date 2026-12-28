@@ -111,7 +111,7 @@ def _living_pages(content: _Content) -> _Found:
             continue
         if content.overview:
             yield f"persons[{p.id}]", "žijící nesmí mít kartu"
-        elif details := _filled(p, "years", "uncertain", "facts", "notes", "mentions", "research"):
+        elif details := _filled(p, "years", "uncertain", "facts", "notes", "mentions", "times", "research"):
             yield f"persons[{p.id}]", f"u žijícího smí být jen jméno a příbuzenství, ne {', '.join(details)}"
 
 

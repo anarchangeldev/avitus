@@ -56,6 +56,7 @@ from rodokmen.model.sources import Persona, Record
 from rodokmen.model.text import mark_targets
 from rodokmen.model.values import PlaceRef
 from rodokmen.project import Project
+from rodokmen.queries.calendar import HistoricEvent, calendar_of
 from rodokmen.queries.facts import AnyFact, best_fact, shown_name, years_text
 from rodokmen.queries.house_places import VillageHouse, buildings
 from rodokmen.queries.kinship import KinGraph
@@ -120,6 +121,10 @@ class SiteContext:
         found = SiteProblem(rule=rule, entity=entity, field=field, message=message, hint=hint)
         if found not in self.review:
             self.review.append(found)
+
+    @cached_property
+    def calendar(self) -> tuple[HistoricEvent, ...]:
+        return calendar_of(self.project.root)
 
     # ---------------------------------------------------------------- people
 

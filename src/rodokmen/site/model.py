@@ -183,6 +183,24 @@ class PersonResearch(Frozen):
     reasonings: tuple[ReasoningId, ...]
 
 
+class Milestone(Frozen):
+    """An event everybody knows, of the calendar of history."""
+
+    year: int
+    text: str
+    weight: Annotated[int, Field(ge=1, le=3)]
+
+
+class TimesRow(Frozen):
+    """What went on in the land in the life of a person; not a fact about them."""
+
+    year: int
+    years: str
+    age: int
+    text: str
+    url: Url | None  # what it was verified by
+
+
 class PersonPage(Frozen):
     id: PersonId
     name: str
@@ -206,6 +224,7 @@ class PersonPage(Frozen):
     media: tuple[MediaId, ...]
     mentions: tuple[Mention, ...]
     company: tuple[Company, ...]
+    times: tuple[TimesRow, ...]
     research: PersonResearch | None
 
 
@@ -536,6 +555,7 @@ class SiteData(Frozen):
     articles: tuple[ArticlePage, ...]
     news: tuple[NewsItem, ...]
     stats: Stats
+    history: tuple[Milestone, ...]
     media: tuple[MediaView, ...] = ()
     questions: tuple[QuestionView, ...] = ()
     research: Research | None = None

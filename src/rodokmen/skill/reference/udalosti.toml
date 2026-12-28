@@ -1,11 +1,18 @@
-# Kalendář dějin pro pátrání: co kdy lidé v českých zemích a na Slovensku prožili a co to udělalo se zápisy.
-# Čte ho Claude i aplikace (`rodokmen person era`, `parents`, `house`). Jen roky, o kterých není spor.
+# Kalendář dějin: co kdy lidé v českých zemích a na Slovensku prožili a co to udělalo se zápisy.
+# Je jeden pro všechno. Řeka a Cesta časem si berou milníky, karta člověka milníky i zajímavosti z jeho let a kraje,
+# Claude a příkazy (`rodokmen person era`, `parents`, `house`) všechno. Jen roky, o kterých není spor.
+# Vlastní události rodiny nebo obce patří do souboru `udalosti.toml` ve složce projektu, ve stejném tvaru.
 #
 # start, end   první a poslední rok (bez end = jeden rok)
-# lands        kde to platilo; bez lands = všude
+# kind         milník = zná ho každý; zajímavost = co lidé tehdy prožívali; hledání = jen pro pátrání, na web nikdy
+# short        text na web, malým písmenem, v přítomném čase; u druhu hledání není
+# short_end    totéž pro poslední rok, když stojí za zmínku i konec
+# weight       1 až 3; čím víc, tím spíš se ukáže, když je místa málo
+# lands        země, kde to platilo; bez lands = všude
+# regions      menší oblast: obec, okres nebo kraj přesně jako u míst v rodokmenu; bez regions = celá země
 # only         koho nebo čeho se to týkalo; výpis doby osoby takovou událost vynechá, protože to o ní nevíme
 # affects      co to v pátrání mění: domy, zápis, jména, datum, fary, úmrtí, víra, stěhování, prameny
-# advice       co z toho plyne; jen s prameny (sources), ze kterých to je
+# advice       co z toho pro hledání plyne; jen s prameny (sources), ze kterých to je
 # sure         false = jeden pramen, nebo to neplatilo všude; pak to ber jako „mohlo se stát, ověř“
 # renumbered   true = v těch letech se přečíslovávaly domy, stejné číslo před a po může být jiný dům
 
@@ -13,6 +20,7 @@
 start = 1563
 end = 1614
 title = "Povinnost vést matriky"
+kind = "hledání"
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["prameny"]
 advice = """
@@ -28,6 +36,7 @@ sources = [
 [[events]]
 start = 1584
 title = "Gregoriánský kalendář v Čechách"
+kind = "hledání"
 lands = ["Čechy"]
 affects = ["datum"]
 advice = """
@@ -41,6 +50,7 @@ sources = [
 [[events]]
 start = 1584
 title = "Gregoriánský kalendář ve Slezsku"
+kind = "hledání"
 lands = ["Slezsko"]
 affects = ["datum"]
 advice = """
@@ -54,6 +64,7 @@ sources = [
 [[events]]
 start = 1584
 title = "Gregoriánský kalendář na Moravě"
+kind = "hledání"
 lands = ["Morava"]
 affects = ["datum"]
 advice = """
@@ -67,6 +78,7 @@ sources = [
 [[events]]
 start = 1587
 title = "Gregoriánský kalendář v Uhrách"
+kind = "hledání"
 lands = ["Slovensko"]
 affects = ["datum"]
 advice = """
@@ -81,23 +93,38 @@ sources = [
 start = 1618
 end = 1648
 title = "Třicetiletá válka"
+kind = "milník"
+short = "začíná třicetiletá válka"
+short_end = "konec třicetileté války"
+weight = 2
 
 [[events]]
 start = 1620
 title = "Bitva na Bílé hoře: porážka českých stavů, po ní nucený návrat ke katolictví"
+kind = "milník"
+short = "bitva na Bílé hoře"
+weight = 3
 
 [[events]]
 start = 1627
 title = "Obnovené zřízení zemské: v Čechách povoleno jen katolictví (Morava 1628)"
+kind = "zajímavost"
+short = "v Čechách smí být už jen katolíci"
+weight = 2
 
 [[events]]
 start = 1651
 title = "Soupis poddaných podle víry v Čechách"
+kind = "zajímavost"
+short = "v Čechách se sepisují poddaní podle víry"
 
 [[events]]
 start = 1679
 end = 1681
 title = "Mor 1679 až 1681"
+kind = "zajímavost"
+short = "zemí prochází mor"
+weight = 3
 lands = ["Čechy", "Morava"]
 affects = ["úmrtí"]
 advice = """
@@ -112,6 +139,9 @@ sources = [
 start = 1713
 end = 1715
 title = "Poslední velký mor"
+kind = "zajímavost"
+short = "zemí prochází poslední velký mor"
+weight = 3
 lands = ["Čechy", "Morava"]
 affects = ["úmrtí"]
 advice = """
@@ -126,6 +156,7 @@ sources = [
 start = 1726
 end = 1849
 title = "Familiantský zákon"
+kind = "hledání"
 only = "Židé"
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["víra", "zápis", "stěhování"]
@@ -142,16 +173,30 @@ sources = [
 start = 1740
 end = 1748
 title = "Války o rakouské dědictví: vojska v Čechách, ztráta většiny Slezska"
+kind = "zajímavost"
+short = "zemí táhnou vojska ve válkách o rakouské dědictví"
+
+[[events]]
+start = 1740
+title = "Marie Terezie nastupuje na trůn"
+kind = "milník"
+short = "na trůn nastupuje Marie Terezie"
+weight = 2
 
 [[events]]
 start = 1756
 end = 1763
 title = "Sedmiletá válka"
+kind = "zajímavost"
+short = "zuří sedmiletá válka"
 
 [[events]]
 start = 1770
 end = 1771
 title = "První číslování domů"
+kind = "zajímavost"
+short = "domy poprvé dostávají čísla"
+weight = 2
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["domy", "zápis"]
 advice = """
@@ -168,6 +213,7 @@ sources = [
 start = 1770
 end = 1848
 title = "Židovské domy s římskými čísly"
+kind = "hledání"
 only = "Židé"
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["domy", "víra"]
@@ -183,6 +229,9 @@ sources = [
 start = 1771
 end = 1772
 title = "Hladomor 1771 a 1772"
+kind = "zajímavost"
+short = "po neúrodách přichází hladomor"
+weight = 3
 lands = ["Čechy", "Morava"]
 affects = ["úmrtí", "stěhování"]
 advice = """
@@ -196,20 +245,27 @@ sources = [
 [[events]]
 start = 1774
 title = "Povinná školní docházka"
+kind = "zajímavost"
+short = "zavádí se povinná školní docházka"
+weight = 2
 
 [[events]]
 start = 1775
 title = "Velké selské povstání v Čechách"
+kind = "zajímavost"
+short = "v Čechách vypuklo velké selské povstání"
 
 [[events]]
 start = 1778
 end = 1779
 title = "Válka o bavorské dědictví: vojska v severních a východních Čechách"
+kind = "hledání"
 
 [[events]]
 start = 1780
 end = 1786
 title = "Stálá příjmení"
+kind = "hledání"
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["jména"]
 advice = """
@@ -225,6 +281,7 @@ sources = [
 start = 1781
 end = 1849
 title = "Evangelíci v katolických matrikách"
+kind = "hledání"
 only = "evangelíci"
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["víra", "prameny"]
@@ -241,6 +298,9 @@ sources = [
 [[events]]
 start = 1781
 title = "Zrušení nevolnictví a toleranční patent"
+kind = "milník"
+short = "zrušeno nevolnictví"
+weight = 3
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["stěhování"]
 advice = """
@@ -255,6 +315,7 @@ sources = [
 start = 1782
 end = 1790
 title = "Nové fary za Josefa II."
+kind = "hledání"
 lands = ["Čechy", "Morava"]
 affects = ["fary", "prameny"]
 advice = """
@@ -270,6 +331,7 @@ sources = [
 start = 1784
 end = 1787
 title = "První číslování domů v Uhrách"
+kind = "hledání"
 lands = ["Slovensko"]
 affects = ["domy"]
 advice = """
@@ -284,6 +346,7 @@ sources = [
 [[events]]
 start = 1784
 title = "Josefínský patent o matrikách"
+kind = "hledání"
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["zápis", "prameny"]
 advice = """
@@ -299,6 +362,7 @@ sources = [
 [[events]]
 start = 1784
 title = "Ústup latiny v matrikách"
+kind = "hledání"
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["zápis", "jména"]
 advice = """
@@ -314,6 +378,7 @@ sources = [
 start = 1787
 end = 1788
 title = "Židovská příjmení"
+kind = "hledání"
 only = "Židé"
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["jména", "víra", "zápis"]
@@ -330,6 +395,7 @@ sources = [
 start = 1790
 end = 1802
 title = "Povinné rejstříky k matrikám"
+kind = "hledání"
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["prameny"]
 advice = """
@@ -345,10 +411,12 @@ sources = [
 start = 1792
 end = 1815
 title = "Války s revoluční Francií a s Napoleonem"
+kind = "hledání"
 
 [[events]]
 start = 1794
 title = "Původ matky a nevěsty v zápisu"
+kind = "hledání"
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["zápis"]
 advice = """
@@ -362,6 +430,7 @@ sources = [
 [[events]]
 start = 1799
 title = "Druhopisy matrik"
+kind = "hledání"
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["prameny"]
 advice = """
@@ -378,6 +447,7 @@ sources = [
 start = 1804
 end = 1808
 title = "Přečíslování domů, hlavně ve městech"
+kind = "hledání"
 lands = ["Čechy", "Morava"]
 affects = ["domy"]
 advice = """
@@ -398,15 +468,21 @@ sources = [
 [[events]]
 start = 1805
 title = "Bitva u Slavkova"
+kind = "milník"
+short = "bitva u Slavkova"
 
 [[events]]
 start = 1811
 title = "Státní bankrot: peníze ztratily většinu hodnoty"
+kind = "zajímavost"
+short = "státní bankrot, peníze ztratily většinu hodnoty"
+weight = 2
 
 [[events]]
 start = 1812
 end = 1919
 title = "Zletilost ve 24 letech"
+kind = "hledání"
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["zápis"]
 advice = """
@@ -420,16 +496,21 @@ sources = [
 [[events]]
 start = 1813
 title = "Bitva u Chlumce"
+kind = "hledání"
 
 [[events]]
 start = 1816
 end = 1817
 title = "Neúroda a drahota po „roce bez léta“"
+kind = "zajímavost"
+short = "po „roce bez léta“ přichází neúroda a drahota"
+weight = 2
 
 [[events]]
 start = 1822
 end = 1870
 title = "Další místní přečíslování"
+kind = "hledání"
 lands = ["Čechy"]
 affects = ["domy"]
 advice = """
@@ -447,6 +528,9 @@ sources = [
 start = 1831
 end = 1832
 title = "První cholera"
+kind = "zajímavost"
+short = "do země poprvé přichází cholera"
+weight = 3
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["úmrtí"]
 advice = """
@@ -461,6 +545,8 @@ sources = [
 start = 1836
 end = 1837
 title = "Druhá vlna cholery"
+kind = "zajímavost"
+short = "vrací se cholera"
 lands = ["Čechy", "Morava"]
 affects = ["úmrtí"]
 advice = """
@@ -475,6 +561,7 @@ sources = [
 start = 1840
 end = 1851
 title = "Maďarština v matrikách"
+kind = "hledání"
 lands = ["Slovensko"]
 affects = ["zápis", "jména"]
 advice = """
@@ -486,13 +573,28 @@ sources = [
 ]
 
 [[events]]
+start = 1842
+title = "První várka plzeňského ležáku"
+kind = "zajímavost"
+short = "v Plzni se vaří první várka ležáku"
+lands = ["Čechy"]
+regions = ["Plzeň", "okres Plzeň-město", "okres Plzeň-sever", "okres Plzeň-jih"]
+sources = ["https://cs.wikipedia.org/wiki/Plzeňský_Prazdroj"]
+
+[[events]]
 start = 1845
 title = "Železnice Olomouc – Praha"
+kind = "milník"
+short = "do Prahy přijíždí první vlak"
+weight = 2
 
 [[events]]
 start = 1848
 end = 1850
 title = "Revoluce, zrušení roboty a konec panské správy"
+kind = "milník"
+short = "zrušena robota"
+weight = 3
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["prameny", "stěhování"]
 advice = """
@@ -509,6 +611,8 @@ sources = [
 start = 1848
 end = 1850
 title = "Cholera 1848 až 1850"
+kind = "zajímavost"
+short = "zemí prochází další vlna cholery"
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["úmrtí"]
 advice = """
@@ -523,6 +627,7 @@ sources = [
 start = 1857
 end = 1869
 title = "Orientační čísla ve městech"
+kind = "hledání"
 lands = ["Čechy", "Morava"]
 affects = ["domy"]
 advice = """
@@ -538,6 +643,9 @@ sources = [
 start = 1866
 end = 1867
 title = "Prusko-rakouská válka (bitva u Hradce Králové) a cholera"
+kind = "milník"
+short = "bitva u Hradce Králové a po ní cholera"
+weight = 2
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["úmrtí"]
 advice = """
@@ -551,11 +659,14 @@ sources = [
 [[events]]
 start = 1868
 title = "Všeobecná branná povinnost"
+kind = "zajímavost"
+short = "zavádí se všeobecná branná povinnost"
 
 [[events]]
 start = 1868
 end = 1870
 title = "Civilní sňatek a matriky bez vyznání"
+kind = "hledání"
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["víra", "prameny"]
 advice = """
@@ -571,15 +682,28 @@ sources = [
 [[events]]
 start = 1869
 title = "Osmiletá školní docházka a první moderní sčítání lidu"
+kind = "hledání"
+
+[[events]]
+start = 1869
+title = "Emil Škoda kupuje strojírnu v Plzni"
+kind = "zajímavost"
+short = "Emil Škoda kupuje strojírnu v Plzni"
+lands = ["Čechy"]
+regions = ["Plzeň", "okres Plzeň-město", "okres Plzeň-sever", "okres Plzeň-jih"]
+sources = ["https://cs.wikipedia.org/wiki/Emil_Škoda"]
 
 [[events]]
 start = 1873
 title = "Krach na vídeňské burze a hospodářská krize"
+kind = "zajímavost"
+short = "krach na burze a hospodářská krize"
 
 [[events]]
 start = 1874
 end = 1949
 title = "Dvojí matriky na Hlučínsku"
+kind = "hledání"
 only = "Hlučínsko"
 lands = ["Slezsko"]
 affects = ["prameny", "zápis"]
@@ -593,8 +717,15 @@ sources = [
 ]
 
 [[events]]
+start = 1881
+title = "Otevření Národního divadla"
+kind = "milník"
+short = "otevírá se Národní divadlo"
+
+[[events]]
 start = 1895
 title = "Státní matriky na Slovensku"
+kind = "hledání"
 lands = ["Slovensko"]
 affects = ["prameny"]
 advice = """
@@ -609,20 +740,30 @@ sources = [
 start = 1914
 end = 1918
 title = "První světová válka"
+kind = "milník"
+short = "začíná první světová válka"
+weight = 3
 
 [[events]]
 start = 1918
 title = "Vznik Československa"
+kind = "milník"
+short = "vzniká Československo"
+weight = 3
 
 [[events]]
 start = 1918
 end = 1920
 title = "Španělská chřipka"
+kind = "zajímavost"
+short = "zemí prochází španělská chřipka"
+weight = 2
 
 [[events]]
 start = 1918
 end = 1921
 title = "Přestupy po vzniku republiky"
+kind = "hledání"
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["víra", "prameny"]
 advice = """
@@ -639,20 +780,30 @@ sources = [
 start = 1929
 end = 1934
 title = "Velká hospodářská krize"
+kind = "zajímavost"
+short = "přichází velká hospodářská krize"
+weight = 2
 
 [[events]]
 start = 1938
 title = "Mnichovská dohoda a zábor pohraničí"
+kind = "milník"
+short = "mnichovská dohoda"
 
 [[events]]
 start = 1939
 end = 1945
 title = "Okupace a druhá světová válka"
+kind = "milník"
+short = "začíná druhá světová válka"
+short_end = "konec druhé světové války"
+weight = 3
 
 [[events]]
 start = 1939
 end = 1945
 title = "Německé úřední matriky v pohraničí"
+kind = "hledání"
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["prameny"]
 advice = """
@@ -668,6 +819,7 @@ sources = [
 start = 1945
 end = 1946
 title = "Vysídlení Němců"
+kind = "hledání"
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["stěhování", "fary", "prameny"]
 advice = """
@@ -683,6 +835,7 @@ sources = [
 start = 1945
 end = 1949
 title = "Přejmenování obcí po válce"
+kind = "hledání"
 lands = ["Čechy", "Morava", "Slezsko"]
 affects = ["prameny"]
 advice = """
@@ -695,10 +848,14 @@ sources = [
 [[events]]
 start = 1948
 title = "Komunistický převrat"
+kind = "milník"
+short = "komunistický převrat"
+weight = 2
 
 [[events]]
 start = 1950
 title = "Státní matriky"
+kind = "hledání"
 affects = ["prameny", "zápis"]
 advice = """
 Zákon č. 268/1949 Sb. od 1. ledna 1950 uzavřel dosavadní matriky a předal je národním výborům. Narození, svatby \
@@ -710,15 +867,26 @@ sources = [
 [[events]]
 start = 1953
 title = "Měnová reforma: lidé přišli o úspory"
+kind = "zajímavost"
+short = "měnová reforma, lidé přišli o úspory"
+weight = 2
 
 [[events]]
 start = 1968
 title = "Pražské jaro a srpnová okupace"
+kind = "milník"
+short = "okupace Československa"
+weight = 2
 
 [[events]]
 start = 1989
 title = "Sametová revoluce"
+kind = "milník"
+short = "sametová revoluce"
+weight = 3
 
 [[events]]
 start = 1993
 title = "Rozdělení Československa"
+kind = "milník"
+short = "rozdělení Československa"

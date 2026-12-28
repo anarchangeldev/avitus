@@ -260,7 +260,10 @@ is at <https://www.anarchangel.cz>.
 The idea of guiding a person through a family tree with Claude, and a large part of the instructions, come from the skill by
 Jindřich Šaršon: <https://github.com/sarsonj/rodokmen-skill>. Avitus would not exist without it. Thank you!
 
-Avitus builds on it and goes its own way. What we added, and why:
+Thanks to the GitHub user [panpropiska-svg](https://github.com/panpropiska-svg) for the sample that brought history to the
+Journey through time (which ancestors were alive then) and for the Pilsen events in the calendar.
+
+Avitus builds on the skill and goes its own way. What we added, and why:
 
 - **A model based on genealogical standards** (GENTECH, GEDCOM X, Evidence Explained, Genealogical Proof Standard). The
   record, the persona and the conclusion are kept apart, so you can always see what the register says and what is our

@@ -304,6 +304,7 @@
    ],
    "mentions": [],
    "company": [],
+   "times": [],
    "research": null
   },
   {
@@ -488,6 +489,7 @@
    "media": [],
    "mentions": [],
    "company": [],
+   "times": [],
    "research": null
   },
   {
@@ -731,6 +733,29 @@
     }
    ],
    "company": [],
+   "times": [
+    {
+     "year": 1968,
+     "years": "1968",
+     "age": 13,
+     "text": "okupace Československa",
+     "url": null
+    },
+    {
+     "year": 1989,
+     "years": "1989",
+     "age": 34,
+     "text": "sametová revoluce",
+     "url": null
+    },
+    {
+     "year": 1993,
+     "years": "1993",
+     "age": 38,
+     "text": "rozdělení Československa",
+     "url": null
+    }
+   ],
    "research": null
   },
   {
@@ -954,6 +979,29 @@
     }
    ],
    "company": [],
+   "times": [
+    {
+     "year": 1929,
+     "years": "1929–1934",
+     "age": 9,
+     "text": "přichází velká hospodářská krize",
+     "url": null
+    },
+    {
+     "year": 1939,
+     "years": "1939–1945",
+     "age": 19,
+     "text": "začíná druhá světová válka",
+     "url": null
+    },
+    {
+     "year": 1953,
+     "years": "1953",
+     "age": 33,
+     "text": "měnová reforma, lidé přišli o úspory",
+     "url": null
+    }
+   ],
    "research": null
   },
   {
@@ -1107,6 +1155,29 @@
     }
    ],
    "company": [],
+   "times": [
+    {
+     "year": 1929,
+     "years": "1929–1934",
+     "age": 4,
+     "text": "přichází velká hospodářská krize",
+     "url": null
+    },
+    {
+     "year": 1939,
+     "years": "1939–1945",
+     "age": 14,
+     "text": "začíná druhá světová válka",
+     "url": null
+    },
+    {
+     "year": 1953,
+     "years": "1953",
+     "age": 28,
+     "text": "měnová reforma, lidé přišli o úspory",
+     "url": null
+    }
+   ],
    "research": null
   },
   {
@@ -1301,6 +1372,29 @@
     }
    ],
    "company": [],
+   "times": [
+    {
+     "year": 1918,
+     "years": "1918–1920",
+     "age": 6,
+     "text": "zemí prochází španělská chřipka",
+     "url": null
+    },
+    {
+     "year": 1929,
+     "years": "1929–1934",
+     "age": 17,
+     "text": "přichází velká hospodářská krize",
+     "url": null
+    },
+    {
+     "year": 1953,
+     "years": "1953",
+     "age": 41,
+     "text": "měnová reforma, lidé přišli o úspory",
+     "url": null
+    }
+   ],
    "research": null
   },
   {
@@ -1389,6 +1483,7 @@
    "media": [],
    "mentions": [],
    "company": [],
+   "times": [],
    "research": null
   },
   {
@@ -1605,6 +1700,29 @@
      ]
     }
    ],
+   "times": [
+    {
+     "year": 1918,
+     "years": "1918–1920",
+     "age": 33,
+     "text": "zemí prochází španělská chřipka",
+     "url": null
+    },
+    {
+     "year": 1929,
+     "years": "1929–1934",
+     "age": 44,
+     "text": "přichází velká hospodářská krize",
+     "url": null
+    },
+    {
+     "year": 1953,
+     "years": "1953",
+     "age": 68,
+     "text": "měnová reforma, lidé přišli o úspory",
+     "url": null
+    }
+   ],
    "research": {
     "leads": [
      "st-0002"
@@ -1792,6 +1910,29 @@
      ]
     }
    ],
+   "times": [
+    {
+     "year": 1918,
+     "years": "1918–1920",
+     "age": 28,
+     "text": "zemí prochází španělská chřipka",
+     "url": null
+    },
+    {
+     "year": 1929,
+     "years": "1929–1934",
+     "age": 39,
+     "text": "přichází velká hospodářská krize",
+     "url": null
+    },
+    {
+     "year": 1953,
+     "years": "1953",
+     "age": 63,
+     "text": "měnová reforma, lidé přišli o úspory",
+     "url": null
+    }
+   ],
    "research": {
     "leads": [],
     "searches": [],
@@ -1913,6 +2054,29 @@
     }
    ],
    "company": [],
+   "times": [
+    {
+     "year": 1918,
+     "years": "1918–1920",
+     "age": 25,
+     "text": "zemí prochází španělská chřipka",
+     "url": null
+    },
+    {
+     "year": 1929,
+     "years": "1929–1934",
+     "age": 36,
+     "text": "přichází velká hospodářská krize",
+     "url": null
+    },
+    {
+     "year": 1953,
+     "years": "1953",
+     "age": 60,
+     "text": "měnová reforma, lidé přišli o úspory",
+     "url": null
+    }
+   ],
    "research": null
   },
   {
@@ -2028,6 +2192,29 @@
     }
    ],
    "company": [],
+   "times": [
+    {
+     "year": 1918,
+     "years": "1918–1920",
+     "age": 20,
+     "text": "zemí prochází španělská chřipka",
+     "url": null
+    },
+    {
+     "year": 1929,
+     "years": "1929–1934",
+     "age": 31,
+     "text": "přichází velká hospodářská krize",
+     "url": null
+    },
+    {
+     "year": 1953,
+     "years": "1953",
+     "age": 55,
+     "text": "měnová reforma, lidé přišli o úspory",
+     "url": null
+    }
+   ],
    "research": null
   },
   {
@@ -2188,6 +2375,15 @@
     }
    ],
    "company": [],
+   "times": [
+    {
+     "year": 1914,
+     "years": "1914–1918",
+     "age": 26,
+     "text": "začíná první světová válka",
+     "url": null
+    }
+   ],
    "research": {
     "leads": [
      "st-0001",
@@ -2315,6 +2511,29 @@
     }
    ],
    "company": [],
+   "times": [
+    {
+     "year": 1918,
+     "years": "1918–1920",
+     "age": 23,
+     "text": "zemí prochází španělská chřipka",
+     "url": null
+    },
+    {
+     "year": 1929,
+     "years": "1929–1934",
+     "age": 34,
+     "text": "přichází velká hospodářská krize",
+     "url": null
+    },
+    {
+     "year": 1953,
+     "years": "1953",
+     "age": 58,
+     "text": "měnová reforma, lidé přišli o úspory",
+     "url": null
+    }
+   ],
    "research": null
   },
   {
@@ -2430,6 +2649,29 @@
     }
    ],
    "company": [],
+   "times": [
+    {
+     "year": 1918,
+     "years": "1918–1920",
+     "age": 18,
+     "text": "zemí prochází španělská chřipka",
+     "url": null
+    },
+    {
+     "year": 1929,
+     "years": "1929–1934",
+     "age": 29,
+     "text": "přichází velká hospodářská krize",
+     "url": null
+    },
+    {
+     "year": 1953,
+     "years": "1953",
+     "age": 53,
+     "text": "měnová reforma, lidé přišli o úspory",
+     "url": null
+    }
+   ],
    "research": null
   },
   {
@@ -2567,6 +2809,29 @@
     }
    ],
    "company": [],
+   "times": [
+    {
+     "year": 1868,
+     "years": "1868",
+     "age": 18,
+     "text": "zavádí se všeobecná branná povinnost",
+     "url": null
+    },
+    {
+     "year": 1873,
+     "years": "1873",
+     "age": 23,
+     "text": "krach na burze a hospodářská krize",
+     "url": null
+    },
+    {
+     "year": 1914,
+     "years": "1914–1918",
+     "age": 64,
+     "text": "začíná první světová válka",
+     "url": null
+    }
+   ],
    "research": {
     "leads": [
      "st-0003"
@@ -2676,6 +2941,7 @@
     }
    ],
    "company": [],
+   "times": [],
    "research": null
   },
   {
@@ -2786,6 +3052,29 @@
     }
    ],
    "company": [],
+   "times": [
+    {
+     "year": 1868,
+     "years": "1868",
+     "age": 8,
+     "text": "zavádí se všeobecná branná povinnost",
+     "url": null
+    },
+    {
+     "year": 1918,
+     "years": "1918–1920",
+     "age": 58,
+     "text": "zemí prochází španělská chřipka",
+     "url": null
+    },
+    {
+     "year": 1929,
+     "years": "1929–1934",
+     "age": 69,
+     "text": "přichází velká hospodářská krize",
+     "url": null
+    }
+   ],
    "research": null
   },
   {
@@ -2882,6 +3171,29 @@
     }
    ],
    "company": [],
+   "times": [
+    {
+     "year": 1868,
+     "years": "1868",
+     "age": 10,
+     "text": "zavádí se všeobecná branná povinnost",
+     "url": null
+    },
+    {
+     "year": 1873,
+     "years": "1873",
+     "age": 15,
+     "text": "krach na burze a hospodářská krize",
+     "url": null
+    },
+    {
+     "year": 1918,
+     "years": "1918–1920",
+     "age": 60,
+     "text": "zemí prochází španělská chřipka",
+     "url": null
+    }
+   ],
    "research": null
   },
   {
@@ -3017,6 +3329,29 @@
     }
    ],
    "company": [],
+   "times": [
+    {
+     "year": 1868,
+     "years": "1868",
+     "age": 7,
+     "text": "zavádí se všeobecná branná povinnost",
+     "url": null
+    },
+    {
+     "year": 1918,
+     "years": "1918–1920",
+     "age": 57,
+     "text": "zemí prochází španělská chřipka",
+     "url": null
+    },
+    {
+     "year": 1929,
+     "years": "1929–1934",
+     "age": 68,
+     "text": "přichází velká hospodářská krize",
+     "url": null
+    }
+   ],
    "research": {
     "leads": [],
     "searches": [
@@ -3293,6 +3628,7 @@
    "media": [],
    "mentions": [],
    "company": [],
+   "times": [],
    "research": null
   },
   {
@@ -3562,6 +3898,7 @@
    "media": [],
    "mentions": [],
    "company": [],
+   "times": [],
    "research": null
   },
   {
@@ -3774,6 +4111,7 @@
     }
    ],
    "company": [],
+   "times": [],
    "research": null
   },
   {
@@ -3846,6 +4184,7 @@
    "media": [],
    "mentions": [],
    "company": [],
+   "times": [],
    "research": null
   },
   {
@@ -4135,6 +4474,7 @@
    "media": [],
    "mentions": [],
    "company": [],
+   "times": [],
    "research": null
   },
   {
@@ -4245,6 +4585,29 @@
     }
    ],
    "company": [],
+   "times": [
+    {
+     "year": 1948,
+     "years": "1948",
+     "age": 3,
+     "text": "komunistický převrat",
+     "url": null
+    },
+    {
+     "year": 1953,
+     "years": "1953",
+     "age": 8,
+     "text": "měnová reforma, lidé přišli o úspory",
+     "url": null
+    },
+    {
+     "year": 1989,
+     "years": "1989",
+     "age": 44,
+     "text": "sametová revoluce",
+     "url": null
+    }
+   ],
    "research": null
   }
  ],
@@ -6507,6 +6870,103 @@
   "generations": 5,
   "records": 26
  },
+ "history": [
+  {
+   "year": 1618,
+   "text": "začíná třicetiletá válka",
+   "weight": 2
+  },
+  {
+   "year": 1620,
+   "text": "bitva na Bílé hoře",
+   "weight": 3
+  },
+  {
+   "year": 1648,
+   "text": "konec třicetileté války",
+   "weight": 2
+  },
+  {
+   "year": 1740,
+   "text": "na trůn nastupuje Marie Terezie",
+   "weight": 2
+  },
+  {
+   "year": 1781,
+   "text": "zrušeno nevolnictví",
+   "weight": 3
+  },
+  {
+   "year": 1805,
+   "text": "bitva u Slavkova",
+   "weight": 1
+  },
+  {
+   "year": 1845,
+   "text": "do Prahy přijíždí první vlak",
+   "weight": 2
+  },
+  {
+   "year": 1848,
+   "text": "zrušena robota",
+   "weight": 3
+  },
+  {
+   "year": 1866,
+   "text": "bitva u Hradce Králové a po ní cholera",
+   "weight": 2
+  },
+  {
+   "year": 1881,
+   "text": "otevírá se Národní divadlo",
+   "weight": 1
+  },
+  {
+   "year": 1914,
+   "text": "začíná první světová válka",
+   "weight": 3
+  },
+  {
+   "year": 1918,
+   "text": "vzniká Československo",
+   "weight": 3
+  },
+  {
+   "year": 1938,
+   "text": "mnichovská dohoda",
+   "weight": 1
+  },
+  {
+   "year": 1939,
+   "text": "začíná druhá světová válka",
+   "weight": 3
+  },
+  {
+   "year": 1945,
+   "text": "konec druhé světové války",
+   "weight": 3
+  },
+  {
+   "year": 1948,
+   "text": "komunistický převrat",
+   "weight": 2
+  },
+  {
+   "year": 1968,
+   "text": "okupace Československa",
+   "weight": 2
+  },
+  {
+   "year": 1989,
+   "text": "sametová revoluce",
+   "weight": 3
+  },
+  {
+   "year": 1993,
+   "text": "rozdělení Československa",
+   "weight": 1
+  }
+ ],
  "media": [
   {
    "id": "so-000001",

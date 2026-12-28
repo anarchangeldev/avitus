@@ -1,9 +1,9 @@
 // Html Cesty časem. Kreslí ho sestavení (výchozí cesta) i prohlížeč (jiná větev, vlastní předci), pokaždé stejně.
-import type { Slot } from '../generated/site-data';
+import type { Milestone, Slot } from '../generated/site-data';
 import { escapeHtml, fold, href } from './format.ts';
 import { generationOf } from './card.ts';
 import {
-  ancestorWord, branches, continueFrom, epochsBetween, isUncertain, oldestOf, pathTo, timeline,
+  ancestorWord, branches, continueFrom, aliveIn, epochsBetween, isUncertain, oldestOf, pathTo, timeline,
   type Branch, type Mark, type Quote, type Stop, type Stops,
 } from './journey.ts';
 import { journeyMapHtml, type MapBase, type Place } from './journey-map.ts';
@@ -32,6 +32,8 @@ export interface Teller {
   help: string | null;
   /** Výřez malé mapy; obrys k němu je ve stránce. */
   map: MapBase;
+  /** Milníky z kalendáře dějin mezi zastaveními. */
+  history: Milestone[];
 }
 
 const e = escapeHtml;
@@ -125,10 +127,24 @@ function sceneHtml(slot: Slot, stop: Stop, mark: Mark, slots: Slot[], stops: Sto
     </div></li>`;
 }
 
-function gapHtml(from: Mark, to: Mark): string {
-  const epochs = epochsBetween(from.value, to.value);
+const SHOWN = 6;
+
+/** Rozkliknutí události: kdo z předků tehdy žil. */
+function aliveHtml(year: number, slots: Slot[], stops: Stops): string {
+  const alive = aliveIn(year, slots, stops);
+  if (!alive.length) return '';
+  const more = alive.length - SHOWN;
+  return `<details><summary>Kdo z předků tehdy žil</summary><ul>${alive.slice(0, SHOWN).map(({ stop, age, approx }) =>
+    `<li><a href="${href.person(stop.id)}" data-os="${e(stop.id)}">${e(stop.name)}</a>, ${approx ? 'asi ' : ''}${years(age)}</li>`).join('')}${
+    more > 0 ? `<li>a další, známe jich ${alive.length}</li>` : ''}</ul></details>`;
+}
+
+const years = (age: number): string => `${age} ${age === 1 ? 'rok' : age > 1 && age < 5 ? 'roky' : 'let'}`;
+
+function gapHtml(from: Mark, to: Mark, history: Milestone[], slots: Slot[], stops: Stops): string {
+  const epochs = epochsBetween(history, from.value, to.value);
   return `<li class="j-gap">${epochs.length ? `<ul>${epochs.map((epoch) =>
-    `<li><b>${epoch.year}</b> ${e(epoch.text)}</li>`).join('')}</ul>` : ''}</li>`;
+    `<li><b>${epoch.year}</b> ${e(epoch.text)}${aliveHtml(epoch.year, slots, stops)}</li>`).join('')}</ul>` : ''}</li>`;
 }
 
 /** Žijící generace na začátku: ve „vše“ jména, v „přehledu“ je data nemají. */
@@ -160,7 +176,7 @@ export function journeyHtml(slots: Slot[], stops: Stops, chosen: string | null, 
   if (!met.length) return null;
   const marks = timeline(met.map(({ stop }) => stop));
   const start: Mark = { value: today, prefix: '' };
-  const scenes = met.map(({ slot, stop }, i) => gapHtml(marks[i - 1] ?? start, marks[i]!) + sceneHtml(slot, stop, marks[i]!, slots, stops, teller,
+  const scenes = met.map(({ slot, stop }, i) => gapHtml(marks[i - 1] ?? start, marks[i]!, teller.history, slots, stops) + sceneHtml(slot, stop, marks[i]!, slots, stops, teller,
     met.slice(0, i).flatMap(({ stop: { places } }) => (places.born ? [places.born] : []))));
   const last = met.at(-1)!;
   const depth = generations(generationOf(target));

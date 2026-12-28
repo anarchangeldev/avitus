@@ -105,6 +105,7 @@ export interface SiteData {
   articles: ArticlePage[];
   news: NewsItem[];
   stats: Stats;
+  history: Milestone[];
   media: MediaView[];
   questions: QuestionView[];
   research: Research | null;
@@ -141,6 +142,7 @@ export interface PersonPage {
   media: string[];
   mentions: Mention[];
   company: Company[];
+  times: TimesRow[];
   research: PersonResearch | null;
 }
 export interface FactRow {
@@ -217,6 +219,16 @@ export interface Sponsor {
   role: string;
   about: string;
   again: string[];
+}
+/**
+ * What went on in the land in the life of a person; not a fact about them.
+ */
+export interface TimesRow {
+  year: number;
+  years: string;
+  age: number;
+  text: string;
+  url: string | null;
 }
 export interface PersonResearch {
   leads: string[];
@@ -336,6 +348,14 @@ export interface Stats {
   documented: number;
   generations: number;
   records: number;
+}
+/**
+ * An event everybody knows, of the calendar of history.
+ */
+export interface Milestone {
+  year: number;
+  text: string;
+  weight: number;
 }
 export interface MediaView {
   id: string;

@@ -28,6 +28,7 @@ from rodokmen.site.places import map_events, map_places
 from rodokmen.site.release import media_folder
 from rodokmen.site.research import questions, research
 from rodokmen.site.texts import captioned, excused_html, namesakes_html
+from rodokmen.site.times import milestones
 from rodokmen.site.tree import tree
 from rodokmen.storage.lists import read_ledger
 from rodokmen.storage.store import Store
@@ -166,6 +167,7 @@ def _compose(
         articles=articles(ctx),
         news=news(ctx, ledger),
         stats=stats(ctx),
+        history=milestones(ctx.calendar),
         media=media,
         questions=questions(ctx),
         research=parts.research,

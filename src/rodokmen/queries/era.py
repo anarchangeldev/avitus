@@ -6,11 +6,12 @@ from rodokmen.errors import RodokmenError
 from rodokmen.model.base import Frozen
 from rodokmen.model.conclusions import EventFact
 from rodokmen.model.enums import DateModifier, DateQuality, FactKind
-from rodokmen.model.ids import PersonId
+from rodokmen.model.ids import PersonId, PlaceId
 from rodokmen.output import Output
-from rodokmen.queries.calendar import calendar
+from rodokmen.project import Project
+from rodokmen.queries.calendar import calendar_of
 from rodokmen.queries.facts import display_name, life_years, preferred_fact
-from rodokmen.queries.lands import land_of
+from rodokmen.queries.lands import areas_of, land_of
 from rodokmen.storage.store import Store
 
 _LONG_LIFE: Final = 80  # how far to look when nothing is known of the death
@@ -48,7 +49,7 @@ class EraOutput(Output):
         return "\n".join([*lines, self.note])
 
 
-def era(store: Store, person: PersonId) -> EraOutput:
+def era(store: Store, project: Project, person: PersonId) -> EraOutput:
     name = display_name(store, person)
     birth, death = _year(store, person, FactKind.BIRTH), _year(store, person, FactKind.DEATH)
     if birth is None:
@@ -59,7 +60,9 @@ def era(store: Store, person: PersonId) -> EraOutput:
         )
     born, approximate = birth
     last = death[0] if death else born + _LONG_LIFE
-    land = _land(store, person)
+    place = _birth_place(store, person)
+    land = land_of(store, place) if place is not None else None
+    areas = areas_of(store, place) if place is not None else frozenset[str]()
     events = tuple(
         LivedEvent(
             start=e.start,
@@ -69,8 +72,8 @@ def era(store: Store, person: PersonId) -> EraOutput:
             age_to=min(e.end or e.start, last) - born,
             advice=e.advice,
         )
-        for e in calendar()
-        if e.start <= last and (e.end or e.start) >= born and e.only is None and e.in_land(land)
+        for e in calendar_of(project.root)
+        if e.start <= last and (e.end or e.start) >= born and e.concerns(areas, land)
     )
     return EraOutput(
         person=person,
@@ -83,10 +86,10 @@ def era(store: Store, person: PersonId) -> EraOutput:
     )
 
 
-def _land(store: Store, person: PersonId) -> str | None:
+def _birth_place(store: Store, person: PersonId) -> PlaceId | None:
     fact = preferred_fact(store, person, FactKind.BIRTH)
     place = fact.value.place if isinstance(fact, EventFact) else None
-    return land_of(store, place.place) if place is not None and place.place is not None else None
+    return place.place if place is not None else None
 
 
 def _year(store: Store, person: PersonId, kind: FactKind) -> tuple[int, bool] | None:

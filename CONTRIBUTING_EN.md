@@ -77,6 +77,19 @@ Avitus is free for noncommercial use, and whoever earns money with it needs the 
 You agree by ticking the box in the pull request, we can't take the change without it. Bug reports and ideas are not
 affected.
 
+## The calendar of history
+
+Is a plague, a town fire or a change that shook the registers missing? The calendar is one file,
+[udalosti.toml](src/rodokmen/skill/reference/udalosti.toml), and its header explains every field (in Czech). No coding is
+needed, just send the event in an issue:
+
+- the year or years, what happened and where (land, region, district or village),
+- whether it is a milestone, a curiosity, or only a help for the search,
+- a link to the source. We don't take an event without one.
+
+Events of a single family don't belong here. Put them into `udalosti.toml` in the folder of your project, where they stay
+with you.
+
 ## Respect for the archives
 
 Archives put registers online for free. We must not slow them down or get anyone blocked.

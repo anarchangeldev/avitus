@@ -1,5 +1,5 @@
 ---
-// Život po letech: svatby a děti mezi narozením a úmrtím, s věkem.
+// Život po letech: svatby a děti mezi narozením a úmrtím, s věkem, a mezi nimi co se tehdy dělo v zemi.
 import type { PersonPage } from '../../generated/site-data';
 import { lifeline } from '../../lib/card.ts';
 import PersonLink from '../PersonLink.astro';
@@ -10,12 +10,21 @@ interface Props {
 
 const { page } = Astro.props;
 const events = page.living ? [] : lifeline(page);
+const rows = [...events, ...page.times].sort((a, b) => a.year - b.year);
 ---
-{events.length > 0 && (
+{rows.length > 0 && (
   <section class="part">
-    <h2>Život po letech</h2>
+    <h2>{events.length ? 'Život po letech' : 'V jaké době to bylo'}</h2>
     <ol class="lifeline">
-      {events.map((event) => (
+      {rows.map((event) => ('text' in event ? (
+        <li class="world">
+          <span class="year">{event.year}</span>
+          <span class="muted">
+            {event.url ? <a href={event.url} rel="noreferrer">{event.text}</a> : event.text}
+            <span class="small"> · asi {event.age} let</span>
+          </span>
+        </li>
+      ) : (
         <li>
           <span class="year">{event.year}</span>
           <span>
@@ -25,8 +34,9 @@ const events = page.living ? [] : lifeline(page);
             {event.age !== null && <span class="small muted"> · asi {event.age} let</span>}
           </span>
         </li>
-      ))}
+      )))}
     </ol>
+    {page.times.length > 0 && <p class="small muted">Prázdné kolečko: co se tehdy dělo v zemi. Jestli se to rodiny dotklo, z toho nevíme.</p>}
   </section>
 )}
 
@@ -37,5 +47,7 @@ const events = page.living ? [] : lifeline(page);
   .lifeline li:first-child::before { top: 1.1rem; }
   .lifeline li:last-child::before { bottom: calc(100% - 1.1rem); }
   .lifeline li::after { content: ''; position: absolute; left: 3.8rem; top: 0.95rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent); }
+  .lifeline .world::after { background: var(--bg); border: 1px solid var(--muted); box-sizing: border-box; }
+  .world a { color: inherit; }
   .year { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
 </style>

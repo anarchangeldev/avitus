@@ -4,6 +4,7 @@ and tried over before the real export exists, and what the export should roughly
 from datetime import date
 
 from rodokmen.labels import czech
+from rodokmen.model.dates_cs import parse_cs
 from rodokmen.model.enums import (
     Certainty,
     CoupleEventKind,
@@ -15,6 +16,7 @@ from rodokmen.model.enums import (
 from rodokmen.model.family import Article, Note, SiteText
 from rodokmen.model.ids import ArticleId, MediaId, RecordId, RelationshipId
 from rodokmen.model.text import mark_targets
+from rodokmen.queries.calendar import calendar
 from rodokmen.site.model import (
     ANONYMOUS,
     ArticlePage,
@@ -41,12 +43,14 @@ from rodokmen.site.model import (
     Spot,
     Stats,
     StoryPlace,
+    TimesRow,
     Tree,
     TreeCouple,
     TreeParent,
     TreePerson,
     TreeRelation,
 )
+from rodokmen.site.times import lived_through, milestones
 from tests.site.family import (
     COUPLES,
     OTHER_FATHER,
@@ -95,6 +99,7 @@ class _Builder(ResearchSample):
             articles=tuple(self.article(a) for a in self.all(Article) if a.public),
             news=self.news(),
             stats=self.stats(),
+            history=milestones(calendar()),
             media=tuple(self.media()) if self.full else (),
             questions=tuple(self.question(q) for q in self.open_questions()) if self.full else (),
             research=self.research() if self.full else None,
@@ -149,8 +154,15 @@ class _Builder(ResearchSample):
             media=tuple(MediaId(id) for id in PERSON_MEDIA.get(n, ())) if self.full else (),
             mentions=self.mentions(n) if self.full and dead else (),
             company=self.company(n) if self.full and dead else (),
+            times=self.times(n) if dead else (),
             research=self.person_research(about) if self.full and dead else None,
         )
+
+    def times(self, n: int) -> tuple[TimesRow, ...]:
+        born, died = (parse_cs(x).start if x else None for x in (PEOPLE[n].born, PEOPLE[n].died))
+        if born is None or died is None:
+            return ()
+        return lived_through(calendar(), born.year, died.year, set(), None)
 
     def source(self, n: int, certainty: Certainty) -> SourceLabel:
         """The record of birth stands for every fact of the person."""

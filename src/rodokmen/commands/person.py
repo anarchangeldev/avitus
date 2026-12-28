@@ -24,8 +24,9 @@ def _person_id(text: str) -> PersonId:
 
 def run_person_era(start: Path, text: str) -> EraOutput:
     id = _person_id(text)
-    with Store.open(load_project(start)) as store, store.read():
-        return era(store, id)
+    project = load_project(start)
+    with Store.open(project) as store, store.read():
+        return era(store, project, id)
 
 
 def run_person_show(start: Path, text: str, detail: bool) -> PersonCard:
