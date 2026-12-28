@@ -23,6 +23,15 @@ def test_init_creates_layout(tmp_path: Path) -> None:
     assert load_project(tmp_path / "data").config.name == "Test"
 
 
+def test_init_fixes_the_ends_of_lines_in_git(tmp_path: Path) -> None:
+    init_project(tmp_path / "a", "Test")
+    assert (tmp_path / "a" / ".gitattributes").read_bytes() == b"* text=auto eol=lf\n"
+    (tmp_path / "b").mkdir()
+    (tmp_path / "b" / ".gitattributes").write_text("*.jpg binary\n")
+    init_project(tmp_path / "b", "Test")
+    assert (tmp_path / "b" / ".gitattributes").read_text() == "*.jpg binary\n"
+
+
 def test_init_keeps_existing_gitignore(tmp_path: Path) -> None:
     (tmp_path / ".gitignore").write_text("node_modules/\n")
     init_project(tmp_path, "Test")
@@ -189,6 +198,7 @@ def test_ensure_namespace_adds_one_line_and_keeps_the_rest(tmp_path: Path, text:
     path = tmp_path / "rodokmen.toml"
     path.write_bytes(text.encode())
     path.chmod(0o640)
+    mode = path.stat().st_mode  # Windows has fewer of them
     stale = load_project(tmp_path)
 
     project, created = ensure_uid_namespace(stale)
@@ -202,7 +212,7 @@ def test_ensure_namespace_adds_one_line_and_keeps_the_rest(tmp_path: Path, text:
     assert written.replace(line, b"") == text.encode()
     assert load_project(tmp_path) == project
     assert project.config == evolve(stale.config, uid_namespace=namespace)
-    assert path.stat().st_mode & 0o777 == 0o640
+    assert path.stat().st_mode == mode
     assert [p.name for p in tmp_path.iterdir()] == ["rodokmen.toml"]
     assert ensure_uid_namespace(stale) == (project, False)
 

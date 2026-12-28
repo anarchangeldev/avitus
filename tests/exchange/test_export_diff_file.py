@@ -661,7 +661,7 @@ def test_steps_for_a_zip_and_for_gedcom_7(project: Project) -> None:
     build = built(project())
     assert build.diff is not None
     packed = diff_report(build.diff, build.opts, Path("/ven/rozdil.zip"))
-    assert "Rozbal `/ven/rozdil.zip`" in packed and "`rodokmen.ged`" in packed
+    assert f"Rozbal `{Path('/ven/rozdil.zip')}`" in packed and "`rodokmen.ged`" in packed
     assert "Rozbal" not in diff_report(build.diff, build.opts, Path("/ven/rozdil.ged"))
     seven = evolve(build.opts, version=GedcomVersion.V7)
     report = diff_report(build.diff, seven, Path("/ven/rozdil.zip"))
@@ -760,11 +760,11 @@ def test_cli_writes_the_file_and_the_report(cli: Cli, project: Project) -> None:
     assert r.exit_code == 0, r.stdout
     out = json.loads(r.stdout)
     folder = root / "pracovni"
-    assert out["out"] == str((folder / "rozdil.zip").resolve()) and out["persons"] == 4
+    assert out["out"] == (folder / "rozdil.zip").resolve().as_posix() and out["persons"] == 4
     assert sorted(p.name for p in folder.iterdir()) == ["rozdil.zip", "rozdil_zmeny.md"]
     assert out["diff"] == {
         "source": "zd-0001",
-        "report": str((folder / "rozdil_zmeny.md").resolve()),
+        "report": (folder / "rozdil_zmeny.md").resolve().as_posix(),
         "new": 2,
         "anchors": 2,
         "changed": 0,

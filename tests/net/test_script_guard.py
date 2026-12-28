@@ -292,7 +292,7 @@ def test_subprocesses_go_through_the_brake() -> None:
     assert out(["bash", "-c", "echo real"]) == "bash|-c|echo real"
     assert out([sys.executable, "-I", "x.py", "a"]) == "run|x.py|a"
     assert out(["name", "-c", "echo real"], executable="/bin/bash") == "bash|-c|echo real"
-    assert out(["echo", "real"]) == "real"
+    assert out(["cmd", "/c", "echo real"] if sys.platform == "win32" else ["echo", "real"]) == "real"
     assert subprocess.check_output("echo real", shell=True, text=True) == "real\n"
 
 
@@ -306,9 +306,9 @@ def test_subprocess_with_its_own_environment_gets_the_braked_curl(
 ) -> None:
     monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(tmp_path / "shared"))
     reset_process_state()
-    found = subprocess.check_output(
-        'command -v curl; printf "%s" "$RODOKMEN_BRAKE_STATE"', shell=True, text=True, env=env
-    )
-    curl, stav = found.split("\n")
+    ask = 'command -v curl; echo "$RODOKMEN_BRAKE_STATE"'
+    if sys.platform == "win32":
+        ask = "(for %i in (curl.exe) do @echo %~$PATH:i)& echo %RODOKMEN_BRAKE_STATE%"
+    curl, stav = subprocess.check_output(ask, shell=True, text=True, env=env).splitlines()
     assert Path(curl).parent.parent == tmp_path / "shared" and Path(curl).parent.name.startswith("shell-")
     assert stav == str(tmp_path / "shared")

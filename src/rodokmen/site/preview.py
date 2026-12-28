@@ -24,6 +24,7 @@ from rodokmen.site.release import (
     PERSONAL,
     ReleaseDir,
 )
+from rodokmen.system import SYSTEM
 
 HOST: Final = "127.0.0.1"
 DEFAULT_PORT: Final = 4322
@@ -251,6 +252,7 @@ def _as_sent(sent: Mapping[str, object]) -> dict[str, object]:
 
 
 class _Server(ThreadingHTTPServer):
+    allow_reuse_address = SYSTEM.reuses_ports
     request_queue_size = 128  # a page asks for many files at once; the default 5 refuses some of them
 
 

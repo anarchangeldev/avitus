@@ -24,14 +24,14 @@ def rewrite_argv(argv: Sequence[str | bytes | os.PathLike[str]]) -> list[str]:
     args = [os.fsdecode(arg) for arg in argv]
     if not args:
         return args
-    name = os.path.basename(args[0]).lower()
+    name = os.path.basename(args[0]).lower().removesuffix(".exe")
     if name == "curl":
         return [*BRAKE_COMMAND, "curl", *args[1:]]
     if name == "wget":
         raise RodokmenError("usage", WGET_REFUSED, "rodokmen brake curl [PŘEPÍNAČE] https://…")
     if name in ("bash", "sh") and len(args) > 1:
         return [*BRAKE_COMMAND, "bash", *args[1:]]
-    if re.fullmatch(r"python[\d.]*", name):
+    if re.fullmatch(r"python[\d.]*|py", name):
         code = python_code(args[1:]).code
         if code and code[0] != "-m" and not brakes_itself(code):
             return [*BRAKE_COMMAND, "run", *code]

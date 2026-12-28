@@ -4,7 +4,6 @@
 No command writes entities: `crop` and `frame` return a `draft` finding that `rodokmen write` stores."""
 
 import hashlib
-import os
 import re
 import tempfile
 import unicodedata
@@ -17,7 +16,7 @@ from rodokmen.errors import RodokmenError
 from rodokmen.images.bookmap import frame_labels, montage, parse_columns, strips
 from rodokmen.images.folio import folio_estimate, folio_missing, folio_order, folio_pairs, is_folio
 from rodokmen.images.ops import Box, ImageInfo, crop, draw_frame, halves, overview
-from rodokmen.model.base import Frozen, evolve
+from rodokmen.model.base import FilePath, Frozen, evolve
 from rodokmen.model.enums import MediaKind, RecordKind
 from rodokmen.model.ids import SourceId
 from rodokmen.model.kinds import EntityKind
@@ -25,6 +24,7 @@ from rodokmen.model.sources import Record
 from rodokmen.output import Output
 from rodokmen.project import find_config, load_project
 from rodokmen.storage.store import Store
+from rodokmen.system import SYSTEM
 from rodokmen.write.finding import Finding
 
 WEB_SIDE = 1800
@@ -50,16 +50,16 @@ class ImagesOutput(Output):
 
 
 class CropOutput(ImagesOutput):
-    replaced: tuple[Path, ...] = ()  # files of the same key that the crop overwrote
+    replaced: tuple[FilePath, ...] = ()  # files of the same key that the crop overwrote
 
 
 class SheetFrame(Frozen):
     label: str  # "sn. 12" = frame number from the name, "obr. 3" = only the position in the list
-    source: Path | None = None  # None = downloaded only for the map
+    source: FilePath | None = None  # None = downloaded only for the map
 
 
 class Sheet(Frozen):
-    path: Path
+    path: FilePath
     frames: tuple[SheetFrame, ...]
 
 
@@ -302,7 +302,7 @@ def _install(moves: list[tuple[Path, Path]]) -> None:
         if target.is_dir():
             raise IsADirectoryError(f"{target} je složka")
     for prepared, target in moves:
-        os.replace(prepared, target)
+        SYSTEM.replace(prepared, target)
 
 
 def _root(start: Path) -> Path:

@@ -1,4 +1,6 @@
 import json
+import re
+import sys
 import time
 from collections.abc import Callable, Generator
 from datetime import UTC, datetime
@@ -22,6 +24,7 @@ from rodokmen.net.clock import FakeClock
 from rodokmen.net.state import BrakeState, StateStore
 from rodokmen.output import Output
 from rodokmen.research.current import SESSION_ENV
+from tests.rights import deny
 
 START = datetime(2026, 12, 20, 10, 0, tzinfo=UTC).timestamp()
 
@@ -122,7 +125,8 @@ def test_status_names_an_unreadable_state(
     (folder / "mza.cz.json").mkdir()
     code, out = run(lambda: run_brake_status(outside, clock=clock, store=store), capsys, text=True)
     assert code == 0
-    assert out.splitlines()[4:] == ["  NEJDE PŘEČÍST mza.cz (Is a directory) – web může být zastavený"]
+    [line] = out.splitlines()[4:]  # the reason is in the words of the system
+    assert re.fullmatch(r"  NEJDE PŘEČÍST mza\.cz \(.+\) – web může být zastavený", line)
     assert run_command(partial(run_cache_status, outside, clock=clock, store=store), text=True) == 0
     assert "NEJDE PŘEČÍST mza.cz" in capsys.readouterr().err
 
@@ -132,7 +136,7 @@ def test_commands_obey_a_stop_they_can_only_read(
 ) -> None:
     (folder / "ndk.cz.json").write_text(json.dumps({"stop": time.time() + 60, "duvod": "HTTP 429"}), encoding="utf-8")
     monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(folder))
-    folder.chmod(0o500)
+    deny(folder, 0o500)
     try:
         waited = cli(["brake", "wait", "ndk.cz"])
         status = cli(["brake", "status"])
@@ -447,10 +451,6 @@ def test_wait_refuses_a_forbidden_site(
     assert code == 3 and json.loads(out)["error"] == "stopped" and logged_urls(root) == []
 
 
-def _unreadable(config: Path) -> None:
-    config.chmod(0)
-
-
 BROKEN_CONFIGS: dict[str, Callable[[Path], object]] = {
     "invalid_toml": lambda config: config.write_text("nonsense = ", encoding="utf-8"),
     "other_data_format": lambda config: config.write_text('data_format = 2\nname = "Test"\n', encoding="utf-8"),
@@ -458,7 +458,7 @@ BROKEN_CONFIGS: dict[str, Callable[[Path], object]] = {
         'data_format = 1\nname = "Test"\n[archives."mza.cz"]\nrequest_s = 1.0\n', encoding="utf-8"
     ),
     "not_utf8": lambda config: config.write_bytes(b'data_format = 1\nname = "\xe8"\n'),
-    "unreadable": _unreadable,
+    "unreadable": deny,
 }
 
 
@@ -516,6 +516,7 @@ def test_wait_and_unblock_fail_on_a_broken_config(
     assert keys(folder) == []
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows deletes no folder that somebody works in")
 def test_stop_in_a_deleted_working_folder(
     cli: Callable[[list[str]], Result], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -575,7 +576,7 @@ def test_cache_status(
     ]
     _, out = run(lambda: run_cache_status(outside, clock=clock, store=store), capsys)
     data = json.loads(out)
-    assert (data["root"], data["files"], data["bytes"], data["limit"]) == (str(images), 1, 1024**2, 5 * 1024**3)
+    assert (data["root"], data["files"], data["bytes"], data["limit"]) == (images.as_posix(), 1, 1024**2, 5 * 1024**3)
     assert [s["site"] for s in data["sites"]] == ["ndk.cz"]
 
 

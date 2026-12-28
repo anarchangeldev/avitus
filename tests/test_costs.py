@@ -125,7 +125,7 @@ def test_transcript_dir_keeps_legacy_dotted_name(tmp_path: Path, monkeypatch: py
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
     project = tmp_path / "v1.2"
     project.mkdir()
-    legacy = tmp_path / "home" / ".claude" / "projects" / str(project.resolve()).replace("/", "-")
+    legacy = tmp_path / "home" / ".claude" / "projects" / re.sub(r"[/\\:]", "-", str(project.resolve()))
     legacy.mkdir(parents=True)
     (legacy / "x.jsonl").write_text("")
     assert [p.name for p in find_transcripts(project)] == ["x.jsonl"]
@@ -137,7 +137,7 @@ def test_transcripts_read_from_both_folder_names(tmp_path: Path, monkeypatch: py
     project.mkdir()
     base = tmp_path / "home" / ".claude" / "projects"
     for name, file in (
-        (str(project.resolve()).replace("/", "-"), "old.jsonl"),
+        (re.sub(r"[/\\:]", "-", str(project.resolve())), "old.jsonl"),
         (re.sub(r"[^A-Za-z0-9]", "-", str(project.resolve())), "new.jsonl"),
     ):
         (base / name).mkdir(parents=True)

@@ -1,6 +1,7 @@
 import io
 import json
 import re
+import shlex
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
@@ -511,7 +512,7 @@ def test_volume_outside_a_project_has_no_draft(
 def test_image_default_is_half_resolution_in_the_project(cli: Cli, folder: Path, sample: SampleAdapter) -> None:
     data = json.loads(cli(["archive", "image", "sample", "v1", "3"]).stdout)
 
-    assert data["path"] == str(folder / "pracovni" / "archiv" / "sample-v1-3.jpg")
+    assert data["path"] == (folder / "pracovni" / "archiv" / "sample-v1-3.jpg").as_posix()
     assert (data["width"], data["height"], data["file_width"], data["file_height"]) == (3000, 2000, 1500, 1000)
     reduced = "soubor je zmenšený na 1/2; na výřez do zdroje/ stáhni --level 0"
     assert data["notes"] == ["karton 12, obraz 34", reduced]
@@ -706,17 +707,17 @@ def test_expired_link_ends_the_batch_and_says_how_to_go_on(
 
     data = error(result)
     prefix = folder / "pracovni" / "archiv" / "matricula-kniha"  # named by the list: two books stay apart
-    assert [frame["path"] for frame in data["frames"]] == [f"{prefix}_1.jpg"]
+    assert [frame["path"] for frame in data["frames"]] == [f"{prefix.as_posix()}_1.jpg"]
     assert (data["failure"]["frame"], data["failure"]["error"]) == (2, "link_expired")
     assert "vytáhni nové adresy z prohlížeče" in data["failure"]["message"]
-    assert f"--prefix {prefix}" in data["resume"] and "nové adresy" in data["resume"]
+    assert f"--prefix {shlex.quote(str(prefix))}" in data["resume"] and "nové adresy" in data["resume"]
     assert len(transport.sent) == 2
     assert TOKEN not in result.output
 
     out = cli(["--text", "archive", "batch", "matricula", str(scans)]).stdout
     assert out.startswith("Pozn.: Snímků, které už na disku byly: 1.")
     assert f"{prefix}_1.jpg" in out and "už tu byl" in out  # not downloaded again
-    assert "prošlý odkaz" in out and f"--prefix {prefix}" in out
+    assert "prošlý odkaz" in out and f"--prefix {shlex.quote(str(prefix))}" in out
     assert TOKEN not in out
 
 

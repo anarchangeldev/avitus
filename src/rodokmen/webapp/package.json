@@ -2,12 +2,12 @@
   "name": "rodokmen-webapp",
   "private": true,
   "type": "module",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "engines": {
     "node": ">=22.18.0"
   },
   "scripts": {
-    "build": "astro build && pagefind --site \"${RODOKMEN_SITE_DIST:-dist}\"",
+    "build": "astro build",
     "check": "astro check",
     "test": "node --test \"src/**/*.test.ts\"",
     "types": "node scripts/types.mjs",

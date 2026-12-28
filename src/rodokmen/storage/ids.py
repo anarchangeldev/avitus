@@ -1,7 +1,6 @@
 """ID allocation outside git (typy.md 9.2, návrh 5): a counter per prefix in the git common dir, shared by all
 worktrees, guarded by `flock`. The counter only grows, so an ID is never handed out twice, even after a delete."""
 
-import fcntl
 import json
 import os
 import sqlite3
@@ -12,7 +11,9 @@ from typing import cast
 from rodokmen.durable import full_sync, sync_dirs
 from rodokmen.errors import RodokmenError
 from rodokmen.git import git_output
+from rodokmen.locks import locked
 from rodokmen.model.ids import EntityId, parse_id
+from rodokmen.system import SYSTEM
 
 
 def id_state_dir(root: Path) -> Path:
@@ -64,8 +65,7 @@ class IdAllocator:
     def _update(self, prefix: str, change: Callable[[int], int]) -> int:
         self._dir.mkdir(parents=True, exist_ok=True)
         counters_path = self._dir / "ids.json"
-        with (self._dir / "ids.lock").open("a") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
+        with (self._dir / "ids.lock").open("a") as lock, locked(lock.fileno()):
             counters = _read_counters(counters_path) if counters_path.exists() else {}
             n = change(counters.get(prefix, 0))
             counters[prefix] = n
@@ -74,7 +74,7 @@ class IdAllocator:
                 f.write(json.dumps(counters, sort_keys=True))
                 f.flush()
                 full_sync(f.fileno())
-            os.replace(tmp, counters_path)
+            SYSTEM.replace(tmp, counters_path)
             sync_dirs((self._dir,))  # the rename itself is durable: a crash cannot bring back a lower counter
         return n
 

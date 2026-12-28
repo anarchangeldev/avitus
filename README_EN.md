@@ -9,13 +9,13 @@
   <a href="https://github.com/anarchangeldev/avitus/actions/workflows/testy.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/anarchangeldev/avitus/testy.yml?branch=main&style=flat-square&label=tests"></a>
   <a href="LICENSE"><img alt="License: PolyForm Noncommercial" src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-a9321d?style=flat-square"></a>
   <a href="https://www.python.org/"><img alt="Python 3.13+" src="https://img.shields.io/badge/python-3.13%2B-3776AB?style=flat-square&logo=python&logoColor=white"></a>
-  <a href="#what-you-need"><img alt="macOS" src="https://img.shields.io/badge/platform-macOS-18203a?style=flat-square&logo=apple&logoColor=white"></a>
+  <a href="#what-you-need"><img alt="macOS and Windows" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-18203a?style=flat-square"></a>
   <a href="#working-with-claude"><img alt="Works with Claude" src="https://img.shields.io/badge/works%20with-Claude-855300?style=flat-square&logo=anthropic&logoColor=white"></a>
   <a href="#privacy"><img alt="Data on your computer" src="https://img.shields.io/badge/data-on%20your%20computer-26663f?style=flat-square"></a>
 </p>
 
 <p align="center">
-  <a href="#install-on-macos"><b>Install</b></a> · <a href="#your-first-person">First person</a> · <a href="#respect-for-the-archives">Archives</a> · <a href="#family-website">Family website</a> · <a href="#privacy">Privacy</a> · <a href="docs/prikazy.md">Commands (Czech)</a> · <a href="README.md">Česky</a>
+  <a href="#install"><b>Install</b></a> · <a href="#your-first-person">First person</a> · <a href="#respect-for-the-archives">Archives</a> · <a href="#family-website">Family website</a> · <a href="#privacy">Privacy</a> · <a href="docs/prikazy.md">Commands (Czech)</a> · <a href="README.md">Česky</a>
 </p>
 
 **Avitus** (Latin for *of one's ancestors, inherited*; formerly Matrikář) helps people who search for their ancestors in
@@ -33,8 +33,9 @@ to program.
 > **The application speaks Czech.** Its messages, Claude's instructions and the finished website are in Czech; this page is
 > a translation of the main [Czech README](README.md).
 >
-> Avitus is young. It has been tried on macOS and on one real family tree, and it is still changing. The command in the
-> terminal is `avitus`. Messages and guides also say `rodokmen` (*family tree*), which does the same.
+> Avitus is young. It has been tried on macOS and on one real family tree, on Windows only briefly, and it is
+> still changing. The command in the terminal is `avitus`. Messages and guides also say `rodokmen` (*family tree*),
+> which does the same.
 
 ## What it does
 
@@ -74,14 +75,16 @@ page, the tree, the map, the website and the GEDCOM export are built from the sa
 
 ## What you need
 
-- a computer with **macOS**. **Linux** should work but has not been tried. The application does not run directly on
-  **Windows** yet; it might through WSL (Linux inside Windows), which has not been tried either,
+- a computer with **macOS**, or **Windows** 10 or 11. Windows is new and has been tried only briefly; what does not work
+  there yet is [below](#windows). **Linux** should work, the automatic tests pass on it,
 - **Claude Code** and an account that includes it: <https://code.claude.com/docs>,
 - **git**, which remembers the history of changes, and **uv**, which installs the application together with Python,
 - for the family website also **Node** 22.18 or newer: <https://nodejs.org>,
 - for archives that are read only in a browser, **Chrome** with the Claude in Chrome extension.
 
-## Install on macOS
+## Install
+
+### macOS
 
 Open the Terminal application. Paste each line separately and confirm it with Enter.
 
@@ -114,6 +117,46 @@ Open the Terminal application. Paste each line separately and confirm it with En
    Each line starts with `ok`, `warn` or `error`. The line about the project says there is none yet. That is fine, you will
    create it in a moment.
 
+### Windows
+
+Open **PowerShell** from the Start menu. Install from here and do not ask Claude to do it: programs installed
+from the Claude application work only inside it, not in PowerShell.
+
+1. Git, uv and Node (only for the family website). If winget asks about terms, type `Y`, and confirm the administrator
+   window. Then close PowerShell and open it again:
+
+   ```powershell
+   winget install -e --id Git.Git
+   winget install -e --id astral-sh.uv
+   winget install -e --id OpenJS.NodeJS.LTS
+   ```
+
+2. Avitus:
+
+   ```powershell
+   uv tool install git+https://github.com/anarchangeldev/avitus
+   ```
+
+   If uv says that the folder with programs is not on your PATH, run `uv tool update-shell` and open PowerShell again.
+
+3. Check that nothing is missing:
+
+   ```powershell
+   avitus --text doctor
+   ```
+
+   The line about the project says there is none yet. That is fine.
+
+4. Claude Code, by its own guide: <https://code.claude.com/docs>.
+
+Type the commands of the next parts into PowerShell, they are the same.
+
+Two things do not work on Windows yet: converting HEIC photos from an iPhone for the website (save them as JPEG), and
+saving images of the Prague City Archives and the Opava archive straight from Chrome (Claude reads them from a
+screenshot there).
+
+### A new version
+
 `uv tool upgrade avitus` installs a new version. Then run `avitus skill install` in the project folder, so that Claude
 gets the new instructions too.
 
@@ -122,8 +165,8 @@ gets the new instructions too.
 A project is an ordinary folder that holds the whole family tree.
 
 ```sh
-avitus --text init ~/Rodokmen --name "Rodokmen Vránových"
-cd ~/Rodokmen
+avitus --text init Rodokmen --name "Rodokmen Vránových"
+cd Rodokmen
 git init
 git add .
 git commit -m "First commit"
@@ -132,7 +175,8 @@ git commit -m "First commit"
 If git asks who you are, enter your name and e-mail with the commands it prints and repeat the last line.
 
 You get the folder `data/` (the tree), `soukrome/` (private: what must never go out, not even to git), the settings
-`rodokmen.toml` and the instructions for Claude. Don't edit files in `data/` by hand, the application writes them.
+`rodokmen.toml` and the instructions for Claude, with a guard that keeps it from the archive sites except through the
+brake. Don't edit files in `data/` by hand, the application writes them.
 
 ## Your first person
 
@@ -179,6 +223,9 @@ sometimes with the whole household.
 
 - The application waits between requests and stops for a while after a refusal. Don't work around it, not even from another
   network.
+- **We don't support working around it.** We want to be respectful to the archives. The brake can be avoided technically,
+  for example by a script of your own, but whoever does so acts at their own risk. We don't help with such use and don't
+  accept changes that make it easier.
 - Download only the pages you really read, never whole books.
 - **An archive's terms apply to you too.** Some archives restrict downloads by programs or the use of artificial
   intelligence. Those are read only in a browser and only if you decide so. `avitus --text archive list` prints what the
@@ -278,7 +325,7 @@ Avitus builds on the skill and goes its own way. What we added, and why:
   room for reading and reasoning.
 - **A new family website** with a tree, a river of time and a 3D map.
 
-If you want the simplest start, or use Windows, have a look at the original skill too.
+If you want the simplest start, have a look at the original skill too.
 
 The parts taken from it are under the MIT license, its text is in
 [src/rodokmen/skill/LICENSE](src/rodokmen/skill/LICENSE).

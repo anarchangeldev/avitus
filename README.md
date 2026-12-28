@@ -9,13 +9,13 @@
   <a href="https://github.com/anarchangeldev/avitus/actions/workflows/testy.yml"><img alt="Testy" src="https://img.shields.io/github/actions/workflow/status/anarchangeldev/avitus/testy.yml?branch=main&style=flat-square&label=testy"></a>
   <a href="LICENSE"><img alt="Licence: PolyForm Noncommercial" src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial-a9321d?style=flat-square"></a>
   <a href="https://www.python.org/"><img alt="Python 3.13+" src="https://img.shields.io/badge/python-3.13%2B-3776AB?style=flat-square&logo=python&logoColor=white"></a>
-  <a href="#co-potřebuješ"><img alt="macOS" src="https://img.shields.io/badge/platforma-macOS-18203a?style=flat-square&logo=apple&logoColor=white"></a>
+  <a href="#co-potřebuješ"><img alt="macOS a Windows" src="https://img.shields.io/badge/platforma-macOS%20%7C%20Windows-18203a?style=flat-square"></a>
   <a href="#jak-se-s-claudem-pracuje"><img alt="Pracuje s ním Claude" src="https://img.shields.io/badge/pracuje%20s%20n%C3%ADm-Claude-855300?style=flat-square&logo=anthropic&logoColor=white"></a>
   <a href="#soukromí"><img alt="Data zůstávají u tebe" src="https://img.shields.io/badge/data-ve%20tv%C3%A9m%20po%C4%8D%C3%ADta%C4%8Di-26663f?style=flat-square"></a>
 </p>
 
 <p align="center">
-  <a href="#instalace-na-macos"><b>Instalace</b></a> · <a href="#první-osoba">První osoba</a> · <a href="#ohled-na-archivy">Archivy</a> · <a href="#rodinný-web">Rodinný web</a> · <a href="#soukromí">Soukromí</a> · <a href="docs/prikazy.md">Příkazy</a> · <a href="README_EN.md">English</a>
+  <a href="#instalace"><b>Instalace</b></a> · <a href="#první-osoba">První osoba</a> · <a href="#ohled-na-archivy">Archivy</a> · <a href="#rodinný-web">Rodinný web</a> · <a href="#soukromí">Soukromí</a> · <a href="docs/prikazy.md">Příkazy</a> · <a href="README_EN.md">English</a>
 </p>
 
 **Avitus** (latinsky „po předcích, zděděný“, dřív Matrikář) pomáhá lidem, kteří hledají své předky v českých matrikách a
@@ -29,7 +29,8 @@ je i s prameny a nakonec z nich složí rodinný web. Programovat umět nemusí�
   </picture>
 </p>
 
-> Avitus je mladý. Vyzkoušený je na macOS a na jednom skutečném rodokmenu. Počítej s tím, že se ještě mění.
+> Avitus je mladý. Vyzkoušený je na macOS a na jednom skutečném rodokmenu, na Windows zatím jen krátce.
+> Počítej s tím, že se ještě mění.
 > Příkaz v Terminálu se jmenuje `avitus`. V návodech a hláškách uvidíš i `rodokmen`, dělá totéž.
 
 ## Co umí
@@ -67,14 +68,16 @@ strom, mapa, web i export do GEDCOM se skládají ze stejných dat, takže se ne
 
 ## Co potřebuješ
 
-- počítač s **macOS**. **Linux** by měl fungovat, ale není vyzkoušený. Přímo na **Windows** aplikace zatím nefunguje;
-  přes WSL (Linux uvnitř Windows) by mohla, vyzkoušené to není,
+- počítač s **macOS** nebo **Windows** 10 či 11. Windows jsou nové a vyzkoušené jen krátce, co tam zatím nejde, je
+  [níž](#windows). **Linux** by měl fungovat, automatické testy na něm procházejí,
 - **Claude Code** a účet, který ho umožňuje: <https://code.claude.com/docs>,
 - **git**, který si pamatuje historii změn, a **uv**, který aplikaci nainstaluje i s Pythonem,
 - pro rodinný web navíc **Node** 22.18 nebo novější: <https://nodejs.org>,
 - pro archivy, které se čtou jen v prohlížeči, **Chrome** s doplňkem Claude in Chrome.
 
-## Instalace na macOS
+## Instalace
+
+### macOS
 
 Otevři aplikaci Terminál. Každý řádek vlož zvlášť a potvrď klávesou Enter.
 
@@ -107,6 +110,45 @@ Otevři aplikaci Terminál. Každý řádek vlož zvlášť a potvrď klávesou 
    Každý řádek začíná `ok`, `warn`, nebo `error`. Řádek o projektu teď hlásí, že žádný není. To je v pořádku, založíš ho
    za chvíli.
 
+### Windows
+
+Z nabídky Start otevři **PowerShell**. Instaluj odsud a neříkej o to Claudovi: programy nainstalované
+z aplikace Claude fungují jen v ní, v PowerShellu pak ne.
+
+1. Git, uv a Node (ten je jen pro rodinný web). Zeptá-li se winget na podmínky, napiš `Y`, a potvrď okno správce. Potom
+   PowerShell zavři a znovu otevři:
+
+   ```powershell
+   winget install -e --id Git.Git
+   winget install -e --id astral-sh.uv
+   winget install -e --id OpenJS.NodeJS.LTS
+   ```
+
+2. Avitus:
+
+   ```powershell
+   uv tool install git+https://github.com/anarchangeldev/avitus
+   ```
+
+   Napíše-li uv, že složka s programy není v PATH, spusť `uv tool update-shell` a PowerShell znovu otevři.
+
+3. Kontrola, jestli něco nechybí:
+
+   ```powershell
+   avitus --text doctor
+   ```
+
+   Řádek o projektu teď hlásí, že žádný není. To je v pořádku.
+
+4. Claude Code podle návodu výrobce: <https://code.claude.com/docs>.
+
+Příkazy v dalších částech piš do PowerShellu, jsou stejné.
+
+Na Windows zatím nejdou dvě věci: převést na web fotky HEIC z iPhonu (ulož je jako JPEG) a uložit přímo z Chromu snímky
+Archivu hl. m. Prahy a Zemského archivu v Opavě (Claude je tam čte ze snímku obrazovky).
+
+### Nová verze
+
 Novou verzi nainstaluje `uv tool upgrade avitus`. Pak ve složce projektu pusť `avitus skill install`, ať má nové
 návody i Claude.
 
@@ -115,8 +157,8 @@ návody i Claude.
 Projekt je obyčejná složka, ve které je celý rodokmen.
 
 ```sh
-avitus --text init ~/Rodokmen --name "Rodokmen Vránových"
-cd ~/Rodokmen
+avitus --text init Rodokmen --name "Rodokmen Vránových"
+cd Rodokmen
 git init
 git add .
 git commit -m "Založení rodokmenu"
@@ -124,7 +166,8 @@ git commit -m "Založení rodokmenu"
 
 Když se git zeptá, kdo jsi, zadej jméno a e-mail příkazy, které sám vypíše, a poslední řádek zopakuj.
 
-Vznikne složka `data/` (rodokmen), `soukrome/` (co nesmí ven ani do gitu), nastavení `rodokmen.toml` a návody pro Clauda.
+Vznikne složka `data/` (rodokmen), `soukrome/` (co nesmí ven ani do gitu), nastavení `rodokmen.toml` a návody pro Clauda
+s hlídačem, který ho nepustí na weby archivů mimo brzdu.
 Soubory v `data/` ručně neupravuj, zapisuje do nich aplikace.
 
 ## První osoba
@@ -197,6 +240,8 @@ Archivy dávají matriky na web zdarma a jejich servery nejsou nafukovací. Kdo 
 i s celou domácností.
 
 - Aplikace mezi dotazy sama čeká a po odmítnutí se na čas zastaví. Neobcházej to, ani jinou sítí.
+- **Obcházení nepodporujeme.** Chceme být k archivům uctiví. Technicky se brzdě vyhnout dá, třeba vlastním skriptem, ale
+  kdo to udělá, dělá to na vlastní odpovědnost. S takovým použitím nepomáháme a úpravy, které ho usnadňují, nepřijímáme.
 - Stahuj jen stránky, které opravdu čteš, nikdy celé knihy.
 - **Podmínky archivu platí i pro tebe.** Některé archivy stahování programem nebo použití umělé inteligence omezují. Ty se
   čtou jen v prohlížeči a jen když se tak rozhodneš. Co aplikace o kterém webu ví, vypíše
@@ -288,6 +333,6 @@ Avitus na skillu staví a jde vlastní cestou. Co jsme přidali a proč:
 - **Kratší návod pro Clauda.** Co jde spočítat nebo ověřit, dělá příkaz, a Claudovi zbývá víc místa na čtení a úvahu.
 - **Nový rodinný web** se stromem, řekou času a 3D mapou.
 
-Chceš-li začít co nejjednodušeji nebo máš Windows, podívej se i na původní skill.
+Chceš-li začít co nejjednodušeji, podívej se i na původní skill.
 
 Převzaté části jsou pod licencí MIT, její text je v [src/rodokmen/skill/LICENSE](src/rodokmen/skill/LICENSE).

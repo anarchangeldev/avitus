@@ -22,6 +22,7 @@ from rodokmen.errors import RodokmenError
 from rodokmen.model.base import Frozen
 from rodokmen.project import CONFIG_FILE
 from rodokmen.storage.layout import DATA_DIR
+from rodokmen.system import SYSTEM
 
 JOURNAL = ".rodokmen/journal.json"
 _TMP_SUFFIX = ".tmp"
@@ -80,7 +81,7 @@ def commit_files(
     journal_path.parent.mkdir(parents=True, exist_ok=True)
     journal_tmp = Path(str(journal_path) + _TMP_SUFFIX)
     _write_synced(journal_tmp, journal.model_dump_json().encode(), full_sync)
-    os.replace(journal_tmp, journal_path)
+    SYSTEM.replace(journal_tmp, journal_path)
     sync_dirs((journal_path.parent,))  # commit point
     _run(root, journal)
     if not keep_journal:
@@ -135,7 +136,7 @@ def _run(root: Path, journal: Journal) -> None:
         match op:
             case ReplaceOp():
                 with contextlib.suppress(FileNotFoundError):
-                    os.replace(root / op.tmp, root / op.target)
+                    SYSTEM.replace(root / op.tmp, root / op.target)
             case DeleteOp():
                 (root / op.target).unlink(missing_ok=True)
     sync_dirs(_dirs(root, (op.target for op in journal.ops)))

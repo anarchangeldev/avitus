@@ -1,12 +1,16 @@
 """Input of `write`, `edit` and `families`: a shell that gives none must not keep them waiting for ever."""
 
 import os
+import sys
 from collections.abc import Iterator
 
 import pytest
 
 from rodokmen.commands import edit
 from rodokmen.errors import RodokmenError
+
+if sys.platform == "win32":
+    pytest.skip("a socket is no standard input there", allow_module_level=True)
 
 
 def _is_socket(mode: int) -> bool:

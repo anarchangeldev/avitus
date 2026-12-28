@@ -11,6 +11,7 @@ from rodokmen.net import netlog
 from rodokmen.net.clock import FakeClock
 from rodokmen.research.current import CURRENT_PATH, SEARCH_ENV, set_current_search
 from rodokmen.storage.log import read_log
+from tests.rights import deny
 
 URL = "https://archive.example/record?id=1"
 # 2026-12-31 23:30 UTC, in Prague already the next day
@@ -62,7 +63,7 @@ def test_no_project_no_log(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caps
 def test_log_error_does_not_raise(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     folder = tmp_path / "log"
     folder.mkdir()
-    folder.chmod(0o500)
+    deny(folder, 0o500)
     try:
         netlog.log_network(tmp_path, URL, FakeClock(NEW_YEAR_EVE))
         netlog.log_network(tmp_path, URL, FakeClock(NEW_YEAR_EVE))

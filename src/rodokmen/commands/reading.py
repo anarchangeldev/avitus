@@ -6,7 +6,7 @@ from records (`rodokmen write`), whose transcripts are shown and exported here t
 
 import json
 from collections.abc import Iterator
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Annotated, Final, Self
 
 from pydantic import AwareDatetime, Field, ValidationError, model_validator
@@ -23,7 +23,7 @@ from rodokmen.commands.archive import (
 from rodokmen.commands.download import recorder_for
 from rodokmen.errors import RodokmenError
 from rodokmen.exchange.export.media import replace_file
-from rodokmen.model.base import Frozen, evolve
+from rodokmen.model.base import FilePath, Frozen, evolve
 from rodokmen.model.kinds import EntityKind
 from rodokmen.model.sources import Record
 from rodokmen.output import Output
@@ -89,7 +89,7 @@ class ReadingsOutput(Output):
 
 
 class ReadingAddOutput(Output):
-    path: Path
+    path: PurePosixPath
     replaced: bool
 
     def as_text(self) -> str:
@@ -97,7 +97,7 @@ class ReadingAddOutput(Output):
 
 
 class ReadingExportOutput(Output):
-    out: Path
+    out: FilePath
     readings: int
     records: int
     withheld: int
@@ -144,7 +144,7 @@ def run_reading_add(
         data = [r.model_dump(mode="json", exclude_none=True) for r in (*others, reading)]
         path.parent.mkdir(parents=True, exist_ok=True)
         replace_file(path, lambda file: file.write(_json(data)), overwrite=True)
-    return ReadingAddOutput(path=path.relative_to(root), replaced=len(others) < len(stored))
+    return ReadingAddOutput(path=PurePosixPath(path.relative_to(root)), replaced=len(others) < len(stored))
 
 
 def run_reading_show(start: Path, portal: str, volume: str, frame: int | None = None) -> ReadingsOutput:

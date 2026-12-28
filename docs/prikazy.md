@@ -374,25 +374,14 @@ i zpomalit, viz „nastavení tempa“ níže.
   (aktivované, `.venv/bin/python`, `uv run`), `python3.13` a podobné názvy s verzí, procesy `multiprocessing` a jiné
   programy a knihovny s vlastní sítí (node, perl…). Na archiv je nepoužívat.
 - **hlídač** — `rodokmen brake guard` je hook pro Claude Code, který odmítne přímý dotaz na archiv mimo brzdu
-  (zapíná se v projektu, v `.claude/settings.json`):
-
-  ```json
-  {"hooks": {"PreToolUse": [{"matcher": "Bash|WebFetch", "hooks": [{"type": "command", "command": "rodokmen brake guard"}]}]}}
-  ```
+  (i přes PowerShell, Monitor a WebFetch). Oba hlídače zapne `init` i `skill install`: zapíšou `.claude/settings.json`,
+  když v projektu ještě není. Soubor, který tam už je, nemění, jen upozorní, že v něm hlídač chybí; hooky k doplnění
+  jsou v `src/rodokmen/net/hooks.json`.
 - **hlídač prohlížeče** — `rodokmen brake guard --browser` je druhý hook, pro Claude in Chrome a vestavěný prohlížeč.
   Před krokem, který z archivu něco načte (otevření, klik, posun, tažení, klávesa, formulář, skript), počká jako
   `brake wait` a zapíše ho do deníku. Snímek obrazovky, přiblížení (zoom), čtení textu a psaní do pole nečekají.
   Odmítne zastavený archiv, vyčerpaný denní limit, archiv jiné session, dávku s více načteními z archivu a frontu delší,
   než kolik se vejde do limitu hooku. Hlídá jen známé archivy.
-
-  ```json
-  {"hooks": {
-    "PreToolUse": [{"matcher": "^mcp__(claude-in-chrome|Claude_Browser|.*chrome-devtools.*)__", "hooks": [
-      {"type": "command", "command": "rodokmen brake guard --browser", "timeout": 60, "onFailure": "block"}]}],
-    "PostToolUse": [{"matcher": "^mcp__(claude-in-chrome|Claude_Browser)__", "hooks": [
-      {"type": "command", "command": "rodokmen brake guard --browser", "timeout": 10}]}]
-  }}
-  ```
 
   `"onFailure": "block"` (Claude Code od 2.1.295) je nutné: bez něj krok po chybě nebo vypršení limitu projde. `timeout`
   má být stejný jako `hook_timeout_s`; když se liší, platí kratší. Záznam po kroku (PostToolUse) říká, co je na které

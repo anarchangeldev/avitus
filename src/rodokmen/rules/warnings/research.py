@@ -5,7 +5,7 @@ import os
 import zlib
 from collections.abc import Callable, Collection, Iterator
 from datetime import date, datetime, timedelta
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from pydantic import TypeAdapter, ValidationError
@@ -156,7 +156,7 @@ def _research_files(root: Path) -> Iterator[str]:
             for name in names:
                 file = Path(folder, name)
                 if not name.startswith(".") and name != "README.md" and not file.is_symlink():
-                    yield str(PurePosixPath(file.relative_to(root)))
+                    yield file.relative_to(root).as_posix()
 
 
 # --- leads --------------------------------------------------------------------------------------------------------

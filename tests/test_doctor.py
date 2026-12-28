@@ -10,6 +10,8 @@ import pytest
 
 from rodokmen.commands.doctor import Check, CheckStatus, run_doctor
 from rodokmen.project import init_project
+from tests.programs import put_program
+from tests.rights import deny
 
 
 def check(start: Path, name: str) -> Check:
@@ -34,7 +36,7 @@ def images(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 @contextmanager
 def mode(folder: Path, bits: int) -> Generator[None]:
     before = folder.stat().st_mode
-    folder.chmod(bits)
+    deny(folder, bits)
     try:
         yield
     finally:
@@ -58,8 +60,7 @@ def test_node_must_be_new_enough_for_the_website(
     version: str, status: CheckStatus, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     for name in ("node", "npm"):
-        (tmp_path / name).write_text(f"#!/bin/sh\necho {version}\n", encoding="utf-8")
-        (tmp_path / name).chmod(0o755)
+        put_program(tmp_path, name, f"echo {version}")
     monkeypatch.setenv("PATH", str(tmp_path))
     [node] = [c for c in run_doctor(tmp_path).checks if c.name == "node"]
     assert node.status is status and version in node.detail

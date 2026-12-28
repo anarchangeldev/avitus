@@ -1,0 +1,39 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Monitor|WebFetch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PATH=\"$PATH:$HOME/.local/bin\" rodokmen brake guard",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "^mcp__(claude-in-chrome|Claude_Browser|.*chrome-devtools.*)__",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PATH=\"$PATH:$HOME/.local/bin\" rodokmen brake guard --browser",
+            "timeout": 60,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^mcp__(claude-in-chrome|Claude_Browser)__",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PATH=\"$PATH:$HOME/.local/bin\" rodokmen brake guard --browser",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

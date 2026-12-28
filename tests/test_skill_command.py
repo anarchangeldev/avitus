@@ -1,4 +1,7 @@
 import json
+import os
+import subprocess
+import sys
 from collections.abc import Callable
 from pathlib import Path
 
@@ -6,9 +9,11 @@ import pytest
 from typer.testing import Result
 
 from rodokmen.commands import skill
-from rodokmen.commands.skill import MARKER_FILE, TARGET, install_skill, packaged_files
+from rodokmen.commands.skill import HOOKS, MARKER_FILE, SETTINGS, TARGET, install_skill, packaged_files
 from rodokmen.errors import RodokmenError
 from rodokmen.project import init_project
+from rodokmen.system import SYSTEM
+from tests.programs import put_program
 
 type Cli = Callable[[list[str]], Result]
 
@@ -107,7 +112,7 @@ def test_init_installs_the_skill(cli: Cli, packaged: Path, tmp_path: Path) -> No
     r = cli(["init", str(tmp_path / "new"), "--name", "Nový"])
     assert r.exit_code == 0, r.stdout
     out = json.loads(r.stdout)
-    assert ".claude/skills/rodokmen/" in out["created"] and out["note"] is None
+    assert {".claude/skills/rodokmen/", ".claude/settings.json"} <= set(out["created"]) and out["note"] is None
     assert tree(tmp_path / "new" / TARGET) == tree(packaged)
 
 
@@ -117,3 +122,44 @@ def test_init_leaves_a_foreign_skill(cli: Cli, packaged: Path, tmp_path: Path) -
     assert r.exit_code == 0, r.stdout
     assert "--replace" in json.loads(r.stdout)["note"]
     assert tree(tmp_path / "new" / TARGET) == {"SKILL.md": "cizí"}
+
+
+def _guard(command: str, *, cwd: Path) -> str:
+    """What the hook written into a new project answers, started as Claude Code does it."""
+    [first, *_] = json.loads((cwd / SETTINGS).read_text(encoding="utf-8"))["hooks"]["PreToolUse"]
+    event = json.dumps({"tool_name": "Bash", "tool_input": {"command": command}})
+    program = cwd / "bin"
+    put_program(program, "rodokmen", f'"{Path(sys.executable).as_posix()}" -m rodokmen "$@"')
+    env = {**os.environ, "PATH": f"{program}{os.pathsep}{os.environ['PATH']}"}
+    done = subprocess.run(
+        [SYSTEM.find_bash(), "-c", first["hooks"][0]["command"]],
+        input=event, cwd=cwd, env=env, capture_output=True, encoding="utf-8", check=False,
+    )  # fmt: skip
+    assert done.returncode == 0, done.stderr
+    return done.stdout
+
+
+def test_a_new_project_is_guarded(packaged: Path, project: Path) -> None:
+    out = install_skill(project)
+    assert out.guard_added and out.note is None
+    assert '"deny"' in _guard("curl http://archiv.invalid/kniha", cwd=project)
+    assert _guard("git status", cwd=project) == ""
+    again = install_skill(project)
+    assert not again.guard_added and again.note is None
+
+
+def test_guard_finds_the_application_out_of_path() -> None:
+    """The Claude application does not start from a shell: its PATH may lack the folder of uv."""
+    groups = json.loads(HOOKS.read_text(encoding="utf-8"))["hooks"].values()
+    commands = [hook["command"] for steps in groups for group in steps for hook in group["hooks"]]
+    assert len(commands) == 3 and all(
+        c.startswith('PATH="$PATH:$HOME/.local/bin" rodokmen brake guard') for c in commands
+    )
+
+
+@pytest.mark.parametrize("mine", ['{"model": "opus"}', "rozbité", '{"hooks": "rodokmen brake guard"}'])
+def test_settings_of_the_person_stay(packaged: Path, project: Path, mine: str) -> None:
+    put(project, {".claude/settings.json": mine})
+    out = install_skill(project)
+    assert not out.guard_added and out.note is not None and str(HOOKS) in out.note
+    assert (project / SETTINGS).read_text(encoding="utf-8") == mine

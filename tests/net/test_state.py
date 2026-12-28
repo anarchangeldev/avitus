@@ -13,10 +13,15 @@ from pydantic import ValidationError
 
 from rodokmen.model.base import evolve
 from rodokmen.net.state import BrakeState, StateHandle, StateStore, reset_process_state, state_dir
+from rodokmen.system import SYSTEM
+from tests.old_flock import FLOCK
+from tests.rights import deny
 
 # The old brake (slusne.py: _cesta, _Zamek, _nacti, _uloz) with nothing but the standard library.
-OLD_BRAKE = """
-import fcntl, json, os, re, sys, threading, time
+OLD_BRAKE = (
+    FLOCK
+    + """
+import json, os, re, sys, threading, time
 
 folder, group, action = sys.argv[1:4]
 path = os.path.join(folder, re.sub(r"[^a-z0-9.-]", "_", group) + ".json")
@@ -37,26 +42,26 @@ def store(data):
 if action == "try":
     with open(path + ".lock", "a+b") as lock:
         try:
-            fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            flock(lock, wait=False)
             print("free")
         except BlockingIOError:
             print("busy")
 elif action == "hold":
     with open(path + ".lock", "a+b") as lock:
-        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        flock(lock)
         print("locked", flush=True)
         time.sleep(0.3)
         store({"dalsi_dotaz": 42.0})
 elif action == "count":
     for _ in range(int(sys.argv[4])):
         with open(path + ".lock", "a+b") as lock:
-            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+            flock(lock)
             st = load()
             st["stazeno"] = st.get("stazeno", 0) + 1
             store(st)
 elif action == "wait":
     with open(path + ".lock", "a+b") as lock:
-        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        flock(lock)
         st, now = load(), 1000.0
         stopped = st.get("stop", 0) > now
         slot = max(now, st.get("dalsi_dotaz", 0))
@@ -66,6 +71,7 @@ elif action == "wait":
         store(st)
         print(json.dumps({"stopped": stopped, "slot": slot, "recent": recent, "since": st.get("pocitano_od", "?")}))
 """
+)
 
 
 def _old(folder: Path, group: str, action: str, *args: str) -> subprocess.Popen[str]:
@@ -305,7 +311,7 @@ def test_atomic_write(tmp_path: Path) -> None:
     def read_without_lock() -> int:
         reads = 0
         while not done.is_set():
-            json.loads(path.read_text(encoding="utf-8"))
+            json.loads(SYSTEM.read(path))
             reads += 1
         return reads
 
@@ -412,7 +418,7 @@ def read_only(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[Path
     folder.mkdir()
     (folder / "a.cz.json").write_text('{"stop": 5000.0, "duvod": "HTTP 429"}', encoding="utf-8")
     monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(folder))
-    folder.chmod(0o500)
+    deny(folder, 0o500)
     yield folder
     folder.chmod(0o700)
 

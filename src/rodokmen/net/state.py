@@ -4,7 +4,6 @@ Both brakes run over the same files at once, so nothing here may change on its o
 of them has to hold for the other."""
 
 import contextlib
-import fcntl
 import json
 import os
 import re
@@ -17,7 +16,9 @@ from pathlib import Path
 
 from pydantic import ConfigDict, JsonValue, ValidationError
 
+from rodokmen.locks import locked
 from rodokmen.model.base import Frozen, evolve
+from rodokmen.system import SYSTEM
 
 _FOLDER = "rodokmen_slusne"
 _DAMAGED = "poškozený soubor stavu, mohl držet stopku"
@@ -312,7 +313,7 @@ class StateStore:
     def tabs(self, session: str) -> dict[str, str]:
         """Hosts by tab. Without a folder every hook would start anew and nothing would be braked: that is an error."""
         try:
-            data: JsonValue = json.loads(self._tabs_path(session).read_text(encoding="utf-8"))
+            data: JsonValue = json.loads(SYSTEM.read(self._tabs_path(session)).decode())
         except (FileNotFoundError, ValueError, RecursionError):
             return {}
         return {tab: host for tab, host in data.items() if isinstance(host, str)} if isinstance(data, dict) else {}
@@ -385,15 +386,14 @@ def _keys_in(folder: Path) -> list[str]:
 
 @contextlib.contextmanager
 def _file_lock(folder: Path, name: str) -> Generator[None]:
-    with _threads, (folder / f"{name}.json.lock").open("ab") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)  # released by closing the file
+    with _threads, (folder / f"{name}.json.lock").open("ab") as lock, locked(lock.fileno()):
         yield
 
 
 def _load_failures(path: Path) -> tuple[int, float]:
     """The count and the time of the last failure; a damaged file is no failure."""
     try:
-        data: JsonValue = json.loads(path.read_text(encoding="utf-8"))
+        data: JsonValue = json.loads(SYSTEM.read(path).decode())
     except (FileNotFoundError, ValueError, RecursionError):
         return 0, 0
     count, last = (data.get("count"), data.get("last")) if isinstance(data, dict) else (None, None)
@@ -403,7 +403,7 @@ def _load_failures(path: Path) -> tuple[int, float]:
 def _load_views(path: Path) -> tuple[str, int]:
     """The day and the count; a damaged file has none."""
     try:
-        data: JsonValue = json.loads(path.read_text(encoding="utf-8"))
+        data: JsonValue = json.loads(SYSTEM.read(path).decode())
     except (FileNotFoundError, ValueError, RecursionError):
         return "", 0
     day, count = (data.get("day"), data.get("count")) if isinstance(data, dict) else (None, None)
@@ -413,7 +413,7 @@ def _load_views(path: Path) -> tuple[str, int]:
 def _load_reader(path: Path) -> tuple[str, float]:
     """The reader and the time of their last page; a damaged file has none."""
     try:
-        data: JsonValue = json.loads(path.read_text(encoding="utf-8"))
+        data: JsonValue = json.loads(SYSTEM.read(path).decode())
     except (FileNotFoundError, ValueError, RecursionError):
         return "", 0
     reader, last = (data.get("reader"), data.get("last")) if isinstance(data, dict) else (None, None)
@@ -436,7 +436,7 @@ def _handle(state: BrakeState, write: Callable[[BrakeState], None]) -> Generator
 def _is_usable(path: Path) -> bool:
     """Whether _load() takes the whole file."""
     try:
-        data: JsonValue = json.loads(path.read_text(encoding="utf-8"))
+        data: JsonValue = json.loads(SYSTEM.read(path).decode())
         if not isinstance(data, dict):
             return False
         BrakeState.model_validate({key: value for key, value in data.items() if key in _FILE_KEYS})
@@ -454,7 +454,7 @@ def _load(path: Path) -> BrakeState:
     is lost (not JSON, or a bad value) counts as stopped since it was written; one that cannot be read raises OSError,
     for it may hold a stop."""
     try:
-        data: JsonValue = json.loads(path.read_text(encoding="utf-8"))
+        data: JsonValue = json.loads(SYSTEM.read(path).decode())
     except FileNotFoundError:
         return BrakeState()
     except (ValueError, RecursionError):  # ValueError: bad UTF-8 or bad JSON
@@ -487,7 +487,7 @@ def _replace_file(path: Path, content: dict[str, object]) -> None:
     tmp = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
     try:
         tmp.write_text(json.dumps(content), encoding="utf-8")
-        os.replace(tmp, path)
+        SYSTEM.replace(tmp, path)
     except BaseException:
         tmp.unlink(missing_ok=True)
         raise

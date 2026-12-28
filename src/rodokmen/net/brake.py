@@ -8,11 +8,10 @@ import sys
 import threading
 import time
 from collections.abc import Generator
-from pathlib import Path
 from typing import Literal, NoReturn, TextIO
 
 from rodokmen.errors import RodokmenError
-from rodokmen.model.base import Frozen, evolve
+from rodokmen.model.base import FilePath, Frozen, evolve
 from rodokmen.model.config import Pace
 from rodokmen.net.clock import Clock
 from rodokmen.net.rules import Access, Limits, Rules, SiteGroup, SiteRule
@@ -123,7 +122,7 @@ class BrakeStatus(Limits):
     recent: tuple[RecentSite, ...]
     unreadable: tuple[UnreadableSite, ...]
     cache: tuple[CacheStat, ...]
-    state_dir: Path | None  # None = only in the memory of this process
+    state_dir: FilePath | None  # None = only in the memory of this process
 
 
 class Brake:

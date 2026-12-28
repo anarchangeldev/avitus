@@ -8,9 +8,8 @@ import signal
 import threading
 from collections.abc import Generator
 from types import FrameType
-from typing import Final
 
-_SIGNALS: Final = (signal.SIGHUP, signal.SIGTERM, signal.SIGINT)
+from rodokmen.system import SYSTEM
 
 
 class Interrupted(BaseException):
@@ -41,7 +40,7 @@ def signals_raised() -> Generator[Interrupts]:
     if threading.current_thread() is threading.main_thread():  # nowhere else may a handler be set
         before = {
             number: signal.signal(number, interrupts.arrived)
-            for number in _SIGNALS
+            for number in SYSTEM.ending_signals
             if signal.getsignal(number) is not signal.SIG_IGN
         }
     try:

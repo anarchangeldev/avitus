@@ -146,9 +146,10 @@ def test_recover_rejects_unreadable_journal(tmp_path: Path, content: bytes) -> N
 # --- lock ---------------------------------------------------------------------------------------------------
 
 _HOLDER = """
-import fcntl, sys, time
+import sys, time
+from rodokmen.locks import lock
 f = open(sys.argv[1], "a")
-fcntl.flock(f, fcntl.LOCK_EX)
+lock(f.fileno())
 print("locked", flush=True)
 time.sleep(float(sys.argv[2]))
 """

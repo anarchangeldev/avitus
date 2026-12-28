@@ -13,6 +13,7 @@ from rodokmen.model.ids import FactId, PersonId
 from rodokmen.project import init_project
 from rodokmen.storage.ids import IdAllocator, id_state_dir, index_floor
 from rodokmen.storage.index import open_index, refresh
+from rodokmen.system import SYSTEM
 from tests.factories import person, write_entity
 
 _ROUNDS = 50
@@ -135,6 +136,7 @@ def test_broken_counter_file_is_rodokmen_error(tmp_path: Path, content: str) -> 
     assert "smaž" in (e.value.hint or "")
 
 
+@pytest.mark.skipif(not SYSTEM.opens_folders, reason="the system keeps a journal of them")
 def test_counter_rename_is_made_durable(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """After `os.replace` of ids.json its directory is fsynced, so a crash cannot bring back an old counter."""
     import os

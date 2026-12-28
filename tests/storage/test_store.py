@@ -46,6 +46,7 @@ from tests.factories import (
     write_entity,
 )
 from tests.project import make_project, open_store
+from tests.rights import deny
 
 
 def project_of(root: Path) -> Project:
@@ -274,8 +275,8 @@ def test_open_removes_orphan_tmp(store_root: Path) -> None:
 
 def test_concurrent_writer_times_out(store_root: Path) -> None:
     lock = store_root / LOCK_PATH
-    holder = "import fcntl,sys,time\nf=open(sys.argv[1],'a')\nfcntl.flock(f,fcntl.LOCK_EX)\nprint('ok',flush=True)\n"
-    holder += "time.sleep(2)\n"
+    holder = "import sys,time\nfrom rodokmen.locks import lock\nf=open(sys.argv[1],'a')\nlock(f.fileno())\n"
+    holder += "print('ok',flush=True)\ntime.sleep(2)\n"
     s = Store.open(project_of(store_root), lock_timeout_s=0.2)
     proc = subprocess.Popen([sys.executable, "-c", holder, str(lock)], stdout=subprocess.PIPE, text=True)
     try:
@@ -453,12 +454,10 @@ def test_index_floor_read_once_per_transaction(store: Store, monkeypatch: pytest
 
 
 def test_get_unreadable_file_is_invalid_file(store_root: Path) -> None:
-    if os.geteuid() == 0:
-        pytest.skip("root reads any file")
     seed(store_root)
     s = Store.open(project_of(store_root))
     target = store_root / "data/person/os-0001.json"
-    target.chmod(0)
+    deny(target)
     try:
         with pytest.raises(RodokmenError) as e:
             s.get(PersonId("os-0001"))
@@ -723,7 +722,7 @@ def test_failure_after_the_commit_point_is_unfinished(
         real = os.replace
 
         def replace(src: Path, dst: Path) -> None:
-            if not str(dst).endswith(JOURNAL):
+            if not dst.as_posix().endswith(JOURNAL):
                 _fail()
             real(src, dst)
 

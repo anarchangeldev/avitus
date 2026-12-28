@@ -1,17 +1,25 @@
 """rodokmen skill install: the skill for Claude, copied from the package into the project.
 
 The folder carries a marker with the list of the files this command put there. Only a folder with the marker is
-changed, and only files on the list are removed once the skill has them no more: what a person added stays."""
+changed, and only files on the list are removed once the skill has them no more: what a person added stays.
 
+With it goes the guard of the archives, hooks in the settings of the project. Settings that are there already belong to
+the person: they are never changed, only a guard missing in them is said."""
+
+import contextlib
 import shutil
 from pathlib import Path, PurePosixPath
 from typing import Final
 
 import rodokmen
 from rodokmen.errors import RodokmenError
-from rodokmen.output import Output
+from rodokmen.model.base import FilePath
+from rodokmen.output import Output, with_note
 from rodokmen.project import load_project
 
+HOOKS: Final = Path(rodokmen.__file__).parent / "net" / "hooks.json"
+SETTINGS: Final = Path(".claude/settings.json")
+_GUARDS: Final = ('brake guard"', 'brake guard --browser"')
 PACKAGED: Final = Path(rodokmen.__file__).parent / "skill"
 TARGET: Final = Path(".claude/skills/rodokmen")
 MARKER_FILE: Final = ".rodokmen-skill"
@@ -19,13 +27,16 @@ _MARKER: Final = "# rodokmen-skill v1: složku spravuje `rodokmen skill install`
 
 
 class SkillOutput(Output):
-    folder: Path
+    folder: FilePath
     installed: int
     removed: tuple[str, ...]
+    guard_added: bool = False
+    note: str | None = None
 
     def as_text(self) -> str:
         gone = f", smazané: {', '.join(self.removed)}" if self.removed else ""
-        return f"Skill je v {self.folder} (souborů: {self.installed}{gone})."
+        added = f" Hlídač archivů je zapnutý v {SETTINGS.as_posix()}." if self.guard_added else ""
+        return with_note(f"Skill je v {self.folder} (souborů: {self.installed}{gone}).{added}", self.note)
 
 
 def packaged_files() -> tuple[str, ...]:
@@ -57,7 +68,30 @@ def install_skill(root: Path, *, replace: bool = False) -> SkillOutput:
         _copy(folder, name)
     gone = tuple(name for name in before if name not in files and _forget(folder, name))
     _mark(folder, files)
-    return SkillOutput(folder=folder, installed=len(files), removed=gone)
+    added = _add_guard(root)
+    note = None if added or _has_guard(root) else _guard_is_missing()
+    return SkillOutput(folder=folder, installed=len(files), removed=gone, guard_added=added, note=note)
+
+
+def _add_guard(root: Path) -> bool:
+    settings = root / SETTINGS
+    if settings.exists() or settings.is_symlink():
+        return False
+    shutil.copyfile(HOOKS, settings)
+    return True
+
+
+def _guard_is_missing() -> str:
+    settings = SETTINGS.as_posix()
+    return f"Hlídač archivů není zapnutý: {settings} už máš, tak ho neměním. Doplň do něj hooky ze souboru {HOOKS}."
+
+
+def _has_guard(root: Path) -> bool:
+    text = ""
+    for name in (SETTINGS, SETTINGS.with_name("settings.local.json")):
+        with contextlib.suppress(OSError, UnicodeDecodeError):
+            text += (root / name).read_text(encoding="utf-8")
+    return all(guard in text for guard in _GUARDS)
 
 
 def _ours(folder: Path) -> tuple[str, ...] | None:
@@ -80,12 +114,12 @@ def _ours(folder: Path) -> tuple[str, ...] | None:
 
 def _is_inner(name: str) -> bool:
     """The marker is a file anybody can edit: it must not lead out of the folder."""
-    path = PurePosixPath(name)
-    return bool(path.parts) and not path.is_absolute() and ".." not in path.parts
+    path = Path(name)  # not a POSIX one: Windows has more ways out
+    return bool(path.parts) and not path.anchor and ".." not in path.parts
 
 
 def _mark(folder: Path, files: set[str] | tuple[str, ...]) -> None:
-    (folder / MARKER_FILE).write_text("\n".join((_MARKER, *sorted(files))) + "\n", encoding="utf-8")
+    (folder / MARKER_FILE).write_text("\n".join((_MARKER, *sorted(files))) + "\n", encoding="utf-8", newline="\n")
 
 
 def _copy(folder: Path, name: str) -> None:

@@ -1,6 +1,17 @@
 """Base of all model types: frozen, no extra fields, validating copy."""
 
-from pydantic import BaseModel, ConfigDict
+from pathlib import Path, PurePath
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, PlainSerializer
+
+
+def with_slashes(path: PurePath) -> str:
+    return path.as_posix()
+
+
+# a path a command prints: with slashes on Windows too, as the data and the commands have it
+FilePath = Annotated[Path, PlainSerializer(with_slashes, when_used="json")]
 
 
 class Frozen(BaseModel):

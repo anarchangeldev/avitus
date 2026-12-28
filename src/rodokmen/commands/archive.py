@@ -4,7 +4,7 @@ import re
 import shlex
 from collections.abc import Sequence
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from urllib.parse import quote, urlsplit
 
 from pydantic import JsonValue, ValidationError
@@ -203,7 +203,7 @@ class BatchOutput(Output):
 class FetchOutput(Output):
     """What is on the disk stays valid when the queue ends early; the same command goes on from there."""
 
-    files: tuple[Path, ...]
+    files: tuple[PurePosixPath, ...]
     kept: int  # of them there already
     recorded: tuple[Recorded, ...] = ()
     notes: tuple[str, ...] = ()  # why some of the files were not recorded
@@ -408,7 +408,7 @@ def run_archive_fetch(
         record(frame, None, overwritten=False)
     have = {*result.done, *result.kept}
     return FetchOutput(
-        files=tuple(path(n) for n in numbers if n in have),
+        files=tuple(PurePosixPath(path(n)) for n in numbers if n in have),
         kept=len(result.kept),
         recorded=tuple(recorded),
         notes=tuple(notes),

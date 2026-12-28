@@ -12,6 +12,7 @@ from typing import Final
 import rodokmen
 from rodokmen.errors import RodokmenError
 from rodokmen.site.model import Edition
+from rodokmen.system import SYSTEM
 
 TEMPLATE: Final = Path(rodokmen.__file__).parent / "webapp"
 _NODE: Final = (22, 18)
@@ -40,6 +41,11 @@ def check_node() -> str:
     return version
 
 
+def _npm() -> str:
+    """By its full path: on Windows it is `npm.cmd`, which is not found by the bare name."""
+    return shutil.which("npm") or "npm"
+
+
 def build_editions(web: Path, data: Mapping[Edition, Path], landscape: Path | None = None) -> dict[Edition, Path]:
     """The folder with the website for each file of data, made at once; they stay until the next build. Without the
     folder `landscape` the map draws the surroundings of places only from what the browser asks for."""
@@ -49,6 +55,7 @@ def build_editions(web: Path, data: Mapping[Edition, Path], landscape: Path | No
     if landscape is not None:
         add_landscape(site, landscape)
     install(site)
+    npm = _npm()
     running: dict[Edition, subprocess.Popen[bytes]] = {}
     out = {edition: web / "dist" / edition.value for edition in data}
     logs = {edition: web / f"{edition.value}.log" for edition in data}
@@ -62,8 +69,8 @@ def build_editions(web: Path, data: Mapping[Edition, Path], landscape: Path | No
             }
             with logs[edition].open("wb") as log:
                 running[edition] = subprocess.Popen(
-                    ["npm", "run", "build"], cwd=site, env=env, stdout=log, stderr=subprocess.STDOUT,
-                    start_new_session=True,
+                    [npm, "run", "build"], cwd=site, env=env, stdout=log, stderr=subprocess.STDOUT,
+                    start_new_session=True, creationflags=SYSTEM.new_group,
                 )  # fmt: skip
         for edition, process in running.items():
             if process.wait(timeout=_TIMEOUT_S) != 0:
@@ -73,8 +80,7 @@ def build_editions(web: Path, data: Mapping[Edition, Path], landscape: Path | No
     finally:
         for process in running.values():
             if process.poll() is None:
-                os.killpg(process.pid, 15)  # npm and the node it started
-                process.wait()
+                SYSTEM.end_group(process)  # npm and the node it started
     return out
 
 
@@ -111,7 +117,7 @@ def install(site: Path) -> None:
     log = site.parent / "npm.log"
     with log.open("wb") as out:
         done = subprocess.run(
-            ["npm", "ci", "--include=dev", "--no-audit", "--no-fund"],
+            [_npm(), "ci", "--include=dev", "--no-audit", "--no-fund"],
             cwd=site, stdout=out, stderr=subprocess.STDOUT, check=False,
         )  # fmt: skip
     if done.returncode != 0:

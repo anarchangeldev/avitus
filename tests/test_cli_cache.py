@@ -2,7 +2,7 @@
 
 import base64
 import json
-import os
+import sys
 from collections.abc import Callable
 from io import BytesIO
 from pathlib import Path
@@ -14,6 +14,7 @@ from typer.testing import Result
 from rodokmen.commands.cache import run_cache_find, run_cache_from_chrome, run_cache_store
 from rodokmen.errors import RodokmenError
 from rodokmen.net.state import StateStore
+from tests.rights import deny
 
 UUID = "0123456789abcdef0123456789abcdef"
 OPAVA = f"https://digi.archives.cz/da/showZoomifySeparate?imageNumberSeparate=7&myImageUuid={UUID}"
@@ -124,9 +125,7 @@ def test_unreadable_cached_file_is_not_replaced(root: Path, images: Path) -> Non
     """Its size cannot be told, so it could be the larger one."""
     path = run_cache_store(root, result_file(root, jpeg(80, 60), OPAVA)).path
     source = result_file(root, jpeg(40, 30), OPAVA)
-    path.chmod(0)
-    if os.access(path, os.R_OK):
-        pytest.skip("runs as root")
+    deny(path)
     with pytest.raises(RodokmenError) as err:
         run_cache_store(root, source)
     path.chmod(0o600)
@@ -215,8 +214,8 @@ def test_find(root: Path, store: StateStore, cli: Callable[[list[str]], Result])
     data = json.loads(r.stdout)
     overview = root / "pracovni/archiv/ebadatelna-d-123-sn0007-prehled.jpg"
     assert r.exit_code == 0
-    assert (data["found"], data["path"], data["width"], data["height"]) == (True, str(path), 2000, 1000)
-    assert data["overview"] == str(overview) and size(overview)[0] < 2000
+    assert (data["found"], data["path"], data["width"], data["height"]) == (True, path.as_posix(), 2000, 1000)
+    assert data["overview"] == overview.as_posix() and size(overview)[0] < 2000
     state = store.read("ebadatelna.soapraha.cz")
     assert (state.downloaded, state.from_cache) == (1, 1)
 
@@ -316,6 +315,9 @@ def test_from_the_command_line(root: Path, cli: Callable[[list[str]], Result]) -
     assert r.exit_code == 0, r.stdout
     assert (root / "a.jpg").exists() and (root / "a-prehled.jpg").exists()
 
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the cache of a browser on Windows is not read yet")
+def test_from_chrome_from_the_command_line(root: Path, cli: Callable[[list[str]], Result]) -> None:
     command = ["cache", "from-chrome", OPAVA, IMAGE_PATH, "800x600", "--full", "--out", "b.jpg"]
     r = cli(command)
     assert r.exit_code == 2 and json.loads(r.stdout)["error"] == "no_browser_cache"

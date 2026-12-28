@@ -1,7 +1,6 @@
 """Files of non-entity records beside the entities (typy.md 5.6, 9.8): JSON arrays, and the ledger of releases."""
 
 import json
-import os
 from pathlib import Path
 
 from pydantic import TypeAdapter
@@ -10,6 +9,7 @@ from rodokmen.durable import full_sync
 from rodokmen.errors import RodokmenError
 from rodokmen.model.lists import IdRedirect, Ledger, OldUrl
 from rodokmen.storage.layout import SITE_RELEASES, id_key
+from rodokmen.system import SYSTEM
 
 _OLD_URLS = TypeAdapter(tuple[OldUrl, ...])
 _REDIRECTS = TypeAdapter(tuple[IdRedirect, ...])
@@ -66,6 +66,6 @@ def write_ledger(root: Path, ledger: Ledger) -> None:
             f.write(encode_ledger(ledger))
             f.flush()
             full_sync(f.fileno())
-        os.replace(tmp, path)
+        SYSTEM.replace(tmp, path)
     finally:
         tmp.unlink(missing_ok=True)

@@ -45,7 +45,7 @@ def snapshot(project: Project) -> Mapping[str, str]:
     """Path -> sha256 of every data file except the sources (each import adds its run there)."""
     data = project.root / "data"
     files = (f for f in sorted(data.rglob("*")) if f.is_file() and f.parent.name != "source")
-    return {str(f.relative_to(data)): hashlib.sha256(f.read_bytes()).hexdigest() for f in files}
+    return {f.relative_to(data).as_posix(): hashlib.sha256(f.read_bytes()).hexdigest() for f in files}
 
 
 def all_records(store: Store) -> dict[str, Record]:

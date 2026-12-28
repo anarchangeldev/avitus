@@ -85,7 +85,7 @@ def written(store: Store, out: Path, **more: object) -> FolderResult:
 
 
 def files_in(folder: Path) -> list[str]:
-    return sorted(str(p.relative_to(folder)) for p in folder.rglob("*"))
+    return sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*"))
 
 
 def people(ged: Path) -> dict[str, GedNode]:
@@ -105,7 +105,7 @@ def test_folder_matches_golden(store: Store, tmp_path: Path) -> None:
     out = tmp_path / "ven"
     result = written(store, out, root=fx.FATHER)
     assert result.ged == out / "rodokmen.ged" and result.media_count == 4 and result.missing == ()
-    here = result.ged.read_bytes().replace(str(out).encode(), b"/EXPORT")
+    here = result.ged.read_bytes().replace(str(out).encode(), b"/EXPORT").replace(b"\\media\\", b"/media/")
     assert here == (GOLDEN / "ftb_folder.ged").read_bytes()
 
 
@@ -645,7 +645,7 @@ def test_cli_writes_the_folder(cli: Cli, root: Path, store: Store) -> None:
     assert r.exit_code == 0, r.stdout
     out = json.loads(r.stdout)
     folder = root / "pracovni" / "rodokmen"
-    assert out["out"] == str(folder.resolve()) and out["media"] == 4 and out["missing"] == []
+    assert out["out"] == folder.resolve().as_posix() and out["media"] == 4 and out["missing"] == []
     assert "Import GEDCOM" in out["next_step"]
     assert sorted(p.name for p in folder.iterdir()) == ["media", "rodokmen.ged"]
     assert [p.name for p in (root / "pracovni").iterdir()] == ["rodokmen"]

@@ -1,6 +1,5 @@
 """Deployment to a server that is a folder: the commands are carried out in it by this file, nothing leaves here."""
 
-import fcntl
 import re
 import shlex
 import shutil
@@ -12,6 +11,7 @@ import pytest
 from rodokmen.commands import web_run
 from rodokmen.commands.web_run import WebOutput, run_web_build, run_web_deploy
 from rodokmen.errors import RodokmenError
+from rodokmen.locks import lock
 from rodokmen.model.base import evolve
 from rodokmen.model.config import DeployConfig
 from rodokmen.model.family import Note
@@ -247,9 +247,9 @@ def test_host_and_path_are_never_a_shell_string(old: bool, tmp_path: Path) -> No
 
 
 def _free(root: Path) -> bool:
-    with (root / WEB_FOLDER / "build.lock").open("a") as lock:
+    with (root / WEB_FOLDER / "build.lock").open("a") as file:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            lock(file.fileno(), timeout_s=0)
         except BlockingIOError:
             return False
     return True

@@ -22,6 +22,9 @@ from rodokmen.net.cache import ImageCache
 from rodokmen.net.script_guard import Gate, install_script_guards
 from rodokmen.net.wrap import BRAKE_COMMAND
 
+if sys.platform == "win32":
+    pytest.skip("the fake curl is a script of sh; see tests/system/test_windows.py", allow_module_level=True)
+
 URL = "http://archiv.invalid/kniha?a=1"
 HOST = "archiv.invalid"
 FAKE_CURL = """#!/bin/sh

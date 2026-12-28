@@ -41,7 +41,7 @@ def open_worktrees(root: Path) -> tuple[str, ...]:
     out = git_output(root, "worktree", "list", "--porcelain")
     if out is None:
         return ()
-    paths = [line.removeprefix("worktree ") for line in out.splitlines() if line.startswith("worktree ")]
+    paths = [str(Path(line.removeprefix("worktree "))) for line in out.splitlines() if line.startswith("worktree ")]
     return tuple(paths[1:])
 
 

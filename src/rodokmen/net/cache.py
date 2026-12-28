@@ -16,6 +16,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from rodokmen.errors import RodokmenError
 from rodokmen.model.base import Frozen
+from rodokmen.system import SYSTEM
 
 _SIGNATURES = (
     (b"\xff\xd8\xff", ".jpg"),
@@ -205,7 +206,7 @@ class ImageCache:
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
             temp.write_bytes(data)
-            temp.replace(path)
+            SYSTEM.replace(temp, path)
         except OSError:  # full disk, sandbox without write access
             with suppress(OSError):
                 temp.unlink()

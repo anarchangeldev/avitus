@@ -1,6 +1,6 @@
 [project]
 name = "avitus"
-version = "0.2.0"
+version = "0.3.0"
 description = "Genealogy research API for Claude: typed evidence/conclusion model, archive tools, family website export."
 readme = "README.md"
 # The application itself; the taken parts (MIT) and the fonts (OFL) are listed in NOTICE.md.
@@ -11,6 +11,7 @@ dependencies = [
     "pillow>=11",
     "pydantic>=2.9",
     "typer>=0.12",
+    "tzdata; sys_platform == 'win32'",  # Windows has no time zones for `zoneinfo`
 ]
 
 [project.scripts]

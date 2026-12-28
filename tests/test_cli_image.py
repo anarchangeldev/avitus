@@ -60,7 +60,7 @@ def test_crop_writes_full_and_web_picture(root: Path, capsys: pytest.CaptureFixt
     out = run(partial(run_crop, root / "pracovni", src, "so-entry", "0,0,0.5,0.75", False), capsys)
 
     full, small = root / "zdroje" / "so-entry.jpg", root / "vyrezy" / "so-entry.jpg"
-    assert [f["path"] for f in out["files"]] == [str(full), str(small)]
+    assert [f["path"] for f in out["files"]] == [full.as_posix(), small.as_posix()]
     region = {"x": 0, "y": 0, "width": 2000, "height": 2250}
     assert [f["region"] for f in out["files"]] == [region, region]
     assert size_of(full) == (2000, 2250)
@@ -488,7 +488,7 @@ def test_cli_commands_and_text(cli: Callable[[list[str]], Result], root: Path, m
     assert (root / "vyrezy" / "k.jpg").is_file()
 
     text = cli(["--text", "image", "overview", "page_1.jpg"])
-    assert re.fullmatch(r".*/pracovni/nahled_page_1~[0-9a-f]{6}\.jpg \(400×300 px\)", text.stdout.strip())
+    assert re.fullmatch(r".*[/\\]pracovni[/\\]nahled_page_1~[0-9a-f]{6}\.jpg \(400×300 px\)", text.stdout.strip())
     folio = cli(["--text", "image", "folio", "14=5r", "9v", "--pagina"])
     assert folio.exit_code == 2
     folio = cli(["--text", "image", "folio", "14=5", "9", "--pagina"])

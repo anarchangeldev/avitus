@@ -6,7 +6,6 @@ import contextlib
 import os
 import re
 import runpy
-import shutil
 import signal
 import subprocess
 import sys
@@ -22,6 +21,7 @@ from rodokmen.net.curl import about_curl, curl_arguments, parse_curl, split_stde
 from rodokmen.net.script_guard import Gate
 from rodokmen.net.shell_env import real_curl, shell_environment
 from rodokmen.net.wrap import brakes_itself, python_code
+from rodokmen.system import SYSTEM
 
 # switches after which Python only says something about itself, or refuses them
 _ABOUT_PYTHON = re.compile(r"-[bBdEiIOPqRsSuvx]*[Vh?]+|--.*")
@@ -87,7 +87,7 @@ def run_bash(args: Sequence[str]) -> int:
     # could not read the keyboard.
     own_group = not (sys.__stdin__ and sys.__stdin__.isatty())
     environment = {**os.environ, **shell_environment(os.environ.get("PATH", os.defpath))}
-    return _run([shutil.which("bash") or "bash", *args], env=environment, own_group=own_group)[0]
+    return _run([SYSTEM.find_bash(), *args], env=environment, own_group=own_group)[0]
 
 
 def run_python(args: Sequence[str]) -> int:
@@ -169,20 +169,22 @@ def _run(
         with contextlib.suppress(ProcessLookupError):  # it has just ended
             if process is None:
                 early.append(signum)
-            elif own_group:
-                os.killpg(process.pid, signum)
-            elif signum != signal.SIGINT or forward_interrupt:  # Ctrl+C reaches the program by itself
-                process.send_signal(signum)
+            elif own_group or signum != signal.SIGINT or forward_interrupt:  # Ctrl+C reaches the program by itself
+                SYSTEM.send(process, signum, group=own_group)
 
     before = {}
     if threading.current_thread() is threading.main_thread():
-        handlers = {number: signal.getsignal(number) for number in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)}
+        handlers = {number: signal.getsignal(number) for number in SYSTEM.ending_signals}
         before = {number: handler for number, handler in handlers.items() if handler not in (None, signal.SIG_IGN)}
     try:
         for number in before:
             signal.signal(number, forward)
         process = subprocess.Popen(
-            command, env=env, stderr=subprocess.PIPE if read_stderr else None, process_group=0 if own_group else None
+            command,
+            env=env,
+            stderr=subprocess.PIPE if read_stderr else None,
+            process_group=0 if own_group else None,
+            creationflags=SYSTEM.new_group if own_group else 0,
         )
         for number in early:
             forward(number, None)

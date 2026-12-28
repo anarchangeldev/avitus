@@ -38,13 +38,14 @@ from pydantic import Field, model_validator
 from rodokmen.errors import RodokmenError
 from rodokmen.images import ops
 from rodokmen.images.ops import MAX_PIXELS, Box
-from rodokmen.model.base import Frozen
+from rodokmen.model.base import FilePath, Frozen
 from rodokmen.model.dates import Period
 from rodokmen.model.enums import RecordKind, SourceKind
 from rodokmen.model.values import Region
 from rodokmen.net.cache import is_complete, is_complete_file
 from rodokmen.net.http import Fetcher, Headers
 from rodokmen.net.rules import Rules
+from rodokmen.system import SYSTEM
 
 PARTIAL_FAILURES = ("network", "archive_error", "unexpected_answer")
 """Failures of a later page or title after which the hits found so far are still worth returning."""
@@ -108,8 +109,8 @@ class ImageRequest(Frozen):
 
 
 class ImageResult(Frozen):
-    path: Path
-    cache_path: Path | None
+    path: FilePath
+    cache_path: FilePath | None
     width: int  # of the whole scan in full resolution, not of the file at `path`
     height: int
     file_width: int  # of the file at `path`
@@ -232,7 +233,7 @@ class Descriptions:
         try:
             self._folder.mkdir(parents=True, exist_ok=True)
             temp.write_bytes(data.encode() if isinstance(data, str) else data)
-            temp.replace(path)
+            SYSTEM.replace(temp, path)
         except OSError:
             with suppress(OSError):
                 temp.unlink()

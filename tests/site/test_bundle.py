@@ -17,6 +17,7 @@ from rodokmen.site.gate import check_release
 from rodokmen.site.media import prepare_media
 from rodokmen.site.model import Edition, SiteProblem
 from rodokmen.site.release import WEB_FOLDER, ReleaseDir, current, edition_paths, media_folder
+from tests.programs import put_program
 from tests.project import make_project, open_store
 from tests.site.sample import sample_config, sample_entities, sample_files, sample_site
 from tests.site.web_tools import ACCOUNTS, installed
@@ -121,18 +122,12 @@ def test_failed_build_shows_why_and_leaves_nothing(made: tuple[Path, Content, Ch
     assert not (root / WEB_FOLDER / "releases" / "20270101T000000Z").exists()
 
 
-def script(folder: Path, name: str, body: str) -> None:
-    folder.mkdir(exist_ok=True)
-    (folder / name).write_text(f"#!/bin/sh\n{body}\n", encoding="utf-8")
-    (folder / name).chmod(0o755)
-
-
 @pytest.mark.parametrize("node", [None, "echo v20.11.1", "echo v22.17.9", "exit 1"])
 def test_missing_or_old_node_is_explained(node: str | None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     tools = tmp_path / "bin"
-    script(tools, "npm", "exit 1")
+    put_program(tools, "npm", "exit 1")
     if node is not None:
-        script(tools, "node", node)
+        put_program(tools, "node", node)
     monkeypatch.setenv("PATH", str(tools))
     with pytest.raises(RodokmenError, match=r"Web potřebuje Node 22\.18 nebo novější"):
         astro.check_node()
@@ -140,8 +135,8 @@ def test_missing_or_old_node_is_explained(node: str | None, tmp_path: Path, monk
 
 @pytest.mark.parametrize("version", ["v22.18.0", "v26.3.0"])
 def test_new_node_is_enough(version: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    script(tmp_path / "bin", "npm", "exit 0")
-    script(tmp_path / "bin", "node", f"echo {version}")
+    put_program(tmp_path / "bin", "npm", "exit 0")
+    put_program(tmp_path / "bin", "node", f"echo {version}")
     monkeypatch.setenv("PATH", str(tmp_path / "bin"))
     astro.check_node()
 
@@ -149,8 +144,8 @@ def test_new_node_is_enough(version: str, tmp_path: Path, monkeypatch: pytest.Mo
 def test_packages_are_installed_only_when_the_lock_changes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     site = tmp_path / "web" / "site"
     (site / "old").mkdir(parents=True)
-    script(tmp_path / "bin", "npm", 'mkdir -p node_modules; echo "$@" >> node_modules/runs')
-    monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}:/bin:/usr/bin")
+    put_program(tmp_path / "bin", "npm", 'mkdir -p node_modules; echo "$@" >> node_modules/runs')
+    monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}{os.pathsep}{os.environ['PATH']}")
     for _ in range(2):
         astro.copy_template(site)
         astro.install(site)
@@ -188,8 +183,8 @@ def test_landscape_with_a_strange_file_is_refused(name: str, tmp_path: Path) -> 
 
 
 def test_failed_installation_is_explained(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    script(tmp_path / "bin", "npm", "echo getaddrinfo ENOTFOUND registry; exit 1")
-    monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}:/bin:/usr/bin")
+    put_program(tmp_path / "bin", "npm", "echo getaddrinfo ENOTFOUND registry; exit 1")
+    monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}{os.pathsep}{os.environ['PATH']}")
     astro.copy_template(tmp_path / "web" / "site")
     with pytest.raises(RodokmenError, match="ENOTFOUND") as caught:
         astro.install(tmp_path / "web" / "site")

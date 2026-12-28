@@ -6,7 +6,6 @@ project are never changed.
 Everything is written beside the target first and only then put in its place, so a failure leaves the old export.
 """
 
-import fcntl
 import hashlib
 import os
 import shutil
@@ -27,8 +26,10 @@ from rodokmen.exchange.export.ftb import FullCrop, PictureNumbers
 from rodokmen.exchange.export.options import GED, ExportTarget
 from rodokmen.gedcom.lines import MAX_LINE, GedNode, serialize
 from rodokmen.images import ops
+from rodokmen.locks import lock, open_folder, unlock
 from rodokmen.model.base import Frozen
 from rodokmen.model.text import ProjectPath
+from rodokmen.system import SYSTEM
 
 MEDIA: Final = "media"
 _FINDER: Final = ".DS_Store"  # macOS puts it into every folder somebody looks into
@@ -133,7 +134,7 @@ def _replace(target: Path, write: Callable[[BinaryIO], object], *, overwrite: bo
             full_sync(f.fileno())
         if target.exists() and not overwrite:  # it came while the export was being built
             raise file_exists(target)
-        os.replace(name, target)
+        SYSTEM.replace(name, target)
     finally:
         Path(name).unlink(missing_ok=True)
 
@@ -182,16 +183,19 @@ def _errors(target: Path) -> Generator[None]:
 
 @contextmanager
 def _alone_in(folder: Path) -> Generator[None]:
-    """A lock on the folder itself, so it leaves no file; two exports at once could mix or lose one."""
-    fd = os.open(folder, os.O_RDONLY)
+    """Two exports at once could mix or lose one."""
+    fd = open_folder(folder)
     try:
         try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            lock(fd, timeout_s=0)
         except BlockingIOError:
             raise RodokmenError(
                 "export_running", f"Do složky {folder} právě zapisuje jiný export.", "zkus to, až doběhne"
             ) from None
-        yield
+        try:
+            yield
+        finally:
+            unlock(fd)
     finally:
         os.close(fd)
 

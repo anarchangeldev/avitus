@@ -243,10 +243,10 @@ def summarize(calls: Sequence[Call], skipped_lines: int = 0) -> CostReport:
 
 def transcript_dirs(project_dir: Path) -> tuple[Path, ...]:
     """~/.claude/projects/<project path, every character but a letter or digit replaced by ->, and the name older
-    Claude Code used (only "/" replaced, dots kept) when it differs; a project may have transcripts in both."""
+    Claude Code used (only separators replaced, dots kept) when it differs; a project may have transcripts in both."""
     base = Path.home() / ".claude" / "projects"
     path = str(project_dir.resolve())
-    return tuple(dict.fromkeys((base / re.sub(r"[^A-Za-z0-9]", "-", path), base / path.replace("/", "-"))))
+    return tuple(dict.fromkeys((base / re.sub(r"[^A-Za-z0-9]", "-", path), base / re.sub(r"[/\\:]", "-", path))))
 
 
 def find_transcripts(project_dir: Path) -> list[Path]:
