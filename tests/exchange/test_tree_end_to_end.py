@@ -1,5 +1,6 @@
 """An invented .ged through the real import, `compare`, acceptance and `adopt`: what one writes the other reads."""
 
+import re
 from collections.abc import Iterable
 from datetime import date, timedelta
 from pathlib import Path
@@ -241,6 +242,7 @@ def test_living_person_brings_the_name_and_relations_only(tmp_path: Path) -> Non
         assert parents(store, "os-0003") == {"os-0001": ParentKind.UNKNOWN, "os-0002": ParentKind.UNKNOWN}
     assert weddings(project) == {("os-0001", "os-0002"): [("1960", "Testov")], ("os-0003", "os-0004"): []}
     data = "".join(f.read_text(encoding="utf-8") for f in (project.root / "data").rglob("*.json"))
+    data = re.sub(r"T\d\d:\d\d:\d\d\.\d+", "", data)  # the time of writing may hold any digits
     assert "1990" not in data and "tajemstvi" not in data and "mlynar" not in data
 
 
