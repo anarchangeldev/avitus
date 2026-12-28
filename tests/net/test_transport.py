@@ -4,6 +4,7 @@ import errno
 import hashlib
 import socket
 import ssl
+import time
 from collections.abc import Generator
 from datetime import date
 from pathlib import Path
@@ -74,6 +75,21 @@ def test_timeouts(server: ArchiveServer) -> None:
             send(server.url(path), timeout_s=0.1)
     refused = send(server.url("/hang-in-429"), timeout_s=0.1)
     assert (refused.status, refused.body) == (429, b"part")
+
+
+def test_connecting_has_its_own_limit(server: ArchiveServer) -> None:
+    with socket.create_server(("127.0.0.1", 0)) as silent:  # takes the connection, never answers the TLS handshake
+        url = f"https://127.0.0.1:{silent.getsockname()[1]}/"
+        started = time.monotonic()
+        with pytest.raises(TimeoutError):
+            UrllibTransport(rules()).send(Request(method="GET", url=url, timeout_s=30, connect_timeout_s=0.1))
+        assert time.monotonic() - started < 5
+
+    started = time.monotonic()
+    with pytest.raises(TimeoutError):  # connected at once: the answer has the other limit
+        url = server.url("/hang")
+        UrllibTransport(rules()).send(Request(method="GET", url=url, timeout_s=0.5, connect_timeout_s=0.1))
+    assert time.monotonic() - started >= 0.5
 
 
 def test_chunked_body(server: ArchiveServer) -> None:

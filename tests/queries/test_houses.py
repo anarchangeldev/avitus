@@ -127,3 +127,19 @@ def test_a_family_shows_even_the_houses_with_one_record(tmp_path: Path) -> None:
         lives("vy-000002", "ci-000001", "Hrnčíř", "5", "mi-0001"),
     )
     assert [h.number for h in ask(project, surname="Novák").houses.items] == ["4"]
+
+
+@pytest.mark.parametrize(("last", "warned"), [(1840, True), (1799, False)])
+def test_a_house_across_the_renumbering_is_marked(tmp_path: Path, last: int, warned: bool) -> None:
+    project = make_project(
+        tmp_path,
+        source("zd-0001"),
+        *REGISTRY,
+        place("mi-0001", "Testov"),
+        written("ci-000001", 1790, "mi-0001"),
+        lives("vy-000001", "ci-000001", "Novák", "12", "mi-0001"),
+        written("ci-000002", last, "mi-0001"),
+        lives("vy-000002", "ci-000002", "Pekař", "12", "mi-0001"),
+    )
+    output = ask(project, "Testov", "12")
+    assert ("mohou být z různých domů" in output.as_text()) is warned

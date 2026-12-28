@@ -209,11 +209,13 @@ class PersonWriter:
         tag, kind = _TAGS[fact.kind]
         out: list[GedNode] = []
         value = ""
-        self._check(fact)
+        fact = self._marks.fact(fact)
         match fact:
             case EventFact(value=v):
                 age = None if fact.person in self._data.restricted.ageless else v.age
-                cause = self._marks.plain(v.cause, fact.id) if v.cause and self._may_tell(fact, True) else None
+                cause = (
+                    (self._marks.plain(v.cause, fact.id) or None) if v.cause and self._may_tell(fact, True) else None
+                )
                 out += self._events.details(date=v.date, place=v.place, age=age, cause=cause)
                 may_say_yes = tag != "EVEN" if self._version is GedcomVersion.V7 else tag in _YES_551
                 if not says_when_or_where(out) and may_say_yes:
@@ -254,7 +256,7 @@ class PersonWriter:
         tag, kind = _TAGS.get(fact.kind, ("", None))
         tells = self._may_tell(fact, bool(fact.description))
         description = self._marks.plain(fact.description or "", fact.id) if tells else ""
-        self._check(fact)
+        fact = self._marks.fact(fact)
         if self._version is GedcomVersion.V7 and isinstance(fact, EventFact) and tag != "EVEN":
             date = self._events.excluded_period(fact.value.date) if fact.value.date is not None else ()
             place = self._place_name(fact)
@@ -272,14 +274,6 @@ class PersonWriter:
                 assert_never(fact)
         parts = (kind or _WORDS[fact.kind], what, self._place_name(fact), description, _restriction_note(fact))
         return text("NOTE", "Vyloučeno: " + ", ".join(filter(None, parts)))
-
-    def _check(self, fact: AnyFact) -> None:
-        """The words of the source in a place and a date also go out."""
-        if not isinstance(fact, NameFact):
-            place, date = fact.value.place, fact.value.date
-            self._marks.check((place.original if place is not None else None) or "", fact.id)
-            self._marks.check((place.sub_location if place is not None else None) or "", fact.id)
-            self._marks.check(date.original if date is not None else "", fact.id)
 
     def _place_name(self, fact: AnyFact) -> str:
         if isinstance(fact, NameFact) or fact.value.place is None:

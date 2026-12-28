@@ -10,10 +10,11 @@ from datetime import date
 
 from rodokmen.given_names import is_variant
 from rodokmen.model.base import Frozen
-from rodokmen.model.conclusions import AttributeFact, EventFact, NameFact
+from rodokmen.model.conclusions import AttributeFact, EventFact, NameFact, Person
 from rodokmen.model.dates import DateBounds, GenDate, has_misread_year
 from rodokmen.model.enums import (
     AgeQualifier,
+    DateQuality,
     DetailKind,
     FactKind,
     IdentificationState,
@@ -38,6 +39,7 @@ _RELATIVE_POINTS, _RELATIVES_MAX = 2, 6  # for one accepted relative, for all of
 SAME_GIVEN = "křestní jméno"  # reasons of a score that others look for
 SAME_BIRTH = "rok narození"
 NEAR_BIRTH = "blízký rok narození"
+SAME_DAY = "přesný den narození"  # with another surname: a second marriage of the mother, a stepfather, a misreading
 
 _FEMALE_ROLES = (
     PersonaRole.MOTHER,
@@ -48,6 +50,7 @@ _FEMALE_ROLES = (
     PersonaRole.FOSTER_MOTHER,
 )
 _MALE_ROLES = (PersonaRole.FATHER, PersonaRole.GROOM, PersonaRole.HUSBAND, PersonaRole.GRANDFATHER, PersonaRole.PRIEST)
+_VARIANT_POINTS, _SAME_BIRTH_POINTS = 2, 3
 _SAME_YEARS, _NEAR_YEARS = 2, 10  # the gap between the two ranges of the birth year
 _WORD = re.compile(r"[^\W\d_]+")
 _PLACE_DETAILS = (
@@ -92,6 +95,7 @@ class _Sought(Frozen):
     givens: frozenset[str]
     born: _Years | None
     places: frozenset[PlaceId]
+    day: date | None  # of birth, when the record of a later event states it
 
 
 @dataclass
@@ -102,6 +106,7 @@ class ScoringCache:
     names: dict[PersonId, list[PersonName]] = field(default_factory=dict[PersonId, list[PersonName]])
     births: dict[PersonId, EventFact | None] = field(default_factory=dict[PersonId, EventFact | None])
     residences: dict[PersonId, frozenset[PlaceId]] = field(default_factory=dict[PersonId, frozenset[PlaceId]])
+    by_day: dict[date, list[PersonId]] | None = None  # all persons with an exactly known day of birth
     _links: PersonaLinks | None = None
     _filled_from: tuple[Store, int, int] | None = None  # the store and its `data_version`
 
@@ -111,6 +116,7 @@ class ScoringCache:
             self.names.clear()
             self.births.clear()
             self.residences.clear()
+            self.by_day = None
             self._links = PersonaLinks(store)
             self._filled_from = state
         return self._links
@@ -125,7 +131,8 @@ def persona_candidates(store: Store, persona: PersonaId) -> tuple[Candidate, ...
 
 
 def score_candidates(store: Store, persona: PersonaId, cache: ScoringCache | None = None) -> tuple[CandidateScore, ...]:
-    """Persons the persona may be, the best first (then by ID). A person the persona already has an accepted or
+    """Persons the persona may be, the best first (then by ID): those with the surname, and those of the same given
+    name born exactly on the day the record states. A person the persona already has an accepted or
     rejected identification with is left out, as is one born more than ten years apart."""
     cache = cache or ScoringCache()
     links = cache.refresh(store)
@@ -133,13 +140,16 @@ def score_candidates(store: Store, persona: PersonaId, cache: ScoringCache | Non
     relatives = links.known_relatives(persona)
     mentioned = _mentioned(store, sought.places)
     found: list[CandidateScore] = []
-    for person in _bearers(store, persona, sought):
+    same_day = _born_that_day(store, cache, persona, sought)
+    for person in dict.fromkeys([*_bearers(store, persona, sought), *same_day]):
         born = _birth_part(sought.born, None if sought.born is None else _person_born(_birth(store, cache, person)))
         if born is None:
             continue
         names = _names(store, cache, person)
         if not any(_has_surname(n, sought) for n in names):  # the index knows negated names, not disproved ones
-            continue
+            if person not in same_day or _given_part(sought, names).points < _VARIANT_POINTS:
+                continue
+            born = _Part(points=_SAME_BIRTH_POINTS, reason=SAME_DAY)
         place = _place_part(store, cache, sought, person) if person in mentioned else _Part()
         parts = (_given_part(sought, names), born, place)
         reasons = tuple(p.reason for p in parts if p.reason is not None)
@@ -173,6 +183,7 @@ def _sought(store: Store, persona: Persona) -> _Sought:
         givens=frozenset(normalize(n.given) for n in persona.names if n.given),
         born=_persona_born(persona, record),
         places=_persona_places(persona, record),
+        day=_stated_day(persona, record),
     )
 
 
@@ -221,6 +232,32 @@ def _bearers(store: Store, persona: PersonaId, sought: _Sought) -> list[PersonId
     return [PersonId(str(r[0])) for r in rows]
 
 
+def _born_that_day(store: Store, cache: ScoringCache, persona: PersonaId, sought: _Sought) -> frozenset[PersonId]:
+    """Persons born exactly on the stated day, whatever their surname; as in `_bearers`, of a compatible sex and
+    without a decided identification with the persona."""
+    if sought.day is None:
+        return frozenset()
+    if cache.by_day is None:
+        cache.by_day = {}
+        rows = store.conn.execute(
+            "select distinct person from fact where kind = ? and negated = 0", (FactKind.BIRTH.value,)
+        )
+        for person in [PersonId(str(r[0])) for r in rows]:
+            birth = _birth(store, cache, person)
+            if birth is not None and (day := _exact_day(birth.value.date)) is not None:
+                cache.by_day.setdefault(day, []).append(person)
+    decided = store.conn.execute(
+        "select person from identification where persona = ? and state in (?, ?)",
+        (persona, IdentificationState.ACCEPTED.value, IdentificationState.REJECTED.value),
+    )
+    known = {str(r[0]) for r in decided}
+    return frozenset(
+        p
+        for p in cache.by_day.get(sought.day, ())
+        if p not in known and {sought.sex, store.get_as(Person, p).sex} != {Sex.M, Sex.F}
+    )
+
+
 def _marks(values: list[str] | list[SurnameId] | list[PlaceId]) -> str:
     return ", ".join("?" * len(values))
 
@@ -257,7 +294,7 @@ def _given_part(sought: _Sought, names: list[PersonName]) -> _Part:
     if sought.givens & theirs:
         return _Part(points=3, reason=SAME_GIVEN)
     if any(is_variant(a, b) for a in _words(sought.givens) for b in _words(theirs)):
-        return _Part(points=2, reason="obdoba křestního jména")
+        return _Part(points=_VARIANT_POINTS, reason="obdoba křestního jména")
     if {g[:3] for g in sought.givens if len(g) >= 3} & {g[:3] for g in theirs if len(g) >= 3}:
         return _Part(points=1, reason="podobné křestní jméno")
     return _Part()
@@ -287,7 +324,7 @@ def _birth_part(persona: _Years | None, person: _Years | None) -> _Part | None:
         return _Part()
     gap = max(_distance(persona.latest, person.earliest), _distance(person.latest, persona.earliest))
     if gap <= _SAME_YEARS:
-        return _Part(points=3, reason=SAME_BIRTH)
+        return _Part(points=_SAME_BIRTH_POINTS, reason=SAME_BIRTH)
     if gap <= _NEAR_YEARS:
         return _Part(points=1, reason=NEAR_BIRTH)
     return None
@@ -368,6 +405,21 @@ def _born_at_age(age: Age, earliest: int | None, latest: int | None) -> _Years:
         earliest=None if earliest is None else earliest - years - 1,
         latest=None if latest is None else latest - years + 1,
     )
+
+
+def _stated_day(persona: Persona, record: Record) -> date | None:
+    """Not of a child at its own baptism: two children of a village are often baptised alike on one day."""
+    if persona.role is PersonaRole.CHILD and record.kind is RecordKind.BIRTH:
+        return None
+    stated = (d.value for d in persona.details if isinstance(d, DateDetail) and d.kind is DetailKind.BIRTH_DATE)
+    return next((day for when in stated if (day := _exact_day(when)) is not None), None)
+
+
+def _exact_day(when: GenDate | None) -> date | None:
+    bounds = _bounds(when)
+    if when is None or bounds is None or when.quality is not DateQuality.STATED or bounds.earliest != bounds.latest:
+        return None
+    return bounds.earliest
 
 
 def _detail_bounds(persona: Persona, kind: DetailKind) -> DateBounds | None:

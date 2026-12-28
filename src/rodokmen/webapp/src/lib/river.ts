@@ -18,6 +18,17 @@ export interface RiverStream { head: string; label: string | null; color: string
 export interface River { points: RiverPoint[]; streams: RiverStream[] }
 export interface RiverLine { root: string; label: string; color: string }
 
+/** Rody do výběru nad řekou, největší první; dva proudy téhož jména jsou jeden rod. Rod menší než `least` jen s vlastní barvou. */
+export function linesOf(streams: RiverStream[], colors: string[], least: number): { label: string; color: string; size: number }[] {
+  const lines = new Map<string, { label: string; color: string; size: number }>();
+  streams.forEach(({ label, size, color }, index) => {
+    if (label === null || (color === null && size < least)) return;
+    const line = lines.get(label);
+    if (line) line.size += size; else lines.set(label, { label, color: colors[index]!, size });
+  });
+  return [...lines.values()].sort((a, b) => b.size - a.size);
+}
+
 interface Node {
   id: string; name: string; sex: 'M' | 'F' | 'U'; living: boolean;
   born: number | null; year: number; x: number;

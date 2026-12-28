@@ -10,7 +10,7 @@ const known = site.persons.map((person) => person.id);
 ---
 <section class="home-ancestors" data-lines={JSON.stringify(lines)} data-known={JSON.stringify(known)}>
   <h2>Naši předci</h2>
-  <div class="home-fan" set:html={fanSvg(site.ancestors, lines, { link: true, compact: true, generations: 10 })} />
+  <div class="home-fan" set:html={fanSvg(site.ancestors, lines, { link: true, compact: true, generations: 99 })} />
   <StavLegenda fan />
   <p class="home-fan-more"><a class="btn" href={urlFor('vejir', null)}>Zvětšit vějíř</a> <a class="btn quiet" href={urlFor('strom', null)}>Strom</a></p>
 </section>
@@ -27,7 +27,7 @@ const known = site.persons.map((person) => person.id);
     const own = ownAncestors(personal, new Set(JSON.parse(root.dataset.known!)));
     if (!own) return;
     root.querySelector('h2')!.textContent = 'Tvoji předci';
-    root.querySelector('.home-fan')!.innerHTML = fanSvg(own, JSON.parse(root.dataset.lines!), { link: true, compact: true, generations: 10 });
+    root.querySelector('.home-fan')!.innerHTML = fanSvg(own, JSON.parse(root.dataset.lines!), { link: true, compact: true, generations: 99 });
   }
 
   document.querySelectorAll<HTMLElement>('.home-ancestors').forEach((root) => void start(root));

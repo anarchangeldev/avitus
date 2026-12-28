@@ -5,6 +5,7 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 
 import { type Flight, flight, lowest, NEAR, settle, tiltFor, type View } from '../flight.ts';
+import type { Box } from '../areas.ts';
 import { GRID, gridAround, gridSquare, type GridSquare, readRelief, type Relief, type ReliefFile, wanted } from '../relief.ts';
 import type { Season } from '../story.ts';
 import { baseUrl, type Square, squares } from './files.ts';
@@ -167,6 +168,23 @@ export class Landscape {
     const wide = 2 * Math.tan((FOV / 2) * (Math.PI / 180)) * (Math.max(this.width - this.aside, 100) / this.height);
     const dist = Math.max((east - west) / wide / 0.72, (north - south) / high / 0.74, 12);
     return this.settled({ x: (west + east) / 2, y: (south + north) / 2, dist, turn: 0, tilt: tiltFor(dist) });
+  }
+
+  /** Jestli místo na krajině vůbec je; dál (třeba Amerika) země není. */
+  covers(x: number, y: number): boolean {
+    const { file } = this.base.full;
+    return x > file.x && x < file.x + file.size && y > file.y && y < file.y + file.size;
+  }
+
+  edge(): Box {
+    const { x, y, size } = this.base.full.file;
+    return { left: x, top: y, right: x + size, bottom: y + size };
+  }
+
+  /** Kterým směrem na obrazovce místo leží od středu pohledu. */
+  way(x: number, y: number): [number, number] {
+    const [dx, dy, { turn }] = [x - this.view.x, y - this.view.y, this.view];
+    return [dx * Math.cos(turn) - dy * Math.sin(turn), -(dx * Math.sin(turn) + dy * Math.cos(turn))];
   }
 
   private settled(view: View): View {

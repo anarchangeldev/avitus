@@ -1,4 +1,6 @@
 // Ovládání mapy krajiny: prst, myš, klávesnice, cedulky obcí, karta a film.
+import { AreaArrows } from '../area-arrows.ts';
+import { type Area, areasOf, clipLine } from '../areas.ts';
 import { certaintyLabel, href } from '../format.ts';
 import { freeLabels, tiltFor } from '../flight.ts';
 import { GUESS, type Life, lifeFrom } from '../lives.ts';
@@ -40,6 +42,9 @@ export async function startLandscape(root: HTMLElement): Promise<void> {
 
 class Screen {
   private readonly points: [number, number][];
+  private readonly areas: Area[];
+  private readonly home: [number, number][]; // kde je předků nejvíc, tam se mapa otevře
+  private readonly arrows: AreaArrows;
   private readonly labels: { element: HTMLElement; at: [number, number]; place: number | null; width: number }[] = [];
   private readonly found: Story[];
   private readonly allMoves: Move[];
@@ -52,6 +57,11 @@ class Screen {
 
   constructor(private readonly root: HTMLElement, private readonly land: Landscape, private readonly data: MapData, private readonly still: boolean) {
     this.points = data.towns.map(([lat, lon]) => plane(lon, lat));
+    this.areas = areasOf(data.places);
+    const near = this.areas.find((area) => area.places.some((index) => land.covers(...this.points[index]!)));
+    if (!near) throw new Error('předci žili mimo krajinu');
+    this.home = near.places.map((index) => this.points[index]!).filter((point) => land.covers(...point));
+    this.arrows = new AreaArrows($(root, 'labels'), this.areas, (index) => this.toArea(index));
     this.found = stories(data.events, data.lines);
     this.allMoves = moves(data.events);
     this.makeLabels();
@@ -61,13 +71,14 @@ class Screen {
     this.bindButtons();
     land.onDraw = () => {
       this.placeLabels();
+      this.placeArrows();
       $(this.root, 'busy').hidden = !land.busy;
       root.dataset.detail = land.complete ? 'full' : '';
     };
     const measure = () => this.measure();
     new ResizeObserver(measure).observe($(root, 'dock'));
     measure();
-    const all = land.around(this.points);
+    const all = land.around(this.home);
     land.look(still ? all : { ...all, dist: all.dist * 1.5 });
     const asked = lifeFrom(data.lives, location.search);
     if (asked) this.showLife(asked.id, asked.life, asked.spot);
@@ -150,6 +161,39 @@ class Screen {
     $(this.root, 'compass').style.setProperty('--turn', `${-this.land.view.turn}rad`);
   }
 
+  /** Šipky k předkům mimo obraz. Ve filmu a v jednom životě by rušily, tam ukážou jen zastávku, kam krajina nesahá. */
+  private placeArrows(): void {
+    const told = this.story !== null || this.life !== null;
+    const { clientWidth, clientHeight } = this.root;
+    const { offsetWidth, offsetHeight } = $(this.root, 'dock');
+    const top = clientHeight - offsetHeight - 40;
+    const under = offsetWidth > clientWidth * 0.7 && top > 160;
+    this.arrows.place((index) => {
+      const { places } = this.areas[index]!;
+      if (told && !(this.chosen !== null && places.includes(this.chosen) && !this.land.covers(...this.points[this.chosen]!))) return null;
+      if (places.some((place) => this.land.spot(...this.points[place]!).seen)) return null;
+      const [x, y] = this.points[places[0]!]!;
+      return this.land.way(x, y);
+    }, { left: 14, top: 18, right: clientWidth - 70, bottom: under ? top + 20 : clientHeight - 40 }, under ? undefined : { right: offsetWidth + 24, top });
+  }
+
+  private toArea(index: number): void {
+    const points = this.areas[index]!.places.map((place) => this.points[place]!);
+    const inside = points.filter((point) => this.land.covers(...point));
+    if (!inside.length) return this.elsewhere(this.areas[index]!.places.map((place) => this.data.towns[place]!));
+    this.endFilm();
+    this.endLife();
+    this.choose(null);
+    this.show('');
+    void this.land.fly(this.land.around(inside));
+  }
+
+  /** Místo za okrajem krajiny ukáže obyčejná mapa pod ní. */
+  private elsewhere(points: [number, number][]): void {
+    this.touched();
+    document.dispatchEvent(new CustomEvent('landscape-elsewhere', { detail: points }));
+  }
+
   private measure(): void {
     const dock = $(this.root, 'dock');
     const under = dock.offsetWidth > this.root.offsetWidth * 0.7;
@@ -159,6 +203,7 @@ class Screen {
   // ------------------------------------------------------------ obec
 
   visit(index: number): void {
+    if (!this.land.covers(...this.points[index]!)) return this.elsewhere([this.data.towns[index]!]);
     this.endFilm();
     this.endLife();
     this.showPlace(index);
@@ -209,10 +254,13 @@ class Screen {
       this.labels.push({ element: pin, at: points[index]!, place: null, width: pin.offsetWidth });
     });
     const color = this.color(life.line);
-    this.land.setArcs(points.slice(1).map((to, i) => ({ key: `${id}-${i}`, from: points[i]!, to, color })));
+    this.setArcs(points.slice(1).map((to, i) => ({ key: `${id}-${i}`, from: points[i]!, to, color })));
     this.lifeCard(id, life);
     if (at !== null || points.length === 1) this.toSpot(at ?? 0);
-    else void this.land.fly(this.land.around(points));
+    else {
+      const inside = points.filter((point) => this.land.covers(...point));
+      void this.land.fly(this.land.around(inside.length ? inside : this.home));
+    }
   }
 
   private lifeCard(id: string, life: Life): void {
@@ -240,6 +288,7 @@ class Screen {
 
   private toSpot(index: number): void {
     const [x, y] = this.life!.points[index]!;
+    if (!this.land.covers(x, y)) return this.elsewhere([this.life!.life.spots[index]!.at]);
     const dist = this.land.distanceTo(x, y) * (this.life!.life.spots[index]!.exact ? 0.5 : 1);
     this.chosen = null;
     this.root.querySelectorAll<HTMLElement>('[data-spot]').forEach((one) => one.classList.toggle('now', one.dataset.spot === String(index)));
@@ -264,6 +313,11 @@ class Screen {
 
   private async arrive(index: number): Promise<boolean> {
     const [x, y] = this.points[index]!;
+    if (!this.land.covers(x, y)) { // film: krajina tam nesahá, směr ukáže šipka
+      this.choose(index);
+      await this.land.fly(this.land.around(this.home));
+      return this.chosen === index;
+    }
     const dist = this.land.distanceTo(x, y);
     const same = this.chosen === index && Math.hypot(this.land.view.x - x, this.land.view.y - y) < 1 && this.land.view.dist < dist * 1.6;
     this.choose(index);
@@ -325,11 +379,20 @@ class Screen {
     this.choose(null);
     this.show('');
     this.showMoves(this.allMoves);
-    void this.land.fly(this.land.around(this.points));
+    void this.land.fly(this.land.around(this.home));
+  }
+
+  /** Čára za okraj krajiny skončí na okraji. */
+  private setArcs(arcs: Parameters<Landscape['setArcs']>[0]): void {
+    const edge = this.land.edge();
+    this.land.setArcs(arcs.flatMap((arc) => {
+      const part = clipLine(arc.from, arc.to, edge);
+      return part ? [{ ...arc, from: part[0], to: part[1] }] : [];
+    }));
   }
 
   private showMoves(list: Move[]): void {
-    this.land.setArcs(list.map((move) => ({
+    this.setArcs(list.map((move) => ({
       key: `${move.person.id}-${move.from}-${move.to}`, from: this.points[move.from]!, to: this.points[move.to]!, color: this.color(move.line),
     })));
   }
@@ -391,7 +454,7 @@ class Screen {
     this.showMoves(this.allMoves.filter((move) => told.has(`${move.person.id}-${move.to}`) && (story.key === 'all' || move.line === story.key)));
     const shown = this.stop;
     const arrived = stop.at === null
-      ? (this.choose(null), this.land.fly(this.land.around(this.points)).then(() => true))
+      ? (this.choose(null), this.land.fly(this.land.around(this.home)).then(() => true))
       : this.arrive(stop.at);
     void arrived.then(() => {
       if (this.story !== story || this.stop !== shown) return;
@@ -414,7 +477,7 @@ class Screen {
     else {
       this.setPlaying(false);
       this.choose(null);
-      void this.land.fly(this.land.around(this.points));
+      void this.land.fly(this.land.around(this.home));
     }
   }
 
@@ -462,10 +525,17 @@ class Screen {
       if (button) does[button.dataset.lsAct!]?.();
     });
     document.querySelectorAll<HTMLElement>('[data-ls-visit]').forEach((button) => {
+      const index = Number(button.dataset.lsVisit);
       button.hidden = false;
+      if (!this.land.covers(...this.points[index]!)) {
+        button.textContent = 'Ukázat na mapě';
+        button.setAttribute('aria-label', `Ukázat ${this.data.places[index]!.name} na mapě`);
+        button.addEventListener('click', () => this.visit(index));
+        return;
+      }
       button.addEventListener('click', () => {
         this.root.scrollIntoView({ behavior: this.still ? 'auto' : 'smooth', block: 'end' });
-        this.visit(Number(button.dataset.lsVisit));
+        this.visit(index);
       });
     });
   }

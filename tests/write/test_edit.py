@@ -395,6 +395,56 @@ def test_edit_writes_a_text_of_the_website(edit: Callable[..., Result], tmp_path
     assert text.attribution.changed == NOW
 
 
+def test_replace_changes_one_piece_of_a_text(edit: Callable[..., Result], tmp_path: Path) -> None:
+    title = _lead(tmp_path).title
+    r = edit("edit", "st-0001", stdin=json.dumps({"replace": {"title": [{"old": title[:3], "new": "Nový"}]}}))
+    assert r.exit_code == 0, r.output
+    assert _lead(tmp_path).title == "Nový" + title[3:]
+
+
+def test_replace_looks_in_all_paragraphs(edit: Callable[..., Result], tmp_path: Path) -> None:
+    paragraphs = ["Z Dolan přišli v roce 1801.", "V Lhotce žil Jan a v Lhotce zemřel."]
+    assert edit("edit", "intro", stdin=json.dumps({"set": {"paragraphs": paragraphs}})).exit_code == 0
+
+    def change(old: str) -> Result:
+        return edit("edit", "intro", stdin=json.dumps({"replace": {"paragraphs": [{"old": old, "new": "X"}]}}))
+
+    assert change("žil Jan").exit_code == 0
+    for old, said in (("Lhotce", "2×"), ("Nikde", "není"), ("", "old"), ("v Lhotce", None)):
+        r = change(old)
+        assert (r.exit_code == 0) is (said is None), r.output
+        assert said is None or said in r.output
+    text = _intro(tmp_path)
+    assert text is not None and text.paragraphs == (paragraphs[0], "V Lhotce X a X zemřel.")
+
+
+def test_replace_keeps_the_rules_of_the_other_changes(edit: Callable[..., Result], tmp_path: Path) -> None:
+    piece: JsonValue = [{"old": "a", "new": "b"}]
+    changes: tuple[JsonValue, ...] = (
+        {"set": {"title": "x"}, "replace": {"title": piece}},
+        {"replace": {"id": piece}},
+        {"replace": {"neznam": piece}},
+        {"replace": {"title": []}},
+    )
+    for change in changes:
+        assert "bad_update" in edit("edit", "st-0001", stdin=json.dumps(change)).output
+
+
+def test_replace_in_a_finding_names_a_new_entity(edit: Callable[..., Result], tmp_path: Path) -> None:
+    title = _lead(tmp_path).title
+    finding = {
+        "drafts": [{"kind": "person", "key": "@jan", "data": {"sex": "M", "life": "deceased"}}],
+        "updates": [
+            {"id": "st-0001", "set": {"description": "Viz Jan."}},
+            {"id": "st-0001", "replace": {"description": [{"old": "Jan", "new": "{@jan}"}]}},
+        ],
+    }
+    r = edit("write", stdin=json.dumps(finding))
+    assert r.exit_code == 0, r.output
+    lead = _lead(tmp_path)
+    assert lead.title == title and lead.description == f"Viz {{{json.loads(r.stdout)['created']['@jan']}}}."
+
+
 def test_the_key_of_a_website_text_stays(edit: Callable[..., Result], tmp_path: Path) -> None:
     r = edit("edit", "intro", stdin='{"set": {"key": "footer"}}')
     assert r.exit_code != 0 and "bad_update" in r.output
@@ -517,6 +567,11 @@ def test_an_updated_media_record_has_to_fit_the_file(
     pictured: Project, change: dict[str, JsonValue], code: str
 ) -> None:
     assert refused(pictured, Update(id=MediaId("so-000001"), set=change)).code == code
+
+
+def test_a_path_cannot_be_changed_by_a_piece_either(pictured: Project) -> None:
+    change: JsonValue = {"id": "so-000001", "replace": {"path": [{"old": "1.jpg", "new": "2.jpg"}]}}
+    assert refused(pictured, Update.model_validate(change)).code == "media_mismatch"
 
 
 def test_a_media_record_moves_to_another_file_with_its_facts(pictured: Project) -> None:

@@ -9,8 +9,16 @@ from pathlib import Path
 
 from PIL import Image
 
-from rodokmen.archives.browser import TILE_SIZE, TILED_SITES, browser_key, compose_from_browser, read_snippet_result
+from rodokmen.archives.browser import (
+    TILE_SIZE,
+    TILED_SITES,
+    browser_key,
+    compose_from_browser,
+    permalink,
+    read_snippet_result,
+)
 from rodokmen.commands.brake import BrakeContext, cache_lines, open_brake, unreadable_lines
+from rodokmen.commands.download import Recorded, Recorder, recorder_for
 from rodokmen.commands.image import checked_out
 from rodokmen.errors import RodokmenError
 from rodokmen.images import ops
@@ -55,6 +63,7 @@ class StoredImageOutput(Output):
     already_cached: bool
     out: Path | None = None
     overview: Path | None = None
+    recorded: Recorded | None = None
     note: str | None = None
 
     def as_text(self) -> str:
@@ -67,7 +76,8 @@ class StoredImageOutput(Output):
             ]
         if self.note:
             lines.append(self.note)
-        return "\n".join(lines + _written_lines(self.out, self.overview))
+        lines += _written_lines(self.out, self.overview)
+        return "\n".join([*lines, *([self.recorded.as_text()] if self.recorded else [])])
 
 
 class FindImageOutput(Output):
@@ -87,11 +97,18 @@ class FindImageOutput(Output):
 
 
 def run_cache_store(
-    start: Path | None, result: Path, *, out: Path | None = None, overview: bool = False
+    start: Path | None,
+    result: Path,
+    *,
+    out: Path | None = None,
+    overview: bool = False,
+    search: str | None = None,
+    found: str | None = None,
 ) -> StoredImageOutput:
     """Store the image a browser snippet saved to `result`; the file is deleted once everything has succeeded."""
     if out:
         checked_out(out)
+    recorder = recorder_for(start, out, search=search, found=found)
     ctx = open_brake(start, packaged_fallback=True)
     image = read_snippet_result(result)
     overview_path = _overview_path(ctx, image.key, out) if overview else None
@@ -115,8 +132,8 @@ def run_cache_store(
         ) from exc
     if stored.stored and stored.already_cached:  # loaded again, or this command repeated after a failed copy
         note = "nahradil dřívější uložení; jestli snímek v mezipaměti je, zjistí „rodokmen cache find ADRESA“"
-        return evolve(stored, note=note)
-    return stored
+        stored = evolve(stored, note=note)
+    return _recorded(stored, recorder, image.address)
 
 
 def run_cache_find(start: Path | None, address: str, *, overview: bool = False) -> FindImageOutput:
@@ -147,10 +164,13 @@ def run_cache_from_chrome(
     overview: bool = False,
     full: bool = False,
     folders: Sequence[Path] | None = None,
+    search: str | None = None,
+    found: str | None = None,
 ) -> StoredImageOutput:
     """Compose an image from the tiles in the browser cache and store it. Not counted, like in the old tool."""
     if out:
         checked_out(out)
+    recorder = recorder_for(start, out, search=search, found=found)
     source = browser_key(address)
     size = re.fullmatch(r"(\d{1,6})[x×](\d{1,6})", dimensions)
     if source is None or source[1] not in TILED_SITES or size is None:
@@ -177,7 +197,17 @@ def run_cache_from_chrome(
             f"(Z.Viewport.zoomAndPanToView(x, y, {1 if full else 0.5}), pauza 2,5 s) a spusť znovu. "
             "Když nepřibudou ani potom, mezipaměť prohlížeče se nedá číst – čti ze snímků obrazovky.",
         )
-    return _store(key, image.data, (image.width, image.height), out, overview_path)
+    stored = _store(key, image.data, (image.width, image.height), out, overview_path)
+    return _recorded(stored, recorder, address)
+
+
+def _recorded(stored: StoredImageOutput, recorder: Recorder | None, address: str) -> StoredImageOutput:
+    if recorder is None or stored.out is None:
+        return stored
+    done = recorder.record(stored.out, permalink(address))
+    if isinstance(done, str):
+        return evolve(stored, note="\n".join(filter(None, (stored.note, done))))
+    return evolve(stored, recorded=done)
 
 
 def _cache() -> ImageCache:

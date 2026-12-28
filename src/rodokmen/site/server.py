@@ -181,12 +181,16 @@ class Server:
             )
         self._on("chmod", "-R", _PUBLIC, self._media)
 
-    def send_release(self, release: ReleaseDir) -> None:
-        """Nobody but root can look into it before the rights are set."""
+    def send_release(self, release: ReleaseDir, running: str | None) -> None:
+        """Only what differs from the `running` one (what `current` says), and goes on where a failed upload ended.
+        Nobody but root can look into it before the rights are set."""
         aside = self._releases / f"{release.id}.tmp"
-        self._on("rm", "-rf", "--", aside)
-        self._on("mkdir", "-m", "0700", "--", aside)
-        self._rsync(_AS_ROOT, [f"{release.path}/"], aside)
+        self._open_aside(aside)
+        # a copy, not --link-dest: the rights set below would change also in the running release
+        live = PurePosixPath(running or "").name
+        known = [f"--copy-dest=../{live}"] if is_release_id(live) else []
+        # by content: every build writes all files anew
+        self._rsync(_AS_ROOT, ["--checksum", "--delete", *known, f"{release.path}/"], aside)
         public = [aside / e.value for e in Edition]
         private = [aside / PERSONAL, *(aside / manifest_name(e) for e in Edition)]
         if release.confidential.is_dir():
@@ -197,6 +201,17 @@ class Server:
         self._on("chmod", "-R", _PRIVATE, "--", *private)
         self._on("chmod", "0755", "--", aside)
         self._on("mv", "-T", "--", aside, self._releases / release.id)
+
+    def _open_aside(self, aside: PurePosixPath) -> None:
+        names = self._on("ls", "-1", "--", self._releases).split()
+        left = [n for n in names if n.endswith(".tmp") and is_release_id(n.removesuffix(".tmp"))]
+        if not left:
+            self._on("mkdir", "-m", "0700", "--", aside)
+            return
+        last = aside if aside.name in left else self._releases / max(left)
+        self._on("chmod", "0700", "--", last)  # it may have failed after the rights were set
+        if last != aside:
+            self._on("mv", "-T", "--", last, aside)
 
     def _rsync(self, mode: str, args: list[str], target: PurePosixPath) -> None:
         remote = f"{target}/"

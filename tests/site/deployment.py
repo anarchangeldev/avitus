@@ -67,6 +67,8 @@ class Folder:
         names = next(
             (Path(a.partition("=")[2]).read_text().split() for a in args if a.startswith("--files-from")), None
         )
+        if "--delete" in args:
+            shutil.rmtree(out)
         if names is None:
             shutil.copytree(source, out, dirs_exist_ok=True)
         for name in names or ():

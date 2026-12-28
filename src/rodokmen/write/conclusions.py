@@ -77,8 +77,9 @@ def identify(
     now: AwareDatetime,
 ) -> IdentificationId:
     """Say whether `persona` is `person`: change the identification of the pair, or create one (it needs a
-    reason). Without a `reason` an existing one keeps its own; a repeat of what it says writes nothing. A decision
-    (accepted, rejected) is never turned back into a proposal, and turning it around needs a new reason."""
+    reason). Without a `reason` an existing one keeps its own; a repeat of what it says writes nothing. Turning a
+    decision (accepted, rejected) around needs a new reason, and so does reopening a rejected one as a proposal; an
+    accepted one is never turned back into a proposal: facts stand on it."""
     return identify_pair(store, persona, person, state, certainty, reason, by, now).id
 
 
@@ -402,13 +403,13 @@ def _change(
     around."""
     current = tx.get(id)
     assert isinstance(current, Identification)
-    if state is IdentificationState.PROPOSED and current.state is not IdentificationState.PROPOSED:
+    if state is IdentificationState.PROPOSED and current.state is IdentificationState.ACCEPTED:
         raise RodokmenError(
             "already_decided",
             f"{id} je už {label(current.state)}, na návrh se nevrací.",
             hint=f"rodokmen identify {id} --accept|--reject",
         )
-    flip = state is not current.state and state in _DECIDED and current.state in _DECIDED
+    flip = state is not current.state and current.state in _DECIDED
     if flip and (reason is None or reason == _given_text(current.reason)):  # the old one argues for the opposite
         raise RodokmenError(
             "missing_reason",

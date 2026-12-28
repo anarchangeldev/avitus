@@ -185,7 +185,7 @@ def test_picture_withheld_since_does_not_stay_on_the_server(deployment: Deployme
 
 
 def test_failed_cleaning_is_only_a_warning(deployment: Deployment) -> None:
-    deployment.server.fails = "ls -1"
+    deployment.server.fails = "ls -1 -- /var/lib/rodokmen-web/media"
     out = deployment.run()
     assert "uklidit" in (out.warning or "") and deployment.server.current == deployment.release.id
     assert deployment.published == 1

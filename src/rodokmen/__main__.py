@@ -9,6 +9,11 @@ def main() -> None:
 
         guard.main()
         return
+    if sys.argv[1:] == ["brake", "guard", "--browser"]:
+        from rodokmen.net import browser_guard
+
+        browser_guard.main()
+        return
     from rodokmen.cli import main as cli
 
     cli()

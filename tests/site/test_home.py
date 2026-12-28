@@ -6,10 +6,14 @@ import pytest
 from rodokmen.model.base import evolve
 from rodokmen.model.common import Place, PlaceName
 from rodokmen.model.config import ContactConfig, SiteConfig
+from rodokmen.model.dates import GenDate
+from rodokmen.model.enums import RepositoryKind, SourceKind
 from rodokmen.model.family import SiteText
-from rodokmen.model.ids import MediaId, PlaceId, RecordId, SourceId
+from rodokmen.model.ids import MediaId, PersonId, PlaceId, RecordId, RepositoryId, SourceId
 from rodokmen.model.kinds import Entity
-from rodokmen.model.sources import Source
+from rodokmen.model.sources import Record, Repository, Source
+from rodokmen.model.values import PlaceRef
+from rodokmen.site.fact_rows import source_word
 from rodokmen.site.home import articles, site_info, stats
 from rodokmen.site.model import CitedSource, Edition, StoryPlace
 from rodokmen.site.places import map_places
@@ -72,10 +76,106 @@ def test_overview_says_only_the_word_for_a_record_with_somebody_living(tmp_path:
     assert word == CitedSource(label=word.label, detail=None, record=None, url=None) and " " not in word.label
 
 
-def test_source_named_by_a_living_person_does_not_get_to_the_overview(tmp_path: Path) -> None:
-    told = sampled(Source, "zd-0001", title="Vyprávění Evy Novákové", author="Eva Nováková")
-    [word] = _cited(tmp_path, OVERVIEW, "zd-0001", extra=(told,))
-    assert word.label == "matrika" and word.detail is None
+def _word(label: str) -> CitedSource:
+    return CitedSource(label=label, detail=None, record=None, url=None)
+
+
+def _book(title: str, **more: object) -> Source:
+    changes: dict[str, object] = {"kind": SourceKind.BOOK, "title": title, "repository": None, "shelfmark": None}
+    return sampled(Source, "zd-0001", **changes | more)
+
+
+def _baptism(n: int, **more: object) -> Record:
+    """A baptism of somebody long dead, at the first place of the sample."""
+    changes: dict[str, object] = {"place": PlaceRef(place=PlaceId("mi-0001"))}
+    return evolve(sampled(Record, "ci-000008", **changes | more), id=RecordId(f"ci-0009{n:02d}"))
+
+
+def _in(year: int, **more: object) -> GenDate:
+    return GenDate.model_validate({"original": str(year), "start": {"year": year}} | more)
+
+
+@pytest.mark.parametrize("kind", [SourceKind.BOOK, SourceKind.WEB, SourceKind.NEWSPAPER, SourceKind.CASUALTY_LIST])
+def test_overview_names_a_public_source_once_and_leads_to_it(tmp_path: Path, kind: SourceKind) -> None:
+    book = _book("Dějiny mlýnů (1901)", author="A. Autor", kind=kind, url="https://knihy.example.org/mlyny")
+    [one] = _cited(tmp_path, OVERVIEW, "ci-000008", "zd-0001", extra=(book,))
+    assert one == evolve(_word("A. Autor: Dějiny mlýnů (1901)"), url="https://knihy.example.org/mlyny")
+
+
+def test_overview_names_a_public_source_without_an_address(tmp_path: Path) -> None:
+    assert _cited(tmp_path, OVERVIEW, "zd-0001", extra=(_book("Dějiny mlýnů", url=None),)) == (_word("Dějiny mlýnů"),)
+
+
+def test_overview_says_where_and_when_the_registers_are_from(tmp_path: Path) -> None:
+    there = PlaceRef(place=PlaceId("mi-0002"), house_number="7")
+    records = (
+        _baptism(1, date=_in(1799)),
+        _baptism(2, date=_in(1745), place=there),
+        _baptism(3, date=_in(1784)),
+        _baptism(4, date=_in(1601, quality="about")),  # a year nobody is sure of is not given as sure
+        _baptism(5, date=_in(1602, uncertain_reading=True)),
+    )
+    names = [sampled(Place, id).current_name for id in ("mi-0001", "mi-0002")]
+    [line] = _cited(tmp_path, OVERVIEW, *(r.id for r in records), "zd-0001", extra=records)
+    assert line == _word(f"matriky: {names[0]} 1784–1799; {names[1]} 1745")
+
+
+def test_register_of_one_place_says_where_its_records_are_from(tmp_path: Path) -> None:
+    register = sampled(Source, "zd-0001", places=(PlaceId("mi-0002"),), place_periods=())
+    record = _baptism(1, date=_in(1745), place=None)
+    [line] = _cited(tmp_path, OVERVIEW, record.id, "zd-0001", extra=(register, record))
+    assert line == _word(f"matrika: {sampled(Place, 'mi-0002').current_name} 1745")
+
+
+def test_overview_says_there_are_registers_it_cannot_place(tmp_path: Path) -> None:
+    other = evolve(sampled(Source, "zd-0001"), id=SourceId("zd-0099"))
+    records = (_baptism(1, date=_in(1745)), _baptism(2, source=other.id, place=None))
+    [line] = _cited(tmp_path, OVERVIEW, *(r.id for r in records), extra=(other, *records))
+    assert line == _word(f"matriky: {sampled(Place, 'mi-0001').current_name} 1745 a další")
+
+
+def test_overview_says_only_the_word_for_a_register_from_nowhere(tmp_path: Path) -> None:
+    lost = _baptism(1, place=PlaceRef(original="u Evy Novákové"))
+    assert _cited(tmp_path, OVERVIEW, lost.id, extra=(lost,)) == (_word("matrika"),)
+
+
+@pytest.mark.parametrize("kind", [SourceKind.FAMILY_STORY, SourceKind.FAMILY_TREE, SourceKind.DOCUMENT])
+def test_overview_does_not_name_what_the_family_has(tmp_path: Path, kind: SourceKind) -> None:
+    [word] = _cited(tmp_path, OVERVIEW, "zd-0001", extra=(_book("Sešit po babičce", kind=kind),))
+    assert word == _word(source_word(kind))
+
+
+def test_overview_does_not_name_a_book_the_family_keeps_or_told(tmp_path: Path) -> None:
+    shelf = Repository(
+        id=RepositoryId("ar-0099"),
+        name="Doma",
+        kind=RepositoryKind.PRIVATE,
+        attribution=sampled(Source, "zd-0001").attribution,
+    )
+    kept = _book("Sešit receptů", repository=shelf.id)
+    (tmp_path / "told").mkdir()
+    assert _cited(tmp_path, OVERVIEW, "zd-0001", extra=(shelf, kept)) == (_word("kniha"),)
+    told = _book("Sešit receptů", informant=PersonId("os-0008"))
+    assert _cited(tmp_path / "told", OVERVIEW, "zd-0001", extra=(told,)) == (_word("kniha"),)
+
+
+@pytest.mark.parametrize(
+    "more",
+    [
+        {"title": "Vyprávění Evy Novákové"},
+        {"author": "Eva Nováková"},
+        {"url": "https://knihy.example.org/eva-novakova/"},
+        {"url": "https://knihy.example.org/?kdo=Eva%20Nov%C3%A1kov%C3%A1"},
+    ],
+)
+def test_source_with_a_living_name_does_not_get_to_the_overview(tmp_path: Path, more: dict[str, object]) -> None:
+    book = _book("Dějiny mlýnů", url=None)
+    assert _cited(tmp_path, OVERVIEW, "zd-0001", extra=(evolve(book, **more),)) == (_word("kniha"),)
+
+
+def test_overview_does_not_name_the_book_with_a_record_of_somebody_living(tmp_path: Path) -> None:
+    book = evolve(_book("Kdo je kdo"), id=SourceId("zd-0002"))
+    assert _cited(tmp_path, OVERVIEW, "ci-000001", extra=(book,)) == (_word("kniha"),)
 
 
 @pytest.mark.parametrize("edition", list(Edition))

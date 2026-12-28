@@ -307,7 +307,8 @@ export interface ArticlePage {
   copies: boolean;
 }
 /**
- * What a story stands on; in the overview only the word for it, as at a fact.
+ * What a story stands on; in the overview without a way to our records: a published source by its title, the
+ * registers by places and years, the rest by a word.
  */
 export interface CitedSource {
   label: string;

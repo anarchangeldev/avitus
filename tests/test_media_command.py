@@ -124,16 +124,49 @@ def test_add_a_scan_kept_only_on_the_disk(cli: Callable[[list[str]], Result], ro
     assert isinstance(media, MediaFile) and media.disk_only and media.origin == link
 
 
-def test_add_listed_writes_only_when_told(cli: Callable[[list[str]], Result], root: Path) -> None:
-    text = "## Čeká na registraci\n- Lhota, https://archiv.example/d/12/46: `1.jpg`, `9.jpg`\n"
-    (root / "vyzkum/x/README.md").write_text(text, encoding="utf-8")
-    stored = lambda: list((root / "data/media").glob("*.json"))  # noqa: E731
+def test_add_more_files_with_common_options(cli: Callable[[list[str]], Result], root: Path) -> None:
+    link = "https://archiv.example/d/12"
+    options = ["--kind", "scan", "--disk-only", "--origin", link, "--search", "hl-0001"]
+    r = cli(["media", "add", "x/1.jpg", "x/2.jpg", *options])
+    assert r.exit_code == 0, r.stdout
+    out = json.loads(r.stdout)
+    assert [f["path"] for f in out["files"]] == ["vyzkum/x/1.jpg", "vyzkum/x/2.jpg"] and out["search"] == "hl-0001"
+    with Store.open(load_project(root)) as store, store.read():
+        assert store.get_as(Search, SearchId("hl-0001")).media == tuple(f["media"] for f in out["files"])
+        assert all(store.get_as(MediaFile, MediaId(f["media"])).origin == link for f in out["files"])
 
-    dry = cli(["media", "add-listed", "x/README.md"])
-    assert dry.exit_code == 0, dry.stdout
-    out = json.loads(dry.stdout)
-    assert (out["count"], out["written"], len(out["skipped"])) == (1, False, 1) and stored() == []
 
-    done = cli(["--text", "media", "add-listed", "x/README.md", "--write"])
-    assert done.exit_code == 0, done.stdout
-    assert len(stored()) == 1 and "9.jpg" in done.stdout
+def test_a_list_overrides_the_common_options(cli: Callable[[list[str]], Result], root: Path) -> None:
+    own = {"path": "x/2.jpg", "kind": "crop", "disk_only": False, "found": "křest", "publish": True}
+    (root / "vyzkum/list.json").write_text(json.dumps([{"path": "x/1.jpg"}, own]), encoding="utf-8")
+    link = "https://archiv.example/d/12"
+    r = cli(["media", "add", "--list", "list.json", "--kind", "scan", "--disk-only", "--origin", link])
+    assert r.exit_code == 0, r.stdout
+    ids = [MediaId(f["media"]) for f in json.loads(r.stdout)["files"]]
+    with Store.open(load_project(root)) as store, store.read():
+        first, second = (store.get_as(MediaFile, id) for id in ids)
+    assert (first.kind, first.disk_only, first.found, first.publish) == ("scan", True, None, False)
+    assert (second.kind, second.disk_only, second.found, second.publish) == ("crop", False, "křest", True)
+    assert second.origin == link
+
+
+@pytest.mark.parametrize(
+    ("args", "listed", "code"),
+    [
+        (["x/1.jpg", "x/9.jpg", "--kind", "scan"], None, "bad_path"),
+        (["x/1.jpg", "x/2.jpg"], None, "usage"),
+        ([], None, "usage"),
+        (["--kind", "scan"], [], "usage"),
+        (["--kind", "scan"], [{"path": "x/1.jpg", "neznam": 1}], "bad_list"),
+        (["--kind", "scan"], {"path": "x/1.jpg"}, "bad_list"),
+    ],
+)
+def test_all_files_or_none(
+    cli: Callable[[list[str]], Result], root: Path, args: list[str], listed: object, code: str
+) -> None:
+    if listed is not None:
+        (root / "vyzkum/list.json").write_text(json.dumps(listed), encoding="utf-8")
+        args = [*args, "--list", "list.json"]
+    r = cli(["media", "add", *args])
+    assert (r.exit_code, json.loads(r.stdout)["error"]) == (2, code)
+    assert not list((root / "data" / "media").glob("*.json"))

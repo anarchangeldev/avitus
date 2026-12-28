@@ -266,9 +266,18 @@ def test_a_change_fills_an_empty_search(opened: Opener) -> None:
     assert pair(store)[0].search == SearchId("hl-0001")
 
 
-@pytest.mark.parametrize("state", [IdentificationState.ACCEPTED, IdentificationState.REJECTED])
-def test_a_decision_is_not_turned_back_into_a_proposal(opened: Opener, state: IdentificationState) -> None:
-    store = opened(*people(), decided(state))
+def test_a_rejection_is_reopened_only_with_a_new_reason(opened: Opener) -> None:
+    store = opened(*people(), decided(IdentificationState.REJECTED))
+    with pytest.raises(RodokmenError) as err:
+        say(store, IdentificationState.PROPOSED, reason=None)
+    assert err.value.code == "missing_reason"
+    say(store, IdentificationState.PROPOSED, reason="nový pramen")
+    (found,) = pair(store)
+    assert (found.state, found.reason) == (IdentificationState.PROPOSED, "nový pramen")
+
+
+def test_an_accepted_one_is_not_turned_back_into_a_proposal(opened: Opener) -> None:
+    store = opened(*people(), decided(IdentificationState.ACCEPTED))
     before = stored(store)
     calls: tuple[Callable[[], object], ...] = (
         lambda: say(store, IdentificationState.PROPOSED, reason="znovu"),
@@ -278,7 +287,7 @@ def test_a_decision_is_not_turned_back_into_a_proposal(opened: Opener, state: Id
         with pytest.raises(RodokmenError) as err:
             call()
         assert err.value.code == "already_decided"
-        assert ("přijaté" if state is IdentificationState.ACCEPTED else "zamítnuté") in err.value.message
+        assert "přijaté" in err.value.message
         assert err.value.hint == "rodokmen identify zt-9001 --accept|--reject"
     assert stored(store) == before
 

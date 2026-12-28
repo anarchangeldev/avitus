@@ -7,11 +7,13 @@ Xrefs are the numbers FTB itself writes to its GEDCOM export, so both find the s
 """
 
 import hashlib
+import shutil
 import sqlite3
 from collections import Counter, defaultdict
-from collections.abc import Callable, Iterable
-from contextlib import closing, suppress
+from collections.abc import Callable, Generator, Iterable
+from contextlib import closing, contextmanager, suppress
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any, Final
 
 from rodokmen.errors import RodokmenError
@@ -72,18 +74,36 @@ def read_ftb(
             "media_dir_missing", f"Složka s fotkami {photos} neexistuje.", "Zadej složku Photos/ rozbalené zálohy."
         )
     try:
-        # immutable=1: the backup is in WAL mode, SQLite would otherwise create -wal and -shm files next to it
-        uri = path.resolve().as_uri() + "?mode=ro&immutable=1"
-        with closing(sqlite3.connect(uri, uri=True)) as connection:
-            connection.text_factory = bytes
-            tree = _Backup(connection, parse_date, parse_age).tree(path.name, photos)
-            return evolve(tree, complete=_is_whole(path) and _is_sound(connection))
+        with _with_last_changes(path) as whole:
+            # immutable=1: the backup is in WAL mode, SQLite would otherwise create -wal and -shm files next to it
+            uri = whole.resolve().as_uri() + "?mode=ro&immutable=1"
+            with closing(sqlite3.connect(uri, uri=True)) as connection:
+                connection.text_factory = bytes
+                tree = _Backup(connection, parse_date, parse_age).tree(path.name, photos)
+                return evolve(tree, complete=_is_whole(whole) and _is_sound(connection))
     except sqlite3.Error as error:
         raise RodokmenError(
             "ftb_invalid",
             f"Soubor {path} nejde přečíst jako zálohu Family Tree Builderu ({error}).",
             "Zadej soubor .ftb z rozbaleného ZIPu zálohy MyHeritage; export GEDCOM importuj příkazem import gedcom.",
         ) from error
+
+
+@contextmanager
+def _with_last_changes(path: Path) -> Generator[Path]:
+    """The database with what the program has not moved from the `-wal` file beside it yet: a merged temporary copy,
+    or the file itself when there is nothing to merge."""
+    changes = path.with_name(path.name + "-wal")
+    if not (path.is_file() and changes.is_file() and changes.stat().st_size):
+        yield path
+        return
+    with TemporaryDirectory(prefix="rodokmen-ftb-") as folder:
+        copy = Path(folder) / "tree.ftb"
+        shutil.copyfile(path, copy)
+        shutil.copyfile(changes, copy.with_name(copy.name + "-wal"))
+        with closing(sqlite3.connect(copy)) as connection:
+            connection.execute("pragma wal_checkpoint(truncate)").fetchall()
+        yield copy
 
 
 def _is_whole(path: Path) -> bool:

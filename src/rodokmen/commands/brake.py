@@ -5,9 +5,11 @@ import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal, cast
 
 from rodokmen.errors import RodokmenError
-from rodokmen.net.brake import Brake, BrakeStatus, CacheStat, Stopped, UnreadableSite
+from rodokmen.net.brake import Brake, BrakeStatus, CacheStat, SiteLimit, Stopped, UnreadableSite
+from rodokmen.net.browser_guard import hooks_in_settings
 from rodokmen.net.cache import ImageCache, cache_limit, cache_root
 from rodokmen.net.clock import Clock, SystemClock
 from rodokmen.net.netlog import log_network, loggable_url
@@ -61,7 +63,16 @@ def _project_rules(start: Path | None) -> tuple[Project | None, Rules]:
     return project, load_rules(project)
 
 
+_HOOK_TEXT = {
+    "on": "Prohlížeč: před krokem na archivu čeká hook sám.",
+    "unsafe": 'Prohlížeč: hook čeká sám, ale chybí mu "onFailure": "block" – při chybě by krok pustil bez brzdy.',
+    "off": "Prohlížeč: hook není zapnutý, před každou stránkou archivu volej rodokmen brake wait WEB.",
+}
+
+
 class BrakeStatusOutput(BrakeStatus, Output):
+    browser_hook: Literal["on", "unsafe", "off"]  # unsafe: when it fails, the step goes on
+
     def as_text(self) -> str:
         own = [
             f"{limit.site} {limit.request_s:g}/{limit.image_s:g} s"
@@ -72,10 +83,12 @@ class BrakeStatusOutput(BrakeStatus, Output):
         seen = ", ".join(f"{d.site} {d.seen} z {d.limit}" for d in self.daily)
         daily = f"; dnes snímků a stránek: {seen}" if seen else ""
         lines = [
-            f"Limity: dotaz 1 za {self.request_s:g} s, obrázek 1 za {self.image_s:g} s; "
-            f"zvlášť: {', '.join(own)}{daily}",
+            f"Limity: dotaz 1 za {self.request_s:g} s, obrázek 1 za {self.image_s:g} s, "
+            f"stránka v prohlížeči 1 za {self.browser_s:g} s; zvlášť: {', '.join(own)}{daily}",
+            *self._origin_lines(),
             f"Skripty nepovolují: {', '.join(self.forbidden)} "
             "(jen prohlížeč; u MZA skriptem hledání knih, viz rodokmen brake --help)",
+            _HOOK_TEXT[self.browser_hook],
             f"Stav: {self.state_dir or 'jen v paměti procesu (do složky nejde zapisovat)'}",
         ]
         for s in self.stopped:
@@ -92,6 +105,26 @@ class BrakeStatusOutput(BrakeStatus, Output):
         if not self.stopped and not self.unreadable:
             lines.append("  žádný web není zastavený")
         return "\n".join(lines + cache_lines(self.cache))
+
+    def _origin_lines(self) -> list[str]:
+        """What the project changes; every other value comes with the application."""
+        parts = [_named("společně", self, self.from_project)] if self.from_project else []
+        parts += [_named(limit.site, limit, limit.from_project) for limit in self.limits if limit.from_project]
+        kept = [_named(limit.site, limit, limit.raised) for limit in self.limits if limit.raised]
+        lines = [f"Z rodokmen.toml: {'; '.join(parts)}. Ostatní z aplikace."] if parts else []
+        if kept:
+            lines.append(f"Místo společné hodnoty platí vlastní nebo nejnižší povolená: {'; '.join(kept)}.")
+        return lines
+
+
+def _named(where: str, values: BrakeStatus | SiteLimit, fields: Sequence[str]) -> str:
+    return f"{where} " + ", ".join(f"{field} {_value(getattr(values, field))}" for field in fields)
+
+
+def _value(value: object) -> str:
+    if isinstance(value, tuple):
+        return "/".join(str(part) for part in cast("tuple[int, ...]", value))
+    return f"{value:g}" if isinstance(value, float) else str(value)
 
 
 def unreadable_lines(sites: Sequence[UnreadableSite]) -> list[str]:
@@ -168,7 +201,10 @@ def run_brake_status(
     start: Path | None, *, clock: Clock | None = None, store: StateStore | None = None
 ) -> BrakeStatusOutput:
     status = open_brake(start, packaged_fallback=True, clock=clock, store=store).brake.status()
-    return BrakeStatusOutput.model_validate(status.model_dump())
+    hooks = hooks_in_settings(start) if start else []
+    is_safe = all(hook.get("onFailure") == "block" for hook in hooks)
+    state = ("on" if is_safe else "unsafe") if hooks else "off"
+    return BrakeStatusOutput.model_validate(status.model_dump() | {"browser_hook": state})
 
 
 def run_brake_unblock(
@@ -212,14 +248,23 @@ def _not_covered(context: BrakeContext, host: str) -> list[str]:
     ]
 
 
-def run_brake_wait(start: Path, web: str, *, clock: Clock | None = None, store: StateStore | None = None) -> WaitOutput:
+def run_brake_wait(
+    start: Path,
+    web: str,
+    *,
+    reader: str | None = None,
+    max_wait_s: float | None = None,
+    clock: Clock | None = None,
+    store: StateStore | None = None,
+) -> WaitOutput:
+    """`reader`: who reads, when it is not the session of this process. `max_wait_s`: rather refuse than wait longer."""
     context = open_brake(start, clock=clock, store=store)
     host = host_of(web, context.rules)
     group = context.rules.group_for(host)
     if group is None:
         return WaitOutput(site=host, waited_s=0)
     before = context.clock.now()
-    context.brake.wait_browser(host, session_id())
+    context.brake.wait_browser(host, reader or session_id(), max_wait_s=max_wait_s)
     waited = round(context.clock.now() - before, 3)
     root = context.project.root if context.project else None
     log_network(root, loggable_url(web), context.clock)

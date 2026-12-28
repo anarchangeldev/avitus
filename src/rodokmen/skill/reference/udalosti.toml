@@ -1,0 +1,724 @@
+# Kalendář dějin pro pátrání: co kdy lidé v českých zemích a na Slovensku prožili a co to udělalo se zápisy.
+# Čte ho Claude i aplikace (`rodokmen person era`, `parents`, `house`). Jen roky, o kterých není spor.
+#
+# start, end   první a poslední rok (bez end = jeden rok)
+# lands        kde to platilo; bez lands = všude
+# only         koho nebo čeho se to týkalo; výpis doby osoby takovou událost vynechá, protože to o ní nevíme
+# affects      co to v pátrání mění: domy, zápis, jména, datum, fary, úmrtí, víra, stěhování, prameny
+# advice       co z toho plyne; jen s prameny (sources), ze kterých to je
+# sure         false = jeden pramen, nebo to neplatilo všude; pak to ber jako „mohlo se stát, ověř“
+# renumbered   true = v těch letech se přečíslovávaly domy, stejné číslo před a po může být jiný dům
+
+[[events]]
+start = 1563
+end = 1614
+title = "Povinnost vést matriky"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["prameny"]
+advice = """
+Tridentský koncil uložil roku 1563 psát křty a svatby, u nás to převzala synoda v Olomouci 1591 a v Praze 1605. \
+Knihy zemřelých přidal až římský rituál z roku 1614. Na většině far matriky začínají mnohem později, často až po \
+třicetileté válce."""
+sources = [
+  "https://dspace.cuni.cz/bitstream/handle/20.500.11956/186725/130374547.pdf?sequence=1&isAllowed=y",
+  "https://cs.wikipedia.org/wiki/Matrika",
+  "https://sarounovi.webnode.cz/genealogicke-badani/matriky/",
+]
+
+[[events]]
+start = 1584
+title = "Gregoriánský kalendář v Čechách"
+lands = ["Čechy"]
+affects = ["datum"]
+advice = """
+Po 6. lednu 1584 následoval 17. leden, dny 7. až 16. ledna v Čechách nebyly. Nekatolíci nový kalendář zprvu \
+odmítali, takže datum z těch let může být ještě podle starého."""
+sure = false
+sources = [
+  "https://kalendar.beda.cz/prijeti-gregorianskeho-kalendare",
+]
+
+[[events]]
+start = 1584
+title = "Gregoriánský kalendář ve Slezsku"
+lands = ["Slezsko"]
+affects = ["datum"]
+advice = """
+Po 12. lednu 1584 následoval 23. leden, dny 13. až 22. ledna ve Slezsku nebyly. Datum z roku 1584 proto \
+porovnávej jen se zápisy ze stejné země."""
+sure = false
+sources = [
+  "https://kalendar.beda.cz/prijeti-gregorianskeho-kalendare",
+]
+
+[[events]]
+start = 1584
+title = "Gregoriánský kalendář na Moravě"
+lands = ["Morava"]
+affects = ["datum"]
+advice = """
+Po 3. říjnu 1584 následoval 14. říjen, dny 4. až 13. října na Moravě nebyly. Od ledna do října 1584 se tedy \
+datum v Čechách a na Moravě lišilo o deset dní."""
+sure = false
+sources = [
+  "https://kalendar.beda.cz/prijeti-gregorianskeho-kalendare",
+]
+
+[[events]]
+start = 1587
+title = "Gregoriánský kalendář v Uhrách"
+lands = ["Slovensko"]
+affects = ["datum"]
+advice = """
+Po 21. říjnu 1587 následoval 1. listopad. Někde na Slovensku se starý kalendář používal ještě začátkem 17. \
+století, takže datum z té doby může být o deset dní posunuté."""
+sure = false
+sources = [
+  "https://kalendar.beda.cz/prijeti-gregorianskeho-kalendare",
+]
+
+[[events]]
+start = 1618
+end = 1648
+title = "Třicetiletá válka"
+
+[[events]]
+start = 1620
+title = "Bitva na Bílé hoře: porážka českých stavů, po ní nucený návrat ke katolictví"
+
+[[events]]
+start = 1627
+title = "Obnovené zřízení zemské: v Čechách povoleno jen katolictví (Morava 1628)"
+
+[[events]]
+start = 1651
+title = "Soupis poddaných podle víry v Čechách"
+
+[[events]]
+start = 1679
+end = 1681
+title = "Mor 1679 až 1681"
+lands = ["Čechy", "Morava"]
+affects = ["úmrtí"]
+advice = """
+Mor přišel koncem roku 1679 z Vídně na Moravu a do jižních Čech, roku 1680 zasáhl Prahu a střední Čechy. Horám \
+se spíš vyhnul. Čekej mnoho úmrtí v krátké době, mezery v zápisech a brzké nové svatby vdovců a vdov."""
+sources = [
+  "https://cs.wikipedia.org/wiki/Morov%C3%A1_epidemie_v_%C4%8Desk%C3%BDch_zem%C3%ADch_1679%E2%80%931681",
+  "https://vesmir.cz/cz/casopis/archiv-casopisu/1995/cislo-9/historie-morovych-epidemii.html",
+]
+
+[[events]]
+start = 1713
+end = 1715
+title = "Poslední velký mor"
+lands = ["Čechy", "Morava"]
+affects = ["úmrtí"]
+advice = """
+Poslední velká morová vlna zasáhla Čechy roku 1713 a Moravu hlavně roku 1714. V postižených místech umíraly celé \
+rodiny během několika týdnů. Když rodina z matrik v těch letech zmizí, podívej se nejdřív do zemřelých."""
+sure = false
+sources = [
+  "https://vesmir.cz/cz/casopis/archiv-casopisu/1995/cislo-9/historie-morovych-epidemii.html",
+]
+
+[[events]]
+start = 1726
+end = 1849
+title = "Familiantský zákon"
+only = "Židé"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["víra", "zápis", "stěhování"]
+advice = """
+Od roku 1726 v Čechách a od roku 1727 na Moravě a ve Slezsku byl pevně daný počet židovských rodin. Úředně se \
+směl oženit zpravidla jen nejstarší syn. Děti z jiných svateb se psaly jako nemanželské, i když rodiče žili \
+spolu, a část rodin odešla do Uher. Konec se uvádí k roku 1848 nebo 1849."""
+sources = [
+  "https://dspace.cuni.cz/bitstream/handle/20.500.11956/205282/120514008.pdf?sequence=1&isAllowed=y",
+  "https://cs.wikipedia.org/wiki/Familiantsk%C3%BD_z%C3%A1kon",
+]
+
+[[events]]
+start = 1740
+end = 1748
+title = "Války o rakouské dědictví: vojska v Čechách, ztráta většiny Slezska"
+
+[[events]]
+start = 1756
+end = 1763
+title = "Sedmiletá válka"
+
+[[events]]
+start = 1770
+end = 1771
+title = "První číslování domů"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["domy", "zápis"]
+advice = """
+Patent z 10. března 1770 nařídil soupis obyvatel a očíslování domů. Ve Slezsku bylo hotovo v říjnu 1770, v \
+Čechách a na Moravě se začalo až v říjnu 1770 a skončilo během roku 1771. Starší zápisy čísla nemají a v prvních \
+letech po očíslování často chybí."""
+sources = [
+  "https://historickademografie.avcr.cz/archiv/HD_30_2006.pdf",
+  "https://www.familia-austria.at/index.php/forschung-und-service/das-alte-oesterreich/1103-hausnummern-im-alten-oesterreich",
+  "https://brezolupy.cz/wp-content/uploads/2021/02/Domovni-cisla.pdf",
+]
+
+[[events]]
+start = 1770
+end = 1848
+title = "Židovské domy s římskými čísly"
+only = "Židé"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["domy", "víra"]
+advice = """
+Židovské domy dostaly při číslování vlastní řadu psanou římskými číslicemi. Číslo XIV a číslo 14 jsou proto dva \
+různé domy. Někde se římská čísla změnila už roku 1805, jinde až po roce 1848."""
+sources = [
+  "https://historickademografie.avcr.cz/archiv/HD_30_2006.pdf",
+  "https://dspace.cuni.cz/bitstream/handle/20.500.11956/53200/IPTX_2010_2__0_289270_0_105292.pdf?sequence=1&isAllowed=y",
+]
+
+[[events]]
+start = 1771
+end = 1772
+title = "Hladomor 1771 a 1772"
+lands = ["Čechy", "Morava"]
+affects = ["úmrtí", "stěhování"]
+advice = """
+Po dvou neúrodných letech přišel hlad a nemoci, nejhůř bylo na jaře 1772. V Čechách zemřela asi desetina lidí \
+nebo víc. Čekej hodně úmrtí, málo křtů a zemřelé žebráky daleko od domova."""
+sources = [
+  "https://historickademografie.avcr.cz/archiv/HD_25_2001.pdf",
+  "https://historickademografie.avcr.cz/archiv/HD_30_2006.pdf",
+]
+
+[[events]]
+start = 1774
+title = "Povinná školní docházka"
+
+[[events]]
+start = 1775
+title = "Velké selské povstání v Čechách"
+
+[[events]]
+start = 1778
+end = 1779
+title = "Válka o bavorské dědictví: vojska v severních a východních Čechách"
+
+[[events]]
+start = 1780
+end = 1786
+title = "Stálá příjmení"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["jména"]
+advice = """
+Za Josefa II. se příjmení stalo povinným a dědičným, nejčastěji se uvádí patent z 1. listopadu 1786. Dřív mohl \
+člověk během života příjmení změnit, třeba převzít jméno po chalupě. Jiné příjmení ve starším zápisu proto ještě \
+neznamená jiného člověka."""
+sure = false
+sources = [
+  "https://cs.wikipedia.org/wiki/%C4%8Cesk%C3%A1_p%C5%99%C3%ADjmen%C3%AD",
+]
+
+[[events]]
+start = 1781
+end = 1849
+title = "Evangelíci v katolických matrikách"
+only = "evangelíci"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["víra", "prameny"]
+advice = """
+Toleranční patent z 13. října 1781 povolil luterány, reformované a pravoslavné. Úřední zápisy evangelíků ale dál \
+vedli katoličtí faráři a plnou platnost dostaly evangelické matriky až výnosem z 30. ledna 1849. Evangelického \
+předka v tomto období hledej v obou matrikách."""
+sources = [
+  "https://spcp.prf.cuni.cz/lex/107-1849.htm",
+  "https://cs.wikipedia.org/wiki/Toleran%C4%8Dn%C3%AD_patent",
+  "https://www.neznamo.cz/genealogie/letopocty-dulezite-pro-genealogii/",
+]
+
+[[events]]
+start = 1781
+title = "Zrušení nevolnictví a toleranční patent"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["stěhování"]
+advice = """
+Patent z 1. listopadu 1781 dovolil poddaným stěhovat se, ženit se a jít do učení bez svolení vrchnosti. Robota \
+zůstala. Od té doby předek častěji pochází z jiného panství, dřív se vyplatí hledat nejdřív na tom samém."""
+sources = [
+  "https://cs.wikipedia.org/wiki/Patent_o_zru%C5%A1en%C3%AD_nevolnictv%C3%AD",
+  "https://www.neznamo.cz/genealogie/letopocty-dulezite-pro-genealogii/",
+]
+
+[[events]]
+start = 1782
+end = 1790
+title = "Nové fary za Josefa II."
+lands = ["Čechy", "Morava"]
+affects = ["fary", "prameny"]
+advice = """
+Pravidla ze 4. února 1782 nařídila zakládat fary a lokálie v místech od 700 obyvatel, odkud to bylo do kostela \
+přes hodinu cesty. Vznikly jich stovky. Matrika takové obce může začínat až tehdy a starší zápisy jsou u \
+původní, vzdálenější fary."""
+sources = [
+  "https://www.getsemany.cz/node/4482",
+  "https://www.cirkevnimapy.cz/cirkev-v-ceskych-zemich/cirkevni-sprava-v-ceskych-zemich/",
+]
+
+[[events]]
+start = 1784
+end = 1787
+title = "První číslování domů v Uhrách"
+lands = ["Slovensko"]
+affects = ["domy"]
+advice = """
+Při prvním uherském sčítání v letech 1784 až 1787 se číslovaly i domy. Starší zápisy na Slovensku proto čísla \
+domů mít nemohou. Doložené to máme jen z jednoho města, jinde to ověř."""
+sure = false
+sources = [
+  "https://www.samorincan.sk/criepky-z-historie-mesta-po-stopach-prvych-danovych-supisov-dokoncenie-2",
+  "https://www.teraz.sk/magazin/uhorsky-kral-jozef-ii-scitanie-ludu/82870-clanok.html",
+]
+
+[[events]]
+start = 1784
+title = "Josefínský patent o matrikách"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["zápis", "prameny"]
+advice = """
+Patent z 20. února 1784 zavedl zvláštní knihy pro narozené, oddané a zemřelé s pevnými sloupci. Dekret z 19. \
+července 1784 přidal zvláštní knihu nebo oddíl pro každou obec. Od té doby hledej podle vsi, starší zápisy \
+bývají za celou farnost dohromady."""
+sources = [
+  "https://dspace.cuni.cz/bitstream/handle/20.500.11956/186725/130374547.pdf?sequence=1&isAllowed=y",
+  "https://sarounovi.webnode.cz/genealogicke-badani/matriky/",
+  "https://www.neznamo.cz/genealogie/letopocty-dulezite-pro-genealogii/",
+]
+
+[[events]]
+start = 1784
+title = "Ústup latiny v matrikách"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["zápis", "jména"]
+advice = """
+V 18. století převládala v matrikách latina, po roce 1784 ji nahradila němčina nebo čeština. Pravidlo se ale \
+nedodržovalo všude a záleželo na faráři. Totéž jméno proto může být jednou latinsky, jednou německy a jednou \
+česky."""
+sure = false
+sources = [
+  "https://sarounovi.webnode.cz/genealogicke-badani/matriky/",
+]
+
+[[events]]
+start = 1787
+end = 1788
+title = "Židovská příjmení"
+only = "Židé"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["jména", "víra", "zápis"]
+advice = """
+Patent z roku 1787 uložil Židům zvolit si stálé německé příjmení a od ledna 1788 se jejich matriky měly psát \
+německy. Před tím se tatáž rodina zapisovala jinak, často podle jména otce nebo bydliště. Spojení přes rok 1788 \
+je proto potřeba doložit zvlášť."""
+sources = [
+  "https://www.ptejteseknihovny.cz/dotazy/prejmenovani-zidu",
+  "https://dspace.cuni.cz/bitstream/handle/20.500.11956/186725/130374547.pdf?sequence=1&isAllowed=y",
+]
+
+[[events]]
+start = 1790
+end = 1802
+title = "Povinné rejstříky k matrikám"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["prameny"]
+advice = """
+Nařízení z 3. ledna 1790 zavedlo abecední rejstříky a roku 1802 se měly dodělat i ke starším knihám. Rejstřík ke \
+staré knize tedy psal někdo o desítky let později a mohl jméno špatně přečíst nebo vynechat. Když v něm předek \
+není, projdi i samotné zápisy."""
+sources = [
+  "https://dspace.cuni.cz/bitstream/handle/20.500.11956/186725/130374547.pdf?sequence=1&isAllowed=y",
+  "https://www.neznamo.cz/genealogie/letopocty-dulezite-pro-genealogii/",
+]
+
+[[events]]
+start = 1792
+end = 1815
+title = "Války s revoluční Francií a s Napoleonem"
+
+[[events]]
+start = 1794
+title = "Původ matky a nevěsty v zápisu"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["zápis"]
+advice = """
+Nařízení z 1. května 1794 uložilo psát k matce a nevěstě panství, obec, číslo domu a jména jejích rodičů. Starší \
+zápisy to často nemají, a tak je u nich ztotožnění matky méně jisté."""
+sure = false
+sources = [
+  "https://dspace.cuni.cz/bitstream/handle/20.500.11956/186725/130374547.pdf?sequence=1&isAllowed=y",
+]
+
+[[events]]
+start = 1799
+title = "Druhopisy matrik"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["prameny"]
+advice = """
+Od roku 1799 se povinně psaly opisy matrik, které se každý rok odevzdávaly církevnímu úřadu. Na Moravě se opisy \
+žádaly už dřív, podle dvou návodů od roku 1784. Když se matrika ztratila nebo je nečitelná, zkus druhopis, ale \
+počítej s chybami při opisování."""
+sources = [
+  "https://dspace.cuni.cz/bitstream/handle/20.500.11956/186725/130374547.pdf?sequence=1&isAllowed=y",
+  "https://www.neznamo.cz/genealogie/letopocty-dulezite-pro-genealogii/",
+  "https://sarounovi.webnode.cz/genealogicke-badani/matriky/",
+]
+
+[[events]]
+start = 1804
+end = 1808
+title = "Přečíslování domů, hlavně ve městech"
+lands = ["Čechy", "Morava"]
+affects = ["domy"]
+advice = """
+Kolem roku 1805 dostala nová čísla řada měst (Praha 1805, Brno 1806) a jen některé vsi. Většina vsí si nejspíš \
+nechala čísla z let 1770 a 1771, neplatí to tedy všude. Když se v těch letech změní číslo naráz všem rodinám v \
+obci, jde o přečíslování, ne o stěhování."""
+renumbered = true
+sure = false
+sources = [
+  "https://dspace.cuni.cz/bitstream/handle/20.500.11956/53200/IPTX_2010_2__0_289270_0_105292.pdf?sequence=1&isAllowed=y",
+  "https://www.fa.cvut.cz/cs/vyzkum-a-spoluprace/publikace/1077-cislovani-domu",
+  "https://www.ptejteseknihovny.cz/dotazy/praxe-pouzivani-orientacnich-cisel-domu",
+  "https://cs.wikipedia.org/wiki/Ozna%C4%8Dov%C3%A1n%C3%AD_dom%C5%AF",
+  "https://boehmische-wurzeln.de/neudorf-bei-petschau-hausnummern-und-hausbesitzer/",
+  "https://www.dlouhopolsko.cz/historie",
+]
+
+[[events]]
+start = 1805
+title = "Bitva u Slavkova"
+
+[[events]]
+start = 1811
+title = "Státní bankrot: peníze ztratily většinu hodnoty"
+
+[[events]]
+start = 1812
+end = 1919
+title = "Zletilost ve 24 letech"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["zápis"]
+advice = """
+Od 1. ledna 1812 byl člověk zletilý ve 24 letech, od 1. října 1919 v 21. Mladší snoubenec potřeboval souhlas \
+otce, poručníka nebo soudu. Souhlas u svatby tak napovídá věk a někdy i to, že otec už nežil."""
+sources = [
+  "https://cs.wikipedia.org/wiki/Zletilost",
+  "https://www.neznamo.cz/genealogie/zletilost-pro-uzavreni-manzelstvi/",
+]
+
+[[events]]
+start = 1813
+title = "Bitva u Chlumce"
+
+[[events]]
+start = 1816
+end = 1817
+title = "Neúroda a drahota po „roce bez léta“"
+
+[[events]]
+start = 1822
+end = 1870
+title = "Další místní přečíslování"
+lands = ["Čechy"]
+affects = ["domy"]
+advice = """
+Některá místa se přečíslovala znovu a každé jindy: Lysá nad Labem 1822 a 1846, Rolava 1857, Varnsdorf 1870. \
+Společný rok pro celou zemi není. Číslo zbořeného domu navíc často dostala novostavba jinde v obci, takže stejné \
+číslo nemusí znamenat stejné místo."""
+sure = false
+sources = [
+  "https://dspace.cuni.cz/bitstream/handle/20.500.11956/53200/IPTX_2010_2__0_289270_0_105292.pdf?sequence=1&isAllowed=y",
+  "https://filedn.eu/laY1On6u0mdbzDSp5kjX6km/boehmisches-erzgebirge.cz/grenzgaenger/Grenzgaenger_117_Beilage.pdf",
+  "https://cs.wikipedia.org/wiki/Ozna%C4%8Dov%C3%A1n%C3%AD_dom%C5%AF",
+]
+
+[[events]]
+start = 1831
+end = 1832
+title = "První cholera"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["úmrtí"]
+advice = """
+Cholera se u nás poprvé objevila na podzim 1831 a do konce roku 1832 zabila přes 50 tisíc lidí. Celá rodina \
+mohla zemřít během několika dní, proto po jednom úmrtí projdi i okolní zápisy."""
+sources = [
+  "https://www.vcm.cz/en/documents/1519/valova_vcsh41-2022.pdf",
+  "https://www.stoplusjednicka.cz/smrt-z-vychodu-prvni-cholerova-nakaza-si-u-nas-vyzadala-temer-60-000-zivotu",
+]
+
+[[events]]
+start = 1836
+end = 1837
+title = "Druhá vlna cholery"
+lands = ["Čechy", "Morava"]
+affects = ["úmrtí"]
+advice = """
+Cholera se roku 1836 vrátila a na Moravě si vyžádala asi třikrát víc obětí než v Čechách. Náhlý shluk úmrtí v \
+zápisech z těch let tedy může mít tuto příčinu."""
+sure = false
+sources = [
+  "https://www.stoplusjednicka.cz/smrt-z-vychodu-prvni-cholerova-nakaza-si-u-nas-vyzadala-temer-60-000-zivotu",
+]
+
+[[events]]
+start = 1840
+end = 1851
+title = "Maďarština v matrikách"
+lands = ["Slovensko"]
+affects = ["zápis", "jména"]
+advice = """
+Zákon z roku 1840 nařídil do tří let psát všechny matriky maďarsky, předtím převládala latina. Kolem roku 1851 \
+se většina far k latině vrátila. Křestní jméno téhož člověka proto může být jednou latinsky a jednou maďarsky."""
+sure = false
+sources = [
+  "https://dynastic.sk/vyznam-rimskokatolickej-evidencie-pre-tvorbu-rodokmena-ii/",
+]
+
+[[events]]
+start = 1845
+title = "Železnice Olomouc – Praha"
+
+[[events]]
+start = 1848
+end = 1850
+title = "Revoluce, zrušení roboty a konec panské správy"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["prameny", "stěhování"]
+advice = """
+Zákon ze 7. září 1848 zrušil poddanství a robotu. Během roku 1850 převzaly správu od panství okresní hejtmanství \
+a okresní soudy. Údaj o panství v zápisech končí a doklady k rodině jsou dál u okresu a soudu, ne v archivu \
+panství."""
+sources = [
+  "https://pratelepardubicka.cz/pardubicti-okresni-hejtmane-v-letech-1850-1938/",
+  "https://cs.wikipedia.org/wiki/Politick%C3%BD_okres",
+  "https://www.neznamo.cz/genealogie/letopocty-dulezite-pro-genealogii/",
+]
+
+[[events]]
+start = 1848
+end = 1850
+title = "Cholera 1848 až 1850"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["úmrtí"]
+advice = """
+Další vlna cholery si v českých zemích vyžádala kolem 70 tisíc životů. Roku 1855 přišla ještě jedna, slabší. \
+Příčina smrti bývá v matrice uvedená, často jen německy nebo latinsky."""
+sure = false
+sources = [
+  "https://www.vcm.cz/en/documents/1519/valova_vcsh41-2022.pdf",
+]
+
+[[events]]
+start = 1857
+end = 1869
+title = "Orientační čísla ve městech"
+lands = ["Čechy", "Morava"]
+affects = ["domy"]
+advice = """
+Předpis z 23. března 1857 dovolil velkým městům číslovat domy i po ulicích. Brno je zavedlo roku 1867, Praha \
+kolem roku 1869. V městských zápisech pak mohou být dvě čísla, popisné a orientační, a nesmějí se zaměnit."""
+sources = [
+  "https://www.familia-austria.at/index.php/forschung-und-service/das-alte-oesterreich/1103-hausnummern-im-alten-oesterreich",
+  "https://cs.wikipedia.org/wiki/Ozna%C4%8Dov%C3%A1n%C3%AD_dom%C5%AF",
+  "https://hlouskovi.cz/rodokmen/ruzne/cislovani.php",
+]
+
+[[events]]
+start = 1866
+end = 1867
+title = "Prusko-rakouská válka (bitva u Hradce Králové) a cholera"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["úmrtí"]
+advice = """
+V létě 1866 prošla zemí pruská armáda a přinesla choleru. Umíraly na ni desítky tisíc lidí, hlavně od července \
+do podzimu. V matrikách zemřelých bývají i cizí vojáci a mnoho místních pohřbených krátce po sobě."""
+sources = [
+  "https://cs.wikipedia.org/wiki/Epidemie_cholery_v_%C4%8Desk%C3%BDch_zem%C3%ADch_1866%E2%80%931867",
+  "https://www.vcm.cz/en/documents/1519/valova_vcsh41-2022.pdf",
+]
+
+[[events]]
+start = 1868
+title = "Všeobecná branná povinnost"
+
+[[events]]
+start = 1868
+end = 1870
+title = "Civilní sňatek a matriky bez vyznání"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["víra", "prameny"]
+advice = """
+Od roku 1868 šlo uzavřít sňatek na úřadě, když ho farář odmítl. Zákon z 9. dubna 1870 zavedl úřední matriky pro \
+lidi mimo uznané církve. Když předek zmizí z farních knih, může být v civilní matrice okresního úřadu nebo \
+města."""
+sources = [
+  "https://spcp.prf.cuni.cz/lex/128-1870.htm",
+  "https://dspace.cuni.cz/bitstream/handle/20.500.11956/83115/120240576.pdf?sequence=1&isAllowed=y",
+  "https://www.neznamo.cz/genealogie/letopocty-dulezite-pro-genealogii/",
+]
+
+[[events]]
+start = 1869
+title = "Osmiletá školní docházka a první moderní sčítání lidu"
+
+[[events]]
+start = 1873
+title = "Krach na vídeňské burze a hospodářská krize"
+
+[[events]]
+start = 1874
+end = 1949
+title = "Dvojí matriky na Hlučínsku"
+only = "Hlučínsko"
+lands = ["Slezsko"]
+affects = ["prameny", "zápis"]
+advice = """
+Hlučínsko patřilo do roku 1920 Německu a od října 1874 tam matriky vedl i stát, bez ohledu na víru. Farní knihy \
+běžely dál, takže jednu událost najdeš dvakrát. Ve státním zápisu je hodina narození nebo úmrtí, chybí v něm \
+křest."""
+sources = [
+  "https://www.hlucinskavlastiveda.cz/historie/moderni-dejiny/zalozeni-katolickych-novin",
+  "https://opavsky.denik.cz/zpravy-region/genealogie28022016/",
+]
+
+[[events]]
+start = 1895
+title = "Státní matriky na Slovensku"
+lands = ["Slovensko"]
+affects = ["prameny"]
+advice = """
+Od 1. října 1895 vedl v Uhrách matriky stát a církevní knihy přestaly být úřední. Od tohoto dne hledej předka \
+nejdřív ve státní matrice, církevní ale často pokračuje a může mít údaje navíc."""
+sources = [
+  "https://www.geni.sk/vyvoj-pravnej-upravy-matrik/",
+  "https://www.majgemer.sk/gemer/kultura/gos/425/zaujimavost/11494/matriky-verejne-knihy-su-ulozene-v-statnych-archivoch",
+]
+
+[[events]]
+start = 1914
+end = 1918
+title = "První světová válka"
+
+[[events]]
+start = 1918
+title = "Vznik Československa"
+
+[[events]]
+start = 1918
+end = 1920
+title = "Španělská chřipka"
+
+[[events]]
+start = 1918
+end = 1921
+title = "Přestupy po vzniku republiky"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["víra", "prameny"]
+advice = """
+Po roce 1918 odešlo z katolické církve velmi mnoho lidí, nejvíc v Čechách. Část zůstala bez vyznání, část přešla \
+k evangelíkům nebo do Církve československé, která vznikla 8. ledna 1920. Sourozenci z jedné rodiny tak mohou \
+být každý v matrice jiné církve nebo úřadu."""
+sources = [
+  "https://cs.wikipedia.org/wiki/P%C5%99estupov%C3%A9_hnut%C3%AD",
+  "https://www.getsemany.cz/node/2845",
+  "https://cs.wikipedia.org/wiki/C%C3%ADrkev_%C4%8Deskoslovensk%C3%A1_husitsk%C3%A1",
+]
+
+[[events]]
+start = 1929
+end = 1934
+title = "Velká hospodářská krize"
+
+[[events]]
+start = 1938
+title = "Mnichovská dohoda a zábor pohraničí"
+
+[[events]]
+start = 1939
+end = 1945
+title = "Okupace a druhá světová válka"
+
+[[events]]
+start = 1939
+end = 1945
+title = "Německé úřední matriky v pohraničí"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["prameny"]
+advice = """
+V pohraničí, které Německo zabralo na podzim 1938, platilo od 1. května 1939 německé právo. Narození, svatby a \
+úmrtí tam zapisoval úřad zvaný Standesamt. Zápisy z let 1939 až 1945 hledej i v jeho knihách, ne jen v matrikách \
+far."""
+sources = [
+  "https://www.bcak.cz/publikace/k-organizaci-politicke-spravy/",
+  "https://cs.wikipedia.org/wiki/Matrika",
+]
+
+[[events]]
+start = 1945
+end = 1946
+title = "Vysídlení Němců"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["stěhování", "fary", "prameny"]
+advice = """
+Od května 1945 do října 1946 odešla z Československa většina Němců a pohraničí se znovu osídlilo. Rodiny tam v \
+zápisech naráz končí a jiné začínají. Německá evangelická církev zanikla ke 4. květnu 1945 a její matriky \
+připadly okresním národním výborům."""
+sources = [
+  "https://cs.wikipedia.org/wiki/Vys%C3%ADdlen%C3%AD_N%C4%9Bmc%C5%AF_z_%C4%8Ceskoslovenska",
+  "https://www.zakonyprolidi.cz/cs/1948-131",
+]
+
+[[events]]
+start = 1945
+end = 1949
+title = "Přejmenování obcí po válce"
+lands = ["Čechy", "Morava", "Slezsko"]
+affects = ["prameny"]
+advice = """
+Po válce dostala řada obcí nový úřední název, hlavně v pohraničí. Z Falknova nad Ohří je od roku 1948 Sokolov. \
+Obec ze starého zápisu proto hledej i pod dřívějším českým a německým jménem."""
+sources = [
+  "https://www.zakonyprolidi.cz/cs/1949-22",
+]
+
+[[events]]
+start = 1948
+title = "Komunistický převrat"
+
+[[events]]
+start = 1950
+title = "Státní matriky"
+affects = ["prameny", "zápis"]
+advice = """
+Zákon č. 268/1949 Sb. od 1. ledna 1950 uzavřel dosavadní matriky a předal je národním výborům. Narození, svatby \
+a úmrtí od té doby zapisuje úřad podle místa události, ne farnost podle víry."""
+sources = [
+  "https://www.zakonyprolidi.cz/cs/1949-268",
+]
+
+[[events]]
+start = 1953
+title = "Měnová reforma: lidé přišli o úspory"
+
+[[events]]
+start = 1968
+title = "Pražské jaro a srpnová okupace"
+
+[[events]]
+start = 1989
+title = "Sametová revoluce"
+
+[[events]]
+start = 1993
+title = "Rozdělení Československa"

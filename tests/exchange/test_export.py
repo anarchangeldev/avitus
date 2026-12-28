@@ -41,7 +41,7 @@ from rodokmen.model.ids import FactId, PersonId, RelationshipId
 from rodokmen.model.kinds import Entity, EntityKind
 from rodokmen.model.lists import IdRedirect
 from rodokmen.model.sources import Persona, Record
-from rodokmen.model.values import ExternalId, PersonName, SourceLocator, Transcript
+from rodokmen.model.values import ExternalId, PersonName, PlaceRef, SourceLocator, Transcript
 from rodokmen.project import load_project
 from rodokmen.storage.store import Store
 from tests.exchange import export_project as fx
@@ -161,6 +161,26 @@ def test_mark_to_a_protected_person_says_the_label(store: Store) -> None:
     assert "sestřička Žijící osoba." in out  # „({os-0004:roky})“ leaves no empty brackets
     assert "vnučce Žijící osoba ne." in out
     assert "Mlel Anna Horská i synovi († 1899)" in out
+
+
+def test_text_naming_a_protected_person_outside_a_mark_stays_home(store: Store) -> None:
+    """The note, the cause, the author and the words of a date and a place; the rest of each fact goes out."""
+    name = "TAJ-Marie TAJ-Vzorná"
+    value = EventValue(
+        cause=f"po hádce s {name}",
+        date=GenDate(original=f"když se narodila {name}", start=PartialDate(year=1899)),
+        place=PlaceRef(original=f"u {name}", house_number="7"),
+    )
+    put(
+        store,
+        fx.note(9, f"Dědeček, kterého {name} znala.", fx.GRANDFATHER),
+        fx.event(6, fx.GRANDFATHER, FactKind.DEATH, fx.ev(1, 1), value),
+        fx.source(1, SourceKind.PARISH_REGISTER, f"Kniha {name}", 1, author=name, note=name),
+    )
+    out, warnings = exported(store), build_export(store, options()).warnings
+    assert "TAJ" not in out and "kterého" not in out and "1899" in out
+    told = next(warning for warning in warnings if warning.startswith("Texty, kde je"))
+    assert "tv-000006" in told and "po-0009" in told and "zd-0001" in told
 
 
 def test_mark_to_a_merged_protected_person(store: Store) -> None:

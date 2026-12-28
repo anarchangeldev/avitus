@@ -479,3 +479,34 @@ def test_variants_are_not_different_names(tmp_path: Path, given: str, theirs: st
         (candidate,) = score_candidates(store, PERSONA)
     assert candidate.given_differs is differs
     assert ("obdoba křestního jména" in candidate.reasons) is not differs
+
+
+def test_exact_day_of_birth_finds_another_surname(tmp_path: Path) -> None:
+    """A daughter of the first marriage under the name of her stepfather."""
+    day = (dated(DetailKind.BIRTH_DATE, "3. 5. 1825"),)
+    found = candidates(
+        tmp_path,
+        *asked(age=None, details=day),
+        *known("os-0001", name="Hrnčíř", born="3. 5. 1825"),
+        *known("os-0002", name="Hrnčíř", born="4. 5. 1825"),
+        *known("os-0003", name="Hrnčíř", given="Karel", born="3. 5. 1825"),
+        *known("os-0004", name="Hrnčíř", born="3. 5. 1825", sex=Sex.F),
+        *known("os-0005", name="Hrnčíř", born="1825"),
+        *known("os-0006", name="Hrnčíř", given="Johann", born="3. 5. 1825"),
+    )
+    assert {k: v.score for k, v in found.items()} == {"os-0001": 6, "os-0006": 5}
+    assert found["os-0001"].reasons == ("křestní jméno", "přesný den narození")
+
+
+def test_a_child_at_its_own_baptism_is_not_sought_by_the_day(tmp_path: Path) -> None:
+    child = asked(
+        role=PersonaRole.CHILD, age=None, kind=RecordKind.BIRTH, details=(dated(DetailKind.BIRTH_DATE, "3. 5. 1825"),)
+    )
+    assert not candidates(tmp_path, *child, *known("os-0001", name="Hrnčíř", born="3. 5. 1825"))
+
+
+def test_a_rejected_person_of_the_same_day_is_left_out(tmp_path: Path) -> None:
+    rejected = identification("zt-000001", PERSONA, "os-0001", IdentificationState.REJECTED)
+    day = (dated(DetailKind.BIRTH_DATE, "3. 5. 1825"),)
+    asked_for = asked(age=None, details=day)
+    assert not candidates(tmp_path, *asked_for, *known("os-0001", name="Hrnčíř", born="3. 5. 1825"), rejected)

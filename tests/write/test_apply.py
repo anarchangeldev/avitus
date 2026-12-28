@@ -552,10 +552,11 @@ def test_command_reads_a_file_and_the_author(tmp_path: Path, invoke: Invoke) -> 
 
 def test_command_text(tmp_path: Path, invoke: Invoke) -> None:
     project = with_search(tmp_path)
+    target: JsonValue = {"surnames": ["Novák"]}
     finding: JsonValue = {
         "drafts": [note_draft("x")],
         "updates": [{"id": "hl-0001", "set": {"scope": "Křty"}}],
-        "search": {"cover": [cover()]},
+        "search": {"cover": [{**cover(), "target": target}]},
     }
     r = invoke(project, ["--text", "write"], finding)
     assert r.stdout.splitlines() == [

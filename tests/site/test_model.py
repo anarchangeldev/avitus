@@ -129,6 +129,8 @@ _INSIDE_A_PAGE: list[Change] = [
     lambda d: person(d)["facts"][0].update(sources=[_LABEL | {"url": "https://archiv.example.org/1"}]),
     lambda d: person(d)["facts"][0].update(sources=[_LABEL | {"detail": "fol. 7"}]),
     lambda d: person(d)["facts"][0]["others"][0].update(sources=[_LABEL | {"record": "ci-000104"}]),
+    lambda d: d["articles"][0]["sources"][0].update(record="ci-000008"),
+    lambda d: d["articles"][0]["sources"][0].update(detail="fol. 7"),
     lambda d: person(d).update(mentions=[_MENTION]),
     lambda d: person(d).update(media=["so-000001"]),
     lambda d: person(d).update(research={"leads": [], "searches": [], "reasonings": []}),
@@ -141,7 +143,7 @@ _INSIDE_A_PAGE: list[Change] = [
 
 @pytest.mark.parametrize("change", _INSIDE_A_PAGE)
 def test_overview_refuses_records_and_pictures_inside_a_page(change: Change) -> None:
-    refuses(OVERVIEW, change, "vydání vse|jen slovo")
+    refuses(OVERVIEW, change, "vydání vse|jen slovo|jen název a adresu")
 
 
 def test_overview_has_no_page_for_a_living_person() -> None:

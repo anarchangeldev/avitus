@@ -38,6 +38,7 @@ Aplikace data nikdy necommituje do gitu; git jen čte a instaluje hooky.
   důkladně se u nich hledal křest, a úvahy o nich. `--also` posoudí i někoho bez vazby. Nic nevybírá ani nezapisuje.
 - `rodokmen absent OSOBA` — co dokazuje, že se narození, sňatek nebo úmrtí nenašlo: po obcích roky přečtené s doklady, jen
   v rejstříku, orientačně a vůbec, k tomu nepřečtené okolní obce a podoby příjmení, které hledání nejmenují.
+  Přečtené roky, u kterých hledání neuvádí příjmení (`target.surnames`), nepočítá, ale vypíše, koho tam kdo hledal.
 - `rodokmen around OSOBA` — kdo se kolem osoby vrací: kmotři, svědci a sousedé z jejích domů; `**` značí toho, kdo je
   v zápisech rodiny i v jejím domě.
 - `rodokmen house [OBEC] [ČÍSLO]` — kdo se v zápisech objevil pod stejným číslem domu a kdy; bez obce a čísla
@@ -54,7 +55,8 @@ Aplikace data nikdy necommituje do gitu; git jen čte a instaluje hooky.
 - `rodokmen person merge PONECHAT ODSTRANIT` — dvě osoby, které jsou jeden člověk, spojí: fakta, zápisy, příbuzní i snímky
   jsou pak u jedné a staré ID na ni vede. Vypíše tvrzení, která říkají totéž (`fact merge`), a údaje s víc hodnotami
   (`prefer`). Odmítne, co jeden člověk být nemůže: rodiče a dítě, partnery, dva lidi z jednoho zápisu, dva různé
-  doložené dny narození.
+  doložené dny narození. Přijaté ztotožnění má přednost před navrženým. Je-li táž persona u jedné přijatá a u druhé
+  zamítnutá, platí zamítnutí, že jsou to dva lidé: odmítne a řekne, čím ho s novým důvodem vrátit na návrh.
 - `rodokmen person split OSOBA ZÁPISY... --reason "…"` — opak: v jedné osobě jsou dva lidé. Vybrané persony (`vy-…`) nebo
   zápisy (`ci-…`) dostane nová osoba a s nimi tvrzení a příbuzné, které na nich stojí. Co dokládají zápisy obou, mají
   obě, každá se svým dokladem. Důvod se zapíše jako odmítnuté ztotožnění. Vypíše, co má kdo ještě rozhodnout a které
@@ -133,6 +135,8 @@ integrita.
 - `rodokmen edit ID [SOUBOR|-]` — úprava jedné entity: `{"set": {…}, "append": {…}, "unset": […]}`. Stav ani dvojici
   ztotožnění (`state`, `persona`, `person`) nemění, to dělá `identify`. Z `attribution` jde nastavit jen úvaha:
   `"set": {"attribution": {"reasoning": "uv-…"}}` (`null` ji zruší).
+  Kus textu vymění `"replace": {"text": [{"old": "…", "new": "…"}]}`, celé pole se neposílá. `old` musí být v poli právě
+  jednou, jinak se nezapíše nic; hledá se ve všech textech pole, i v odstavcích textu webu a v částech přepisu.
   Jednu položku seznamu (třeba cestu stopy) upraví
   `"change_items": [{"field": "paths", "index": 0, "expect": {"text": "…"}, "set": {"state": "done"}, "unset": […]}]` —
   `index` od 0, `expect` je, co položka říká teď; nesedí-li, nezapíše se nic (`changed_since`). Ostatní položky
@@ -140,16 +144,22 @@ integrita.
   entity, kterou mezitím změnil někdo jiný. Obojí jde i v `updates` nálezu.
 - `rodokmen identify VY OS [--propose|--reject] --reason "…"` — kdo je persona (bez volby přijme);
   `rodokmen identify ZT --accept|--reject` rozhodne o existujícím ztotožnění; `--by` tam nic nemění, autor zůstává.
-  Obrácené rozhodnutí vyprázdní `reasoning` a `evidence_kind` (patřily k opaku) a řekne to.
+  Obrácené rozhodnutí vyprázdní `reasoning` a `evidence_kind` (patřily k opaku) a řekne to. Zamítnuté jde s novým důvodem vrátit na návrh (`--propose`), přijaté ne.
 - `rodokmen prefer TV|VZ` — který fakt nebo biologický rodič se ukazuje.
 - `rodokmen search start "CÍL" [--person OS] [--source ZD] [--lead ST] [--replace | --beside]` — začne hledání.
-- `rodokmen search cover --source ZD --thoroughness …` — připíše, co se prošlo.
+- `rodokmen search cover --source ZD --thoroughness …` — připíše, co se prošlo; `--surname` řekni vždy, i když se nic nenašlo.
 - `rodokmen search end VÝSLEDEK --finding "…" [--next "…"]` — ukončí hledání.
 - `rodokmen search show [HL]` — hledání (bez ID aktuální).
 - `rodokmen search covered --source ZD [--years OD DO] [--surname P] [--kind DRUH]` — už to někdo prošel?
-- `rodokmen media add-listed README… [--write]` — zapíše naráz celé snímky ze seznamu „Čeká na registraci“ v README jako
-  soubory, které jsou jen na disku. Bez `--write` jen ukáže, co by zapsal a co vynechá a proč.
-- `rodokmen media add CESTA --kind DRUH [--found "…"] [--publish] [--disk-only --origin ODKAZ]` — zapíše soubor z projektu.
+- `rodokmen archive image|fetch … --out vyzkum/… [--search HL] [--found "…"]`, stejně `cache store` a `cache from-chrome` —
+  snímek uložený do `vyzkum/` rovnou zapíšou, `media add` už není potřeba. Celý snímek je jen na disku (s odkazem do
+  archivu, do gitu nepatří), výřez přes `--box` do gitu patří. Náhled (`--overview`, `pracovni/`) se nezapisuje.
+  Připojí se k `--search`, jinak k `RODOKMEN_SEARCH`, jinak k běžícímu hledání téhle session; ke společnému
+  `.rodokmen/current_search` nikdy. `archive fetch` hledání určí při spuštění. Příkaz vypíše, kam zapsal. Stejný snímek
+  podruhé není chyba, přepsaný soubor upraví svůj záznam (a ztratí souhlas se zveřejněním).
+- `rodokmen media add CESTA… --kind DRUH [--found "…"] [--publish] [--disk-only --origin ODKAZ] [--list SOUBOR|-]` — zapíše
+  soubory z projektu, všechny, nebo žádný. Volby platí pro všechny; `--list` je JSON seznam, údaj v něm má u svého souboru
+  přednost: `[{"path": "…", "kind": "crop", "origin": "…", "found": "…", "disk_only": false, "publish": true}]`.
   `--disk-only`: celý snímek, který nepůjde do gitu; nepočítá se do `media_limit_gb` a potřebuje odkaz do archivu.
   Chybějící a změněné soubory hlásí `rodokmen check` (`media_missing`, `media_changed`). Soubory v `soukrome/`,
   `data/`, `log/`, `.rodokmen/`, `rodokmen.toml` a skryté odmítne.
@@ -282,7 +292,8 @@ z generace, jejich datum se nečte.
   tedy podstrčit i skutečné službě.
 
 - `rodokmen web deploy [--dry-run]` — integrita, sestavení, nahrání, přepnutí a ověření, že bez přihlášení nic
-  neodpoví (všude 401). Selže-li cokoli, zůstane nebo se vrátí předchozí vydání. Kam se nasazuje, říká `rodokmen.toml`:
+  neodpoví (všude 401). Selže-li cokoli, zůstane nebo se vrátí předchozí vydání.
+  Nahraje jen soubory, které se liší od vydání, jež právě běží, a po výpadku další nasazení naváže. Kam se nasazuje, říká `rodokmen.toml`:
   `[site.deploy]` s `host`, `url` a případně `path` (jinak `/var/lib/rodokmen-web`). Potřebuje `ssh` bez hesla, `rsync`
   a `curl`; složky a skupinu `rodokmen` zakládá nastavení serveru, ne tenhle příkaz. Po úspěchu zapíše knihu vydání
   `data/site_releases.json` (commitni ji) a na serveru nechá tři poslední vydání. `--dry-run` jen sestaví a serveru se
@@ -321,18 +332,41 @@ text: když se změní, kontrola se ozve znovu. Jistý žijící v „přehledu�
 ## Síť a brzda
 
 Archivy po sérii rychlých dotazů blokují celou síť, proto aplikace chodí na internet jen přes brzdu: každý web má
-svůj limit (`src/rodokmen/net/archives.toml`, projekt ho v `rodokmen.toml`, tabulka `[archives."<web>"]`, smí jen
-přitvrdit), společný pro všechny procesy na počítači.
+svůj limit (`src/rodokmen/net/archives.toml`), společný pro všechny procesy na počítači. Projekt si ho může zrychlit
+i zpomalit, viz „nastavení tempa“ níže.
 
 - **kód 3** — web je zastavený (429, 403, 503, stránka o blokaci, tři neúspěšná spojení za sebou). Nezkoušet znovu
   ani jinou cestou; `brake status` řekne, do kdy. `brake unblock` jen když šlo o vlastní chybu.
 - **denní limit** — ZA Opava 50 a MZA 15 snímků a stránek v prohlížeči za den (víc archiv blokuje). Počítá se každý
-  `brake wait` a každý snímek stažený skriptem; po vyčerpání kód 3 do půlnoci, `brake status` ukáže, kolik zbývá. Projekt
-  smí limit snížit nebo dát jinému webu: `views_per_day` v tabulce `[archives."<web>"]`.
-- **prohlížeč** — před každou stránkou archivu `rodokmen brake wait <web>`; při odmítnutí v prohlížeči
-  `rodokmen brake stop <web> "důvod"`. Jeden archiv čte v prohlížeči jen jedna session Claude Code: každá stránka jí ho
+  `brake wait` a každý snímek stažený skriptem; po vyčerpání kód 3 do půlnoci, `brake status` ukáže, kolik zbývá.
+  U těchto dvou ho projekt smí jen snížit, jinému webu dát svůj (`views_per_day`).
+- **prohlížeč** — před každým krokem na archivu čeká hook sám (viz hlídač prohlížeče), bez něj se volá
+  `rodokmen brake wait <web>`; co platí, řekne `brake status`. Při odmítnutí v prohlížeči `rodokmen brake stop <web>
+  "důvod"`. Jeden archiv čte v prohlížeči jen jedna session Claude Code: každá stránka jí ho
   podrží dalších 20 minut a jiná session dostane chybu `being_read` s časem, kdy bude volno. Po dočtení ho hned uvolní
   `rodokmen brake release <web>`. Příkazů a skriptů se to netýká, ty řadí brzda za sebe; člověka v terminálu taky ne.
+- **nastavení tempa** — v `rodokmen.toml` tabulka `[brake]` platí pro všechny weby, `[archives."<web>"]` pro jeden.
+  Přesnější vyhrává: projekt u webu, aplikace u webu, projekt společně, aplikace společně. Co platí a co změnil projekt,
+  ukáže `brake status`.
+
+  ```toml
+  [brake]
+  browser_s = 7                  # rozestup stránek v prohlížeči (výchozí 10, nejméně 5)
+  request_s = 2                  # rozestup dotazů skriptu (výchozí 2, nejméně 1)
+  image_s = 0.1                  # rozestup snímků (výchozí i nejméně 0.1)
+  stops_s = [1800, 7200, 28800]  # stopka po 1., 2. a dalším odmítnutí (nejméně 1800, 3600, 14400)
+  views_per_day = 200            # snímků a stránek za den (výchozí bez limitu)
+  connect_timeout_s = 90         # jak dlouho čekat na spojení (5–600)
+  read_timeout_s = 90            # nejdelší ticho při stahování (5–600)
+  hook_timeout_s = 60            # limit hooku prohlížeče, stejný jako v .claude/settings.json
+
+  [archives."aron.vychodoceskearchivy.cz"]
+  image_s = 1
+  ```
+
+  Pod dolní mez nastavit nejde. Web, který má v aplikaci vlastní tempo, má mez rovnou jemu (Porta fontium si ho žádá,
+  MZA a ZA Opava blokují), jen ARON jde z 2 s na 1 s. Prohlížeč nejde pod 10 s u ZA Opava, SOA Litoměřice
+  a FamilySearch, u MZA pod 15 s. Stopku po odmítnutí ani zákaz skriptů vypnout nejde.
 - **vlastní skript** — `rodokmen brake run skript.py`; uvnitř `rodokmen.net.get(url)` nebo `urllib`. Knihovna
   `requests` tam není. Jedna adresa: `rodokmen brake curl URL`, shell: `rodokmen brake bash skript.sh` (`curl`
   a `python` uvnitř jdou přes brzdu, `wget` se odmítne).
@@ -345,3 +379,21 @@ přitvrdit), společný pro všechny procesy na počítači.
   ```json
   {"hooks": {"PreToolUse": [{"matcher": "Bash|WebFetch", "hooks": [{"type": "command", "command": "rodokmen brake guard"}]}]}}
   ```
+- **hlídač prohlížeče** — `rodokmen brake guard --browser` je druhý hook, pro Claude in Chrome a vestavěný prohlížeč.
+  Před krokem, který z archivu něco načte (otevření, klik, posun, tažení, klávesa, formulář, skript), počká jako
+  `brake wait` a zapíše ho do deníku. Snímek obrazovky, přiblížení (zoom), čtení textu a psaní do pole nečekají.
+  Odmítne zastavený archiv, vyčerpaný denní limit, archiv jiné session, dávku s více načteními z archivu a frontu delší,
+  než kolik se vejde do limitu hooku. Hlídá jen známé archivy.
+
+  ```json
+  {"hooks": {
+    "PreToolUse": [{"matcher": "^mcp__(claude-in-chrome|Claude_Browser|.*chrome-devtools.*)__", "hooks": [
+      {"type": "command", "command": "rodokmen brake guard --browser", "timeout": 60, "onFailure": "block"}]}],
+    "PostToolUse": [{"matcher": "^mcp__(claude-in-chrome|Claude_Browser)__", "hooks": [
+      {"type": "command", "command": "rodokmen brake guard --browser", "timeout": 10}]}]
+  }}
+  ```
+
+  `"onFailure": "block"` (Claude Code od 2.1.295) je nutné: bez něj krok po chybě nebo vypršení limitu projde. `timeout`
+  má být stejný jako `hook_timeout_s`; když se liší, platí kratší. Záznam po kroku (PostToolUse) říká, co je na které
+  kartě, protože klik adresu nemá. Nezachytí jediné: první přechod na archiv klikem na odkaz z cizího webu.

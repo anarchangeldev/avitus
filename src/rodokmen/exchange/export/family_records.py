@@ -130,9 +130,10 @@ class FamilyWriter:
     def _event(self, event: CoupleEvent, couple: RelationshipId, *, with_description: bool) -> GedNode:
         tag = _TAGS[event.kind]
         may_say_yes = tag == "MARR" or self._version is GedcomVersion.V7  # 5.5.1 allows „Y“ only there
-        self._marks.check((event.place.original if event.place is not None else None) or "", couple)
-        self._marks.check(event.date.original if event.date is not None else "", couple)
-        details = self._events.details(date=event.date, place=event.place)
+        details = self._events.details(
+            date=self._marks.date(event.date, couple) if event.date is not None else None,
+            place=self._marks.place(event.place, couple) if event.place is not None else None,
+        )
         return line(
             tag,
             "Y" if may_say_yes and not says_when_or_where(details) else "",

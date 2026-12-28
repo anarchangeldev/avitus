@@ -24,6 +24,7 @@ from rodokmen.queries.coverage import CoverageHit, covered
 from rodokmen.queries.resolve import resolve_id
 from rodokmen.queries.views import cut
 from rodokmen.research.current import SEARCH_ENV, current_search, env_search, stored_search
+from rodokmen.rules.warnings.forgotten import lacks_surnames
 from rodokmen.storage.store import Store, id_hint
 from rodokmen.write.finding import SearchEnd, SearchStep
 from rodokmen.write.problems import note_failure, note_unfinished
@@ -242,6 +243,7 @@ def _step(store: Store, step: SearchStep) -> SearchStepOutput:
     with note_failure(SEARCH_DONE, notes):
         finish_search_step(store.root, step, id, now, redirects)
     assert isinstance(search, Search)
+    notes += lacks_surnames(store, step.coverages)
     return SearchStepOutput(
         search=id,
         coverage=len(search.coverage),

@@ -137,3 +137,35 @@ def test_somebody_without_a_link_and_what_was_thought_of_him(tmp_path: Path) -> 
 def test_an_unknown_child_is_an_error(tmp_path: Path) -> None:
     with pytest.raises(RodokmenError):
         ask(tmp_path, *human("os-0002", "Josef Novák"))
+
+
+@pytest.mark.parametrize(("born", "warned"), [("1. 1. 1790", True), ("1. 1. 1812", False)])
+def test_one_number_before_and_after_the_renumbering_may_be_two_houses(tmp_path: Path, born: str, warned: bool) -> None:
+    def lived(id: str, person: str, when: str) -> Entity:
+        there = PlaceRef(place=PlaceId("mi-0001"), house_number="12")
+        return fact(FactKind.BIRTH, id, person, value=EventValue(date=parse_cs(when), place=there))
+
+    output = ask(
+        tmp_path,
+        place("mi-0001", "Testov"),
+        *human(CHILD, "Jan Novák"),
+        lived("tv-000091", CHILD, "3. 5. 1830"),
+        *human("os-0002", "Josef Novák"),
+        lived("tv-000092", "os-0002", born),
+        link(1, "os-0002"),
+    )
+    text = said(output.pairs[0], "supporting")
+    assert "stejný dům č. 12" in text and ("může to být jiný dům" in text) is warned
+
+
+def test_a_documented_baptism_asks_whether_the_child_died_small(tmp_path: Path) -> None:
+    def childhood(folder: str, certainty: Certainty) -> ParentsOutput:
+        there = PlaceRef(place=PlaceId("mi-0001"))
+        value = EventValue(date=parse_cs("3. 5. 1800"), place=there)
+        born = fact(FactKind.BIRTH, "tv-000091", CHILD, value=value, certainty=certainty)
+        return ask(tmp_path / folder, place("mi-0001", "Testov"), *human(CHILD, "Jan Novák"), born)
+
+    documented, probable = childhood("a", Certainty.DOCUMENTED), childhood("b", Certainty.PROBABLE)
+    assert documented.childhood is not None and documented.childhood.name == "Testov"
+    assert "Nezemřelo to dítě malé?" in documented.as_text()
+    assert probable.childhood is None and "Nezemřelo" not in probable.as_text()

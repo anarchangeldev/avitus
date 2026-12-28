@@ -13,7 +13,7 @@ from rodokmen.model.kinds import EntityKind
 from rodokmen.model.research import Coverage, Search, SearchTarget
 from rodokmen.model.sources import Source
 from rodokmen.queries.names import registry_forms
-from rodokmen.stem import surname_stem
+from rodokmen.stem import stems_without_ending, surname_stem
 from rodokmen.storage.store import Store
 from rodokmen.text_norm import normalize
 
@@ -94,9 +94,16 @@ class Sought:
 
     keys: frozenset[str]  # stems (`_key`)
     feminines: frozenset[str]  # of the register, normalized
+    others: frozenset[str]  # stems of the other surnames of the register
 
     def found_in(self, surnames: tuple[str, ...]) -> bool:
-        return any(_key(s) in self.keys or normalize(s) in self.feminines for s in surnames)
+        return any(self._is(s) for s in surnames)
+
+    def _is(self, surname: str) -> bool:
+        key = _key(surname)
+        if key in self.keys or normalize(surname) in self.feminines:
+            return True
+        return key not in self.others and not self.keys.isdisjoint(stems_without_ending(surname))
 
 
 def _aims_at(target: SearchTarget | None, sought: Sought | None, kind: RecordKind | None) -> bool:
@@ -118,7 +125,13 @@ def _surnames(store: Store) -> list[Surname]:
 
 def _sought(store: Store, registry: list[Surname], surname: str) -> Sought:
     stems, feminines = registry_forms(store, registry, normalize(surname))
-    return Sought(keys=stems | {_key(surname)}, feminines=feminines)
+    registered = {s for entry in registry for s in entry.stems}
+    if _key(surname) not in registered:  # Nowakowa asks for Nowak, unless it is a surname of its own
+        for stem in stems_without_ending(surname):
+            more, women = registry_forms(store, registry, stem)
+            stems, feminines = stems | more, feminines | women
+    keys = stems | {_key(surname)}
+    return Sought(keys=keys, feminines=feminines, others=frozenset(registered - keys))
 
 
 def _key(surname: str) -> str:

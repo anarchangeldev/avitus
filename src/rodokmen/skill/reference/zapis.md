@@ -6,6 +6,7 @@ Chyba řekne, které pole nesedí; hotovou entitu ukáže `rodokmen show ID`, a 
 - **`drafts`** nové entity (`kind`, `key`, `data`) bez `id` a `attribution`. `"@klic"` v poli i ve značce textu (`{@klic}`) zastupuje
   ID entity z téhož nálezu; existující entita se píše svým ID.
 - **`updates`** úpravy: `{"id": "st-0001", "set": {…}, "append": {…}, "unset": […], "change_items": […]}`. Samostatně `rodokmen edit`.
+  Jednu větu v delším textu: `"replace": {"text": [{"old": "…", "new": "…"}]}` (`old` musí být v poli právě jednou).
 - **`search`** pokrytí a konec běžícího hledání.
 
 ## Řetěz: pramen → zápis → persona → osoba
@@ -52,7 +53,7 @@ Nejdřív `rodokmen search start "Rozhovor s rodinou"`. O žijících jen jméno
 ```
 
 ## Zápis z matriky
-Nejdřív `rodokmen search start "…" --person os-… --lead st-…`, `rodokmen media add SNÍMEK --kind scan --found "…"`
+Nejdřív `rodokmen search start "…" --person os-… --lead st-…`, snímek stáhni s `--out vyzkum/…` (zapíše se sám)
 a `rodokmen image crop … --from SNÍMEK`. Výřez vypíše vlastní nález (`draft`): jeho `drafts` a `updates` přidej do tohoto
 a klíče výřezů dej do `media` zápisu. Výřez má `"publish": false`; má-li být na webu a není na něm nic o žijících, nastav
 `true`.
@@ -60,6 +61,8 @@ a klíče výřezů dej do `media` zápisu. Výřez má `"publish": false`; má-
 Příjmení persony (`surname`) piš přesně jako v `original`, i s koncovkou; rod určuje `surname_id`.
 Jiný pravopis téhož rodu potřebuje kmen v registru, rovnou ve stejném vstupu:
 `"updates": [{"id": "pj-0001", "append": {"stems": ["wran"]}}]` (chyba K1 ho napíše přesně).
+Běžné koncovky (Wranowa, Wranovi, Wranow, Novotné, Novotných) nejsou jiný pravopis: persona je přesně
+podle pramene, do `stems` nic.
 
 ```json
 {
@@ -101,7 +104,10 @@ Datum narození **vypočtené z věku** má skutečnou rezervu ±2 roky i u věk
 ## Hledání
 - `thoroughness`: `with_evidence` (každý snímek přečtený, první a poslední zápis známe), `orientation`, `index_only`.
 - `result`: `found`, `not_found`, `partial`, `unavailable` (online není; přidej `archive_request`).
-- `rodokmen media add` zapisuje soubory jeden po druhém. Ukládej je mimo `pracovni/`, ta se do gitu nedostane.
+- Snímek stažený do `vyzkum/` (`archive image`, `archive fetch`, `cache store` s `--out`) se zapíše sám k hledání session,
+  k jinému s `--search hl-…`. Celý snímek je jen na disku: necommituj ho. Výřez (`--box`) do gitu patří.
+- Ostatní soubory: `rodokmen media add CESTA… --kind …`, i víc najednou; různé údaje souborů dá `--list SOUBOR.json`.
+  Ukládej je mimo `pracovni/`, ta se do gitu nedostane.
   Soubor ke staršímu hledání: `--search hl-…`.
-- Celý snímek, který nemá jít do gitu (je velký a v archivu zůstává): `media add … --disk-only --origin ODKAZ`
-  a necommituj ho. Výřezy do gitu patří. Víc snímků ze seznamu v README naráz: `media add-listed`.
+- Celý snímek získaný jinak (třeba snímek obrazovky): `media add … --disk-only --origin ODKAZ`
+  a necommituj ho.

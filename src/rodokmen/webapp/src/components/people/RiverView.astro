@@ -18,6 +18,7 @@ import riverData from '#river-data?url';
       <button type="button" data-act="big" aria-pressed="false" title="Na celou obrazovku" aria-label="Na celou obrazovku">⤢</button>
     </span>
   </div>
+  <div class="river-lines" role="group" aria-label="Ukázat jen vybrané rody" hidden></div>
   <p class="river-pick" hidden><span></span> <button type="button" data-act="cancel">Zrušit</button></p>
 
   <div class="river-area">
@@ -39,7 +40,7 @@ import riverData from '#river-data?url';
     <summary>Jak řeku číst</summary>
     <ul>
       <li>Čím níž, tím blíž dnešku. Lidé ze stejné doby jsou stejně vysoko, každý na roce svého narození.</li>
-      <li>Rodiče stojí vedle sebe a jejich proud teče dolů k dětem. Barva je rod po otci.</li>
+      <li>Rodiče stojí vedle sebe a jejich proud teče dolů k dětem. Barva je rod po otci. Klepnutím na rod nad řekou zůstane rozsvícený jen on, vybrat jich jde i víc.</li>
       <li>Široký proud vede od předků, nejširší je u toho, od koho se řeka počítá.</li>
       <li><i class="river-mark"></i>muž <i class="river-mark round"></i>žena <i class="river-mark round living"></i>žijící člověk
         (stojí podle generace, ne podle data narození)</li>
@@ -84,6 +85,10 @@ import riverData from '#river-data?url';
   .river-search li span { display: block; color: var(--muted); font-size: 0.88rem; }
   .river-buttons { display: flex; gap: 0.3rem; }
   .river-buttons :is([data-act='in'], [data-act='out'], [data-act='big']) { font-size: 1.25rem; line-height: 1; }
+  .river-lines { display: flex; gap: 0.35rem; margin: 0 0 var(--river-gap); overflow-x: auto; scrollbar-width: thin; }
+  .river .river-lines button { flex: none; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.2rem; padding: 0.15rem 0.75rem; border-color: var(--line); border-radius: 999px; white-space: nowrap; }
+  .river-lines i { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--c); }
+  .river .river-lines button[aria-pressed='true'] { background: var(--button); border-color: var(--button); color: var(--on-button); }
   .river-pick { display: flex; align-items: center; gap: 0.8rem; margin: 0 0 var(--river-gap); padding: 0.4rem 0.8rem; border-radius: 8px; background: var(--note); border: 1px solid var(--prob); }
   .river-area { position: relative; }
   .river-stage { position: relative; height: max(420px, calc(100vh - 19rem)); border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }

@@ -24,7 +24,9 @@ from rodokmen.model.sources import Persona, Record, Source
 from rodokmen.model.values import PlaceDetail, PlaceRef
 from rodokmen.output import Output
 from rodokmen.queries.book_map import places_named
+from rodokmen.queries.calendar import renumbering
 from rodokmen.queries.facts import display_name
+from rodokmen.queries.lands import land_of
 from rodokmen.queries.names import registry_forms
 from rodokmen.queries.views import Clipped, ShortText, clip
 from rodokmen.rules.integrity import id_key
@@ -74,13 +76,16 @@ class House(Frozen):
     years: str
     surnames: tuple[str, ...]  # as written, by the first year
     occupants: tuple[Occupant, ...]  # by the year
+    renumbered: str | None = None  # when it happened between the records: they may be of two houses
 
     def as_text(self, *, full: bool) -> str:
         unsure = sum(o.village_from is VillageFrom.SUPPOSED for o in self.occupants)
         head = f"{self.village} č. {self.number}: {self.records}× zápis{f' {self.years}' if self.years else ''}"
         head += f", {', '.join(self.surnames)}" if self.surnames else ""
         head += f" (obec jen odvozená u {unsure} z {len(self.occupants)})" if unsure else ""
-        return "\n".join([head, *(_line(o) for o in self.occupants)]) if full else f"- {head}"
+        if not full:
+            return f"- {head}"
+        return "\n".join([head, *([self.renumbered] if self.renumbered else []), *(_line(o) for o in self.occupants)])
 
 
 class HousesOutput(Output):
@@ -177,7 +182,14 @@ def _house(store: Store, id: PlaceId | None, village: str, number: str, occupant
         years=span,
         surnames=tuple(surnames),
         occupants=tuple(order),
+        renumbered=_renumbered(store, id, years),
     )
+
+
+def _renumbered(store: Store, id: PlaceId | None, years: list[int]) -> str | None:
+    if not years or (event := renumbering(land_of(store, id) if id else None, years[0], years[-1])) is None:
+        return None
+    return f"pozor, v letech {event.years} se domy někde přečíslovaly: starší a mladší zápisy mohou být z různých domů"
 
 
 def _of_family(store: Store, surname: str) -> frozenset[PersonaId]:

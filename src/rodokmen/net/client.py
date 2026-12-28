@@ -64,13 +64,14 @@ class Client:
         headers: Headers = (),
         image: bool | None = None,
         retries: int = 0,
-        timeout_s: float = 90,
+        timeout_s: float | None = None,
     ) -> Response:
         """`image=None`: the rules decide by the address. An image may come from the cache and is not logged."""
         headers = self._checked(url, headers)
-        return self._follow(Request(method="GET", url=url, headers=headers, timeout_s=timeout_s), image, retries)
+        request = Request(method="GET", url=url, headers=headers)
+        return self._follow(self._with_timeouts(request, timeout_s), image, retries)
 
-    def post_json(self, url: str, body: JsonValue, *, retries: int = 0, timeout_s: float = 90) -> Response:
+    def post_json(self, url: str, body: JsonValue, *, retries: int = 0, timeout_s: float | None = None) -> Response:
         return self._post(url, "application/json", json.dumps(body).encode(), (), retries, timeout_s)
 
     def post_form(self, url: str, fields: Mapping[str, str], *, headers: Headers = (), retries: int = 0) -> Response:
@@ -78,11 +79,21 @@ class Client:
         return self._post(url, "application/x-www-form-urlencoded", urlencode(fields).encode(), headers, retries)
 
     def _post(
-        self, url: str, content_type: str, body: bytes, headers: Headers, retries: int, timeout_s: float = 90
+        self,
+        url: str,
+        content_type: str,
+        body: bytes,
+        headers: Headers,
+        retries: int,
+        timeout_s: float | None = None,
     ) -> Response:
         headers = self._checked(url, (("Content-Type", content_type), *headers))
-        request = Request(method="POST", url=url, headers=headers, body=body, timeout_s=timeout_s)
-        return self._follow(request, None, retries)
+        request = Request(method="POST", url=url, headers=headers, body=body)
+        return self._follow(self._with_timeouts(request, timeout_s), None, retries)
+
+    def _with_timeouts(self, req: Request, timeout_s: float | None) -> Request:
+        limits = self._rules.group_for(req.url) or self._rules.limits()
+        return evolve(req, timeout_s=timeout_s or limits.read_timeout_s, connect_timeout_s=limits.connect_timeout_s)
 
     def _checked(self, url: str, headers: Headers) -> Headers:
         """The headers with the default User-Agent. Checked with the address before anything else is done, even before
@@ -208,4 +219,4 @@ def _redirected(req: Request, response: Response) -> Request | None:
     if after.hostname != before.hostname or (before.scheme, after.scheme) == ("https", "http"):
         dropped |= {"cookie", "authorization"}
     headers = tuple((name, value) for name, value in req.headers if name.lower() not in dropped)
-    return Request(method="GET", url=url, headers=headers, timeout_s=req.timeout_s)
+    return evolve(req, method="GET", url=url, headers=headers, body=None)

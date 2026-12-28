@@ -4,8 +4,9 @@
 
 ## Spojování záznamů – čím propojit generace
 - **Číslo popisné.** Jan Novák v čp. 12 v úmrtí 1820 (70 let) a Jan Novák v čp. 12 v oddacím zápisu 1788 = nejspíš
-  tatáž usedlost. **Přečíslování** (po požáru, novou výstavbou, ve městech a předměstích) rozdělí ves; jeden dům mívá
-  v čase dvě čísla. Pochybnost ověř na indikační skice stabilního katastru 1824–43 (`archivy/katastr.md`).
+  tatáž usedlost. **Přečíslování** (kolem roku 1805 hlavně ve městech, jinde po požáru nebo novou výstavbou) rozdělí ves; jeden dům mívá
+  v čase dvě čísla. Stejné číslo přes přečíslování proto není důkaz a různá čísla ztotožnění nevyvrací; upozorní na to
+  `rodokmen house` i `rodokmen parents`. Pochybnost ověř na indikační skice stabilního katastru 1824–43 (`archivy/katastr.md`).
 - **Jméno po chalupě (vulgo).** „Wenzel Schmid vulgo Bauer“ – jméno gruntu přežije výměnu držitele a přejde i na
   zetě, který se přiženil. **Není to příjmení:** když se „příjmení“ při převzetí statku změní, vysvětlí to gruntovní kniha.
 - **Kmotři a svědci (okruh rodiny a sousedů).** Stejné tři kmotrovské páry u osmi křtů 1790–1810 = jedna rodina;
@@ -34,10 +35,18 @@
   domovskou obec → domovská farnost. **Domovská obec ≠ místo narození** (domovské právo se získávalo i pobytem nebo
   sňatkem).
 
+## Co změnilo zápisy – události
+`udalosti.toml`: kdy a kde se měnily matriky, čísla domů, jména, víra nebo hranice a co z toho plyne pro hledání.
+Události života jedné osoby i s radou vypíše `rodokmen person era os-…`. Než dva zápisy přes takový rok spojíš nebo
+rozpojíš, podívej se tam.
+
 ## Ztotožnění – kdy je to tatáž osoba
 - **Výchozí pravidlo:** dvě osoby stejného jména spoj jen podle **dvou nezávislých znaků** – číslo domu, oba rodiče,
   manžel(ka), stejný okruh kmotrů, přesné datum narození. Každý znak z jiného zápisu (jiný písař/oznamovatel).
   Jeden znak nebo jen jméno a doba = `probable` s důvodem (`reason`), nebo jen návrh (`identify --propose`).
+- **Jediný křest, který sedí, ještě není ten pravý:** dítě mohlo zemřít malé. Projdi úmrtí v obci od křtu aspoň do deseti
+  let věku a křty mladších sourozenců: totéž jméno znovu znamená, že první dítě nejspíš zemřelo. Co je přečtené, řekne
+  `rodokmen parents`.
 - **Bratranci stejného jména v jedné vsi:** dům sám nestačí (bydleli vedle sebe i v jednom domě) – žádej rodiče **a** manželku.
 - **Vdova znovu vdaná** vystupuje pod dvěma příjmeními po mužích: spojuj podle **rodného příjmení a jména otce**
   v obou oddacích zápisech.

@@ -709,7 +709,13 @@ class SlowFetcher(FakeFetcher):
     """Answers take a moment, errors come at once: the other threads cannot run far ahead of a stop."""
 
     def get(
-        self, url: str, *, headers: Headers = (), image: bool | None = None, retries: int = 0, timeout_s: float = 90
+        self,
+        url: str,
+        *,
+        headers: Headers = (),
+        image: bool | None = None,
+        retries: int = 0,
+        timeout_s: float | None = None,
     ) -> Response:
         response = super().get(url, headers=headers, image=image, retries=retries, timeout_s=timeout_s)
         time.sleep(0.01)
@@ -735,7 +741,13 @@ class MissingThenStopped:
         self.requests = 0
 
     def get(
-        self, url: str, *, headers: Headers = (), image: bool | None = None, retries: int = 0, timeout_s: float = 90
+        self,
+        url: str,
+        *,
+        headers: Headers = (),
+        image: bool | None = None,
+        retries: int = 0,
+        timeout_s: float | None = None,
     ) -> Response:
         self.requests += 1
         self.both.wait(timeout=2)
@@ -743,7 +755,7 @@ class MissingThenStopped:
             return Response(status=404, url=url)
         raise StoppedForTest(3)
 
-    def post_json(self, url: str, body: object, *, retries: int = 0, timeout_s: float = 90) -> Response:
+    def post_json(self, url: str, body: object, *, retries: int = 0, timeout_s: float | None = None) -> Response:
         raise AssertionError
 
     def post_form(self, url: str, fields: Mapping[str, str], *, headers: Headers = (), retries: int = 0) -> Response:

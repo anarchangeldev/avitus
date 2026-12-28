@@ -156,8 +156,19 @@ def image_overview(
 
 @media_app.command("add")
 def media_add(
-    path: Annotated[Path, typer.Argument(metavar="CESTA", help="Soubor uvnitř projektu.")],
-    kind: Annotated[MediaKind, typer.Option("--kind", help="Druh souboru.")],
+    paths: Annotated[
+        list[Path] | None,
+        typer.Argument(metavar="CESTA…", help="Soubory uvnitř projektu, zapíšou se všechny, nebo žádný."),
+    ] = None,
+    kind: Annotated[MediaKind | None, typer.Option("--kind", help="Druh souboru.")] = None,
+    listed: Annotated[
+        str | None,
+        typer.Option(
+            "--list",
+            metavar="SOUBOR|-",
+            help="JSON seznam souborů s vlastními údaji: path, kind, origin, found, disk_only, publish, derived_from.",
+        ),
+    ] = None,
     found: Annotated[str | None, typer.Option("--found", help="Co se v souboru našlo.")] = None,
     derived_from: Annotated[str | None, typer.Option("--derived-from", help="Z čeho vznikl (so-…).")] = None,
     search: Annotated[
@@ -171,37 +182,19 @@ def media_add(
     ] = False,
     by: Annotated[Author, typer.Option("--by", help="Kdo zapisuje.")] = "claude",
 ) -> None:
-    """Zapíše soubor a přidá ho k hledání."""
-    from rodokmen.commands.media import run_media_add
+    """Zapíše soubory a přidá je k hledání. Volby platí pro všechny, údaj v --list má u svého souboru přednost.
+
+    Snímek stažený přes archive image, archive fetch nebo cache store do vyzkum/ už zapsaný je."""
+    from rodokmen.commands.edit import read_input
+    from rodokmen.commands.media import media_options, run_media_add
 
     run(
         lambda: run_media_add(
             Path.cwd(),
-            path,
-            kind,
-            found=found,
-            derived_from=derived_from,
-            publish=publish,
+            paths or [],
+            media_options(kind, found, derived_from, publish, origin, disk_only),
+            listed=None if listed is None else read_input(listed),
             search=search,
-            origin=origin,
-            disk_only=disk_only,
             by=by,
         )
     )
-
-
-@media_app.command("add-listed")
-def media_add_listed(
-    readmes: Annotated[list[Path], typer.Argument(metavar="README…", help="README s oddílem „Čeká na registraci“.")],
-    write: Annotated[
-        bool, typer.Option("--write", help="Opravdu zapsat; bez něj jen ukáže, co by se zapsalo.")
-    ] = False,
-    by: Annotated[Author, typer.Option("--by", help="Kdo zapisuje.")] = "claude",
-) -> None:
-    """Zapíše naráz snímky ze seznamů „Čeká na registraci“ jako soubory, které jsou jen na disku.
-
-    Řádek seznamu: `- Kniha, odkaz: vzory jmen v obrácených apostrofech`, nebo `- **Kniha** (ID): čísla snímků`
-    pod adresou s ID a SNÍMEK. K hledání je nepřidává."""
-    from rodokmen.commands.media import run_media_add_listed
-
-    run(lambda: run_media_add_listed(Path.cwd(), readmes, write=write, by=by))

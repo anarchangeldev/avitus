@@ -221,7 +221,7 @@ def _overview_ties(content: _Content) -> _Found:
 
 
 def _overview_content(content: _Content) -> _Found:
-    """Nothing of the pictures, the sources and the research, not even an ID in a text."""
+    """Nothing of the pictures, the records and the research, not even an ID in a text."""
     if not content.overview:
         return
     for name in _filled(content.data, "media", "questions", "research"):
@@ -230,8 +230,10 @@ def _overview_content(content: _Content) -> _Found:
         match value:
             case PersonPage() if value.research is not None:
                 yield f"{path}.research", "patří jen do vydání vse"
-            case SourceLabel() | CitedSource() if extra := _filled(value, "detail", "record", "url"):
+            case SourceLabel() if extra := _filled(value, "detail", "record", "url"):
                 yield path, f"pramen smí být jen slovo, ne {', '.join(extra)}"
+            case CitedSource() if extra := _filled(value, "detail", "record"):
+                yield path, f"zdroj příběhu smí mít jen název a adresu, ne {', '.join(extra)}"
             case EntityId() if not isinstance(value, _OVERVIEW_IDS):
                 yield path, f"{value} patří jen do vydání vse"
             case str() if "/media/" in value or any(m["prefix"] in _FULL_ONLY for m in _ID_IN_TEXT.finditer(value)):

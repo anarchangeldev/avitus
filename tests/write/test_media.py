@@ -165,7 +165,7 @@ def test_the_same_content_is_stored_once(root: Path, store: Store) -> None:
     id = add(store, scan(root))
     with pytest.raises(RodokmenError) as caught:
         add(store, scan(root, "vyzkum/y/copy.jpg"))
-    assert (caught.value.code, caught.value.hint) == ("media_exists", f"použij {id}")
+    assert (caught.value.code, caught.value.hint) == ("media_exists", f"použij {id}; popis doplní rodokmen edit {id}")
 
 
 def test_derived_from_must_exist(root: Path, store: Store) -> None:

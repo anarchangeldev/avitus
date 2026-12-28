@@ -23,6 +23,7 @@ from rodokmen.archives.browser import snippet
 from rodokmen.archives.matricula import BatchFailure, BatchFrame, MatriculaAdapter, download_batch
 from rodokmen.archives.queue import parse_frames, run_queue
 from rodokmen.commands.brake import open_brake
+from rodokmen.commands.download import Recorded, Recorder, recorder_for
 from rodokmen.commands.image import checked_out, refuse_kept
 from rodokmen.errors import ErrorPayload, RodokmenError
 from rodokmen.images.ops import Box
@@ -152,6 +153,8 @@ class VolumeInfo(VolumeDescription, Output):
 
 
 class ImageOutput(ImageResult, Output):
+    recorded: Recorded | None = None  # None = only a look, or `notes` say why not
+
     def as_text(self) -> str:
         origin = "z mezipaměti" if self.from_cache else "z archivu"
         lines = [
@@ -162,6 +165,8 @@ class ImageOutput(ImageResult, Output):
         lines += [f"Pozn.: {note}" for note in self.notes]
         if self.link is not None:
             lines.append(f"Odkaz: {self.link}")
+        if self.recorded is not None:
+            lines.append(self.recorded.as_text())
         return "\n".join(lines)
 
 
@@ -200,6 +205,8 @@ class FetchOutput(Output):
 
     files: tuple[Path, ...]
     kept: int  # of them there already
+    recorded: tuple[Recorded, ...] = ()
+    notes: tuple[str, ...] = ()  # why some of the files were not recorded
     failure: ErrorPayload | None = None
     stopped: bool = False
 
@@ -209,6 +216,8 @@ class FetchOutput(Output):
     def as_text(self) -> str:
         lines = [str(path) for path in self.files]
         lines.append(f"Hotovo: {len(self.files)} (už tu bylo: {self.kept})")
+        lines += [r.as_text() for r in self.recorded]
+        lines += [f"Pozn.: {note}" for note in self.notes]
         if self.failure is not None:
             lines += [self.failure.as_text(), "Tentýž příkaz naváže; hotové snímky se znovu nestahují."]
         return "\n".join(lines)
@@ -248,16 +257,17 @@ def run_archive_list(start: Path | None) -> ArchiveListOutput:
     """Works even with a project that cannot be read, like `brake status`."""
     context = open_brake(start, packaged_fallback=True)
     rules, stopped = context.rules, context.brake.status().stopped
+    paces = {rule.suffix: rules.limits(rule) for rule in rules.sites}
     sites = [
         ArchiveSite(
             portal=adapter.name if (adapter := _adapter_of(rule, rules)) else None,
             site=rule.suffix,
             name=rule.name,
             access=rule.access,
-            request_s=rule.request_s or rules.request_s,
-            image_s=rule.image_s or rules.image_s,
-            browser_s=rule.browser_s or rules.browser_s,
-            views_per_day=rule.views_per_day,
+            request_s=paces[rule.suffix].request_s,
+            image_s=paces[rule.suffix].image_s,
+            browser_s=paces[rule.suffix].browser_s,
+            views_per_day=paces[rule.suffix].views_per_day,
             stopped=tuple(stop for stop in stopped if _rule_of(stop.site, rules) == rule),
             message=rule.message,
             procedure=rule.procedure,
@@ -329,9 +339,35 @@ def run_archive_image(
     return evolve(output, notes=(*output.notes, note))
 
 
+def record_image(
+    recorder: Recorder, start: Path, portal: str, volume: str, frame: int, image: ImageOutput, *, cut: bool
+) -> ImageOutput:
+    """The image with what was written down of it."""
+    origin = image.link or _link(start, portal, volume, frame)
+    done = recorder.record(image.path, origin, cut=cut)
+    return evolve(image, notes=(*image.notes, done)) if isinstance(done, str) else evolve(image, recorded=done)
+
+
+def _link(start: Path, portal: str, volume: str, frame: int) -> str | None:
+    try:
+        return run_archive_link(start, portal, volume, frame).url
+    except RodokmenError:
+        return None
+
+
 def run_archive_fetch(
-    start: Path, portal: str, volume: str, frames: str, *, out: str, level: int = 1, hours: float = 8
+    start: Path,
+    portal: str,
+    volume: str,
+    frames: str,
+    *,
+    out: str,
+    level: int = 1,
+    hours: float = 8,
+    search: str | None = None,
+    found: str | None = None,
 ) -> FetchOutput:
+    """Each frame is written down as soon as it is on the disk: the queue may be killed any time."""
     numbers = parse_frames(frames)
     if out.count("{}") != 1:
         raise RodokmenError(
@@ -344,20 +380,38 @@ def run_archive_fetch(
     def stop_of(site: str) -> StoppedSite | None:
         return next((s for s in open_brake(start).brake.status().stopped if s.site == site), None)
 
+    recorded: list[Recorded] = []
+    notes: list[str] = []
+
+    def record(frame: int, link: str | None, *, overwritten: bool) -> None:
+        if recorder is not None:
+            origin = link or _link(start, portal, volume, frame)
+            done = recorder.record(path(frame), origin, overwritten=overwritten)
+            notes.append(done) if isinstance(done, str) else recorded.append(done)
+
+    def get(frame: int) -> None:
+        image = run_archive_image(start, portal, volume, frame, level=level, out=path(frame))
+        record(frame, image.link, overwritten=True)
+
     checked_out(path(numbers[0]))
+    recorder = recorder_for(start, path(numbers[0]), search=search, found=found)
     result = run_queue(
         numbers,
         path=path,
-        get=lambda n: run_archive_image(start, portal, volume, n, level=level, out=path(n)),
+        get=get,
         stop_of=stop_of,
         online=is_online,
         clock=SystemClock(),
         patience_s=hours * 3600,
     )
+    for frame in result.kept:
+        record(frame, None, overwritten=False)
     have = {*result.done, *result.kept}
     return FetchOutput(
         files=tuple(path(n) for n in numbers if n in have),
         kept=len(result.kept),
+        recorded=tuple(recorded),
+        notes=tuple(notes),
         failure=result.failure,
         stopped=result.stopped,
     )

@@ -27,11 +27,17 @@ from typing import Any, BinaryIO, TextIO
 _SWITCHES = r"(?:\s+-[^\s\x00]+(?:\s+[^\s\x00-][^\s\x00]*)??)*"
 # where a command may start
 _CMD = (
-    r"(?:^|[;&|(\n`]|\$\(|\b(?:then|do|else|exec|env|time|nohup|xargs|sudo)\s"
+    r"(?:^|[;&|(\n`]|\$\(|\b(?:then|do|else|exec|env|time|nohup|xargs|sudo|command|nice)\s"
     rf"|\buv\s+run{_SWITCHES}\s|\btimeout{_SWITCHES}\s+\d[\d.]*[smhd]?\s"
     r"|\b(?:bash|sh|zsh)\s+-c\s+[\"']|\beval\s+[\"']?)\s*"
 )
-_CURL = re.compile(_CMD + r"(curl|wget)(?:\.exe)?(?=\s|$)", re.I)
+# also with variables set for it, with a path, quoted or escaped: A=1 /usr/bin/curl, "curl", \curl
+_CURL = re.compile(
+    _CMD + r"(?:[a-z_]\w*=(?:\"[^\"]*\"|'[^']*'|[^\s;&|()\"'])*\s+)*"
+    r"[\"'\\]?(?:[^\s\x00\"'=;&|()]*/)?(curl|wget|aria2c)(?:\.exe)?[\"']?(?=\s|$)",
+    re.I,
+)
+_CURL_WORD = re.compile(r"[\"'](?:[^\s\"']*/)?(?:curl|wget|aria2c)(?:\.exe)?[\"']", re.I)
 _PYTHON = re.compile(
     _CMD + r"(?:[^\s\x00]*/)?(?:(?:python(?:3(?:\.\d+)?)?|py)(?:\.exe)?(?:\s+-3)?(?=\s|$)"
     rf"|uv\s+run{_SWITCHES}(?=\s+[\"']?[^\s\x00-][^\s\x00]*\.py[\"']?(?:\s|$)))",
@@ -97,7 +103,7 @@ _ADVICE = (
 _ADVICE_WEB_FETCH = (
     "Weby archivů nečti přes WebFetch – jde mimo brzdu proti zablokování a některé archivy automatické "
     "stahování zakazují. Použij příkazy aplikace rodokmen (přes brzdu), nebo prohlížeč podle reference/archivy/ "
-    "(před každou stránkou rodokmen brake wait <web>; SKILL.md – Šetrně k archivům). Brzdu neobcházej."
+    "(SKILL.md – Šetrně k archivům). Brzdu neobcházej."
 )
 
 
@@ -180,13 +186,14 @@ def _host(host: str) -> str:
     return host.lower().strip("[]").rstrip(".")
 
 
-def _is_under(host: str, suffixes: tuple[str, ...]) -> bool:
+def is_under(host: str, suffixes: tuple[str, ...]) -> bool:
+    """Whether `host` is one of the sites or below it."""
     return any(_host(host) == suffix or _host(host).endswith("." + suffix) for suffix in suffixes)
 
 
 def _judge_web_fetch(url: str, sites: GuardSites) -> str | None:
     match = _URL.match(url.strip())
-    if match and _is_under(match[1], sites.watched) and not _is_under(match[1], sites.free):
+    if match and is_under(match[1], sites.watched) and not is_under(match[1], sites.free):
         return f"WebFetch na web archivu ({match[1]})"
     return None
 
@@ -254,7 +261,7 @@ def _judge_shell_scripts(bare: str, cwd: str, sites: GuardSites) -> str | None:
 
 def _only_free(text: str, sites: GuardSites) -> bool:
     hosts: list[str] = _URL.findall(text)
-    return bool(hosts) and all(not _host(host) or _is_under(host, sites.free) for host in hosts)
+    return bool(hosts) and all(not _host(host) or is_under(host, sites.free) for host in hosts)
 
 
 def _read(path: str, cwd: str) -> str:
@@ -267,12 +274,14 @@ def _read(path: str, cwd: str) -> str:
 
 def _without_strings(command: str) -> str:
     """The command with quoted texts blanked ("git commit -m '…; curl …'" starts nothing), except those that do run:
-    after -c or eval, and in double quotes with $(…) or `…` inside."""
+    after -c or eval, and in double quotes with $(…) or `…` inside. A quoted name of a downloader stays too."""
 
     def replace(match: re.Match[str]) -> str:
         text = match[0]
-        if _RUNS_STRING.search(command[max(0, match.start() - 20) : match.start()]) or (
-            text[0] == '"' and ("$(" in text or "`" in text)
+        if (
+            _RUNS_STRING.search(command[max(0, match.start() - 20) : match.start()])
+            or (text[0] == '"' and ("$(" in text or "`" in text))
+            or _CURL_WORD.fullmatch(text)
         ):
             return text
         return text[0] + " " * (len(text) - 2) + text[-1]

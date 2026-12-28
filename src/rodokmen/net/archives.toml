@@ -2,9 +2,11 @@
 # Transcribed from slusne.py of the skill; both brakes share one state, so keep the values in step.
 # A site listed here with its own request_s is braked under its suffix, any other host under its whole name (also of a
 # site added by a project, whatever its request_s).
-# A project overrides single fields in rodokmen.toml: [archives."<suffix>"]. On a site listed here it may only be
-# stricter (no lower *_s, no higher views_per_day; access, message, script_paths and ban_text stay). A new site must be neither above nor
-# below a listed one; its image_s, when missing, is its request_s.
+# A project overrides single fields in rodokmen.toml: [brake] for all sites, [archives."<suffix>"] for one. The more
+# exact value wins, so a value given to a site here holds against [brake] too. Neither may go below the floor: the one
+# in the `floor` of the site, else the value the site has here (it has a reason: the archive asks for it or blocks),
+# else [floor] below. Access, message, script_paths and ban_text of a site listed here stay. A new site must be neither
+# above nor below a listed one; its image_s, when missing, is its request_s.
 
 request_s = 2.0
 image_s = 0.1
@@ -14,6 +16,11 @@ browser_s = 10.0
 # stop after the 1st, 2nd and 3rd (and every further) refusal within window_s
 stops_s = [1800, 7200, 28800]
 window_s = 86400
+# to connect, and the longest silence during an answer
+connect_timeout_s = 90
+read_timeout_s = 90
+# how long the browser hook may take, together with the wait; `timeout` of the hook in settings.json has to be the same
+hook_timeout_s = 60
 user_agent = 'Mozilla/5.0 (rodokmen)'
 # never braked
 free = [
@@ -24,6 +31,15 @@ free = [
 guarded = ['ceskearchivy.cz', 'vychodoceskearchivy.cz', 'ahmp.cz', 'nacr.cz']
 # these addresses are images (searched case-insensitively)
 image_pattern = '\.(jpe?g|png|gif|webp|tiff?|jp2|bmp)(\?|$)|_files/|/tilegroup|/ximage/|zoomify|iipsrv|isrv8\.cgi|/iiif/|/tile|/image/|/thumb|//img\.|/referencedfiles/'
+
+# What no project may go below. A page in 5 s is a person who leafs quickly; a query a second is what public services
+# such as Nominatim ask for; ten images a second is what a viewer of tiles does. The first stop stays: a block of
+# an archive lasts from tens of minutes, and further attempts prolong it.
+[floor]
+request_s = 1.0
+image_s = 0.1
+browser_s = 5.0
+stops_s = [1800, 3600, 14400]
 
 # Kramerius: 403 on a work that is not public is a licence, not a block
 [[licences_403]]
@@ -36,6 +52,7 @@ name = 'SOA Zámrsk (ARON)'
 access = 'script'
 request_s = 2.0
 image_s = 2.0
+floor = { request_s = 1.0, image_s = 1.0 }  # no refusal is known
 procedure = 'reference/archivy/aron.md'
 checked = 2026-12-19
 
@@ -54,6 +71,8 @@ suffix = 'soalitomerice.cz'
 name = 'SOA Litoměřice (Digitální badatelna)'
 access = 'script'
 image_403_stops = true
+# blocks after 25 to 100 quick steps
+floor = { request_s = 2.0, browser_s = 10.0, stops_s = [1800, 7200, 28800] }
 procedure = 'reference/archivy/soal.md'
 checked = 2026-12-19
 
@@ -71,6 +90,7 @@ checked = 2026-12-19
 suffix = 'anno.onb.ac.at'
 name = 'ANNO (rakouské noviny)'
 access = 'script'
+read_timeout_s = 120
 procedure = 'reference/archivy/anno.md'
 checked = 2026-12-19
 
@@ -155,6 +175,7 @@ access = 'browser'
 request_s = 4.0
 image_s = 0.3
 views_per_day = 50
+floor = { browser_s = 10.0, stops_s = [1800, 7200, 28800] }
 message = 'ZA Opava (digi.archives.cz, images.archives.cz) od listopadu 2026 nástroje nepouští (robots.txt, obrázky HTTP 403/404) – vlastní skripty nepoužívej. Čti v Claude in Chrome: snímek obrazovky přiblíženého zápisu, celý snímek z mezipaměti prohlížeče (rodokmen cache from-chrome) – reference/archivy/zaopava.md. Neobcházej to (jiný User-Agent, nástroj, hlavičky).'
 ban_text = 'zablokov(a|\xc3[\xa1\x81])n|byl[a ]+zablokov|blocked'
 permalink = 'https://digi.archives.cz/da/permalink?xid={volume}'
@@ -171,6 +192,7 @@ request_s = 4.0
 image_s = 4.0
 browser_s = 15.0
 views_per_day = 15
+floor = { stops_s = [1800, 7200, 28800] }
 script_paths = '/actapublica/matrika/hledani'
 message = 'MZA od 2. 11. 2026 nepovoluje stahování skriptem. Skriptem jen hledání knih (https://www.mza.cz/actapublica/matrika/hledani?typ=obec&search_by_obec=<obec>&page=<n>); detail knihy a snímky jen v prohlížeči Acta Publica – přiblížit zápis a uložit snímek obrazovky (reference/archivy/mza.md). Neobcházej to (jiná adresa, nástroj, hlavičky).'
 procedure = 'reference/archivy/mza.md'
@@ -204,6 +226,8 @@ checked = 2026-11-24
 suffix = 'familysearch.org'
 name = 'FamilySearch'
 access = 'browser'
+# HTTP 429 and a block of tens of minutes after a series of quick requests
+floor = { request_s = 2.0, browser_s = 10.0, stops_s = [1800, 7200, 28800] }
 procedure = 'reference/archivy/familysearch.md'
 checked = 2026-12-19
 

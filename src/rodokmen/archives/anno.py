@@ -135,7 +135,7 @@ class AnnoAdapter:
             region = f"{area.x},{area.y},{area.width},{area.height}"
             served = _served_width(area.width, req.level)
         address = f"{scan.base}&iiif={scan.image}/{region}/{served},/0/default.jpg"
-        response = ctx.fetcher.get(address, image=True, timeout_s=120)
+        response = ctx.fetcher.get(address, image=True)
         if response.status != 200:
             raise _bad_answer("archive_error", f"HTTP {response.status} u obrázku stránky")
         cropped = not req.overview  # IIIF has cut the box already

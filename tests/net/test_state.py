@@ -174,10 +174,18 @@ def test_dump_leaves_out_missing_values(tmp_path: Path) -> None:
     ],
     ids=["empty", "half", "not-utf8", "list", "null", "bad-type", "nan", "infinity", "huge", "deep"],
 )
-def test_broken_file_is_empty_state(tmp_path: Path, content: bytes) -> None:
-    (tmp_path / "a.cz.json").write_bytes(content)
+def test_broken_file_counts_as_stopped_for_a_while(
+    tmp_path: Path, content: bytes, request: pytest.FixtureRequest
+) -> None:
+    """Unless the file still says that there was no stop."""
+    path = tmp_path / "a.cz.json"
+    path.write_bytes(content)
+    has_no_stop = request.node.callspec.id in ("nan", "infinity", "huge")
     with StateStore(tmp_path).locked("a.cz") as h:
-        assert h.state == BrakeState()
+        if has_no_stop:
+            assert h.state == BrakeState()
+        else:
+            assert h.state.stop == path.stat().st_mtime + 8 * 3600 and "poškozený" in (h.state.reason or "")
         h.save(BrakeState(next_request=1.0))
     assert _read(StateStore(tmp_path), "a.cz").next_request == 1.0
 

@@ -2,16 +2,22 @@
 
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Annotated
+
+from pydantic import Field, JsonValue, TypeAdapter, ValidationError
 
 from rodokmen import clock
 from rodokmen.errors import RodokmenError
+from rodokmen.model.base import Frozen
 from rodokmen.model.enums import MediaKind
 from rodokmen.model.ids import Agent, MediaId, SearchId
+from rodokmen.model.text import Url
 from rodokmen.output import Output, with_note
 from rodokmen.project import load_project
 from rodokmen.storage.store import Store, id_hint
-from rodokmen.write.media import store_media
-from rodokmen.write.media_list import ListedScan, Skipped, plan_listed, store_listed
+from rodokmen.write.json_input import BadJson, parse_json
+from rodokmen.write.media import NewMedia, store_files
+from rodokmen.write.problems import describe_errors
 
 
 class MediaAddOutput(Output):
@@ -25,64 +31,103 @@ class MediaAddOutput(Output):
         return with_note(f"Soubor {self.media} uložen ({self.path}), {where}.", self.note)
 
 
-def run_media_add(
-    start: Path,
-    path: Path,
-    kind: MediaKind,
-    *,
-    found: str | None = None,
-    derived_from: str | None = None,
-    publish: bool = False,
-    search: str | None = None,
-    origin: str | None = None,
-    disk_only: bool = False,
-    by: str = "claude",
-) -> MediaAddOutput:
-    """A relative `path` is relative to `start`, not to the root of the project."""
-    with Store.open(load_project(start)) as store:
-        added = store_media(
-            store,
-            (start / path).absolute(),
-            kind,
-            found=found,
-            why=None,
-            derived_from=None if derived_from is None else _media_id(derived_from),
-            region=None,
-            publish=publish,
-            by=Agent(by),
-            now=clock.now(),
-            search_id=None if search is None else _search_id(search),
-            origin=origin,
-            disk_only=disk_only,
-        )
-    return MediaAddOutput(media=added.media, path=added.path, search=added.search, note=added.note)
-
-
-class ListedOutput(Output):
-    count: int  # of the scans to store, or stored
-    size: int
-    written: bool
-    media: tuple[MediaId, ...] = ()
-    scans: tuple[ListedScan, ...]
-    skipped: tuple[Skipped, ...]
+class MediaAddManyOutput(Output):
+    files: tuple[MediaAddOutput, ...]
+    search: SearchId | None
+    note: str | None = None
 
     def as_text(self) -> str:
-        done = "Zapsané snímky" if self.written else "Nanečisto, k zapsání (--write)"
-        lines = [f"{done}: {self.count} ({self.size / 1000**2:.0f} MB)"]
-        lines += [f"- {s.path}: {s.found}, {s.origin}" for s in self.scans]
-        if self.skipped:
-            lines += [f"Vynechané: {len(self.skipped)}", *(f"- {s.what}: {s.why}" for s in self.skipped)]
-        return "\n".join(lines)
+        where = f"přidány k hledání {self.search}" if self.search else "bez hledání"
+        lines = [f"Souborů uloženo: {len(self.files)}, {where}.", *(f"- {f.media}: {f.path}" for f in self.files)]
+        return with_note("\n".join(lines), self.note)
 
 
-def run_media_add_listed(start: Path, readmes: Sequence[Path], *, write: bool, by: str = "claude") -> ListedOutput:
-    """Relative paths are relative to `start`."""
+class MediaOptions(Frozen):
+    """What `media add` may say of a file; None = not said."""
+
+    kind: MediaKind | None = None
+    found: str | None = None
+    derived_from: MediaId | None = None
+    publish: bool | None = None
+    origin: Url | None = None
+    disk_only: bool | None = None
+
+
+class ListedFile(MediaOptions):
+    """One file of `--list`: what it says goes before the common options."""
+
+    path: Annotated[str, Field(min_length=1)]
+
+
+_LIST: TypeAdapter[tuple[ListedFile, ...]] = TypeAdapter(tuple[ListedFile, ...])
+
+
+def run_media_add(
+    start: Path,
+    paths: Sequence[Path],
+    common: MediaOptions,
+    *,
+    listed: bytes | None = None,
+    search: str | None = None,
+    by: str = "claude",
+) -> MediaAddOutput | MediaAddManyOutput:
+    """All the files, or none. Relative paths are relative to `start`, not to the root of the project."""
+    own = () if listed is None else _listed(listed)
+    named = {(start / f.path).absolute() for f in own}
+    files = [*(ListedFile(path=str(p)) for p in paths if (start / p).absolute() not in named), *own]
+    if not files:
+        raise RodokmenError("usage", "Chybí soubor.", "zadej CESTU, i víc, nebo --list SOUBOR.json")
+    new = [_new(start, f, common) for f in files]
     with Store.open(load_project(start)) as store:
-        plan = plan_listed(store, [(start / path).absolute() for path in readmes])
-        media = store_listed(store, plan, Agent(by), clock.now()) if write else ()
-    size = sum(s.size for s in plan.scans)
-    return ListedOutput(
-        count=len(plan.scans), size=size, written=write, media=media, scans=plan.scans, skipped=plan.skipped
+        added = store_files(
+            store, new, by=Agent(by), now=clock.now(), search_id=None if search is None else _search_id(search)
+        )
+    if listed is None and len(added) == 1:
+        [one] = added
+        return MediaAddOutput(media=one.media, path=one.path, search=one.search, note=one.note)
+    return MediaAddManyOutput(
+        files=tuple(MediaAddOutput(media=a.media, path=a.path, search=a.search) for a in added),
+        search=added[0].search,
+        note=added[0].note,
+    )
+
+
+def media_options(
+    kind: MediaKind | None,
+    found: str | None,
+    derived_from: str | None,
+    publish: bool,
+    origin: str | None,
+    disk_only: bool,
+) -> MediaOptions:
+    """The common options as they came from the command line."""
+    parent = None if derived_from is None else _media_id(derived_from)
+    try:
+        return MediaOptions(
+            kind=kind, found=found, derived_from=parent, publish=publish, origin=origin, disk_only=disk_only
+        )
+    except ValidationError as exc:
+        raise RodokmenError("usage", f"--origin {origin} není odkaz.", "zadej celou adresu https://…") from exc
+
+
+def _new(start: Path, file: ListedFile, common: MediaOptions) -> NewMedia:
+    said = common.model_dump() | file.model_dump(exclude_none=True)
+    if said["kind"] is None:
+        raise RodokmenError("usage", f"{file.path}: chybí druh souboru.", "--kind DRUH, nebo kind v seznamu")
+    return NewMedia.model_validate(said | {"path": (start / file.path).absolute()})
+
+
+def _listed(data: bytes) -> tuple[ListedFile, ...]:
+    raw: JsonValue = None
+    try:
+        raw = parse_json(data)
+        return _LIST.validate_python(raw)
+    except BadJson as exc:
+        problem = str(exc)
+    except ValidationError as exc:
+        problem = "; ".join(describe_errors(exc, raw))
+    raise RodokmenError(
+        "bad_list", f"Seznam souborů nesedí: {problem}", 'tvar: [{"path": "…", "kind": "scan", "found": "…"}, …]'
     )
 
 

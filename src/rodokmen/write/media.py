@@ -13,19 +13,34 @@ from rodokmen.model.enums import MediaKind
 from rodokmen.model.ids import Agent, MediaId, SearchId
 from rodokmen.model.kinds import EntityKind
 from rodokmen.model.log import MediaLog
+from rodokmen.model.research import Search
 from rodokmen.model.text import ProjectPath, Url
 from rodokmen.model.values import Region
 from rodokmen.project import load_project
 from rodokmen.storage.log import append_log
-from rodokmen.storage.store import Store
+from rodokmen.storage.store import Store, Transaction
 from rodokmen.write.finding import Draft, Finding
-from rodokmen.write.media_file import MediaFacts, check_media_path, file_identity, media_facts
+from rodokmen.write.media_file import MediaFacts, check_media_file, check_media_path, file_identity, media_facts
 from rodokmen.write.problems import note_failure, note_unfinished
 from rodokmen.write.resolve import build_entities
 from rodokmen.write.search import named_search, running_search
 
 _GB: Final = 1000**3
 _DONE: Final = "Soubor je zapsaný, znovu ho nepřidávej."
+
+
+class NewMedia(Frozen):
+    """A file to store and what is said of it."""
+
+    path: Path
+    kind: MediaKind
+    found: str | None = None
+    why: str | None = None
+    derived_from: MediaId | None = None
+    region: Region | None = None
+    publish: bool = False
+    origin: Url | None = None
+    disk_only: bool = False
 
 
 def media_draft(
@@ -42,10 +57,9 @@ def media_draft(
     disk_only: bool = False,
 ) -> Draft:
     """A new `MediaFile` of the file. Whoever writes it runs `check_new_media` first."""
-    facts = media_facts(root, path)
-    return _draft(
-        facts,
-        kind,
+    new = NewMedia(
+        path=path,
+        kind=kind,
         found=found,
         why=why,
         derived_from=derived_from,
@@ -54,6 +68,7 @@ def media_draft(
         origin=origin,
         disk_only=disk_only,
     )
+    return _draft(media_facts(root, path), new)
 
 
 class AddedMedia(Frozen):
@@ -108,15 +123,10 @@ def store_media(
     origin: Url | None = None,
     disk_only: bool = False,
 ) -> AddedMedia:
-    """Store the file as a new `MediaFile`; the search `search_id` (also an ended one), or else the running current
-    search, gets it and a line in the log.
-
-    An unfinished write or a failed log is a `note`, not an error: the file is stored and adding it again
-    would be refused."""
-    facts = media_facts(store.root, path)  # hashing a big file outside the lock
-    draft = _draft(
-        facts,
-        kind,
+    """`store_files` of one file."""
+    new = NewMedia(
+        path=path,
+        kind=kind,
         found=found,
         why=why,
         derived_from=derived_from,
@@ -125,26 +135,122 @@ def store_media(
         origin=origin,
         disk_only=disk_only,
     )
+    (added,) = store_files(store, (new,), by=by, now=now, search_id=search_id)
+    return added
+
+
+def store_files(
+    store: Store, new: Sequence[NewMedia], *, by: Agent, now: AwareDatetime, search_id: SearchId | None = None
+) -> tuple[AddedMedia, ...]:
+    """Store the files as new `MediaFile`s, all or none; the search `search_id` (also an ended one), or else the
+    running current search, gets them and a line in the log for each.
+
+    An unfinished write or a failed log is a `note`, not an error: the files are stored and adding them again
+    would be refused."""
+    facts = [media_facts(store.root, item.path) for item in new]  # hashing big files outside the lock
+    drafts = tuple(_draft(f, item) for f, item in zip(facts, new, strict=True))
     notes: list[str] = []
     with note_unfinished(_DONE, notes), store.transaction() as tx:
-        if derived_from is not None:
-            tx.get(derived_from)  # not_found
-        id = tx.new_id(MediaId)
-        (media,) = build_entities(Finding(drafts=(draft,)), {"#1": id}, by, now)  # no keys: a text may be "@x"
-        assert isinstance(media, MediaFile)
-        check_new_media(store, (media,))
-        tx.put(media)
+        for item in new:
+            if item.derived_from is not None:
+                tx.get(item.derived_from)  # not_found
+        ids = tuple(tx.new_id(MediaId, block=len(new)) for _ in new)
+        keys = {f"#{n}": id for n, id in enumerate(ids, start=1)}  # no keys of drafts: a text may be "@x"
+        media = [e for e in build_entities(Finding(drafts=drafts), keys, by, now) if isinstance(e, MediaFile)]
+        check_new_media(store, media)
+        for m in media:
+            tx.put(m)
         search = running_search(tx, store.root) if search_id is None else named_search(tx, search_id)
         if search is not None:
-            attribution = evolve(search.attribution, changed=now)
-            tx.put(evolve(search, media=(*search.media, id), attribution=attribution))
+            _attach(tx, search, ids, now)
     if search is not None:
-        entry = MediaLog(event="media", at=now, search=search.id, media=id, path=facts.path, found=found)
-        with note_failure(_DONE, notes):
-            append_log(store.root, entry)
-    return AddedMedia(
-        media=id, path=facts.path, search=None if search is None else search.id, note="\n".join(notes) or None
+        for id, f, item in zip(ids, facts, new, strict=True):
+            _log(store.root, search.id, id, f.path, item.found, now, notes)
+    note = "\n".join(dict.fromkeys(notes)) or None
+    to = None if search is None else search.id
+    return tuple(AddedMedia(media=id, path=f.path, search=to, note=note) for id, f in zip(ids, facts, strict=True))
+
+
+def record_download(
+    store: Store,
+    new: NewMedia,
+    *,
+    by: Agent,
+    now: AwareDatetime,
+    search_id: SearchId | None,
+    overwritten: bool,
+) -> AddedMedia:
+    """What was just downloaded to `new.path`, for the search `search_id` or for none.
+
+    Unlike in `store_files`, a file already stored is no error: the search gets the record there is. A file written
+    over (`overwritten`) has its record changed to the new content; the content of a file found on the disk that does
+    not fit its record is `media_mismatch`, somebody else changed it."""
+    facts = media_facts(store.root, new.path)
+    notes: list[str] = []
+    with note_unfinished(_DONE, notes), store.transaction() as tx:
+        old = _stored_as(store, facts)
+        if old is None:
+            id = tx.new_id(MediaId)
+            draft = _draft(facts, new)
+            (media,) = build_entities(Finding(drafts=(draft,)), {"#1": id}, by, now)
+            assert isinstance(media, MediaFile)
+            check_new_media(store, (media,))
+            tx.put(media)
+        else:
+            media = _renewed(store.root, old, facts, new, overwritten)
+            if media != old:
+                media = evolve(media, attribution=evolve(old.attribution, changed=now))
+                tx.put(media)
+        search = None if search_id is None else named_search(tx, search_id)
+        attached = search is not None and media.id not in search.media
+        if search is not None and attached:
+            _attach(tx, search, (media.id,), now)
+    if search is not None and attached:
+        _log(store.root, search.id, media.id, media.path, new.found, now, notes)
+    to = None if search is None else search.id
+    return AddedMedia(media=media.id, path=media.path, search=to, note="\n".join(notes) or None)
+
+
+def _stored_as(store: Store, facts: MediaFacts) -> MediaFile | None:
+    """The record of the same file, else one of the same content."""
+    all = [m for m in store.iter(EntityKind.MEDIA) if isinstance(m, MediaFile)]
+    here = file_identity(store.root / facts.path)
+    at = next((m for m in all if file_identity(store.root / m.path) == here), None)
+    return at or next((m for m in all if m.sha256 == facts.sha256), None)
+
+
+def _renewed(root: Path, old: MediaFile, facts: MediaFacts, new: NewMedia, overwritten: bool) -> MediaFile:
+    said = {} if new.found is None else {"found": new.found}
+    if old.sha256 == facts.sha256:
+        return evolve(old, **said)
+    if not overwritten:
+        check_media_file(root, old)  # media_mismatch
+    # what was known about the old picture need not hold for the new one, least of all that it may be published
+    return evolve(
+        old,
+        sha256=facts.sha256,
+        size=facts.size,
+        mime=facts.mime,
+        kind=new.kind,
+        origin=new.origin or old.origin,
+        disk_only=new.disk_only,
+        derived_from=None,
+        region=None,
+        publish=False,
+        publish_to_server=False,
+        **said,
     )
+
+
+def _attach(tx: Transaction, search: Search, media: tuple[MediaId, ...], now: AwareDatetime) -> None:
+    tx.put(evolve(search, media=(*search.media, *media), attribution=evolve(search.attribution, changed=now)))
+
+
+def _log(
+    root: Path, search: SearchId, media: MediaId, path: str, found: str | None, now: AwareDatetime, notes: list[str]
+) -> None:
+    with note_failure(_DONE, notes):
+        append_log(root, MediaLog(event="media", at=now, search=search, media=media, path=path, found=found))
 
 
 def check_new_media(store: Store, new: Sequence[MediaFile]) -> None:
@@ -168,7 +274,9 @@ def check_new_media(store: Store, new: Sequence[MediaFile]) -> None:
     for media in new:
         if old := stored.get(media.sha256):
             raise RodokmenError(
-                "media_exists", f"Tenhle soubor už v databázi je: {old.id} ({old.path}).", f"použij {old.id}"
+                "media_exists",
+                f"Tenhle soubor už v databázi je: {old.id} ({old.path}).",
+                f"použij {old.id}; popis doplní rodokmen edit {old.id}",
             )
         if media.sha256 in paths:
             raise RodokmenError(
@@ -199,32 +307,21 @@ def _in_git(media: MediaFile) -> int:
     return 0 if media.disk_only else media.size
 
 
-def _draft(
-    facts: MediaFacts,
-    kind: MediaKind,
-    *,
-    found: str | None,
-    why: str | None,
-    derived_from: MediaId | None,
-    region: Region | None,
-    publish: bool,
-    origin: Url | None,
-    disk_only: bool,
-) -> Draft:
+def _draft(facts: MediaFacts, new: NewMedia) -> Draft:
     optional = {
-        "origin": origin,
-        "disk_only": disk_only or None,
-        "found": found,
-        "why": why,
-        "derived_from": None if derived_from is None else str(derived_from),
-        "region": None if region is None else region.model_dump(mode="json"),
+        "origin": new.origin,
+        "disk_only": new.disk_only or None,
+        "found": new.found,
+        "why": new.why,
+        "derived_from": None if new.derived_from is None else str(new.derived_from),
+        "region": None if new.region is None else new.region.model_dump(mode="json"),
     }
     return Draft(
         kind=EntityKind.MEDIA,
         data={
-            "kind": kind.value,
+            "kind": new.kind.value,
             **facts.model_dump(mode="json"),
             **{field: value for field, value in optional.items() if value is not None},
-            "publish": publish,
+            "publish": new.publish,
         },
     )

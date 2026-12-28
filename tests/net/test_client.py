@@ -194,6 +194,14 @@ def test_a_retry_is_told_at_once(client: Client, fake: FakeTransport, capsys: py
     assert "archive.example neodpovídá" in err and "pokus 2 ze 3" in err
 
 
+def test_timeouts_come_from_the_rules(fake: FakeTransport, client: Client) -> None:
+    anno = "https://anno.onb.ac.at/x"
+    fake.answers |= {QUERY: ok(QUERY), anno: ok(anno)}
+    client.get(QUERY)
+    client.get(anno)
+    assert [(sent.connect_timeout_s, sent.timeout_s) for sent in fake.sent] == [(90, 90), (90, 120)]
+
+
 def test_post_json_passes_the_timeout(client: Client, fake: FakeTransport) -> None:
     fake.answers[QUERY] = ok(QUERY, b"[1]")
     client.post_json(QUERY, {}, timeout_s=7)

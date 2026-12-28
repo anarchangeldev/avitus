@@ -48,6 +48,13 @@ def browser_key(address: str) -> tuple[str, str] | None:
     return None
 
 
+def permalink(address: str) -> str | None:
+    """The address of the image to keep; None when there is none. That of a picture of FamilySearch holds a token."""
+    if m := _FAMILYSEARCH.search(address):
+        return f"https://{FAMILYSEARCH_SITE}/ark:/61903/3:1:{m[1]}"
+    return address if re.fullmatch(r"https?://\S+", address) else None
+
+
 # --- result of a snippet saved to a file
 
 

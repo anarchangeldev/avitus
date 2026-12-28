@@ -29,6 +29,11 @@ _Portal = Annotated[
     str, typer.Argument(metavar="PORTÁL", help="Jméno z rodokmen archive list (např. aron), nebo web (mza.cz).")
 ]
 _Volume = Annotated[str, typer.Argument(metavar="ID", help="ID svazku z hledání; u Matriculy celá adresa obrázku.")]
+_Search = Annotated[
+    str | None,
+    typer.Option("--search", help="Ke kterému hledání (hl-…); jinak k RODOKMEN_SEARCH nebo běžícímu této session."),
+]
+_Found = Annotated[str | None, typer.Option("--found", help="Co na snímku je. Jen se --out do vyzkum/.")]
 _Frame = Annotated[int, typer.Argument(metavar="SNÍMEK", help="Číslo snímku.")]
 
 
@@ -113,8 +118,12 @@ def archive_image(
     overview: Annotated[bool, typer.Option("--overview", help="Malý přehled celého snímku.")] = False,
     out: Annotated[Path | None, typer.Option("--out", help="Kam uložit; jinak pracovni/archiv/ v projektu.")] = None,
     fresh: Annotated[bool, typer.Option("--fresh", help="Obrázek, i když už je celý přečtený.")] = False,
+    search: _Search = None,
+    found: _Found = None,
 ) -> None:
     """Stáhne snímek (podruhé z mezipaměti). Bez --level 0 je zmenšený na polovinu.
+
+    Snímek uložený přes --out do vyzkum/ rovnou zapíše: celý jen na disk (necommituj ho), výřez --box do gitu.
 
     Je-li snímek už celý přečtený, vrátí místo něj uložený přepis.
     """
@@ -122,7 +131,17 @@ def archive_image(
 
     run(
         lambda: run_archive_look(
-            Path.cwd(), portal, volume, frame, fresh=fresh, level=level, box=box, overview=overview, out=out
+            Path.cwd(),
+            portal,
+            volume,
+            frame,
+            fresh=fresh,
+            level=level,
+            box=box,
+            overview=overview,
+            out=out,
+            search=search,
+            found=found,
         )
     )
 
@@ -180,14 +199,21 @@ def archive_fetch(
     out: Annotated[str, typer.Option("--out", metavar="VZOR", help="Kam uložit; {} je číslo snímku.")],
     level: Annotated[int, typer.Option("--level", help="Zmenšení jako u image.")] = 1,
     hours: Annotated[float, typer.Option("--hours", min=0, help="Jak dlouho nejvýš čekat.")] = 8,
+    search: _Search = None,
+    found: _Found = None,
 ) -> None:
     """Fronta snímků na pozadí: počká na lepší připojení i na konec stopky po výpadcích a naváže, kde skončila.
 
     Když archiv sám odmítne, skončí s kódem 3. Hotové snímky se znovu nestahují.
+    Snímky ukládané do vyzkum/ rovnou zapisuje (jen na disk, necommituj je); hledání určí při spuštění.
     """
     from rodokmen.commands.archive import run_archive_fetch
 
-    run(lambda: run_archive_fetch(Path.cwd(), portal, volume, frames, out=out, level=level, hours=hours))
+    run(
+        lambda: run_archive_fetch(
+            Path.cwd(), portal, volume, frames, out=out, level=level, hours=hours, search=search, found=found
+        )
+    )
 
 
 @archive_app.command("link")
@@ -241,11 +267,15 @@ def cache_store(
     result: Annotated[Path, typer.Argument(metavar="SOUBOR.json", help="Výsledek úryvku z prohlížeče.")],
     out: _CopyTo = None,
     overview: _Overview = False,
+    search: _Search = None,
+    found: _Found = None,
 ) -> None:
-    """Uloží snímek z prohlížeče (eBadatelna, FamilySearch, ZA Opava, AHMP); soubor .json pak smaže."""
+    """Uloží snímek z prohlížeče (eBadatelna, FamilySearch, ZA Opava, AHMP); soubor .json pak smaže.
+
+    Kopii ve vyzkum/ (--out) rovnou zapíše, jen na disk; necommituj ji."""
     from rodokmen.commands.cache import run_cache_store
 
-    run(lambda: run_cache_store(cwd_if_any(), result, out=out, overview=overview))
+    run(lambda: run_cache_store(cwd_if_any(), result, out=out, overview=overview, search=search, found=found))
 
 
 @cache_app.command("find")
@@ -264,12 +294,24 @@ def cache_from_chrome(
     out: _CopyTo = None,
     overview: _Overview = False,
     full: Annotated[bool, typer.Option("--full", help="Plné rozlišení místo polovičního.")] = False,
+    search: _Search = None,
+    found: _Found = None,
 ) -> None:
-    """Složí snímek ZA Opava nebo AHMP z dlaždic v mezipaměti Chromu (Edge, Brave), bez dotazu na archiv."""
+    """Složí snímek ZA Opava nebo AHMP z dlaždic v mezipaměti Chromu (Edge, Brave), bez dotazu na archiv.
+
+    Kopii ve vyzkum/ (--out) rovnou zapíše jako cache store."""
     from rodokmen.commands.cache import run_cache_from_chrome
 
     run(
         lambda: run_cache_from_chrome(
-            cwd_if_any(), address, image_path, dimensions, out=out, overview=overview, full=full
+            cwd_if_any(),
+            address,
+            image_path,
+            dimensions,
+            out=out,
+            overview=overview,
+            full=full,
+            search=search,
+            found=found,
         )
     )

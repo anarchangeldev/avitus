@@ -150,6 +150,41 @@ def test_identifications_of_one_persona_become_one(cli: Cli, project: Callable[.
     assert cli(["check", "--integrity"]).exit_code == 0
 
 
+@pytest.mark.parametrize("accepted_of", [KEEP, DROP])
+def test_an_accepted_identification_wins_over_a_proposal(
+    cli: Cli, project: Callable[..., Path], accepted_of: str
+) -> None:
+    accepted = evidence_ref(accepted_of).persona
+    other = DROP if accepted_of == KEEP else KEEP
+    root = project(identification("zt-9001", str(accepted), other, IdentificationState.PROPOSED))
+
+    r = cli(["person", "merge", KEEP, DROP])
+
+    assert r.exit_code == 0, r.stdout
+    found = [json.loads(p.read_text(encoding="utf-8")) for p in (root / "data/identification").glob("*.json")]
+    assert [(i["person"], i["state"]) for i in found if i["persona"] == accepted] == [(KEEP, "accepted")]
+    assert cli(["check", "--integrity"]).exit_code == 0
+
+
+@pytest.mark.parametrize("accepted_of", [KEEP, DROP])
+def test_a_rejection_says_they_are_two_until_it_is_reopened(
+    cli: Cli, project: Callable[..., Path], accepted_of: str
+) -> None:
+    persona = str(evidence_ref(accepted_of).persona)
+    other = DROP if accepted_of == KEEP else KEEP
+    project(evolve(identification("zt-9001", persona, other, IdentificationState.REJECTED), reason="to je bratr"))
+
+    refused = json.loads(cli(["person", "merge", KEEP, DROP]).stdout)
+
+    assert refused["error"] == "identifications_differ"
+    assert "to je bratr" in refused["message"]
+    reopen = f"identify {persona} {other} --propose"
+    assert reopen in refused["hint"]
+    assert cli([*reopen.split(), "--reason", "týž dům i žena"]).exit_code == 0
+    assert cli(["person", "merge", KEEP, DROP]).exit_code == 0
+    assert cli(["check", "--integrity"]).exit_code == 0
+
+
 def test_different_values_stay_and_are_told(cli: Cli, project: Callable[..., Path]) -> None:
     project(born(2, DROP, "1801", Certainty.PROBABLE))
     assert json.loads(cli(["person", "merge", KEEP, DROP]).stdout)["conflicts"] == ["birth"]

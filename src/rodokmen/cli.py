@@ -462,7 +462,8 @@ def edit(
     by: Annotated[Author, typer.Option("--by", help="Kdo zapisuje (autor entity zůstává).")] = "claude",
 ) -> None:
     """Upraví existující entitu podle JSON: set (pole: hodnota), append (pole: hodnoty), unset (seznam polí),
-    change_items (jedna položka seznamu) a expect_changed (odmítne, když se entita mezitím změnila)."""
+    replace (kus textu: old a new), change_items (jedna položka seznamu) a expect_changed (odmítne, když se entita
+    mezitím změnila)."""
     from rodokmen.commands.edit import read_input, run_edit
 
     run(lambda: run_edit(Path.cwd(), id, read_input(source), by))

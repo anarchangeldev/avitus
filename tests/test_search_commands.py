@@ -400,3 +400,18 @@ def test_show_and_end_follow_redirects(merged: Path, ok: Run, cli: Callable[[lis
     out = ok("end", "found", "--finding", "Je tu.")
     assert (out["search"], out["redirected_from"], out["result"]) == ("hl-0001", "hl-0099", "found")
     assert current_search(merged) is None
+
+
+def test_a_read_register_without_surnames_is_reminded(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cli: Callable[[list[str]], Result]
+) -> None:
+    make_project(tmp_path / "p", source("zd-0001"))
+    monkeypatch.chdir(tmp_path / "p")
+    assert cli(["search", "start", "Najít křest"]).exit_code == 0
+    cover = ["search", "cover", "--source", "zd-0001", "--thoroughness", "with_evidence"]
+    assert "target.surnames" in json.loads(cli(cover).stdout)["note"]
+    assert json.loads(cli([*cover, "--surname", "Novák"]).stdout)["note"] is None
+    assert json.loads(cli([*cover[:-1], "orientation"]).stdout)["note"] is None
+    finding = {"search": {"cover": [{"source": "zd-0001", "thoroughness": "with_evidence"}]}}
+    (tmp_path / "p/f.json").write_text(json.dumps(finding), encoding="utf-8")
+    assert any("zd-0001" in r for r in json.loads(cli(["write", "f.json"]).stdout)["reminders"])

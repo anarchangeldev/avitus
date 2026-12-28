@@ -130,8 +130,15 @@ def brake_run(
 
 
 @brake_app.command("guard")
-def brake_guard() -> None:
-    """Hook PreToolUse pro Claude Code: zamítne příkaz, který jde na web archivu mimo brzdu."""
-    from rodokmen.net import guard
+def brake_guard(
+    browser: Annotated[
+        bool, typer.Option("--browser", help="Pro nástroje prohlížeče: před krokem na archivu počká jako brake wait.")
+    ] = False,
+) -> None:
+    """Hook pro Claude Code: zamítne příkaz, který jde na web archivu mimo brzdu, a v prohlížeči před archivem počká."""
+    from rodokmen.net import browser_guard, guard
 
+    if browser:
+        browser_guard.main()
+        return
     guard.main()  # `main` in __main__.py mostly comes here without this module

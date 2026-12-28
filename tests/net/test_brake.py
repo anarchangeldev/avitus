@@ -15,7 +15,7 @@ import pytest
 from rodokmen.cli_run import run_command
 from rodokmen.errors import RodokmenError
 from rodokmen.model.base import evolve
-from rodokmen.net.brake import Brake, CacheStat, RecentSite, SiteLimit, Stopped, StoppedSite, reset_process_state
+from rodokmen.net.brake import Brake, CacheStat, RecentSite, Stopped, StoppedSite, reset_process_state
 from rodokmen.net.clock import FakeClock
 from rodokmen.net.rules import Rules, load_rules
 from rodokmen.net.state import BrakeState, StateStore
@@ -376,6 +376,26 @@ def test_stops_30m_2h_8h(brake: Brake, clock: FakeClock, store: StateStore) -> N
         clock.advance(expected + 1)
 
 
+def test_stops_of_a_site(rules: Rules, store: StateStore, clock: FakeClock, err: io.StringIO) -> None:
+    sites = tuple(evolve(s, stops_s=(3600, 7200, 86400)) if s.suffix == "mza.cz" else s for s in rules.sites)
+    brake = Brake(evolve(rules, sites=sites), store, clock, err)
+    refuse(brake)
+    assert stored(store, "mza.cz").stop == START + 3600
+    clock.advance(3601)
+    assert [site.next_stop_s for site in brake.status().recent] == [7200]
+    refuse(brake, host="neznamy.example.org")
+    assert stored(store, "neznamy.example.org").stop == clock.now() + 1800
+
+
+def test_common_daily_limit(rules: Rules, store: StateStore, clock: FakeClock, err: io.StringIO) -> None:
+    brake = Brake(evolve(rules, views_per_day=1), store, clock, err)
+    brake.wait_browser("digi.ceskearchivy.cz")
+    with pytest.raises(Stopped):
+        brake.wait_browser("digi.ceskearchivy.cz")
+    seen = {day.site: (day.seen, day.limit) for day in brake.status().daily}
+    assert seen == {"digi.ceskearchivy.cz": (1, 1), "archives.cz": (0, 50), "mza.cz": (0, 15)}
+
+
 def test_window_24h(brake: Brake, clock: FakeClock, store: StateStore) -> None:
     refuse(brake)
     clock.advance(86400)
@@ -729,7 +749,9 @@ def test_status(brake: Brake, clock: FakeClock, tmp_path: Path) -> None:
     brake.wait(QUERY)
     status = brake.status()
     assert (status.request_s, status.image_s, status.browser_s, status.state_dir) == (2.0, 0.1, 10.0, tmp_path)
-    assert SiteLimit(site="archives.cz", request_s=4.0, image_s=0.3, browser_s=10.0) in status.limits
+    opava = next(limit for limit in status.limits if limit.site == "archives.cz")
+    assert (opava.request_s, opava.image_s, opava.browser_s, opava.views_per_day) == (4.0, 0.3, 10.0, 50)
+    assert (opava.from_project, opava.raised, status.from_project) == ((), (), ())
     assert "soapraha.cz" not in [limit.site for limit in status.limits]
     assert set(status.forbidden) == {
         "mza.cz",

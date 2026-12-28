@@ -9,11 +9,16 @@ from rodokmen.text_norm import normalize
 
 
 def related_stems(store: Store, stem: str) -> frozenset[str]:
-    """The stem and all stems of every `Surname` that lists it; an empty stem pairs with nothing."""
+    """The stem and all stems of every `Surname` that lists it, also those its personas are written with (a common
+    ending is not listed, see K1); an empty stem pairs with nothing."""
     if not stem:
         return frozenset()
     rows = store.conn.execute(
-        "select stem from surname_stem where surname in (select surname from surname_stem where stem = ?)", (stem,)
+        """with family as (select surname from surname_stem where stem = :stem
+                           union select surname_id from persona_name where stem = :stem and surname_id is not null)
+           select stem from surname_stem where surname in family
+           union select stem from persona_name where surname_id in family and stem is not null""",
+        {"stem": stem},
     )
     return frozenset({stem, *(str(r[0]) for r in rows)}) - {""}
 

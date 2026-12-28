@@ -19,7 +19,7 @@ _clients: dict[Path | None, "Client"] = {}
 
 
 def get(
-    url: str, *, headers: "Headers" = (), image: bool | None = None, retries: int = 0, timeout_s: float = 90
+    url: str, *, headers: "Headers" = (), image: bool | None = None, retries: int = 0, timeout_s: float | None = None
 ) -> "Response":
     """`Client.get` of the project in the current folder."""
     return default_client().get(url, headers=headers, image=image, retries=retries, timeout_s=timeout_s)

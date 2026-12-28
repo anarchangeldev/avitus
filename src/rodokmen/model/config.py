@@ -49,19 +49,35 @@ def _ban_regex(pattern: str) -> str:
 
 
 Seconds = Annotated[float, Field(gt=0, allow_inf_nan=False)]
+TimeoutSeconds = Annotated[float, Field(ge=5, le=600)]
+StopSeconds = Annotated[int, Field(gt=0, le=7 * 86400)]
 Regex = Annotated[str, AfterValidator(_not_empty), AfterValidator(_regex)]
 BanRegex = Annotated[str, AfterValidator(_not_empty), AfterValidator(_ban_regex)]
 
 
-class SiteOverride(Frozen):
+class Pace(Frozen):
+    """How fast and how patiently an archive is asked; None = not said here, the less exact place decides."""
+
+    request_s: Seconds | None = None
+    image_s: Seconds | None = None
+    browser_s: Seconds | None = None
+    views_per_day: Annotated[int, Field(gt=0)] | None = None  # images and pages in the browser
+    stops_s: tuple[StopSeconds, StopSeconds, StopSeconds] | None = None  # after the 1st, 2nd and every further refusal
+    connect_timeout_s: TimeoutSeconds | None = None
+    read_timeout_s: TimeoutSeconds | None = None  # the longest silence of the archive during an answer
+
+
+class BrakeConfig(Pace):
+    """`[brake]` in rodokmen.toml: for every site that has no value of its own."""
+
+    hook_timeout_s: Annotated[int, Field(ge=20, le=600)] | None = None  # as `timeout` of the hook in settings.json
+
+
+class SiteOverride(Pace):
     """`[archives."<suffix>"]` in rodokmen.toml: fields of a site rule that replace the packaged ones."""
 
     name: str | None = None
     access: Access | None = None
-    request_s: Seconds | None = None
-    image_s: Seconds | None = None
-    browser_s: Seconds | None = None
-    views_per_day: Annotated[int, Field(gt=0)] | None = None
     script_paths: Regex | None = None
     message: str | None = None
     ban_text: BanRegex | None = None
@@ -108,4 +124,5 @@ class ProjectConfig(Frozen):
     privacy_born_from: int = 1915
     media_limit_gb: int = 10
     site: SiteConfig | None = None
+    brake: BrakeConfig | None = None
     archives: dict[str, SiteOverride] = Field(default_factory=dict[str, SiteOverride])

@@ -116,6 +116,10 @@ def _replace_keys(finding: Finding, replace: Callable[[str], str]) -> Finding:
                     evolve(c, set={key: replace_references(v, replace) for key, v in c.set.items()})
                     for c in u.change_items
                 ),
+                replace={
+                    field: tuple(evolve(r, new=replace_references(r.new, replace)) for r in rs)
+                    for field, rs in u.replace.items()
+                },
             )
             for u in finding.updates
         ),

@@ -82,8 +82,7 @@ class SourceWriter:
             out.append(line("PAGE", page))
         inside: list[GedNode] = []
         if record.date is not None:
-            self._marks.check(record.date.original, record.id)
-            inside += date_line(record.date, self._version)
+            inside += date_line(self._marks.date(record.date, record.id), self._version)
         content = self._content(record) if with_content else ""
         if content:
             inside.append(text("TEXT", content))
@@ -101,7 +100,8 @@ class SourceWriter:
         parts = [self._marks.plain(record.summary or "", record.id)]
         if record.transcript is not None:
             for heading, words in (("Přepis", record.transcript.original), ("Překlad", record.transcript.czech)):
-                parts.append(f"{heading}:\n{self._marks.plain(words, record.id)}" if words else "")
+                plain = self._marks.plain(words or "", record.id)
+                parts.append(f"{heading}:\n{plain}" if plain else "")
         return "\n\n".join(filter(None, parts))
 
     def _source(self, source: Source) -> GedNode:
@@ -110,16 +110,17 @@ class SourceWriter:
         def plain(value: str) -> str:
             return self._marks.plain(value, source.id)
 
-        out = [line("TITL", _NAMED_TITLES.get(source.kind, _NAMED_TITLE) if named else plain(source.title))]
-        if source.author and not named:
-            out.append(line("AUTH", plain(source.author)))
+        out = [line("TITL", (not named and plain(source.title)) or _NAMED_TITLES.get(source.kind, _NAMED_TITLE))]
+        if source.author and not named and (author := plain(source.author)):
+            out.append(line("AUTH", author))
         if source.repository is not None:
             shelfmark = [line("CALN", source.shelfmark)] if source.shelfmark and not named else []
             out.append(pointer("REPO", xref_of("R", source.repository), *shelfmark))
         if not named:
             signature = f"signatura {source.shelfmark}" if source.shelfmark and source.repository is None else ""
-            fond = f"fond {plain(source.fond)}" if source.fond else ""
-            inventory = f"inv. č. {plain(source.inventory_number)}" if source.inventory_number else ""
+            fond = f"fond {name}" if (name := plain(source.fond or "")) else ""
+            number = plain(source.inventory_number or "")
+            inventory = f"inv. č. {number}" if number else ""
             covers = f"období {_period(source.covers)}" if source.covers is not None else ""
             link = f"odkaz: {source.url}" if source.url else ""
             out += notes(
@@ -130,7 +131,7 @@ class SourceWriter:
 
     def _repository(self, repository: Repository) -> GedNode:
         named = repository.id in self._data.named_repositories
-        out = [line("NAME", _NAMED_REPOSITORY if named else self._marks.plain(repository.name, repository.id))]
+        out = [line("NAME", (not named and self._marks.plain(repository.name, repository.id)) or _NAMED_REPOSITORY)]
         out += notes([f"portál {repository.portal}" if repository.portal and not named else ""])
         out.append(self._uid(repository.id))
         return group("REPO", *out, xref=xref_of("R", repository.id))

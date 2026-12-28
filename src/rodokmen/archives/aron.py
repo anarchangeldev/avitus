@@ -107,6 +107,15 @@ class _Volume(_Item):
                     found.setdefault(file.order, (digital.id, file))
         return found
 
+    def linked_file(self, frame: int) -> tuple[str, _File]:
+        """The file whose id the address of the frame needs: the viewer of ARON knows a frame by its tiles and opens
+        the first one of the volume for the id of a published scan that has them. Of the part `image` downloads."""
+        scan, tile = self.files("PUBLISHED").get(frame), self.files("TILE").get(frame)
+        if tile is not None and (scan is None or scan[0] == tile[0]):
+            return tile
+        assert scan is not None  # `frames` counts only these two kinds
+        return scan
+
     def frames(self) -> Counter[int]:
         """Frames that can be downloaded, as a whole scan or as tiles -> how many scans have that number: more than
         one when each of several digital objects is numbered from 1."""
@@ -161,7 +170,7 @@ class AronAdapter:
         volume = _load(ctx, req.volume)
         scans, tiles = volume.files("PUBLISHED"), volume.files("TILE")
         _require_frame(volume, req.frame)
-        link = _permalink(req.volume, scans[req.frame]) if req.frame in scans else None
+        link = _permalink(req.volume, volume.linked_file(req.frame))
         notes: tuple[str, ...] = ()
         if (count := volume.frames()[req.frame]) > 1:
             notes = (f"Snímek {req.frame} je ve svazku {count}× (svazek má víc částí), tohle je ten z první části.",)
@@ -197,17 +206,14 @@ class AronAdapter:
                 f"Odkaz na snímek potřebuje popis svazku {id} a ten není stažený (svazek bez snímků se neukládá).",
                 f"Spusť v projektu nejdřív `rodokmen archive volume aron {id}`.",
             )
-        scans = volume.files("PUBLISHED")
         _require_frame(volume, frame)
-        if frame not in scans:
-            raise RodokmenError("no_link", f"ARON u snímku {frame} nemá soubor, na který by šlo odkázat.")
         if (count := volume.frames()[frame]) > 1:
             raise RodokmenError(
                 "ambiguous_frame",
                 f"Snímek {frame} je ve svazku {count}× (svazek má víc částí), číslo nestačí na odkaz.",
                 "Odkaz na snímek z první části vypíše jeho stažení (image); jiný najdi v prohlížeči ARON.",
             )
-        return _permalink(id, scans[frame])
+        return _permalink(id, volume.linked_file(frame))
 
     def _from_tiles(
         self, ctx: ArchiveContext, req: ImageRequest, dzi: str | None, link: str | None, notes: tuple[str, ...]

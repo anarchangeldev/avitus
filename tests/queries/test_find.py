@@ -171,6 +171,15 @@ def test_related_stems_are_all_stems_of_the_surname(tmp_path: Path) -> None:
         assert related_stems(store, "novak") == {"novak"}
 
 
+def test_a_persona_with_a_common_ending_is_found_by_its_surname(tmp_path: Path) -> None:
+    """The register does not list the ending (K1), yet the persona belongs to the surname."""
+    entities = (*JAN, record("ci-000900", "zd-0001"), persona("vy-000900", "ci-000900", "Dworaczkowa", "pj-0001"))
+    listed = surname("pj-0001", "Dvořáček", ("dvorack", "dvorazk", "dworack"))
+    entities = tuple(listed if e is DVORACEK else e for e in entities)
+    found = _find(tmp_path, "Dvořáček", *entities, personas=True)
+    assert found.personas is not None and "vy-000900" in [p.id for p in found.personas.items]
+
+
 def test_personas_include_the_unidentified(tmp_path: Path) -> None:
     entities = (
         *JAN,

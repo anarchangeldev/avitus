@@ -35,7 +35,7 @@ export function fanView(root: HTMLElement): FanView {
   const zoomAt = (factor: number, cx?: number, cy?: number) => {
     const r = svg().getBoundingClientRect();
     const p = toSvg(cx ?? r.left + r.width / 2, cy ?? r.top + r.height / 2);
-    const w = Math.min(home.w * 1.2, Math.max(home.w / 40, box.w / factor));
+    const w = Math.min(home.w * 1.2, Math.max(home.w / 80, box.w / factor));
     const k = w / box.w;
     box = { x: p.x - (p.x - box.x) * k, y: p.y - (p.y - box.y) * k, w, h: box.h * k };
     apply();
@@ -107,7 +107,9 @@ export function fanView(root: HTMLElement): FanView {
     if (!hits.length) return;
     hits.forEach((link) => link.classList.add('hit'));
     const area = (hits[0]!.lastElementChild as SVGGraphicsElement).getBBox();
-    const side = Math.max(area.width, area.height) * 7;
+    // na okraji jsou výseče úzké jak vlas a písmo drobné, tam je potřeba blíž
+    const far = Math.hypot(area.x + area.width / 2 - 2260, area.y + area.height / 2 - 2260) > 2240;
+    const side = Math.max(area.width, area.height) * (far ? 2 : 7);
     box = { x: area.x + area.width / 2 - side / 2, y: area.y + area.height / 2 - side / 2, w: side, h: side };
     apply();
   });

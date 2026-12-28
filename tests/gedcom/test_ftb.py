@@ -200,6 +200,27 @@ def test_backup_is_not_touched(backup: Path) -> None:
     assert sorted(backup.parent.iterdir()) == files  # no -wal, -shm or journal
 
 
+def test_last_changes_beside_the_backup_are_read(backup: Path, tmp_path: Path) -> None:
+    """The program was not closed before the copy: a person deleted only in the -wal file."""
+    live = tmp_path / "live.ftb"
+    shutil.copy(backup, live)
+    copied = tmp_path / "copied" / "tree.ftb"
+    copied.parent.mkdir()
+    connection = sqlite3.connect(live)
+    connection.execute("pragma journal_mode = wal")
+    connection.execute("update individual_main_data set delete_flag = 1 where individual_id = 4")
+    connection.commit()
+    for end in ("", "-wal"):  # while it is open; closing would merge them
+        shutil.copy(f"{live}{end}", f"{copied}{end}")
+    connection.close()
+    before = {file.name: file.read_bytes() for file in copied.parent.iterdir()}
+
+    tree = read_ftb(copied, None)
+
+    assert list(tree.individuals) == ["@I1@", "@I2@", "@I3@"] and tree.complete
+    assert {file.name: file.read_bytes() for file in copied.parent.iterdir()} == before
+
+
 def test_path_with_uri_characters(backup: Path, tmp_path: Path) -> None:
     odd = tmp_path / "a b #1 ?mode=rw %41" / "strom #2?.ftb"
     odd.parent.mkdir()

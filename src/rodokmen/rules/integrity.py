@@ -16,6 +16,7 @@ follows it.
 """
 
 import sqlite3
+from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator
 
 from pydantic import Field, field_validator
@@ -33,6 +34,7 @@ from rodokmen.model.enums import (
     Sex,
 )
 from rodokmen.model.kinds import EntityKind
+from rodokmen.stem import stems_without_ending
 from rodokmen.storage.layout import ID_REDIRECTS, id_key
 from rodokmen.storage.rows import MARK
 
@@ -99,19 +101,30 @@ def _rule_missing_ref(conn: sqlite3.Connection) -> Iterator[Violation]:
 
 
 def _rule_surname_stem(conn: sqlite3.Connection) -> Iterator[Violation]:
-    """K1 in the index (plan 2 decision 6); the presence of `surname_id` is checked by `PersonaName` itself."""
+    """K1 in the index (plan 2 decision 6); the presence of `surname_id` is checked by `PersonaName` itself.
+
+    A form that differs only by a common ending (Nowakowa of Nowak) passes, unless it is a form of another surname."""
     rows = conn.execute(
         """select distinct n.persona, n.surname_id, n.surname, n.stem from persona_name n
            where n.surname_id is not null
              and exists (select 1 from entity e where e.id = n.surname_id)
              and not exists (select 1 from surname_stem s where s.surname = n.surname_id and s.stem = n.stem)"""
     )
+    owners: dict[str, set[str]] = defaultdict(set)
+    for owner, stem in conn.execute("select surname, stem from surname_stem"):
+        owners[stem].add(owner)
     for persona, surname_id, surname, stem in rows:
+        known = {owner for s in (stem, *stems_without_ending(surname)) for owner in owners.get(s, ())}
+        if known == {surname_id}:
+            continue
+        others = _join(sorted(known - {surname_id}, key=id_key))
         yield _v(
             "surname_stem",
             (persona, surname_id),
             f"{persona}: příjmení „{surname}“ (kmen {stem}) nepatří k {surname_id}, jeho kmeny ho nemají (K1)",
-            hint=f'je-li to jiný pravopis téhož rodu, přidej do "updates": '
+            hint=f"tak se píše {others}: oprav surname_id persony, nebo příjmení spoj (surname merge)"
+            if others
+            else f'je-li to jiný pravopis téhož rodu, přidej do "updates": '
             f'{{"id": "{surname_id}", "append": {{"stems": ["{stem}"]}}}} '
             "(u příjmení zakládaného stejným vstupem kmen dopiš rovnou do jeho stems); jinak je to jiné příjmení",
         )

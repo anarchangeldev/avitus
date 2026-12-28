@@ -333,4 +333,4 @@ def test_sources_of_a_story_lead_to_the_record_and_out_only_in_the_full_edition(
     assert [len(found) for found in parts.values()] == [2, 2]  # the other story has none, so no heading either
     full, overview = (parts[edition][1].split("</section>")[0] for edition in ("vse", "prehled"))
     assert 'href="/zapis/ci-000008/"' in full and 'href="https://archiv.example.org/kniha/1"' in full
-    assert "matrika" in overview and "href" not in overview
+    assert "matrika: Testov 1885" in overview and "href" not in overview

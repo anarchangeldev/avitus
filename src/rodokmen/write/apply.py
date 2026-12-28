@@ -16,7 +16,7 @@ from rodokmen.output import Output, with_note
 from rodokmen.queries.facts import AnyFact
 from rodokmen.queries.house_places import unlocated
 from rodokmen.queries.similar_names import SimilarNames
-from rodokmen.rules.warnings.forgotten import reminders
+from rodokmen.rules.warnings.forgotten import lacks_surnames, reminders
 from rodokmen.rules.warnings.same_source import same_hint, same_message, same_sources
 from rodokmen.rules.warnings.stale_texts import texts_to_recheck
 from rodokmen.storage.layout import entity_path
@@ -135,6 +135,7 @@ def apply_finding(
                 search_ended=finding.search is not None and finding.search.end is not None,
                 lead_written=any(isinstance(e, Lead) for e in touched),
             ),
+            *lacks_surnames(store, finding.search.coverages if finding.search else ()),
             *texts_to_recheck(store, touched),
             *_similar(store, {e.id for e in entities if isinstance(e, Surname)}),
             *_same_books(store, {e.id for e in entities if isinstance(e, Source)}),

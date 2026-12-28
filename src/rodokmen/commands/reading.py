@@ -13,7 +13,14 @@ from pydantic import AwareDatetime, Field, ValidationError, model_validator
 
 from rodokmen import clock
 from rodokmen.archives.base import safe_name
-from rodokmen.commands.archive import ImageOutput, canonical_portal, run_archive_image, run_archive_link
+from rodokmen.commands.archive import (
+    ImageOutput,
+    canonical_portal,
+    record_image,
+    run_archive_image,
+    run_archive_link,
+)
+from rodokmen.commands.download import recorder_for
 from rodokmen.errors import RodokmenError
 from rodokmen.exchange.export.media import replace_file
 from rodokmen.model.base import Frozen, evolve
@@ -185,12 +192,18 @@ def run_archive_look(
     box: str | None = None,
     overview: bool = False,
     out: Path | None = None,
+    search: str | None = None,
+    found: str | None = None,
 ) -> ImageOutput | ReadingsOutput:
-    """The picture, or the reading of the whole of it when there is one and nobody asks for a fresh picture."""
+    """The picture, or the reading of the whole of it when there is one and nobody asks for a fresh picture. A picture
+    saved to `vyzkum/` is written down."""
+    recorder = recorder_for(start, out, search=search, found=found, preview=overview)
     known = _known(start, portal, volume, frame)
     if not fresh and any(r.part is None for r in known.readings):
         return evolve(known, notes=("Snímek už je přečtený, nic se nestahovalo. Obrázek dá --fresh.",))
     image = run_archive_image(start, portal, volume, frame, level=level, box=box, overview=overview, out=out)
+    if recorder is not None:
+        image = record_image(recorder, start, portal, volume, frame, image, cut=box is not None)
     if not known.readings and not known.records:
         return image
     parts = [r.part or "celý" for r in known.readings] + [f"zápis {r.record}" for r in known.records]

@@ -2,8 +2,9 @@
 
 import re
 from collections import Counter
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Literal, cast
+from typing import Annotated, Literal, cast
 
 from pydantic import AwareDatetime, Field, JsonValue, TypeAdapter, ValidationError
 
@@ -32,12 +33,20 @@ _ITEM = re.compile(r"^(\w+)\.(\d+)")  # the start of a problem inside a list fie
 _INPUT: TypeAdapter[dict[str, JsonValue]] = TypeAdapter(dict[str, JsonValue])
 
 
+class Replacement(Frozen):
+    """A piece of a text for another one; `old` has to be in the field exactly once."""
+
+    old: Annotated[str, Field(min_length=1)]
+    new: str
+
+
 class Update(Frozen):
     id: EntityId | SiteTextKey  # always an existing entity, never a local key; a site text may be the first one
     set: dict[str, JsonValue] = Field(default_factory=dict)
     append: dict[str, tuple[JsonValue, ...]] = Field(default_factory=dict)
     unset: tuple[str, ...] = ()
     change_items: tuple[ItemChange, ...] = ()
+    replace: dict[str, Annotated[tuple[Replacement, ...], Field(min_length=1)]] = Field(default_factory=dict)
     # `attribution.changed` the sender has seen, "never" for none; None = not checked
     expect_changed: Timestamp | Literal["never"] | None = None
 
@@ -75,6 +84,8 @@ def apply_update(tx: Transaction, u: Update, by: Agent, now: AwareDatetime, *, i
     for field in u.unset:
         changes[field] = type(e).model_fields[field].get_default(call_default_factory=True)
     changes |= changed_lists(u.id, e, u.change_items)
+    for field, replacements in u.replace.items():
+        changes[field] = _replaced(u.id, field, e.model_dump()[field], replacements)
     for field, values in u.append.items():  # after the changes of items, whose positions are those of the old list
         changes[field] = (*cast(tuple[object, ...], changes.get(field, getattr(e, field))), *values)
     try:
@@ -95,6 +106,39 @@ def apply_update(tx: Transaction, u: Update, by: Agent, now: AwareDatetime, *, i
     return updated
 
 
+def _replaced(id: EntityId | SiteTextKey, field: str, value: object, replacements: tuple[Replacement, ...]) -> object:
+    """The value with each piece replaced, one after another, wherever in its texts it is (a story, one of the
+    paragraphs of a website text, the translation in a transcript)."""
+    for r in replacements:
+        count = sum(text.count(r.old) for text in _texts(value))
+        if count != 1:
+            why = "v poli není" if count == 0 else f"je v poli {count}×, přidej okolní slova"
+            raise _bad_update(id, [f"{field}: hledaný text „{r.old}“ {why}"])
+        value = _with_text(value, r)
+    return value
+
+
+def _texts(value: object) -> Iterator[str]:
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for item in cast(dict[str, object], value).values():
+            yield from _texts(item)
+    elif isinstance(value, list | tuple):
+        for item in cast(tuple[object, ...], value):
+            yield from _texts(item)
+
+
+def _with_text(value: object, r: Replacement) -> object:
+    if isinstance(value, str):
+        return value.replace(r.old, r.new) if r.old in value else value
+    if isinstance(value, dict):
+        return {key: _with_text(item, r) for key, item in cast(dict[str, object], value).items()}
+    if isinstance(value, list | tuple):
+        return [_with_text(item, r) for item in cast(tuple[object, ...], value)]
+    return value
+
+
 def _site_text(tx: Transaction, key: SiteTextKey, by: Agent, now: AwareDatetime) -> SiteText:
     """The text to change; an empty one when the project has none yet (it has no draft of its own)."""
     return tx.site_text(key) or SiteText(key=key, attribution=Attribution(by=by, at=now))
@@ -111,7 +155,7 @@ def _check_changed(e: Entity, u: Update) -> None:
 
 def _check_identification(e: Identification, u: Update) -> None:
     """Who the persona is belongs to `identify`: another pair is another identification, not a change of this one."""
-    touched = {*u.set, *u.append, *u.unset, *(c.field for c in u.change_items)}
+    touched = {*u.set, *u.append, *u.unset, *u.replace, *(c.field for c in u.change_items)}
     if pair := [field for field in ("persona", "person") if field in touched]:
         raise RodokmenError(
             "already_identified",
@@ -135,7 +179,7 @@ def decide_hint(id: IdentificationId) -> str:
 def _check_media(tx: Transaction, u: Update, media: MediaFile) -> None:
     """What the update says about the file is true, and a private file is not published. The rest of an old record
     may change whatever its file is, and publishing of a private one may always be switched off."""
-    if any(field in u.set for field in _FILE_FIELDS):
+    if any(field in u.set or field in u.replace for field in _FILE_FIELDS):
         check_media_file(tx.root, media)
     elif any(field in u.set and getattr(media, field) for field in _PUBLISHING):
         check_media_path(tx.root, Path(media.path))
@@ -157,9 +201,9 @@ def _problems(e: Entity, u: Update) -> list[str]:
     """What is wrong with the update before its values are validated, `<field>: <reason>` each."""
     # each once, however many of its items change; a list may also grow in the same update
     items = dict.fromkeys(c.field for c in u.change_items if c.field not in u.append)
-    named = [*u.set, *u.append, *u.unset, *items]
+    named = [*u.set, *u.append, *u.unset, *u.replace, *items]
     if not named:
-        return ["(celek): úprava nic nemění (chybí set, append, unset i change_items)"]
+        return ["(celek): úprava nic nemění (chybí set, append, unset, replace i change_items)"]
     fields = type(e).model_fields
     problems: list[str] = []
     for field, count in Counter(named).items():
@@ -174,7 +218,8 @@ def _problems(e: Entity, u: Update) -> list[str]:
         elif count > 1:
             problems.append(
                 f"{field}: je v úpravě víckrát, "
-                "nech ho jen v jedné z částí set, append, unset, change_items (spolu jdou jen append a change_items)"
+                "nech ho jen v jedné z částí set, append, unset, replace, change_items "
+                "(spolu jdou jen append a change_items)"
             )
         elif field in u.append and not isinstance(getattr(e, field), tuple):
             problems.append(f"{field}: není seznam, append nejde; použij set")

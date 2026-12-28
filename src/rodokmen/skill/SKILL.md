@@ -44,7 +44,7 @@ stovkách snímků. Není-li online, zkus rejstřík, druhopis nebo křty souroz
    Co přečteš, i cizí jména a rejstříky, ulož `rodokmen reading add` (`--part`, když ne celý snímek); podruhé se to nečte.
 5. Zápis najdeš: `image crop`, `image frame` (prohlédni ho), `image verify`; pak **celý nález jedním** `rodokmen write`:
    pramen, zápis s odkazem na snímek, přepis a český překlad, persony, ztotožnění, fakta, vztahy, pokrytí i konec hledání.
-6. Nenajdeš: i tak `search cover` (snímky, roky, první a poslední zápis) a `search end not_found --finding "…"`.
+6. Nenajdeš: i tak `search cover` (snímky, roky, hledaná příjmení, první a poslední zápis) a `search end not_found --finding "…"`.
 
 Oprava: `rodokmen edit`; kdo je kdo: `persona candidates`, `identify`; víc hodnot: `prefer`; totéž dvakrát: `fact merge`,
 `record merge`, `source merge`, `place merge`, `person merge`, `surname merge`, dva lidé v jednom: `person split`; co víme: `person show`, `lineage`, `show` (u příjmení `pj-…` i kde a kdy se objevuje);
@@ -64,7 +64,7 @@ nové místo: `place geocode`, staré domy: `--houses`; zpráva o výzkumu pro r
 - Nejde-li zápis přečíst, najdi příčinu (rozlišení, kontrast, písmo, kontext) a řekni, co pomůže.
   Text žádosti na fórum připraví `record ask`; vkládá ho uživatel.
 - **Každé hledání zanechá stopu, i neúspěšné.** Snímky, výřezy a výstupy ulož do `vyzkum/RRRR-MM-DD_téma/`
-  (`archive image --out`) a zapiš `rodokmen media add`, co na nich je. Složka `pracovni/` není v gitu.
+  (`archive image --out` je rovnou zapíše, ostatní `rodokmen media add`). Složka `pracovni/` není v gitu.
 - Související výskyt po cestě (vzácné příjmení, stejný dům) zapiš jako stopu (`lead`), ne jako doklad.
 - Co online není, zapiš jako žádost (`archive_request`): kam, co, proč, kdo smí žádat. **Nic neposílej**, o žádostech
   rozhoduje uživatel. Kniha, která ještě není zveřejněná: `rodokmen watch add PORTÁL "Obec" --for zr-…`,
@@ -73,8 +73,10 @@ nové místo: `place geocode`, staré domy: `--houses`; zpráva o výzkumu pro r
 
 ## Šetrně k archivům
 - Síť na archivy jen příkazem `rodokmen archive` nebo přes `rodokmen brake curl | run | bash`. Brzda drží tempo sama.
-- V prohlížeči před každou stránkou i přiblížením `rodokmen brake wait WEB`. Jen snímky, které čteš, žádné smyčky
-  a hromadné stahování. Web ti tím zůstane podržený, `being_read` = čte ho jiná session, dělej něco jiného; po dočtení
+- V prohlížeči čeká brzda před krokem na archivu taky sama, ručně nečekej. V jedné dávce (`browser_batch`) jen jedno
+  načtení z archivu: otevření, klik, posun, klávesa, formulář nebo skript; snímky obrazovky, `zoom` a čtení textu k němu
+  přidej. Jen když `rodokmen brake status` hlásí, že hook není zapnutý, volej před každým krokem `rodokmen brake wait WEB`.
+  Jen snímky, které čteš, žádné smyčky a hromadné stahování. Web ti tím zůstane podržený, `being_read` = čte ho jiná session, dělej něco jiného; po dočtení
   `rodokmen brake release WEB`. **Pomocníci v prohlížeči nepracují**, příkazem
   jen jeden na jeden archiv.
 - **Kód 3 = stopka.** Nezkoušej znovu ani jinudy (jiný nástroj, síť, VPN, hlavičky). Řekni to uživateli a dělej něco

@@ -41,6 +41,15 @@ def web_fetch(url: str) -> str | None:
         f'bash -c "curl {ARON}"',
         f"eval 'curl {ARON}'",
         f"env curl {ARON}",
+        f"/usr/bin/curl -s {ARON}",
+        f'"curl" {ARON}',
+        f"'/usr/bin/curl' {ARON}",
+        f"\\curl {ARON}",
+        f"command curl {ARON}",
+        f"A=1 curl {ARON}",
+        f"A=1 B='x y' /opt/homebrew/bin/wget {ARON}",
+        f"bash -c '/usr/bin/curl {ARON}'",
+        f"aria2c {ARON}",
         'python3 -c "import requests; requests.get(1)"',
         "python3 -I -X utf8 -c 'import json, urllib.request'",
         'python3.11 -c "from urllib import request"',
@@ -66,6 +75,9 @@ def test_denied(command: str) -> None:
         f'git commit -m "oprava; curl {ARON}"',
         f"grep 'curl {ARON}' x.txt",
         f"echo {ARON}",
+        f"grep 'curl' x.txt {ARON}",
+        f"ls /usr/bin/curl {ARON}",
+        "/usr/bin/curl https://pypi.org/simple",
         "python3 -m pytest",
         "python3 neexistuje.py",
         'python3 -c "print(1)"',
@@ -230,7 +242,7 @@ def test_powershell() -> None:
 def test_web_fetch() -> None:
     for url in (ARON, " https://WWW.MZA.CZ/x", "https://ebadatelna.soapraha.cz/d/1", "https://www.familysearch.org/"):
         found = web_fetch(url)
-        assert found is not None and "WebFetch" in found and "rodokmen brake wait" in found
+        assert found is not None and "WebFetch" in found and "SKILL.md" in found
     for url in ("https://cs.wikipedia.org/wiki/Matrika", "https://nominatim.openstreetmap.org/search", "", "x"):
         assert web_fetch(url) is None
 

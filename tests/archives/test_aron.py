@@ -30,7 +30,9 @@ def uid(n: int) -> str:
 VOLUME, EMPTY = uid(2), uid(4)
 SCAN_2 = f"{API}/referencedfiles/{uid(1002)}"
 DZI_2 = f"{TILES}/{uid(3002)}/image.dzi"
-LINK_2 = f"https://aron.vychodoceskearchivy.cz/apu/{VOLUME}/dao/{VOLUME}/file/{uid(1002)}"
+LINK_2 = (
+    f"https://aron.vychodoceskearchivy.cz/apu/{VOLUME}/dao/{VOLUME}/file/{uid(3002)}"  # of the tiles, not of the scan
+)
 
 
 def fixture(name: str) -> bytes:
@@ -582,14 +584,20 @@ def test_volume_with_tiles_only_has_scans(tmp_path: Path) -> None:
 
     described = ARON.volume(ctx, VOLUME)
     assert (described.frames, described.note) == (3, None)
-    with pytest.raises(RodokmenError) as error:
-        ARON.link(ctx, VOLUME, 2)
-    assert error.value.code == "no_link"
-    assert "scans: 0" not in error.value.message
+    assert ARON.link(ctx, VOLUME, 2) == LINK_2
 
     add_tiles(fetcher)
     result = ARON.image(ctx, ImageRequest(volume=VOLUME, frame=2))
-    assert result.link is None and size_of(result.path) == (400, 300)
+    assert result.link == LINK_2 and size_of(result.path) == (400, 300)
+
+
+def test_volume_without_tiles_links_the_scan(tmp_path: Path) -> None:
+    volume = json.loads(fixture("volume.json"))
+    files = volume["digitalObjects"][0]["files"]
+    volume["digitalObjects"][0]["files"] = [file for file in files if file["type"] == "PUBLISHED"]
+    ctx = context(answered(volume), tmp_path)
+    ARON.volume(ctx, VOLUME)
+    assert ARON.link(ctx, VOLUME, 2) == LINK_2.replace(uid(3002), uid(1002))
 
 
 @pytest.mark.parametrize("operation", ["search", "volume"])
@@ -630,4 +638,4 @@ def test_search_does_not_wait_long_for_a_silent_portal() -> None:
     fetcher = FakeFetcher()
     fetcher.on(SEARCH, page(1, 1))
     ARON.search(context(fetcher, None), "Mlýnky", {})
-    assert fetcher.sent[0].timeout_s <= 45
+    assert (fetcher.sent[0].timeout_s or 90) <= 45

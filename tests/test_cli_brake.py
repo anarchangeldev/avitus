@@ -84,13 +84,14 @@ def test_status_without_stops(
     code, out = run(lambda: run_brake_status(outside, clock=clock, store=store), capsys, text=True)
     lines = out.splitlines()
     assert code == 0
-    assert lines[0].startswith("Limity: dotaz 1 za 2 s, obrázek 1 za 0.1 s; zvlášť: ")
+    assert lines[0].startswith("Limity: dotaz 1 za 2 s, obrázek 1 za 0.1 s, stránka v prohlížeči 1 za 10 s; zvlášť: ")
     assert "mza.cz 4/4 s (prohlížeč 15 s)" in lines[0] and "archives.cz 4/0.3 s," in lines[0]
     assert "familysearch.org" not in lines[0]
     assert lines[1].startswith("Skripty nepovolují: ") and "soapraha.cz" in lines[1]
     assert lines[1].endswith("(jen prohlížeč; u MZA skriptem hledání knih, viz rodokmen brake --help)")
-    assert lines[2] == f"Stav: {folder}"
-    assert lines[3:] == ["  žádný web není zastavený"]
+    assert lines[2] == "Prohlížeč: hook není zapnutý, před každou stránkou archivu volej rodokmen brake wait WEB."
+    assert lines[3] == f"Stav: {folder}"
+    assert lines[4:] == ["  žádný web není zastavený"]
 
 
 def test_status_lists_stops_refusals_and_images(
@@ -105,7 +106,7 @@ def test_status_lists_stops_refusals_and_images(
 
     _, out = run(lambda: run_brake_status(outside, clock=clock, store=store), capsys, text=True)
 
-    assert out.splitlines()[3:] == [
+    assert out.splitlines()[4:] == [
         "  ZASTAVENO mza.cz do 10:30 – HTTP 429 (od 2026-12-20 10:00, 1. odmítnutí za 24 h)",
         "  portafontium.eu: odmítnutí za 24 h 1 (poslední 09:59), další stopka by trvala 2 h",
         "Mezipaměť obrázků (rodokmen cache status), počítáno od 2026-12-01:",
@@ -121,7 +122,7 @@ def test_status_names_an_unreadable_state(
     (folder / "mza.cz.json").mkdir()
     code, out = run(lambda: run_brake_status(outside, clock=clock, store=store), capsys, text=True)
     assert code == 0
-    assert out.splitlines()[3:] == ["  NEJDE PŘEČÍST mza.cz (Is a directory) – web může být zastavený"]
+    assert out.splitlines()[4:] == ["  NEJDE PŘEČÍST mza.cz (Is a directory) – web může být zastavený"]
     assert run_command(partial(run_cache_status, outside, clock=clock, store=store), text=True) == 0
     assert "NEJDE PŘEČÍST mza.cz" in capsys.readouterr().err
 
@@ -155,6 +156,30 @@ def test_status_shows_a_browser_limit_of_its_own(
     root = project(tmp_path / "p", '[archives."ndk.cz"]\nbrowser_s = 30.0\n')
     _, out = run(partial(run_brake_status, root, clock=clock, store=store), capsys, text=True)
     assert "ndk.cz 2/0.1 s (prohlížeč 30 s)" in out.splitlines()[0]
+
+
+@pytest.mark.parametrize(("extra", "state"), [({}, "unsafe"), ({"onFailure": "block"}, "on")])
+def test_status_tells_whether_the_browser_hook_is_on(
+    tmp_path: Path, store: StateStore, clock: FakeClock, extra: dict[str, str], state: str
+) -> None:
+    root = project(tmp_path / "p")
+    hook = {"type": "command", "command": "rodokmen brake guard --browser", "timeout": 60} | extra
+    (root / ".claude").mkdir()
+    settings = {"hooks": {"PreToolUse": [{"matcher": "x", "hooks": [hook]}]}}
+    (root / ".claude" / "settings.json").write_text(json.dumps(settings), encoding="utf-8")
+    assert run_brake_status(root, clock=clock, store=store).browser_hook == state
+
+
+def test_status_tells_what_the_project_set(
+    tmp_path: Path, store: StateStore, clock: FakeClock, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = project(tmp_path / "p", '[brake]\nbrowser_s = 6\n[archives."ndk.cz"]\nstops_s = [1800, 3600, 14400]\n')
+    _, out = run(partial(run_brake_status, root, clock=clock, store=store), capsys, text=True)
+    lines = out.splitlines()
+    assert "stránka v prohlížeči 1 za 6 s" in lines[0]
+    assert lines[1] == "Z rodokmen.toml: společně browser_s 6; ndk.cz stops_s 1800/3600/14400. Ostatní z aplikace."
+    assert lines[2].startswith("Místo společné hodnoty platí vlastní nebo nejnižší povolená: ")
+    assert "archives.cz browser_s 10" in lines[2] and "mza.cz browser_s 15" in lines[2] and "ndk.cz" not in lines[2]
 
 
 # --- stop and unblock ---

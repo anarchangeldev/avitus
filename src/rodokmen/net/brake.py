@@ -10,12 +10,12 @@ import time
 from collections.abc import Generator
 from pathlib import Path
 from typing import Literal, NoReturn, TextIO
-from urllib.parse import urlsplit
 
 from rodokmen.errors import RodokmenError
 from rodokmen.model.base import Frozen, evolve
+from rodokmen.model.config import Pace
 from rodokmen.net.clock import Clock
-from rodokmen.net.rules import Access, Rules, SiteGroup, SiteRule
+from rodokmen.net.rules import Access, Limits, Rules, SiteGroup, SiteRule
 from rodokmen.net.state import BrakeState, StateHandle, StateStore
 
 _STATUS_COMMAND = "rodokmen brake status"
@@ -63,11 +63,10 @@ class Stopped(SystemExit):
         return type(self), (self.site, self.message)  # by default it would be rebuilt from the exit code
 
 
-class SiteLimit(Frozen):
+class SiteLimit(Limits):
     site: str
-    request_s: float
-    image_s: float
-    browser_s: float
+    from_project: tuple[str, ...]  # fields set for this site in rodokmen.toml
+    raised: tuple[str, ...]  # fields where the site keeps its own value or floor against [brake] of the project
 
 
 class DailyViews(Frozen):
@@ -114,10 +113,9 @@ class CacheStat(Frozen):
     saved_share: float  # 0-1: downloads the archive was spared
 
 
-class BrakeStatus(Frozen):
-    request_s: float
-    image_s: float
-    browser_s: float
+class BrakeStatus(Limits):
+    hook_timeout_s: int
+    from_project: tuple[str, ...]  # common fields set in rodokmen.toml
     limits: tuple[SiteLimit, ...]  # sites with limits of their own
     daily: tuple[DailyViews, ...]
     forbidden: tuple[str, ...]  # sites closed to scripts, wholly or but for some paths
@@ -143,7 +141,7 @@ class Brake:
         """Wait for a free slot; `target` is a URL or a bare host. A banned URL or a stopped site raises Stopped."""
         if "://" in target:
             self._check_ban(target)
-        group = self._rules.group_for(_host(target))
+        group = self._rules.group_for(target)
         if group is None:
             return
         if self._rules.is_image(target) if image is None else image:
@@ -152,12 +150,12 @@ class Brake:
         else:
             self._wait_for_slot(group, "next_request", group.request_s)
 
-    def wait_browser(self, target: str, reader: str | None = None) -> None:
+    def wait_browser(self, target: str, reader: str | None = None, *, max_wait_s: float | None = None) -> None:
         """Before a page in the browser: also for sites closed to scripts, but never on a forbidden or stopped one.
 
         A site is read by one `reader` at a time, and every page holds it for them again; None = nobody to tell apart,
-        such as a person in the terminal."""
-        group = self._rules.group_for(_host(target))
+        such as a person in the terminal. A wait over `max_wait_s` is refused before it takes a slot or a view."""
+        group = self._rules.group_for(target)
         if group is None:
             return
         if group.rule is not None and group.rule.access is Access.FORBIDDEN:
@@ -165,8 +163,18 @@ class Brake:
         self._check_stop(group.key)
         if reader is not None:
             self._claim(group.key, reader)
+        if max_wait_s is not None:
+            with self._locked(group.key) as h:
+                self._check_queue(group, h.state.next_request, max_wait_s)
         self._count_view(group)
-        self._wait_for_slot(group, "next_request", max(group.browser_s, group.request_s))
+        self._wait_for_slot(group, "next_request", max(group.browser_s, group.request_s), max_wait_s)
+
+    def _check_queue(self, group: SiteGroup, slot: float, max_wait_s: float) -> None:
+        wait = slot - self._clock.now()
+        if max_wait_s < wait <= _MAX_AHEAD_S:  # a later one is a damaged state, which the wait takes care of
+            raise RodokmenError(
+                "queue", f"Na {group.key} je fronta ještě {wait:.0f} s.", "zkus tentýž krok až potom, nic jiného neměň."
+            )
 
     def _claim(self, key: str, reader: str) -> None:
         try:
@@ -189,7 +197,7 @@ class Brake:
 
     def _count_view(self, group: SiteGroup) -> None:
         """Before the wait: whoever is refused for the day does not take a slot. A stopped site counts nothing."""
-        limit = group.rule.views_per_day if group.rule is not None else None
+        limit = group.views_per_day
         if limit is None:
             return
         self._check_stop(group.key)
@@ -217,7 +225,13 @@ class Brake:
         self._print(message)
         raise Stopped(rule.suffix, message)
 
-    def _wait_for_slot(self, group: SiteGroup, field: Literal["next_request", "next_image"], spacing: float) -> None:
+    def _wait_for_slot(
+        self,
+        group: SiteGroup,
+        field: Literal["next_request", "next_image"],
+        spacing: float,
+        max_wait_s: float | None = None,
+    ) -> None:
         self._check_stop_elsewhere(group.key)
         with self._locked(group.key) as h:
             state, now = h.state, self._clock.now()
@@ -226,6 +240,8 @@ class Brake:
             damaged = reserved > now + _MAX_AHEAD_S + max(group.request_s, group.image_s, group.browser_s)
             slot = now if damaged else max(now, reserved)
             if not stopped:
+                if max_wait_s is not None:
+                    self._check_queue(group, slot, max_wait_s)
                 h.save(evolve(state, **{field: slot + spacing}, stop=None))
         if stopped:
             self._raise_stopped(group.key, state)
@@ -337,13 +353,13 @@ class Brake:
                 "not_braked", f"{host} brzda nehlídá (vlastní web, localhost…) – není co zastavit.", _STATUS_COMMAND
             )
         self._forget_failures(group.key)  # after the stop the site gets three attempts again
-        state = self._refused(BrakeState(), reason)
+        state = self._refused(BrakeState(), reason, group)
         try:
             with self._store.locked(group.key) as h:
                 if _is_stopped(h.state, self._clock.now()):
                     state = h.state  # the answer to a parallel request, not another refusal
                 else:
-                    state = self._refused(h.state, reason)
+                    state = self._refused(h.state, reason, group)
                     h.save(state)
         except OSError as exc:  # this process has to stop even so
             unsaved = self._unsaved_stop(group.key)
@@ -354,12 +370,12 @@ class Brake:
             state = unsaved or state
         self._raise_stopped(group.key, state)
 
-    def _refused(self, state: BrakeState, reason: str) -> BrakeState:
+    def _refused(self, state: BrakeState, reason: str, group: SiteGroup) -> BrakeState:
         now = self._clock.now()
         refusals = (*self._recent(state, now), now)
         return evolve(
             state,
-            stop=now + self._stop_length(len(refusals)),
+            stop=now + _stop_length(group, len(refusals)),
             reason=reason,
             when=self._local("%Y-%m-%d %H:%M"),
             refusals=refusals,
@@ -443,7 +459,7 @@ class Brake:
                         refusals=len(refusals),
                         last=refusals[-1],
                         last_text=self._time_text(refusals[-1]),
-                        next_stop_s=self._stop_length(len(refusals) + 1),
+                        next_stop_s=_stop_length(self._rules.group_for(key) or self._rules.limits(), len(refusals) + 1),
                     )
                 )
             images = state.downloaded + state.from_cache
@@ -460,9 +476,9 @@ class Brake:
                     )
                 )
         return BrakeStatus(
-            request_s=self._rules.request_s,
-            image_s=self._rules.image_s,
-            browser_s=self._rules.browser_s,
+            **self._rules.limits().model_dump(),
+            hook_timeout_s=self._rules.hook_timeout_s,
+            from_project=self._rules.from_project,
             limits=self._limits(),
             daily=self._daily(),
             forbidden=tuple(site.suffix for site in self._rules.sites if site.bans_scripts),
@@ -474,29 +490,40 @@ class Brake:
         )
 
     def _limits(self) -> tuple[SiteLimit, ...]:
-        return tuple(
-            SiteLimit(
-                site=site.suffix,
-                request_s=site.request_s or self._rules.request_s,
-                image_s=site.image_s or self._rules.image_s,
-                browser_s=site.browser_s or self._rules.browser_s,
+        """Only sites where something differs from the common pace."""
+        common = self._rules.limits()
+        found: list[SiteLimit] = []
+        for site in self._rules.sites:
+            limits = self._rules.limits(site)
+            raised = tuple(
+                field
+                for field in self._rules.from_project
+                if field in Pace.model_fields
+                and field not in site.from_project
+                and getattr(limits, field) != getattr(common, field)
             )
-            for site in self._rules.sites
-            if site.request_s or site.image_s or site.browser_s
-        )
+            if limits != common or site.from_project:
+                found.append(
+                    SiteLimit(site=site.suffix, from_project=site.from_project, raised=raised, **limits.model_dump())
+                )
+        return tuple(found)
 
     def _daily(self) -> tuple[DailyViews, ...]:
-        """By the state file: a site without a group has one for every host, so each known host stands alone."""
+        """By the state file: a site without a group has one for every host, so each known host stands alone.
+
+        A common limit of the project is shown only where something was seen."""
         found: list[DailyViews] = []
         for site in self._rules.sites:
-            if site.views_per_day is None:
+            limit = self._rules.limits(site).views_per_day
+            if limit is None:
                 continue
             for key in (site.suffix,) if site.suffix_group else (site.hosts or (site.suffix,)):
                 try:
                     seen = self._store.views(key, self._local("%Y-%m-%d"))
                 except OSError:  # `unreadable` tells about the folder
                     seen = 0
-                found.append(DailyViews(site=key, seen=seen, limit=site.views_per_day))
+                if seen or site.views_per_day is not None:
+                    found.append(DailyViews(site=key, seen=seen, limit=limit))
         return tuple(found)
 
     # --- helpers ---
@@ -519,10 +546,6 @@ class Brake:
 
     def _recent(self, state: BrakeState, now: float) -> tuple[float, ...]:
         return tuple(t for t in state.refusals if t > now - self._rules.window_s)
-
-    def _stop_length(self, refusals: int) -> int:
-        stops = self._rules.stops_s
-        return stops[min(refusals, len(stops)) - 1]
 
     def _raise_stopped(self, site: str, state: BrakeState) -> NoReturn:
         message = self._stop_message(site, state)
@@ -566,13 +589,13 @@ class Brake:
             print(message, file=sys.stderr if self._err is None else self._err)
 
 
-def _host(target: str) -> str:
-    return (urlsplit(target).hostname or "") if "://" in target else target
-
-
 def _is_stopped(state: BrakeState, now: float) -> bool:
     return state.stop is not None and state.stop > now
 
 
 def _reason(exc: OSError) -> str:
     return exc.strerror or type(exc).__name__
+
+
+def _stop_length(limits: Limits, refusals: int) -> int:
+    return limits.stops_s[min(refusals, len(limits.stops_s)) - 1]

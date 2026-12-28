@@ -36,9 +36,11 @@ from rodokmen.model.text import mark_targets, replace_marks
 from rodokmen.model.values import PlaceRef
 from rodokmen.output import Output
 from rodokmen.queries.absence import Looks, Village
+from rodokmen.queries.calendar import HistoricEvent, renumbering
 from rodokmen.queries.facts import AnyFact, best_fact
 from rodokmen.queries.godparents import SPONSOR_ROLE
 from rodokmen.queries.houses import house_key
+from rodokmen.queries.lands import land_of
 from rodokmen.queries.life_dates import (
     CHILDHOOD_DAYS,
     LAST_CHILD_DAYS,
@@ -61,6 +63,7 @@ _KINDS: Final = (ParentKind.BIOLOGICAL, ParentKind.PUTATIVE, ParentKind.UNKNOWN)
 _CERTAINTIES: Final = tuple(Certainty)  # from the surest
 _USUAL_AGE: Final = {Sex.M: (20, 60), Sex.F: (17, 45)}  # outside it rare, not impossible
 _TOWNS: Final = 3
+_CHILDHOOD: Final = 10  # years a child most often died in
 _LAST_THINGS: Final = (FactKind.DEATH, FactKind.BURIAL, FactKind.MEMORIAL)
 _DAYS_OF_YEAR: Final = 365.25
 
@@ -98,6 +101,15 @@ class Pair(Frozen):
     baptism: tuple[Village, ...]  # where it would be, were they the parents, and how well it was searched
 
 
+class _Here(Frozen):
+    """That somebody was in a place."""
+
+    what: str
+    id: str
+    house: str | None = None
+    year: int | None = None
+
+
 class Thought(Frozen):
     reasoning: ReasoningId
     about: tuple[PersonId, ...]  # which of the candidates
@@ -110,6 +122,7 @@ class ParentsOutput(Output):
     documented_birth: tuple[str, ...]  # the records of a birth or baptism somebody read
     pairs: tuple[Pair, ...]
     disproved: tuple[PersonRef, ...]
+    childhood: Village | None  # how well its burial as a child was searched, when the baptism is documented
     thoughts: tuple[Thought, ...]
 
     def as_text(self) -> str:
@@ -133,6 +146,9 @@ class ParentsOutput(Output):
             lines += ["", f"Vyvrácení: {', '.join(f'{p.name} ({p.id})' for p in self.disproved)}"]
         if self.documented_birth:
             lines += ["", f"Narození už doložené je, rodiče by měl říkat zápis: {', '.join(self.documented_birth)}"]
+            if self.childhood is not None:
+                deaths = self.childhood.as_text().strip()
+                lines.append(f"Nezemřelo to dítě malé? Pak je křest někoho jiného. Úmrtí hledat, {deaths}")
         elif self.pairs:
             lines += ["", "Rozhodl by zápis o křtu dítěte s rodiči; zatím ho nikdo nečetl."]
         for thought in self.thoughts:
@@ -179,6 +195,7 @@ class _Reader:
                 for x in mine
                 if x.certainty is Certainty.DISPROVED and x.parent not in candidates
             ),
+            childhood=self._childhood(),
             thoughts=self._thoughts(candidates),
         )
 
@@ -380,35 +397,47 @@ class _Reader:
     def _places(
         self, people: tuple[PersonId, ...], siblings: list[PersonId], wedding: CoupleEvent | None, couple: Couple | None
     ) -> list[Reason]:
-        mine: dict[PlaceId, list[tuple[str, str, str | None]]] = defaultdict(list)
+        mine: dict[PlaceId, list[_Here]] = defaultdict(list)
         for fact, ref in self._lived(self._child):
             if ref.place is not None and not self._books.is_wide(ref.place):
-                mine[ref.place].append((label(fact.kind), fact.id, ref.house_number))
-        theirs: dict[PlaceId, list[tuple[str, str, str | None]]] = defaultdict(list)
+                mine[ref.place].append(
+                    _Here(what=label(fact.kind), id=fact.id, house=ref.house_number, year=_year(fact))
+                )
+        theirs: dict[PlaceId, list[_Here]] = defaultdict(list)
         for person in people:
             for fact, ref in self._lived(person):
                 if ref.place is not None and ref.place in mine:
                     who = person_ref(self._store, person).name
-                    theirs[ref.place].append((f"{label(fact.kind)} {who}", fact.id, ref.house_number))
+                    theirs[ref.place].append(
+                        _Here(what=f"{label(fact.kind)} {who}", id=fact.id, house=ref.house_number, year=_year(fact))
+                    )
         for sibling in siblings:
             birth = self._best(sibling, FactKind.BIRTH)
             ref = birth.value.place if isinstance(birth, EventFact) else None
             if birth is not None and ref is not None and ref.place is not None and ref.place in mine:
                 who = person_ref(self._store, sibling).name
-                theirs[ref.place].append((f"narození dítěte {who}", birth.id, ref.house_number))
+                theirs[ref.place].append(
+                    _Here(what=f"narození dítěte {who}", id=birth.id, house=ref.house_number, year=_year(birth))
+                )
         held = wedding.place.place if wedding is not None and wedding.place is not None else None
         if couple is not None and held is not None and held in mine:
-            theirs[held].append(("svatba", couple.id, None))
+            theirs[held].append(_Here(what="svatba", id=couple.id))
         found: list[Reason] = []
         for place, here in theirs.items():
-            numbers = {house_key(n) for _, _, n in mine[place] if n}
-            house = next((n for _, _, n in here if n and house_key(n) in numbers), None)
-            what = f"stejný dům č. {house}" if house else "stejná obec"
+            same = [(m, t) for m in mine[place] for t in here if m.house and t.house and _same_house(m.house, t.house)]
+            what = f"stejný dům č. {same[0][1].house}" if same else "stejná obec"
             where = when_where(self._store, None, PlaceRef(place=place))
-            words, their_words = _words(x[0] for x in mine[place]), _words(x[0] for x in here)
-            text = f"{what}, {where}: dítě {words}; oni {their_words}"
-            found.append(Reason(text=text, ids=tuple(dict.fromkeys(x[1] for x in chain(mine[place], here)))))
+            text = f"{what}, {where}: dítě {_words(x.what for x in mine[place])}; oni {_words(x.what for x in here)}"
+            if (event := self._renumbered(place, same)) is not None:
+                text += f" (pozor, v letech {event.years} se domy někde přečíslovaly: může to být jiný dům, ověř)"
+            found.append(Reason(text=text, ids=tuple(dict.fromkeys(x.id for x in chain(mine[place], here)))))
         return found
+
+    def _renumbered(self, place: PlaceId, same: list[tuple[_Here, _Here]]) -> HistoricEvent | None:
+        """When no two of the records with the number are surely from one numbering."""
+        land = land_of(self._store, place)
+        between = [renumbering(land, m.year, t.year) for m, t in same if m.year is not None and t.year is not None]
+        return None if None in between else next(iter(between), None)
 
     def _lived(self, person: PersonId) -> list[tuple[EventFact | AttributeFact, PlaceRef]]:
         """Where the person belonged; the death and what follows it may be anywhere, the baptism of a parent too."""
@@ -498,6 +527,18 @@ class _Reader:
         looked = (self._looks.village(t, RecordKind.BIRTH, years, [name[0]], [self._child]) for t in towns)
         return tuple(looked)[:_TOWNS]
 
+    def _childhood(self) -> Village | None:
+        """The baptism may be of a namesake who died small: the deaths of the village in the years after
+        it."""
+        birth, name = self._best(self._child, FactKind.BIRTH), self._birth_name(self._child)
+        place = birth.value.place.place if isinstance(birth, EventFact) and birth.value.place is not None else None
+        born = _year(birth) if birth is not None else None
+        if not self._documented_birth() or place is None or born is None or name is None or self._books.is_wide(place):
+            return None
+        return self._looks.village(
+            place, RecordKind.DEATH, YearRange(start=born, end=born + _CHILDHOOD), [name[0]], [self._child]
+        )
+
     def _thoughts(self, candidates: Iterable[PersonId]) -> tuple[Thought, ...]:
         """Reasonings that hold and speak of the child and of one of the candidates, the newest first."""
         wanted = set(candidates)
@@ -539,6 +580,15 @@ def _age_text(age: tuple[int, int, bool] | None) -> str | None:
     youngest, oldest, vague = age
     years = str(youngest) if youngest == oldest else f"{youngest}–{oldest}"
     return f"{'asi ' if vague else ''}{years} let"
+
+
+def _same_house(one: str, other: str) -> bool:
+    return house_key(one) == house_key(other)
+
+
+def _year(fact: AnyFact) -> int | None:
+    date = fact.value.date if isinstance(fact, EventFact | AttributeFact) else None
+    return date.start.year if date is not None and date.start is not None else None
 
 
 def _words(items: Iterable[str]) -> str:

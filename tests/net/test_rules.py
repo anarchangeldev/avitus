@@ -9,7 +9,7 @@ import pytest
 
 from rodokmen.commands.skill import PACKAGED
 from rodokmen.errors import RodokmenError
-from rodokmen.model.config import ProjectConfig, SiteOverride
+from rodokmen.model.config import BrakeConfig, ProjectConfig, SiteOverride
 from rodokmen.net.rules import Access, Rules, load_rules
 from rodokmen.project import Project, config_toml, init_project, load_project
 
@@ -305,9 +305,16 @@ def test_new_site_with_empty_regex_is_refused(tmp_path: Path, field: str) -> Non
         ("mza.cz", "request_s = 0.01", "request_s"),
         ("mza.cz", "image_s = 3.9", "image_s"),
         ("mza.cz", "browser_s = 10", "browser_s"),
-        ("soapraha.cz", "request_s = 1.9", "request_s"),  # no own value: the global default is the floor
+        ("soapraha.cz", "request_s = 0.9", "request_s"),  # no own value: the common floor
         ("soapraha.cz", "image_s = 0.05", "image_s"),
-        ("soapraha.cz", "browser_s = 9", "browser_s"),
+        ("soapraha.cz", "browser_s = 4.9", "browser_s"),
+        ("archives.cz", "browser_s = 9", "browser_s"),  # known to block: the pace of today is its floor
+        ("familysearch.org", "browser_s = 9", "browser_s"),
+        ("soalitomerice.cz", "browser_s = 9", "browser_s"),
+        ("mza.cz", "stops_s = [1800, 3600, 28800]", "stops_s"),
+        ("soapraha.cz", "stops_s = [60, 3600, 28800]", "stops_s"),
+        ("soapraha.cz", "stops_s = [7200, 3600, 28800]", "stops_s"),
+        ("aron.vychodoceskearchivy.cz", "image_s = 0.9", "image_s"),
         ("mza.cz", "views_per_day = 16", "views_per_day"),
         ("mza.cz", 'access = "script"', "access"),
         ("mza.cz", 'message = "ok"', "message"),
@@ -322,6 +329,82 @@ def test_packaged_site_cannot_be_loosened(tmp_path: Path, suffix: str, line: str
         load_rules(project)
     assert e.value.code == "config_invalid"
     assert field in e.value.message and suffix in e.value.message
+
+
+def with_brake(tmp_path: Path, extra: str) -> Rules:
+    return load_rules(project_with(tmp_path, extra))
+
+
+def test_project_may_ask_faster_down_to_the_floor(tmp_path: Path) -> None:
+    extra = '\n[archives."aron.vychodoceskearchivy.cz"]\nrequest_s = 1\nimage_s = 1\n'
+    extra += '[archives."soapraha.cz"]\nbrowser_s = 5\n'
+    rules = with_brake(tmp_path, extra)
+    assert group(rules, "aron.vychodoceskearchivy.cz")[1:] == (1.0, 1.0, 10.0)
+    assert group(rules, "ebadatelna.soapraha.cz")[1:] == (2.0, 0.1, 5.0)
+
+
+def test_common_values_and_the_more_exact_one_wins(tmp_path: Path) -> None:
+    extra = """
+[brake]
+browser_s = 5
+stops_s = [1800, 3600, 14400]
+connect_timeout_s = 20
+read_timeout_s = 40
+hook_timeout_s = 90
+
+[archives."soapraha.cz"]
+browser_s = 8
+read_timeout_s = 200
+"""
+    rules = with_brake(tmp_path, extra)
+    browser = {
+        host: found.browser_s
+        for host in ("digi.ceskearchivy.cz", "ebadatelna.soapraha.cz", "neznamy.example.org", "mza.cz", "archives.cz")
+        if (found := rules.group_for(host))
+    }
+    assert browser == {
+        "digi.ceskearchivy.cz": 5.0,
+        "ebadatelna.soapraha.cz": 8.0,
+        "neznamy.example.org": 5.0,
+        "mza.cz": 15.0,  # has a value of its own in the package
+        "archives.cz": 10.0,  # has none, but blocks
+    }
+    praha, mza = rules.group_for("https://ebadatelna.soapraha.cz/d/1/2"), rules.group_for("mza.cz")
+    assert praha is not None and mza is not None
+    assert (praha.connect_timeout_s, praha.read_timeout_s) == (20, 200)
+    assert (praha.stops_s, mza.stops_s) == ((1800, 3600, 14400), (1800, 7200, 28800))
+    assert rules.hook_timeout_s == 90
+
+
+@pytest.mark.parametrize("line", ["browser_s = 4", "request_s = 0.5", "image_s = 0.01", "stops_s = [1, 2, 3]"])
+def test_common_value_below_the_floor(tmp_path: Path, line: str) -> None:
+    with pytest.raises(RodokmenError) as e:
+        with_brake(tmp_path, f"\n[brake]\n{line}\n")
+    assert e.value.code == "config_invalid" and "[brake]" in e.value.message and line.split()[0] in e.value.message
+
+
+@pytest.mark.parametrize(
+    "line", ["connect_timeout_s = 1", "read_timeout_s = 1000", "hook_timeout_s = 5", "stops_s = [1800]", "stop = false"]
+)
+def test_invalid_common_value(tmp_path: Path, line: str) -> None:
+    with pytest.raises(RodokmenError) as e:
+        with_brake(tmp_path, f"\n[brake]\n{line}\n")
+    assert e.value.code == "config_invalid"
+
+
+def test_new_site_may_not_go_below_the_floor(tmp_path: Path) -> None:
+    with pytest.raises(RodokmenError) as e:
+        with_brake(tmp_path, new_site("example.org", "request_s = 0.2\n"))
+    assert e.value.code == "config_invalid" and "request_s" in e.value.message
+
+
+def test_packaged_pace_is_not_below_its_floor(rules: Rules) -> None:
+    for site in rules.sites:
+        limits = rules.limits(site)
+        assert limits.request_s == (site.request_s or rules.request_s), site.suffix
+        assert limits.image_s == (site.image_s or rules.image_s), site.suffix
+        assert limits.browser_s == (site.browser_s or rules.browser_s), site.suffix
+        assert limits.views_per_day == site.views_per_day and limits.stops_s == rules.stops_s, site.suffix
 
 
 def test_daily_limit_may_be_lower_or_new(tmp_path: Path) -> None:
@@ -399,7 +482,9 @@ def test_config_toml_round_trips_archives() -> None:
         image_403_stops=True,
         checked=date(2026, 12, 1),
     )
-    config = ProjectConfig(data_format=1, name="T", archives={"a.example.org": override, "mza.cz": SiteOverride()})
+    brake = BrakeConfig(browser_s=6, stops_s=(1800, 3600, 14400), hook_timeout_s=60)
+    archives = {"a.example.org": override, "mza.cz": SiteOverride(stops_s=(3600, 7200, 28800))}
+    config = ProjectConfig(data_format=1, name="T", brake=brake, archives=archives)
     assert ProjectConfig.model_validate(tomllib.loads(config_toml(config))) == config
     assert "archives" not in config_toml(ProjectConfig(data_format=1, name="T"))
 

@@ -17,7 +17,8 @@ class Request(Frozen):
     url: str
     headers: Headers = ()
     body: bytes | None = None
-    timeout_s: float = 90
+    timeout_s: float = 90  # the longest silence during the answer
+    connect_timeout_s: float = 90
 
 
 class Response(Frozen):
@@ -54,6 +55,8 @@ class Fetcher(Protocol):
     RodokmenError("network"), a certificate that does not verify RodokmenError("certificate"); the raw errors of the
     Transport never get here. A stop of the brake is a SystemExit, so `except Exception` does not swallow it."""
 
+    # `timeout_s`: for a query known to be quicker or slower than the rules of its archive say
+
     def get(
         self,
         url: str,
@@ -61,10 +64,10 @@ class Fetcher(Protocol):
         headers: Headers = (),
         image: bool | None = None,
         retries: int = 0,
-        timeout_s: float = 90,
+        timeout_s: float | None = None,
     ) -> Response: ...
 
-    def post_json(self, url: str, body: JsonValue, *, retries: int = 0, timeout_s: float = 90) -> Response: ...
+    def post_json(self, url: str, body: JsonValue, *, retries: int = 0, timeout_s: float | None = None) -> Response: ...
 
     def post_form(self, url: str, fields: Mapping[str, str], *, headers: Headers = (), retries: int = 0) -> Response:
         """POST `fields` as application/x-www-form-urlencoded (UTF-8), braked and logged like any query."""

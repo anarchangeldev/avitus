@@ -74,8 +74,19 @@ class LookedYears(Frozen):
 
     def as_text(self) -> str:
         ids = ", ".join((*self.searches, *self.books))
-        spans = ", ".join(str(r.start) if r.start == r.end else f"{r.start}–{r.end}" for r in self.years)
-        return f"{spans}: {_LOOK_TEXT[self.look]}{f' ({ids})' if ids else ''}"
+        return f"{_spans(self.years)}: {_LOOK_TEXT[self.look]}{f' ({ids})' if ids else ''}"
+
+
+class ReadFor(Frozen):
+    """Unread years somebody did read entry by entry, only without saying which surname: it may have been this family
+    in another spelling, so they are not counted, but nobody should open the book again before looking there."""
+
+    search: SearchId
+    years: tuple[YearRange, ...]
+    searched_for: str
+
+    def as_text(self) -> str:
+        return f"{_spans(self.years)} už někdo četl, hledal: {self.searched_for} ({self.search})"
 
 
 class Verdict(StrEnum):
@@ -98,12 +109,14 @@ class Village(Frozen):
     name: str
     verdict: Verdict
     looked: tuple[LookedYears, ...]
+    read_for: tuple[ReadFor, ...] = ()
 
     def as_text(self) -> str:
         if self.without_book:
             return f"  {self.name}: kniha z těch let v databázi není"
         head = f"{self.name}: {_VERDICT_TEXT[self.verdict]}"
-        return "\n".join([f"  {head}", *(f"  - {x.as_text()}" for x in self.looked)])
+        lines = [*self.looked, *self.read_for]
+        return "\n".join([f"  {head}", *(f"  - {x.as_text()}" for x in lines)])
 
     @property
     def without_book(self) -> bool:
@@ -186,6 +199,7 @@ class Looks:
             y: (Look.NO_BOOK, set(), set()) for y in range(years.start, years.end + 1)
         }
         people = frozenset(persons)
+        unnamed: dict[tuple[SearchId, str], set[int]] = defaultdict(set)
 
         def add(year: int, look: Look, search: SearchId | None, source: SourceId) -> None:
             if year not in best or _LOOKS.index(look) > _LOOKS.index(best[year][0]):
@@ -202,12 +216,15 @@ class Looks:
             for year in inside:
                 add(year, Look.UNREAD, None, source.id)
             for search, coverage in self._of.get(source.id, ()):
-                look = self._look(search, coverage, source, kind, surnames, people)
-                if look is None or coverage.years is None:
+                if coverage.years is None:
                     continue
-                for year in inside:
-                    if coverage.years.start <= year <= coverage.years.end:
+                read = [y for y in inside if coverage.years.start <= y <= coverage.years.end]
+                look = self._look(search, coverage, source, kind, surnames, people)
+                if look is not None:
+                    for year in read:
                         add(year, look, search.id, source.id)
+                elif coverage.searched_for and _names_nobody(coverage, kind):
+                    unnamed[search.id, coverage.searched_for].update(read)
         looked = tuple(
             LookedYears(
                 look=look,
@@ -219,7 +236,14 @@ class Looks:
             if any(b[0] is look for b in best.values())
         )
         name = self._store.get_as(Place, place).current_name
-        return Village(place=place, name=name, verdict=_verdict({b[0] for b in best.values()}), looked=looked)
+        unread = {y for y, b in best.items() if b[0] is Look.UNREAD}
+        read_for = tuple(
+            ReadFor(search=search, years=year_ranges(years & unread), searched_for=said)
+            for (search, said), years in unnamed.items()
+            if years & unread
+        )
+        verdict = _verdict({b[0] for b in best.values()})
+        return Village(place=place, name=name, verdict=verdict, looked=looked, read_for=read_for)
 
     def _look(
         self,
@@ -337,6 +361,18 @@ def _around(store: Store, books: KnownBooks, towns: Sequence[PlaceId]) -> list[t
         if (km := min(distance_km(place.coords, c) for c in centres)) <= _NEAR_KM:
             found.append((km, place))
     return [(place, round(km)) for km, place in sorted(found, key=lambda x: (x[0], id_key(x[1].id)))]
+
+
+def _names_nobody(coverage: Coverage, kind: RecordKind) -> bool:
+    """Read entry by entry for the events, but the surnames looked for are not given as such."""
+    target = coverage.target
+    if coverage.thoroughness is not Thoroughness.WITH_EVIDENCE or (target is not None and target.surnames):
+        return False
+    return target is None or not target.record_kinds or kind in target.record_kinds
+
+
+def _spans(years: Iterable[YearRange]) -> str:
+    return ", ".join(str(r.start) if r.start == r.end else f"{r.start}–{r.end}" for r in years)
 
 
 def _verdict(looks: set[Look]) -> Verdict:

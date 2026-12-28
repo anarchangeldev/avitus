@@ -45,12 +45,13 @@ test('names are escaped', () => {
   assert.match(svg, /A&lt;b/);
 });
 
-test('more than 10 generations are cut to 10', () => {
+test('every known generation is drawn, the picture grows with them', () => {
   const chain = Array.from({ length: 14 }, (_, generation) => slot(2 ** generation, `G${generation}`));
   const svg = fanSvg(chain, [], WEB);
-  assert.match(svg, />G10</);
-  assert.doesNotMatch(svg, />G1[123]</);
-  assert.equal(count(svg, '<a href='), 11);
+  assert.match(svg, />G13</);
+  assert.equal(count(svg, '<a href='), 14);
+  assert.match(svg, /viewBox="-300 -300 5120 5120"/);
+  assert.doesNotMatch(svg, /NaN|undefined/);
 });
 
 test('one person only', () => {

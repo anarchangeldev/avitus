@@ -92,8 +92,8 @@ def _locked(server: Server, made: Made, out: DeployOutput, interrupts: Interrupt
 def _put_out(server: Server, made: Made, out: DeployOutput, interrupts: Interrupts) -> DeployOutput:
     release = made.release
     server.send_media(release)
-    server.send_release(release)
     before = server.current()
+    server.send_release(release, before)
     try:
         server.switch(f"releases/{release.id}")
         server.check_closed(release)

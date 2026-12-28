@@ -19,7 +19,7 @@ const pins = storyPins(site.articles);
       <p class="muted" id="map-failed" hidden>Krajinu se v tomhle prohlížeči nepodařilo otevřít, tady je obyčejná mapa.</p>
       <p><button type="button" class="btn" id="map-open">Otevřít obyčejnou mapu</button></p>
       <div id="map-box" hidden>
-        <p class="lead">Každá kulička je jedna obec a jeden rod – barva podle rodu, velikost podle počtu předků. Klikni na kuličku pro jména; rody jde v legendě vypínat.</p>
+        <p class="lead">Každá kulička je jedna obec a jeden rod – barva podle rodu, velikost podle počtu předků. Klikni na kuličku pro jména; rody jde v legendě vypínat. Šipka na kraji ukazuje k předkům, kteří jsou mimo obraz.</p>
         <FamilyMap height="min(70vh, 640px)" lazy />
         <p class="small muted">Polohy obcí z OpenStreetMap (střed dnešní obce).</p>
       </div>
@@ -49,12 +49,19 @@ const pins = storyPins(site.articles);
 
 <script>
   const open = document.querySelector<HTMLButtonElement>('#map-open')!;
-  const show = () => {
+  const show = (points?: [number, number][]) => {
     document.querySelector<HTMLElement>('#map-box')!.hidden = false;
     open.hidden = true;
-    document.querySelector('#map-box .fmap')?.dispatchEvent(new Event('fmap-show'));
+    const map = document.querySelector<HTMLElement>('#map-box .fmap');
+    if (points && map) map.dataset.at = JSON.stringify(points);
+    map?.dispatchEvent(new Event('fmap-show'));
   };
-  open.addEventListener('click', show);
+  open.addEventListener('click', () => show());
+  document.addEventListener('landscape-elsewhere', (event) => {
+    show((event as CustomEvent<[number, number][]>).detail);
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelector('#map-box')!.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  });
   document.addEventListener('landscape-failed', () => {
     document.querySelector('[data-landscape]')?.remove();
     document.querySelector<HTMLElement>('#map-failed')!.hidden = false;

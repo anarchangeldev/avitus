@@ -103,7 +103,7 @@ class UrllibTransport:
 
     def __init__(self, rules: Rules) -> None:
         self._rules = rules
-        self._openers: dict[str | None, urllib.request.OpenerDirector] = {}
+        self._openers: dict[tuple[str | None, float], urllib.request.OpenerDirector] = {}
         self._lock = threading.Lock()
 
     def send(self, req: Request) -> Response:
@@ -114,23 +114,58 @@ class UrllibTransport:
         request = urllib.request.Request(req.url, data=req.body, headers=dict(req.headers), method=req.method)
         with own_request():
             try:
-                with self._opener(host).open(request, timeout=req.timeout_s) as answer:
+                with self._opener(host, req.connect_timeout_s).open(request, timeout=req.timeout_s) as answer:
                     return Response(
                         status=answer.status, headers=tuple(answer.headers.items()), body=_body(answer), url=req.url
                     )
             except (OSError, http.client.HTTPException) as exc:
                 raise _reason(exc, host) from exc
 
-    def _opener(self, host: str) -> urllib.request.OpenerDirector:
+    def _opener(self, host: str, connect_s: float) -> urllib.request.OpenerDirector:
         group = self._rules.group_for(host)
         extra_ca = group.rule.extra_ca if group and group.rule else None
         with self._lock:
-            if extra_ca not in self._openers:
-                self._openers[extra_ca] = _build_opener(extra_ca)
-            return self._openers[extra_ca]
+            key = (extra_ca, connect_s)
+            if key not in self._openers:
+                self._openers[key] = _build_opener(extra_ca, connect_s)
+            return self._openers[key]
 
 
-def _build_opener(extra_ca: str | None) -> urllib.request.OpenerDirector:
+class _HttpConnection(http.client.HTTPConnection):
+    """With its own limit for connecting; `timeout` is the one of the answer."""
+
+    connect_s: float = 90
+
+    def connect(self) -> None:
+        answer_s, self.timeout = self.timeout, self.connect_s
+        super().connect()
+        self.sock.settimeout(answer_s)
+
+
+class _HttpsConnection(_HttpConnection, http.client.HTTPSConnection):
+    """Connecting includes the TLS handshake."""
+
+
+class _HttpHandler(urllib.request.HTTPHandler):
+    def __init__(self, connect_s: float) -> None:
+        super().__init__()
+        self._connection = type("Connection", (_HttpConnection,), {"connect_s": connect_s})
+
+    def http_open(self, req: urllib.request.Request) -> http.client.HTTPResponse:
+        return self.do_open(self._connection, req)
+
+
+class _HttpsHandler(urllib.request.HTTPSHandler):
+    def __init__(self, connect_s: float, context: ssl.SSLContext) -> None:
+        super().__init__(context=context)
+        self._connection = type("Connection", (_HttpsConnection,), {"connect_s": connect_s})
+        self._tls = context
+
+    def https_open(self, req: urllib.request.Request) -> http.client.HTTPResponse:
+        return self.do_open(self._connection, req, context=self._tls)
+
+
+def _build_opener(extra_ca: str | None, connect_s: float) -> urllib.request.OpenerDirector:
     """Only two handlers: `build_opener` would add proxies from the environment, redirects, file:, ftp: and data:."""
     context = ssl.create_default_context()
     if extra_ca is not None:
@@ -139,8 +174,8 @@ def _build_opener(extra_ca: str | None) -> urllib.request.OpenerDirector:
         context.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN
         context.load_verify_locations(cadata=chain_link(extra_ca))
     opener = urllib.request.OpenerDirector()
-    opener.add_handler(urllib.request.HTTPHandler())
-    opener.add_handler(urllib.request.HTTPSHandler(context=context))
+    opener.add_handler(_HttpHandler(connect_s))
+    opener.add_handler(_HttpsHandler(connect_s, context))
     return opener
 
 

@@ -281,6 +281,33 @@ def test_surname_stem_in_register_passes(tmp_path: Path) -> None:
     assert _rules(tmp_path, *es) == []
 
 
+@pytest.mark.parametrize(
+    ("written", "passes"),
+    [("Novakowa", True), ("Novákových", True), ("Nowakowa", False), ("Novakowsky", False), ("Novákovi", True)],
+)
+def test_a_common_ending_is_no_other_surname(tmp_path: Path, written: str, passes: bool) -> None:
+    es = (
+        source("zd-0001"),
+        record("ci-000001", "zd-0001"),
+        persona("vy-000001", "ci-000001", surname=written, surname_id="pj-0001"),
+        surname("pj-0001", "Novák", ("novak",)),
+    )
+    assert _rules(tmp_path, *es) == ([] if passes else ["surname_stem"])
+
+
+def test_a_form_of_another_family_is_refused_whatever_its_ending(tmp_path: Path) -> None:
+    es = (
+        source("zd-0001"),
+        record("ci-000001", "zd-0001"),
+        persona("vy-000001", "ci-000001", surname="Novakow", surname_id="pj-0001"),
+        surname("pj-0001", "Novák", ("novak",)),
+        surname("pj-0002", "Novakow", ("novakow",)),
+    )
+    [v] = _check(tmp_path, *es)
+    assert v.rule == "surname_stem"
+    assert v.hint is not None and "pj-0002" in v.hint and "append" not in v.hint
+
+
 def test_surname_stem_missing_surname_is_only_missing_ref(tmp_path: Path) -> None:
     es = (
         source("zd-0001"),

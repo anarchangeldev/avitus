@@ -11,17 +11,22 @@ import re
 import sys
 import tempfile
 import threading
+import time
 from collections.abc import Callable, Generator
 from pathlib import Path
 
 from pydantic import ConfigDict, JsonValue, ValidationError
 
-from rodokmen.model.base import Frozen
+from rodokmen.model.base import Frozen, evolve
 
 _FOLDER = "rodokmen_slusne"
+_DAMAGED = "poškozený soubor stavu, mohl držet stopku"
 _FAILURES = ".failures"
 _VIEWS = ".views"
 _READER = ".reader"
+_TABS = ".tabs"
+_TABS_EXPIRE_S = 2 * 86400
+_DAMAGED_STOP_S = 8 * 3600  # the longest stop of the brake: what a damaged file may have held
 
 
 # Keys in the file. A table and not Field(alias=...): with that pyright wants the Czech names in the constructor.
@@ -294,6 +299,39 @@ class StateStore:
                 path.unlink(missing_ok=True)
         return is_theirs
 
+    def read_by(self, reader: str, now: float, expires_s: float = 1200) -> str | None:
+        """The site `reader` has opened last, if within `expires_s`."""
+        if self.folder is None:
+            return None
+        found = [(_load_reader(path), path.name.removesuffix(_READER)) for path in self.folder.glob(f"*{_READER}")]
+        held = [(last, name) for (who, last), name in found if who == reader and abs(now - last) < expires_s]
+        return max(held)[1] if held else None
+
+    # What the tabs of a session show, for the browser guard: a click has no address.
+
+    def tabs(self, session: str) -> dict[str, str]:
+        """Hosts by tab. Without a folder every hook would start anew and nothing would be braked: that is an error."""
+        try:
+            data: JsonValue = json.loads(self._tabs_path(session).read_text(encoding="utf-8"))
+        except (FileNotFoundError, ValueError, RecursionError):
+            return {}
+        return {tab: host for tab, host in data.items() if isinstance(host, str)} if isinstance(data, dict) else {}
+
+    def remember_tabs(self, session: str, tabs: dict[str, str]) -> None:
+        """Replace what is known of the session and drop the sessions long gone."""
+        path = self._tabs_path(session)
+        with _file_lock(path.parent, path.name):
+            _replace_file(path, dict(tabs))
+        for old in path.parent.glob(f"*{_TABS}*"):
+            with contextlib.suppress(OSError):
+                if time.time() - old.stat().st_mtime > _TABS_EXPIRE_S:
+                    old.unlink()
+
+    def _tabs_path(self, session: str) -> Path:
+        if self.folder is None:
+            raise OSError("stav brzdy není kam uložit")
+        return self.folder / f"{_file_name(session)}{_TABS}"
+
     def read(self, key: str) -> BrakeState:
         """State without the lock, only to show it: a file is always whole, because both brakes replace it at once."""
         name = _file_name(key)
@@ -322,8 +360,8 @@ class StateStore:
         return _keys_in(self.shared) if self.shared else []
 
     def damaged(self) -> list[str]:
-        """Sorted names of state files without a JSON object or with a field of another type: read as empty, wholly or
-        in part, though it may have held a stop.
+        """Sorted names of state files without a JSON object or with a field of another type: what it held is lost,
+        wholly or in part.
         Raises OSError for a folder that cannot be listed, which keys() shows as empty."""
         if self.folder is None:
             return []
@@ -412,20 +450,32 @@ def _is_usable(path: Path) -> bool:
 
 
 def _load(path: Path) -> BrakeState:
-    """Unknown keys and invalid fields are dropped one by one, so that a running stop survives them. A file that is
-    not JSON is an empty state, as in slusne.py; one that cannot be read raises OSError, for it may hold a stop."""
+    """Unknown keys and invalid fields are dropped one by one, so that a running stop survives them. A file whose stop
+    is lost (not JSON, or a bad value) counts as stopped since it was written; one that cannot be read raises OSError,
+    for it may hold a stop."""
     try:
         data: JsonValue = json.loads(path.read_text(encoding="utf-8"))
-    except (FileNotFoundError, ValueError, RecursionError):  # ValueError: bad UTF-8 or bad JSON
+    except FileNotFoundError:
         return BrakeState()
+    except (ValueError, RecursionError):  # ValueError: bad UTF-8 or bad JSON
+        return _damaged(path)
     if not isinstance(data, dict):
-        return BrakeState()
+        return _damaged(path)
     data = {key: value for key, value in data.items() if key in _FILE_KEYS}
     try:
         return BrakeState.model_validate(data)
     except ValidationError as exc:
         invalid = {error["loc"][0] for error in exc.errors()}
-        return BrakeState.model_validate({key: value for key, value in data.items() if key not in invalid})
+        state = BrakeState.model_validate({key: value for key, value in data.items() if key not in invalid})
+        return evolve(state, stop=_damaged(path).stop, reason=_DAMAGED) if _KEYS["stop"] in invalid else state
+
+
+def _damaged(path: Path) -> BrakeState:
+    try:
+        written = path.stat().st_mtime
+    except FileNotFoundError:  # removed meanwhile
+        return BrakeState()
+    return BrakeState(stop=written + _DAMAGED_STOP_S, reason=_DAMAGED)
 
 
 def _store(path: Path, state: BrakeState) -> None:

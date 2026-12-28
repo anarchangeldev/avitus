@@ -107,6 +107,33 @@ def test_a_search_counts_only_for_the_family_and_the_events_it_names(
     assert list(looks(event)) == [look]
 
 
+def test_years_read_for_somebody_unnamed_are_told_and_stay_unread(tmp_path: Path) -> None:
+    output, event = ask(
+        tmp_path,
+        book("zd-0002", "mi-0001", 1790, 1810),
+        looked("hl-0001", 1798, 1799, READ, said="křest Jana Nowatschka"),
+        looked("hl-0002", 1800, 1800, READ, said="křest Jana Nowatschka"),
+        looked("hl-0003", 1801, 1801, GLANCE, said="Hrnčíř"),
+    )
+    assert looks(event) == {Look.UNREAD: [(1798, 1801)]}
+    assert [(r.search, r.years) for r in event.villages[0].read_for] == [
+        ("hl-0001", (YearRange(start=1798, end=1799),)),
+        ("hl-0002", (YearRange(start=1800, end=1800),)),
+    ]
+    assert "1798–1799 už někdo četl, hledal: křest Jana Nowatschka (hl-0001)" in output.as_text()
+
+
+def test_a_coverage_naming_the_family_in_words_needs_no_such_line(tmp_path: Path) -> None:
+    _, event = ask(
+        tmp_path,
+        book("zd-0002", "mi-0001", 1790, 1810),
+        looked("hl-0001", 1798, 1801, READ, said="Novák"),
+        looked("hl-0002", 1798, 1801, READ, said="Hrnčíř"),
+        looked("hl-0003", 1798, 1801, READ, "Hrnčíř"),
+    )
+    assert event.villages[0].read_for == ()
+
+
 def test_villages_around_that_nobody_read(tmp_path: Path) -> None:
     def near(id: str, name: str, lat: float) -> Entity:
         return place(id, name, coords=Coords(lat=lat, lon=15.0, source=CoordsSource.MANUAL))

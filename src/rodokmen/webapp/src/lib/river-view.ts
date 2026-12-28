@@ -3,8 +3,9 @@
 import type { Tree, TreePerson } from '../generated/site-data';
 import { escapeHtml as esc, fold, href } from './format.ts';
 import { bloodline, kinGraph, type KinPath, kinPath } from './kin-path.ts';
+import { plural } from './labels.ts';
 import { ancestorIds, ownAncestors } from './personal.ts';
-import { type River, riverLayout, type RiverStream } from './river.ts';
+import { linesOf, type River, riverLayout, type RiverStream } from './river.ts';
 import {
   type Bounds, type Camera, type Direction, type Era, eraOf, fitCamera, flight, moveCamera, nearestPoint, neighbor,
   placeLabels, stretchFor, toScreen, zoomCamera,
@@ -89,6 +90,7 @@ export async function showRiver(
   let way: { from: string; to: string; path: KinPath } | null = null;
   let picking: string | null = null; // od koho se hledá příbuznost
   let lit: Set<string> | null = null;
+  let shownLines = new Set<string>(); // rody vybrané nad řekou
   let year: number | null = null;
   let view = { width: 1, height: 1 };
   const room = () => ({ width: view.width - YEARS_WIDTH, height: view.height });
@@ -463,6 +465,7 @@ export async function showRiver(
   }
   function select(id: string | null, fly = true): void {
     if (picking && id) return showWay(picking, id);
+    showLines([]);
     way = null;
     selected = id;
     if (id) {
@@ -506,6 +509,7 @@ ${self && p.id !== self ? `<button type="button" data-way="${esc(self)}">Jak sou
   }
   function showWay(from: string, to: string): void {
     picking = null;
+    showLines([]);
     find('.river-pick').hidden = true;
     const path = kinPath(kin, from, to);
     const [a, b] = [people.get(from)!, people.get(to)!];
@@ -616,6 +620,30 @@ ${self && p.id !== self ? `<button type="button" data-way="${esc(self)}">Jak sou
   }
 
   // --- čas ----------------------------------------------------------------------------------------------------------
+  // --- rody ---------------------------------------------------------------------------------------------------------
+  const rows = linesOf(river.streams, colorOf, SMALL_STREAM);
+  const linesBox = find('.river-lines');
+  linesBox.innerHTML = rows.map(({ label, color }) =>
+    `<button type="button" data-line="${esc(label)}" aria-pressed="false"><i style="--c:${esc(color)}"></i>${esc(label)}</button>`).join('');
+  linesBox.hidden = rows.length < 2;
+  function showLines(labels: Iterable<string>): void {
+    shownLines = new Set(labels);
+    linesBox.querySelectorAll<HTMLElement>('[data-line]').forEach((one) => one.setAttribute('aria-pressed', String(shownLines.has(one.dataset.line!))));
+  }
+  /** Svítí jen lidé vybraných rodů; další klepnutí rod zase odebere. */
+  function toggleLine(label: string): void {
+    const next = new Set(shownLines);
+    if (!next.delete(label)) next.add(label);
+    if (picking) actions.cancel!();
+    select(null);
+    if (!next.size) return flyToward(whole);
+    showLines(next);
+    const members = all.filter((p) => p.stream.label !== null && next.has(p.stream.label));
+    lit = new Set(members.map((p) => p.id));
+    say(`${[...next].join(', ')}: ${plural(members.length, ['člověk', 'lidé', 'lidí'])}`);
+    flyToward(() => around(lit!, reading()));
+  }
+
   const slider = find<HTMLInputElement>('.river-time input'), told = find<HTMLOutputElement>('.river-time output');
   const play = find('[data-act="play"]');
   let playing: { since: number; from: number } | null = null;
@@ -687,6 +715,8 @@ ${self && p.id !== self ? `<button type="button" data-way="${esc(self)}">Jak sou
     const target = event.target as HTMLElement;
     const act = target.closest<HTMLElement>('[data-act]')?.dataset.act;
     if (act) return actions[act]?.();
+    const family = target.closest<HTMLElement>('[data-line]')?.dataset.line;
+    if (family !== undefined) return toggleLine(family);
     const from = target.closest<HTMLElement>('[data-way]')?.dataset.way;
     if (from) return showWay(from, selected!);
     if (target.closest('[data-swap]') && way) return showWay(way.to, way.from);
@@ -754,7 +784,7 @@ ${self && p.id !== self ? `<button type="button" data-way="${esc(self)}">Jak sou
     tapped = event.timeStamp;
     if (hit) select(hit.id);
     else if (twice) flyTo(zoomCamera(camera, 2, x, y, [least * 0.9, MOST], stretch));
-    else if (selected || way) select(null);
+    else if (selected || way || shownLines.size) select(null);
   };
   stage.addEventListener('pointerup', release);
   stage.addEventListener('pointercancel', release);
@@ -765,7 +795,7 @@ ${self && p.id !== self ? `<button type="button" data-way="${esc(self)}">Jak sou
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const act = ({ '+': 'in', '=': 'in', '-': 'out', '0': 'all', Escape: 'close' } as Record<string, string>)[event.key];
     const arrow = ARROWS[event.key];
-    const leave = act === 'close' && !selected && !way && root.classList.contains('big');
+    const leave = act === 'close' && !selected && !way && !shownLines.size && root.classList.contains('big');
     if (act) actions[act === 'close' && picking ? 'cancel' : leave ? 'big' : act]!();
     else if (arrow) {
       const next = selected ? neighbor(people, selected, arrow) : start;

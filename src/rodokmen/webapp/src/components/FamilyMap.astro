@@ -1,6 +1,7 @@
 ---
 // Mapa míst, kde žili předci (Leaflet + OpenStreetMap); jedna tečka za (místo, rod).
 import 'leaflet/dist/leaflet.css';
+import '../styles/area-arrows.css';
 import { site } from '../lib/data.ts';
 import { mapUrl } from '../lib/map-data.ts';
 import { legend, storyPins } from '../lib/map.ts';
@@ -27,6 +28,8 @@ const { height = '70vh', compact = false, lazy = false } = Astro.props;
 
 <script>
   import L from 'leaflet';
+  import { AreaArrows } from '../lib/area-arrows.ts';
+  import { areasOf } from '../lib/areas.ts';
   import { escapeHtml } from '../lib/format.ts';
   import { GUESS, lifeFrom } from '../lib/lives.ts';
   import { type MapData, markerPosition, pinHtml, pinTitle, popupHtml, ROOT_COLOR, tooltipText } from '../lib/map.ts';
@@ -72,10 +75,10 @@ const { height = '70vh', compact = false, lazy = false } = Astro.props;
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(map);
     const layers: Record<string, L.LayerGroup> = {};
-    const points: [number, number][] = [];
-    for (const place of data.places) {
+    const points = data.places.map((place): [number, number][] => place.groups.map((_, index) => markerPosition(place, index, place.groups.length)));
+    for (const [at, place] of data.places.entries()) {
       place.groups.forEach((group, index) => {
-        const position = markerPosition(place, index, place.groups.length);
+        const position = points[at]![index]!;
         const count = group.persons.length;
         const marker = L.circleMarker(position, {
           radius: compact ? 5 + Math.sqrt(count) * 1.6 : 7 + Math.sqrt(count) * 2.2,
@@ -85,7 +88,6 @@ const { height = '70vh', compact = false, lazy = false } = Astro.props;
         marker.bindPopup(popupHtml(place, group, data.lines), { maxHeight: 260 });
         marker.bindTooltip(tooltipText(place, group, data.lines));
         (layers[group.line ?? ''] ??= L.layerGroup().addTo(map)).addLayer(marker);
-        points.push(position);
       });
     }
     for (const pin of data.pins) {
@@ -93,6 +95,11 @@ const { height = '70vh', compact = false, lazy = false } = Astro.props;
       const marker = L.marker(pin.at, { icon, alt: `Příběh: ${pinTitle(pin)}` }).bindPopup(pinHtml(pin)).bindTooltip(escapeHtml(pinTitle(pin)));
       (layers.pribehy ??= L.layerGroup().addTo(map)).addLayer(marker);
     }
+    const areas = areasOf(data.places);
+    const spotsOf = (area: number) => areas[area]!.places.flatMap((place) => points[place]!);
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const goTo = (spots: [number, number][]) =>
+      map[calm ? 'fitBounds' : 'flyToBounds'](L.latLngBounds(spots), { padding: [40, 40], maxZoom: 11 });
     const asked = compact ? null : lifeFrom(data.lives, location.search);
     if (asked) {
       const chosen = asked.spot === null ? null : asked.life.spots[asked.spot]!;
@@ -107,8 +114,27 @@ const { height = '70vh', compact = false, lazy = false } = Astro.props;
         return L.circleMarker(at, { radius: 13, color: '#3b2e22', weight: 4, fillColor: '#f2b45c', fillOpacity: guess ? 0.35 : 1, dashArray: guess ? '4 6' : undefined }).bindPopup(popup).addTo(map);
       });
       spots[asked.spot ?? 0]!.openPopup();
-    } else if (points.length) map.fitBounds(L.latLngBounds(points), { padding: [20, 20], maxZoom: 11 });
+    } else if (areas.length) map.fitBounds(L.latLngBounds(spotsOf(0)), { padding: [20, 20], maxZoom: 11 });
     else map.setView([49.8, 15.5], 7);
+    const arrows = new AreaArrows(el, areas, (area) => goTo(spotsOf(area)));
+    const placeArrows = () => {
+      const [view, { x, y }] = [map.getBounds(), map.getSize()];
+      arrows.place((area) => {
+        const spots = spotsOf(area);
+        if (spots.some((spot) => view.contains(spot))) return null;
+        const at = map.latLngToContainerPoint(L.latLngBounds(spots).getCenter());
+        return [at.x - x / 2, at.y - y / 2];
+      }, { left: 12, top: 90, right: x - 12, bottom: y - 30 });
+    };
+    map.on('move zoomend resize', placeArrows);
+    placeArrows();
+    const elsewhere = () => {
+      if (!el.dataset.at) return;
+      goTo(JSON.parse(el.dataset.at) as [number, number][]);
+      delete el.dataset.at;
+    };
+    el.addEventListener('fmap-show', elsewhere);
+    elsewhere();
     el.parentElement!.querySelectorAll<HTMLInputElement>('.fmap-legend input').forEach((box) =>
       box.addEventListener('change', () => {
         const layer = layers[box.dataset.line!];

@@ -23,6 +23,7 @@ from rodokmen.model.research import ArchiveRequest, Lead, Search
 from rodokmen.model.sources import Persona, Record
 from rodokmen.project import Project
 from rodokmen.queries.facts import AnyFact
+from rodokmen.queries.lands import land_of
 from rodokmen.queries.lineage import numbered_ancestors
 from rodokmen.queries.views import PersonRef, person_ref
 from rodokmen.rules.privacy import is_private_in, limits_of
@@ -252,7 +253,7 @@ class _Known:
     def _lands(self) -> set[str]:
         """The countries of today their places lie in."""
         places = [f.value.place for f in self._facts if isinstance(f, EventFact | AttributeFact) and f.value.place]
-        found = {land for p in places if p.place is not None and (land := _land(self._store, p.place))}
+        found = {land for p in places if p.place is not None and (land := land_of(self._store, p.place))}
         return found or {_HOME}
 
     @cached_property
@@ -323,17 +324,6 @@ def _town(store: Store, id: PlaceId, below: frozenset[PlaceId] = frozenset()) ->
         if town := next(around, None):
             return town
     return TownRef(id=id, name=place.current_name)
-
-
-def _land(store: Store, id: PlaceId, below: frozenset[PlaceId] = frozenset()) -> str | None:
-    place = find(store, Place, id)
-    if place is None or id in below:
-        return None
-    if place.kind is PlaceKind.COUNTRY:
-        return place.current_name
-    if place.coords and place.coords.label:  # „Lhota, okres Kolín, Česko“
-        return place.coords.label.rsplit(", ", 1)[-1]
-    return next((land for p in place.parents if (land := _land(store, p.place, below | {id}))), None)
 
 
 def _overlap(wanted: Years, known: Years | None) -> bool:

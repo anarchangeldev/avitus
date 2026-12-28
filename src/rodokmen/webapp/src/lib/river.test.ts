@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { Tree, TreePerson } from '../generated/site-data';
-import { type River, type RiverLine, riverLayout as layout, ROW_YEARS } from './river.ts';
+import { linesOf, type River, type RiverLine, riverLayout as layout, ROW_YEARS } from './river.ts';
 
 // Vymyšlené rodiny; zápis: osoba = [id, pohlaví, roky], dítě = [id, rodič, rodič].
 type Row = [id: string, sex: 'M' | 'F' | 'U', years?: string, name?: string];
@@ -121,4 +121,12 @@ test('a parent who is only another possibility does not shape the river', () => 
   const river = riverLayout(data, []);
   assert.equal(at(river, 'ja').stream, at(river, 'o').stream);
   assert.notEqual(at(river, 'jiny').stream, at(river, 'o').stream);
+});
+
+test('the families to choose from: the biggest first, one family once, nobody without a name', () => {
+  const stream = (label: string | null, size: number) => ({ head: 'os-1', label, color: null, size });
+  const main = { ...stream('Malí', 1), color: '#5' };
+  const streams = [stream('Vránovi', 3), stream(null, 9), stream('Královi', 4), stream('Vránovi', 2), stream('Jediný', 1), main];
+  const lines = linesOf(streams, ['#1', '#2', '#3', '#4', '#0', '#5'], 2);
+  assert.deepEqual(lines, [{ label: 'Vránovi', color: '#1', size: 5 }, { label: 'Královi', color: '#3', size: 4 }, { label: 'Malí', color: '#5', size: 1 }]);
 });

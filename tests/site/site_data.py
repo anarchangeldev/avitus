@@ -369,9 +369,9 @@ class _Builder(ResearchSample):
         )
 
     def cited(self) -> tuple[CitedSource, ...]:
-        """Of the story of the mill; the overview says of both only that it is a register."""
+        """Of the story of the mill; the overview says only where and when the register is from."""
         if self.edition is Edition.PREHLED:
-            return (CitedSource(label="matrika", detail=None, record=None, url=None),)
+            return (CitedSource(label="matrika: Testov 1885", detail=None, record=None, url=None),)
         book, kept = "https://archiv.example.org/kniha/1", "Archiv Smyšlenec, sign. 1"
         title = "Matrika narozených Testov"
         return (

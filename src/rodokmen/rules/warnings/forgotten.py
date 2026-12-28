@@ -1,13 +1,14 @@
 """Reminders of what is easily left out when a record or a book is written down. Never an obstacle to writing."""
 
 import re
-from collections.abc import Collection, Iterator
+from collections.abc import Collection, Iterable, Iterator
 from typing import Final
 
-from rodokmen.model.enums import PersonaRole, RecordKind, SourceKind
+from rodokmen.model.enums import PersonaRole, RecordKind, SourceKind, Thoroughness
 from rodokmen.model.family import Article
 from rodokmen.model.ids import RecordId
 from rodokmen.model.kinds import EntityKind
+from rodokmen.model.research import Coverage
 from rodokmen.model.sources import Persona, Record, Source
 from rodokmen.project import Project
 from rodokmen.rules.warnings.base import ResearchWarning, WarningRule, each
@@ -45,6 +46,22 @@ def no_sponsors_message(record: Record) -> str:
 
 def book_message(source: Source, missing: tuple[str, ...]) -> str:
     return f"{source.id}: mapě pokrytí chybí {', '.join(missing)}"
+
+
+def lacks_surnames(store: Store, coverages: Iterable[Coverage]) -> list[str]:
+    """Registers read without saying for which surname: `absent` cannot tell whose years they are."""
+    read = {c.source for c in coverages if c.thoroughness is not Thoroughness.ORIENTATION and not _surnames(c)}
+    books = [id for id in sorted(read) if store.get_as(Source, id).kind is SourceKind.PARISH_REGISTER]
+    if not books:
+        return []
+    return [
+        f"pokrytí {', '.join(books)} neříká, která příjmení se hledala, a absent ho proto nepočítá: doplň je do "
+        "target.surnames (search cover --surname)"
+    ]
+
+
+def _surnames(coverage: Coverage) -> tuple[str, ...]:
+    return coverage.target.surnames if coverage.target is not None else ()
 
 
 def _record_no_sponsors(store: Store, _: Project) -> Iterator[ResearchWarning]:

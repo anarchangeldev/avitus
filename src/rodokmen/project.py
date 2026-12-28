@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 from rodokmen.durable import full_sync
 from rodokmen.errors import RodokmenError
-from rodokmen.model.config import ProjectConfig, SiteConfig
+from rodokmen.model.config import Pace, ProjectConfig, SiteConfig
 from rodokmen.model.ids import PersonId
 from rodokmen.output import Output
 
@@ -144,16 +144,25 @@ def config_toml(config: ProjectConfig) -> str:
     lines.append(f"media_limit_gb = {config.media_limit_gb}")
     if config.site is not None:
         lines += _site_toml(config.site)
+    if config.brake is not None:
+        lines += ["", "[brake]", *_fields_toml(config.brake)]
     for suffix, override in config.archives.items():
-        lines += ["", f"[archives.{_q(suffix)}]"]
-        for key, value in override.model_dump(exclude_none=True).items():
-            if isinstance(value, str):
-                lines.append(f"{key} = {_q(value)}")
-            elif isinstance(value, bool):
-                lines.append(f"{key} = {str(value).lower()}")
-            else:
-                lines.append(f"{key} = {value.isoformat() if isinstance(value, date) else repr(value)}")
+        lines += ["", f"[archives.{_q(suffix)}]", *_fields_toml(override)]
     return "\n".join(lines) + "\n"
+
+
+def _fields_toml(table: Pace) -> list[str]:
+    lines: list[str] = []
+    for key, value in table.model_dump(exclude_none=True).items():
+        if isinstance(value, str):
+            lines.append(f"{key} = {_q(value)}")
+        elif isinstance(value, bool):
+            lines.append(f"{key} = {str(value).lower()}")
+        elif isinstance(value, tuple):
+            lines.append(f"{key} = {list(value)}")  # pyright: ignore[reportUnknownArgumentType]
+        else:
+            lines.append(f"{key} = {value.isoformat() if isinstance(value, date) else repr(value)}")
+    return lines
 
 
 def _site_toml(site: SiteConfig) -> list[str]:

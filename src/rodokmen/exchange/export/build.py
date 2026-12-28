@@ -175,8 +175,8 @@ def _privacy_warnings(hidden: int, carriers: Sequence[EntityId]) -> tuple[str, .
         out.append(f"I s --living zůstávají skryté osoby, u kterých je to nastavené (privacy = hide): {hidden}.")
     if carriers:
         out.append(
-            f"V textech je mimo značky jméno skryté osoby, nebo jejího jmenovce ({len(carriers)}): "
-            f"{', '.join(carriers)}. Zkontroluj je a jméno nahraď značkou."
+            f"Texty, kde je mimo značky jméno skryté osoby, nebo jejího jmenovce, jsem vynechal ({len(carriers)}): "
+            f"{', '.join(carriers)}. Půjdou ven, až v nich jméno nahradíš značkou."
         )
     return tuple(out)
 

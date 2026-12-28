@@ -21,6 +21,12 @@ const SIZE = 4520;
 const CENTER = SIZE / 2;
 const RINGS: [number, number][] = [[0, 240], [240, 440], [440, 650], [650, 880], [880, 1100], [1100, 1380],
   [1380, 1640], [1640, 1870], [1870, 2010], [2010, 2130], [2130, 2240]];
+/** Další generace mají tenké prstence za okrajem; čtou se po přiblížení. */
+const OUTER_WIDTH = 100;
+const ring = (g: number): [number, number] => {
+  const start = RINGS[RINGS.length - 1]![1] + (g - RINGS.length) * OUTER_WIDTH;
+  return RINGS[g] ?? [start, start + OUTER_WIDTH];
+};
 const COMPACT_GENERATIONS = 4;
 /** Barvy větví praprarodičů, kde rod vlastní barvu nemá. */
 const BASE = ['#EFB45F', '#F09A78', '#E58AA6', '#B99AE0', '#86B8E8', '#6FCBB9', '#9CD17A', '#D3D46A'];
@@ -82,20 +88,20 @@ function fill(chart: Chart, number: number): string {
   if (g === 0) return '#5B4A3A';
   if (g <= 2) return SIDE[(number >> (g - 1)) & 1]!;
   const line = slot.line === null ? undefined : chart.lines.get(slot.line);
-  const color = mix(line?.color ?? BASE[(number >> (g - 3)) - 8]!, LIGHT[g]!);
+  const color = mix(line?.color ?? BASE[(number >> (g - 3)) - 8]!, LIGHT[g] ?? LIGHT.at(-1)!);
   if (uncertain(chart, number)) return mix(color, 0.6);
   return FADED.has(slot.certainty) ? mix(color, 0.45) : color;
 }
 
 function shape(number: number): string {
   const g = generation(number);
-  if (g === 0) return `<circle cx="${CENTER}" cy="${CENTER}" r="${RINGS[0]![1]}"/>`;
-  return `<path d="${sector(...RINGS[g]!, ...angles(number))}"/>`;
+  if (g === 0) return `<circle cx="${CENTER}" cy="${CENTER}" r="${ring(0)[1]}"/>`;
+  return `<path d="${sector(...ring(g), ...angles(number))}"/>`;
 }
 
 function background(chart: Chart, number: number): string {
   const g = generation(number);
-  const [r0, r1] = RINGS[g]!;
+  const [r0, r1] = ring(g);
   if (g === 0) {
     return `<circle cx="${CENTER}" cy="${CENTER}" r="${r1}" fill="${fill(chart, number)}" stroke="#fff" stroke-width="3"/>`;
   }
@@ -121,7 +127,7 @@ const named = (id: string | null | undefined) => (id ? ` data-os="${escapeHtml(i
 /** Vnitřní prstence: text po oblouku; dole se čte zevnitř ven, aby nestál na hlavě. */
 function arcLabels(chart: Chart, number: number, labels: Label[]): { defs: string[]; texts: string[] } {
   const g = generation(number);
-  const [r0, r1] = RINGS[g]!;
+  const [r0, r1] = ring(g);
   const [a0, a1] = angles(number);
   const middle = (a0 + a1) / 2 % 360;
   const bottom = middle > 90 && middle < 270;
@@ -157,14 +163,15 @@ const fit = (text: string, space: number, max: number, min: number) =>
 /** Vnější prstence: text po paprsku, roky pod jménem jen když se vejdou. */
 function rayLabel(number: number, { id, name, years }: Slot['person'], style: string): string {
   const g = generation(number);
-  const [r0, r1] = RINGS[g]!;
+  const [r0, r1] = ring(g);
   const [a0, a1] = angles(number);
   const middle = (a0 + a1) / 2;
   const radius = (r0 + r1) / 2;
   const depth = r1 - r0 - 22;
   const arc = (((a1 - a0) * Math.PI) / 180) * radius;
-  let first = fit(name, depth, MAX_FONT[g]!, MIN_FONT[g]!);
-  const second = years ? fit(years, depth, MAX_FONT[g]! * 0.85, MIN_FONT[g]! * 0.9) : 0;
+  const [max, min] = [MAX_FONT[g] ?? MAX_FONT.at(-1)!, MIN_FONT[g] ?? MIN_FONT.at(-1)!];
+  let first = fit(name, depth, max, min);
+  const second = years ? fit(years, depth, max * 0.85, min * 0.9) : 0;
   const two = years !== '' && arc >= (first + second) * 1.15;
   if (!two) first = Math.min(first, arc / 1.25);
   const rotation = middle % 360 < 180 ? middle - 90 : middle + 90;
@@ -208,7 +215,8 @@ function labelsOf(chart: Chart, slot: Slot): { defs: string[]; texts: string[] }
 }
 
 export function fanSvg(slots: Slot[], lines: FanLine[], opts: FanOptions): string {
-  const last = opts.compact ? Math.min(opts.generations ?? COMPACT_GENERATIONS, RINGS.length - 1) : RINGS.length - 1;
+  const last = opts.compact ? opts.generations ?? COMPACT_GENERATIONS
+    : Math.max(RINGS.length - 1, ...slots.map((slot) => generation(slot.number)));
   const chart: Chart = {
     slots: new Map(slots.filter((slot) => generation(slot.number) <= last).map((slot) => [slot.number, slot])),
     lines: new Map(lines.map((line) => [line.id, line])),
@@ -238,8 +246,8 @@ export function fanSvg(slots: Slot[], lines: FanLine[], opts: FanOptions): strin
   }
   // Náhled se ořízne na nejvzdálenější kreslenou generaci, ať kolem pár předků nezůstane prázdno.
   const outer = opts.compact ? generation(Math.max(...numbers)) : last;
-  const edge = RINGS[outer]![1] + 10;
-  const box = opts.compact ? `${CENTER - edge} ${CENTER - edge} ${2 * edge} ${2 * edge}` : `0 0 ${SIZE} ${SIZE}`;
+  const edge = opts.compact ? ring(outer)[1] + 10 : Math.max(CENTER, ring(outer)[1] + 20);
+  const box = `${CENTER - edge} ${CENTER - edge} ${2 * edge} ${2 * edge}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" font-family="${FONT}" class="fan">`
     + `<defs>${defs.join('')}</defs>${paths.join('')}${texts.join('')}<g class="fan-links">${links.join('')}</g></svg>`;
 }

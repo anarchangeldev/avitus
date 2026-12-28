@@ -9,6 +9,7 @@ from typing import Final
 from pydantic import AwareDatetime
 
 from rodokmen.errors import RodokmenError
+from rodokmen.labels import label
 from rodokmen.model.base import Frozen, evolve
 from rodokmen.model.conclusions import (
     AttributeFact,
@@ -208,7 +209,8 @@ def _links(store: Store, person: PersonId) -> list[ParentChild | Couple]:
 
 
 def _join_identifications(store: Store, tx: Transaction, keep: PersonId, changed: set[str]) -> dict[str, str]:
-    """Of one persona with the person: the decision is one."""
+    """Of one persona with the person: the decision is one, and accepted says more than proposed. A rejection of one
+    of the two says that they are two people, so somebody has to reopen it with a reason first."""
     joined: dict[str, str] = {}
     first: dict[str, Identification] = {}
     ids = {str(r[0]) for r in store.conn.execute("select id from identification where person = ?", (keep,)).fetchall()}
@@ -220,17 +222,30 @@ def _join_identifications(store: Store, tx: Transaction, keep: PersonId, changed
         other = first.setdefault(str(found.persona), found)
         if other is found:
             continue
+        if other.state is not found.state and IdentificationState.REJECTED in (other.state, found.state):
+            no, yes = (other, found) if other.state is IdentificationState.REJECTED else (found, other)
+            raise _rejected(store, no, yes)
         if other.state is not found.state:
-            raise RodokmenError(
-                "identifications_differ",
-                f"{other.id} a {found.id} rozhodly o {found.persona} jinak ({other.state} a {found.state}).",
-                "nejdřív rozhodni, co platí: rodokmen identify",
-            )
-        if _surer(found.certainty, other.certainty):
-            tx.put(evolve(found, id=other.id))
+            better = found.state is IdentificationState.ACCEPTED
+        else:
+            better = _surer(found.certainty, other.certainty)
+        if better:
+            first[str(found.persona)] = evolve(found, id=other.id)
+            tx.put(first[str(found.persona)])
         _become(store, tx, found.id, other.id, changed)
         joined[str(found.id)] = str(other.id)
     return joined
+
+
+def _rejected(store: Store, no: Identification, yes: Identification) -> RodokmenError:
+    before = store.get_as(Identification, no.id)  # of the person it names in the data, not yet of the kept one
+    reason = f"„{before.reason}“" if before.reason else f"viz zdůvodnění {before.reasoning}"
+    return RodokmenError(
+        "identifications_differ",
+        f"{before.id} říká, že {before.persona} není {before.person}: {reason}. U druhé osoby je {label(yes.state)}.",
+        "jsou-li přesto jeden člověk, vrať zamítnutí na návrh a sluč je znovu: "
+        f'rodokmen identify {before.persona} {before.person} --propose --reason "…"',
+    )
 
 
 def _join_relationships(

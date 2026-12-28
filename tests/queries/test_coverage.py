@@ -123,3 +123,23 @@ def test_registry_feminine_counts_as_in_find(tmp_path: Path, asked: str, written
     with open_store(make_project(tmp_path, source("zd-0001"), register, done)) as store:
         assert len(covered(store, BOOK, None, asked, None)) == 1
         assert covered(store, BOOK, None, "Novák", None) == ()
+
+
+@pytest.mark.parametrize(("asked", "written"), [("Wondráček", "Vondraczkowa"), ("Vondraczkowa", "Wondráček")])
+def test_a_common_ending_is_the_same_surname(tmp_path: Path, asked: str, written: str) -> None:
+    done = evolve(
+        search("hl-0001", SearchResult.NOT_FOUND), coverage=(cover(target=SearchTarget(surnames=(written,))),)
+    )
+    register = surname("pj-0001", "Vondráček", ("vondrack", "wondrack"))
+    with open_store(make_project(tmp_path, source("zd-0001"), register, done)) as store:
+        assert len(covered(store, BOOK, None, asked, None)) == 1
+
+
+@pytest.mark.parametrize(("asked", "written"), [("Novák", "Novakow"), ("Novakow", "Novák")])
+def test_a_registered_surname_with_such_an_ending_is_another_one(tmp_path: Path, asked: str, written: str) -> None:
+    done = evolve(
+        search("hl-0001", SearchResult.NOT_FOUND), coverage=(cover(target=SearchTarget(surnames=(written,))),)
+    )
+    both = (surname("pj-0001", "Novák", ("novak",)), surname("pj-0002", "Novakow", ("novakow",)))
+    with open_store(make_project(tmp_path, source("zd-0001"), *both, done)) as store:
+        assert covered(store, BOOK, None, asked, None) == ()

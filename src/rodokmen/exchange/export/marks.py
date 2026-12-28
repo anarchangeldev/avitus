@@ -1,7 +1,7 @@
 """Free texts of the export: marks (`{os-0012|teta}`) as plain words, a mark to something private only as its label.
 
-What is left outside the marks is searched for the names of withheld people; `carriers` tells where they were. Phones
-and e-mails never go out; `with_contacts` tells whose texts had them."""
+A text that names a withheld person outside the marks does not go out at all; `carriers` tells whose texts these were.
+Phones and e-mails never go out; `with_contacts` tells whose texts had them."""
 
 import re
 from typing import Final
@@ -9,13 +9,15 @@ from typing import Final
 from rodokmen.exchange.export.data import ExportData
 from rodokmen.exchange.export.places import bounds_of, name_at
 from rodokmen.gedcom.text import scrub_contacts
-from rodokmen.model.conclusions import AttributeFact, EventFact
+from rodokmen.model.base import evolve
+from rodokmen.model.conclusions import AttributeFact, EventFact, NameFact
 from rodokmen.model.dates import GenDate
 from rodokmen.model.dates_cs import format_cs
 from rodokmen.model.enums import FactKind
 from rodokmen.model.ids import EntityId, PersonId, PlaceId, RecordId, SourceId
 from rodokmen.model.text import replace_marks
-from rodokmen.queries.facts import name_text
+from rodokmen.model.values import PlaceRef
+from rodokmen.queries.facts import AnyFact, name_text
 from rodokmen.rules.integrity import id_key
 
 _EMPTY_BRACKETS: Final = re.compile(r"[ \t]*\([ \t]*\)")  # what is left of „({os-0012:roky})“
@@ -25,13 +27,14 @@ class Marks:
     def __init__(self, data: ExportData) -> None:
         self._data = data
         self._done: dict[str, tuple[str, int]] = {}  # with the number of contacts; a record is cited many times
-        self._checked: set[tuple[EntityId, str]] = set()
+        self._withheld: dict[str, bool] = {}
         self._carriers: set[EntityId] = set()
         self._with_contacts: set[EntityId] = set()
 
     def plain(self, text: str, of: EntityId) -> str:
-        """`text` of the entity `of`, as it goes out."""
-        self.check(text, of)
+        """`text` of the entity `of`, as it goes out; empty when it names a withheld person."""
+        if self._is_withheld(text, of):
+            return ""
         if text not in self._done:
             self._done[text] = scrub_contacts(self._replaced(text))
         out, contacts = self._done[text]
@@ -50,13 +53,40 @@ class Marks:
         """Whose texts went out without a contact."""
         return tuple(sorted(self._with_contacts, key=id_key))
 
-    def check(self, text: str, of: EntityId) -> None:
-        """Remember `of` when `text`, which goes out, names a withheld person outside a mark."""
-        if (of, text) in self._checked:
-            return
-        self._checked.add((of, text))
-        if self.names_withheld(text):
+    def date(self, date: GenDate, of: EntityId) -> GenDate:
+        """Without the words of the source when they name a withheld person."""
+        return evolve(date, original="") if self._is_withheld(date.original, of) else date
+
+    def place(self, place: PlaceRef, of: EntityId) -> PlaceRef | None:
+        """Like `date`; None when nothing else is known of the place."""
+        original = None if self._is_withheld(place.original or "", of) else place.original
+        within = None if self._is_withheld(place.sub_location or "", of) else place.sub_location
+        if not (place.place or original or place.house_number):
+            return None
+        return evolve(place, original=original, sub_location=within)
+
+    def fact[F: AnyFact](self, fact: F) -> F:
+        """The fact without the words of the source on its dates and place that name a withheld person."""
+        if isinstance(fact, NameFact):
+            return fact
+        date, place = fact.value.date, fact.value.place
+        changed: dict[str, object] = {
+            "date": self.date(date, fact.id) if date is not None else None,
+            "place": self.place(place, fact.id) if place is not None else None,
+        }
+        if isinstance(fact, AttributeFact) and (period := fact.value.period) is not None:
+            ends = {"start": period.start, "end": period.end}
+            changed["period"] = evolve(
+                period, **{end: self.date(d, fact.id) if d is not None else None for end, d in ends.items()}
+            )
+        return evolve(fact, value=evolve(fact.value, **changed))
+
+    def _is_withheld(self, text: str, of: EntityId) -> bool:
+        if text not in self._withheld:
+            self._withheld[text] = bool(text) and self.names_withheld(text)
+        if self._withheld[text]:
             self._carriers.add(of)
+        return self._withheld[text]
 
     def names_withheld(self, text: str) -> bool:
         """Whether `text` names a withheld person outside a mark."""

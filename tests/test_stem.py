@@ -1,6 +1,6 @@
 import pytest
 
-from rodokmen.stem import surname_stem
+from rodokmen.stem import stems_without_ending, surname_stem
 
 
 @pytest.mark.parametrize(
@@ -29,3 +29,30 @@ from rodokmen.stem import surname_stem
 )
 def test_surname_stem(text: str, stem: str) -> None:
     assert surname_stem(text) == stem
+
+
+@pytest.mark.parametrize(
+    ("text", "stem"),
+    [
+        ("Nowakowa", "nowak"),
+        ("Novákovi", "novak"),
+        ("Nowakow", "nowak"),
+        ("Novákové", "novak"),
+        ("Nowakowe", "nowak"),
+        ("Nowakowj", "nowak"),
+        ("Procházkowa", "prochazk"),
+        ("Pawelowa", "pawl"),
+        ("Novotné", "novotn"),
+        ("Novotne\u0301", "novotn"),  # the same with a combining accent
+        ("Novotných", "novotn"),
+        ("Novákových", "novak"),
+        # without the accent it is a part of the name, not an ending
+        ("Krause", ""),
+        ("Heinrych", ""),
+        ("Novák", ""),
+        ("Low", ""),  # nothing of a name would be left
+        ("?", ""),
+    ],
+)
+def test_the_stem_without_a_common_ending(text: str, stem: str) -> None:
+    assert stems_without_ending(text) == frozenset({stem} - {""})
