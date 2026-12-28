@@ -645,7 +645,7 @@ def test_cli_writes_the_folder(cli: Cli, root: Path, store: Store) -> None:
     assert r.exit_code == 0, r.stdout
     out = json.loads(r.stdout)
     folder = root / "pracovni" / "rodokmen"
-    assert out["out"] == str(folder.resolve()) and out["media"] == 4 and out["missing"] == []
+    assert out["out"] == folder.resolve().as_posix() and out["media"] == 4 and out["missing"] == []
     assert "Import GEDCOM" in out["next_step"]
     assert sorted(p.name for p in folder.iterdir()) == ["media", "rodokmen.ged"]
     assert [p.name for p in (root / "pracovni").iterdir()] == ["rodokmen"]

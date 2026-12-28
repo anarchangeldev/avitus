@@ -23,7 +23,7 @@ from rodokmen.commands.archive import (
 from rodokmen.commands.download import recorder_for
 from rodokmen.errors import RodokmenError
 from rodokmen.exchange.export.media import replace_file
-from rodokmen.model.base import Frozen, evolve
+from rodokmen.model.base import FilePath, Frozen, evolve
 from rodokmen.model.kinds import EntityKind
 from rodokmen.model.sources import Record
 from rodokmen.output import Output
@@ -97,7 +97,7 @@ class ReadingAddOutput(Output):
 
 
 class ReadingExportOutput(Output):
-    out: Path
+    out: FilePath
     readings: int
     records: int
     withheld: int

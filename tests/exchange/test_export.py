@@ -803,7 +803,7 @@ def test_cli_writes_the_file(cli: Cli, root: Path) -> None:
     assert r.exit_code == 0, r.stdout
     out = json.loads(r.stdout)
     target = root / "pracovni" / "rodokmen.ged"
-    assert out["out"] == str(target.resolve()) and target.read_bytes().startswith(b"0 HEAD\n")
+    assert out["out"] == target.resolve().as_posix() and target.read_bytes().startswith(b"0 HEAD\n")
     assert (out["persons"], out["protected"], out["living_included"]) == (6, 3, False)
     assert out["uid_namespace_created"] is False and out["warning_living"] is None
     assert [p.name for p in target.parent.iterdir()] == ["rodokmen.ged"]

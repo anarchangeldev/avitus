@@ -23,7 +23,7 @@ from rodokmen.archives.base import (
 )
 from rodokmen.errors import RodokmenError
 from rodokmen.images import ops
-from rodokmen.model.base import Frozen, evolve
+from rodokmen.model.base import FilePath, Frozen, evolve
 from rodokmen.net.cache import is_complete_file
 
 _DOMAIN = "matricula-online.eu"
@@ -36,8 +36,8 @@ _LIST_LINE = re.compile(r"\s*([0-9]{1,9})\s+(https://\S+)\s*")
 
 class BatchFrame(Frozen):
     frame: int
-    path: Path  # full resolution
-    small: Path  # reduced copy, at most 1900 px wide
+    path: FilePath  # full resolution
+    small: FilePath  # reduced copy, at most 1900 px wide
     downloaded: bool  # False = the whole file was already there
 
 

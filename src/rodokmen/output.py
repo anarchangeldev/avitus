@@ -1,21 +1,14 @@
 """Every command returns an Output model; emit() prints it as JSON (default) or text."""
 
 import json
-from pathlib import PurePath
-from typing import Any
 
-from pydantic import BaseModel, ConfigDict, SerializerFunctionWrapHandler, field_serializer
+from pydantic import BaseModel, ConfigDict
 
 from rodokmen.errors import ErrorPayload
 
 
 class Output(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
-
-    @field_serializer("*", mode="wrap", when_used="json")
-    def _slashes_in_paths(self, value: Any, default: SerializerFunctionWrapHandler) -> Any:
-        """Paths are written with slashes on Windows too, as the data have them."""
-        return value.as_posix() if isinstance(value, PurePath) else default(value)
 
     def status_code(self) -> int:
         """Exit code of a successful command; 0 unless the result itself is a finding (e.g. 3 = violations)."""

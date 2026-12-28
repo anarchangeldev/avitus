@@ -22,7 +22,7 @@ from rodokmen.commands.download import Recorded, Recorder, recorder_for
 from rodokmen.commands.image import checked_out
 from rodokmen.errors import RodokmenError
 from rodokmen.images import ops
-from rodokmen.model.base import evolve
+from rodokmen.model.base import FilePath, evolve
 from rodokmen.net.brake import CacheStat
 from rodokmen.net.cache import CacheUsage, ImageCache, cache_limit, cache_root
 from rodokmen.net.clock import Clock
@@ -31,7 +31,7 @@ from rodokmen.output import Output
 
 
 class CacheStatusOutput(CacheUsage, Output):
-    root: Path
+    root: FilePath
     sites: tuple[CacheStat, ...]  # downloads and images spared per site, as counted by the brake
 
     def as_text(self) -> str:
@@ -56,13 +56,13 @@ def run_cache_status(
 class StoredImageOutput(Output):
     """The picture in the cache after the command; `stored` is False when the one already there stays."""
 
-    path: Path
+    path: FilePath
     width: int
     height: int
     stored: bool
     already_cached: bool
-    out: Path | None = None
-    overview: Path | None = None
+    out: FilePath | None = None
+    overview: FilePath | None = None
     recorded: Recorded | None = None
     note: str | None = None
 
@@ -82,10 +82,10 @@ class StoredImageOutput(Output):
 
 class FindImageOutput(Output):
     found: bool
-    path: Path | None = None
+    path: FilePath | None = None
     width: int | None = None
     height: int | None = None
-    overview: Path | None = None
+    overview: FilePath | None = None
 
     def status_code(self) -> int:
         return 0 if self.found else 1

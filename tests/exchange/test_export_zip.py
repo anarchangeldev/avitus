@@ -36,7 +36,7 @@ def test_cli_writes_a_zip(cli: Cli, root: Path) -> None:
     assert r.exit_code == 0, r.stdout
     out = json.loads(r.stdout)
     target = root / "pracovni" / "rodokmen.zip"
-    assert out["out"] == str(target.resolve()) and out["media"] == 2
+    assert out["out"] == target.resolve().as_posix() and out["media"] == 2
     assert out["missing"] == ["media/obrazek-7.jpg"]
     assert out["warnings"][0] == "Obrázky, které na disku chybí, jsem vynechal: so-000007."
     with zipfile.ZipFile(target) as z:

@@ -512,7 +512,7 @@ def test_volume_outside_a_project_has_no_draft(
 def test_image_default_is_half_resolution_in_the_project(cli: Cli, folder: Path, sample: SampleAdapter) -> None:
     data = json.loads(cli(["archive", "image", "sample", "v1", "3"]).stdout)
 
-    assert data["path"] == str(folder / "pracovni" / "archiv" / "sample-v1-3.jpg")
+    assert data["path"] == (folder / "pracovni" / "archiv" / "sample-v1-3.jpg").as_posix()
     assert (data["width"], data["height"], data["file_width"], data["file_height"]) == (3000, 2000, 1500, 1000)
     reduced = "soubor je zmenšený na 1/2; na výřez do zdroje/ stáhni --level 0"
     assert data["notes"] == ["karton 12, obraz 34", reduced]

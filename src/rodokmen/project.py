@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 from rodokmen.durable import full_sync
 from rodokmen.errors import RodokmenError
+from rodokmen.model.base import FilePath
 from rodokmen.model.config import Pace, ProjectConfig, SiteConfig
 from rodokmen.model.ids import PersonId
 from rodokmen.output import Output
@@ -34,7 +35,7 @@ class Project(BaseModel):
 
 
 class InitOutput(Output):
-    root: Path
+    root: FilePath
     created: list[str]
 
 

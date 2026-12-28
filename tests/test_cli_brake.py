@@ -576,7 +576,7 @@ def test_cache_status(
     ]
     _, out = run(lambda: run_cache_status(outside, clock=clock, store=store), capsys)
     data = json.loads(out)
-    assert (data["root"], data["files"], data["bytes"], data["limit"]) == (str(images), 1, 1024**2, 5 * 1024**3)
+    assert (data["root"], data["files"], data["bytes"], data["limit"]) == (images.as_posix(), 1, 1024**2, 5 * 1024**3)
     assert [s["site"] for s in data["sites"]] == ["ndk.cz"]
 
 

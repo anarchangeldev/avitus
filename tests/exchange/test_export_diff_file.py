@@ -760,11 +760,11 @@ def test_cli_writes_the_file_and_the_report(cli: Cli, project: Project) -> None:
     assert r.exit_code == 0, r.stdout
     out = json.loads(r.stdout)
     folder = root / "pracovni"
-    assert out["out"] == str((folder / "rozdil.zip").resolve()) and out["persons"] == 4
+    assert out["out"] == (folder / "rozdil.zip").resolve().as_posix() and out["persons"] == 4
     assert sorted(p.name for p in folder.iterdir()) == ["rozdil.zip", "rozdil_zmeny.md"]
     assert out["diff"] == {
         "source": "zd-0001",
-        "report": str((folder / "rozdil_zmeny.md").resolve()),
+        "report": (folder / "rozdil_zmeny.md").resolve().as_posix(),
         "new": 2,
         "anchors": 2,
         "changed": 0,

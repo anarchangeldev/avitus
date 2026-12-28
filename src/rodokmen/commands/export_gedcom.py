@@ -14,7 +14,7 @@ from rodokmen.exchange.export.options import ExportOptions, ExportTarget
 from rodokmen.gedcom.lines import serialize
 from rodokmen.gedcom.version import GedcomVersion
 from rodokmen.git import git_output
-from rodokmen.model.base import Frozen
+from rodokmen.model.base import FilePath, Frozen
 from rodokmen.model.ids import PersonId, SourceId
 from rodokmen.output import Output
 from rodokmen.project import LAYOUT, ensure_uid_namespace, is_inside, load_project
@@ -39,7 +39,7 @@ VERSIONS: Final = {"5.5.1": GedcomVersion.V551, "7": GedcomVersion.V7, "7.0": Ge
 
 class DiffSummary(Frozen):
     source: SourceId
-    report: Path  # the pairs to merge, what to decide and the steps
+    report: FilePath  # the pairs to merge, what to decide and the steps
     new: int
     anchors: int
     changed: int  # people of the tree with news
@@ -49,7 +49,7 @@ class DiffSummary(Frozen):
 
 
 class ExportGedcomOutput(Output):
-    out: Path  # a ZIP, a .ged, or a folder with both `rodokmen.ged` and `media/`
+    out: FilePath  # a ZIP, a .ged, or a folder with both `rodokmen.ged` and `media/`
     persons: int
     protected: int  # living and protected people, written without any data
     living_included: bool

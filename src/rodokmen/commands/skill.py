@@ -13,6 +13,7 @@ from typing import Final
 
 import rodokmen
 from rodokmen.errors import RodokmenError
+from rodokmen.model.base import FilePath
 from rodokmen.output import Output, with_note
 from rodokmen.project import load_project
 
@@ -26,7 +27,7 @@ _MARKER: Final = "# rodokmen-skill v1: složku spravuje `rodokmen skill install`
 
 
 class SkillOutput(Output):
-    folder: Path
+    folder: FilePath
     installed: int
     removed: tuple[str, ...]
     guard_added: bool = False

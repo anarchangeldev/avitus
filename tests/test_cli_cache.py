@@ -214,8 +214,8 @@ def test_find(root: Path, store: StateStore, cli: Callable[[list[str]], Result])
     data = json.loads(r.stdout)
     overview = root / "pracovni/archiv/ebadatelna-d-123-sn0007-prehled.jpg"
     assert r.exit_code == 0
-    assert (data["found"], data["path"], data["width"], data["height"]) == (True, str(path), 2000, 1000)
-    assert data["overview"] == str(overview) and size(overview)[0] < 2000
+    assert (data["found"], data["path"], data["width"], data["height"]) == (True, path.as_posix(), 2000, 1000)
+    assert data["overview"] == overview.as_posix() and size(overview)[0] < 2000
     state = store.read("ebadatelna.soapraha.cz")
     assert (state.downloaded, state.from_cache) == (1, 1)
 

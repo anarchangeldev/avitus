@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageOps
 from pydantic import ValidationError, model_validator
 
 from rodokmen.errors import RodokmenError
-from rodokmen.model.base import Frozen
+from rodokmen.model.base import FilePath, Frozen
 from rodokmen.model.values import Region
 from rodokmen.system import SYSTEM
 
@@ -66,7 +66,7 @@ class Box(Frozen):
 
 
 class ImageInfo(Frozen):
-    path: Path
+    path: FilePath
     width: int
     height: int
     region: Region | None = None  # pixels of the source the result shows, counted after its EXIF rotation

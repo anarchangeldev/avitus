@@ -6,6 +6,7 @@ from typing import Final
 from rodokmen.commands.export_gedcom import may_reach_git, refuse_forbidden
 from rodokmen.errors import RodokmenError
 from rodokmen.exchange.export.media import replace_file
+from rodokmen.model.base import FilePath
 from rodokmen.model.ids import PersonId, SearchId
 from rodokmen.output import Output
 from rodokmen.project import load_project
@@ -18,7 +19,7 @@ _FORMATS: Final = {".md": Report.as_markdown, ".html": Report.as_html}
 
 class ReportOutput(Output):
     title: str
-    out: Path | None
+    out: FilePath | None
     searches: int
     citations: int
     left_out: int  # texts that speak of somebody who may be living
