@@ -119,13 +119,16 @@ Open the Terminal application. Paste each line separately and confirm it with En
 
 ### Windows
 
-Open **PowerShell** from the Start menu. Install from here, not through Claude: what its application installs may stay
-hidden from everything else.
+Open **PowerShell** from the Start menu. Install from here and do not ask Claude to do it: programs installed
+from the Claude application work only inside it, not in PowerShell.
 
-1. Git, uv and Node (only for the family website). Then close PowerShell and open it again:
+1. Git, uv and Node (only for the family website). If winget asks about terms, type `Y`, and confirm the administrator
+   window. Then close PowerShell and open it again:
 
    ```powershell
-   winget install Git.Git astral-sh.uv OpenJS.NodeJS.LTS
+   winget install -e --id Git.Git
+   winget install -e --id astral-sh.uv
+   winget install -e --id OpenJS.NodeJS.LTS
    ```
 
 2. Avitus:
@@ -136,14 +139,21 @@ hidden from everything else.
 
    If uv says that the folder with programs is not on your PATH, run `uv tool update-shell` and open PowerShell again.
 
-3. The same check as on macOS:
+3. Check that nothing is missing:
 
    ```powershell
    avitus --text doctor
    ```
 
-On Windows, HEIC photos cannot be converted for the website yet (save them as JPEG), nor can an image be put together
-from the browser cache.
+   The line about the project says there is none yet. That is fine.
+
+4. Claude Code, by its own guide: <https://code.claude.com/docs>.
+
+Type the commands of the next parts into PowerShell, they are the same.
+
+Two things do not work on Windows yet: converting HEIC photos from an iPhone for the website (save them as JPEG), and
+saving images of the Prague City Archives and the Opava archive straight from Chrome (Claude reads them from a
+screenshot there).
 
 ### A new version
 
@@ -155,8 +165,8 @@ gets the new instructions too.
 A project is an ordinary folder that holds the whole family tree.
 
 ```sh
-avitus --text init ~/Rodokmen --name "Rodokmen Vránových"
-cd ~/Rodokmen
+avitus --text init Rodokmen --name "Rodokmen Vránových"
+cd Rodokmen
 git init
 git add .
 git commit -m "First commit"

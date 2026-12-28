@@ -29,7 +29,8 @@ je i s prameny a nakonec z nich složí rodinný web. Programovat umět nemusí�
   </picture>
 </p>
 
-> Avitus je mladý. Vyzkoušený je na macOS a na jednom skutečném rodokmenu, na Windows zatím jen krátce. Počítej s tím, že se ještě mění.
+> Avitus je mladý. Vyzkoušený je na macOS a na jednom skutečném rodokmenu, na Windows zatím jen krátce.
+> Počítej s tím, že se ještě mění.
 > Příkaz v Terminálu se jmenuje `avitus`. V návodech a hláškách uvidíš i `rodokmen`, dělá totéž.
 
 ## Co umí
@@ -111,13 +112,16 @@ Otevři aplikaci Terminál. Každý řádek vlož zvlášť a potvrď klávesou 
 
 ### Windows
 
-Z nabídky Start otevři **PowerShell**. Instaluj odsud, ne přes Clauda: co nainstaluje jeho aplikace, může zůstat
-schované jen pro ni.
+Z nabídky Start otevři **PowerShell**. Instaluj odsud a neříkej o to Claudovi: programy nainstalované
+z aplikace Claude fungují jen v ní, v PowerShellu pak ne.
 
-1. Git, uv a Node (ten je jen pro rodinný web). Potom PowerShell zavři a znovu otevři:
+1. Git, uv a Node (ten je jen pro rodinný web). Zeptá-li se winget na podmínky, napiš `Y`, a potvrď okno správce. Potom
+   PowerShell zavři a znovu otevři:
 
    ```powershell
-   winget install Git.Git astral-sh.uv OpenJS.NodeJS.LTS
+   winget install -e --id Git.Git
+   winget install -e --id astral-sh.uv
+   winget install -e --id OpenJS.NodeJS.LTS
    ```
 
 2. Avitus:
@@ -128,13 +132,20 @@ schované jen pro ni.
 
    Napíše-li uv, že složka s programy není v PATH, spusť `uv tool update-shell` a PowerShell znovu otevři.
 
-3. Kontrola, stejná jako na macOS:
+3. Kontrola, jestli něco nechybí:
 
    ```powershell
    avitus --text doctor
    ```
 
-Na Windows zatím nejde převést na web fotky HEIC (ulož je jako JPEG) a poskládat snímek z mezipaměti prohlížeče.
+   Řádek o projektu teď hlásí, že žádný není. To je v pořádku.
+
+4. Claude Code podle návodu výrobce: <https://code.claude.com/docs>.
+
+Příkazy v dalších částech piš do PowerShellu, jsou stejné.
+
+Na Windows zatím nejdou dvě věci: převést na web fotky HEIC z iPhonu (ulož je jako JPEG) a uložit přímo z Chromu snímky
+Archivu hl. m. Prahy a Zemského archivu v Opavě (Claude je tam čte ze snímku obrazovky).
 
 ### Nová verze
 
@@ -146,8 +157,8 @@ návody i Claude.
 Projekt je obyčejná složka, ve které je celý rodokmen.
 
 ```sh
-avitus --text init ~/Rodokmen --name "Rodokmen Vránových"
-cd ~/Rodokmen
+avitus --text init Rodokmen --name "Rodokmen Vránových"
+cd Rodokmen
 git init
 git add .
 git commit -m "Založení rodokmenu"
