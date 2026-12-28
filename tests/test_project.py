@@ -23,6 +23,15 @@ def test_init_creates_layout(tmp_path: Path) -> None:
     assert load_project(tmp_path / "data").config.name == "Test"
 
 
+def test_init_fixes_the_ends_of_lines_in_git(tmp_path: Path) -> None:
+    init_project(tmp_path / "a", "Test")
+    assert (tmp_path / "a" / ".gitattributes").read_bytes() == b"* text=auto eol=lf\n"
+    (tmp_path / "b").mkdir()
+    (tmp_path / "b" / ".gitattributes").write_text("*.jpg binary\n")
+    init_project(tmp_path / "b", "Test")
+    assert (tmp_path / "b" / ".gitattributes").read_text() == "*.jpg binary\n"
+
+
 def test_init_keeps_existing_gitignore(tmp_path: Path) -> None:
     (tmp_path / ".gitignore").write_text("node_modules/\n")
     init_project(tmp_path, "Test")

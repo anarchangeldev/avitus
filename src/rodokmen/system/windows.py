@@ -8,14 +8,17 @@ import shutil
 import signal
 import subprocess
 import sys
+import time
 from collections.abc import Sequence
 from io import TextIOWrapper
 from pathlib import Path
 
 from rodokmen.errors import RodokmenError
-from rodokmen.system.base import PYTHON, System
+from rodokmen.system.base import System
 
 assert sys.platform == "win32"  # for the type checker
+
+_PATIENCE_S = 2.0
 
 
 class WindowsSystem(System):
@@ -47,9 +50,16 @@ class WindowsSystem(System):
             link.unlink()
         _winapi.CreateJunction(str((link.parent / target).resolve()), str(link))
 
-    def cache_folder(self) -> Path:
-        local = os.environ.get("LOCALAPPDATA")
-        return Path(local) if local else Path.home() / ".cache"
+    def replace(self, source: Path | str, target: Path) -> None:
+        """Nobody may have the target open meanwhile, not even to read it, such as an antivirus."""
+        deadline = time.monotonic() + _PATIENCE_S
+        while True:
+            try:
+                return os.replace(source, target)
+            except PermissionError:
+                if time.monotonic() > deadline:
+                    raise
+                time.sleep(0.005)
 
     def send(self, process: subprocess.Popen[bytes], signum: int, *, group: bool) -> None:
         """Ctrl+C reaches the program by itself and cannot be sent, anything else ends it."""
@@ -90,12 +100,11 @@ class WindowsSystem(System):
         drive = path.drive.removesuffix(":")
         return f"/{drive.lower()}{path.as_posix().removeprefix(path.drive)}" if len(drive) == 1 else path.as_posix()
 
-    def launchers(self, name: str, command: Sequence[str], alone: str = "") -> dict[str, str]:
-        """One for bash and one for `cmd.exe`, which finds a `.cmd` too. That one reads the file in the code page of the
-        console, so the path of Python, often with the name of the user in it, waits in a variable."""
-        _, *arguments = command
-        start = f'"%{PYTHON}%" {subprocess.list2cmdline(arguments).replace("%", "%%")}'
-        lines = ["@echo off", f"{start} %*", "exit /b %errorlevel%"]
-        if alone:
-            lines[1:1] = ['if not "%~1"=="" goto given', f"{start} {alone}", "exit /b %errorlevel%", ":given"]
-        return super().launchers(name, command, alone) | {f"{name}.cmd": "\r\n".join([*lines, ""])}
+    def launchers(self, name: str, command: Sequence[str], alone: str = "") -> dict[str, bytes]:
+        """One for bash, and a copy of the application for the rest: only an `.exe` stands in for `curl.exe` too. The
+        application knows by its name what to do, see `shell_env.stand_in`."""
+        program = Path(sys.executable).with_name("avitus.exe")
+        try:
+            return super().launchers(name, command, alone) | {f"{name}.exe": program.read_bytes()}
+        except OSError as exc:
+            raise RodokmenError("launcher_missing", f"Chybí {program}.", "nainstaluj Avitus znovu") from exc

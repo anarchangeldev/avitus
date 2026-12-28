@@ -17,6 +17,7 @@ from rodokmen.errors import RodokmenError
 from rodokmen.model.config import Pace, ProjectConfig, SiteConfig
 from rodokmen.model.ids import PersonId
 from rodokmen.output import Output
+from rodokmen.system import SYSTEM
 
 CONFIG_FILE = "rodokmen.toml"
 LAYOUT = ("data", "log", "soukrome", ".rodokmen")
@@ -262,7 +263,7 @@ def _replace_file(path: Path, data: bytes) -> None:
             f.write(data)
             f.flush()
             full_sync(f.fileno())
-        os.replace(tmp, path)
+        SYSTEM.replace(tmp, path)
     finally:
         Path(tmp).unlink(missing_ok=True)
 
@@ -294,4 +295,7 @@ def init_project(path: Path, name: str) -> InitOutput:
     if missing:
         prefix = existing if existing == "" or existing.endswith("\n") else existing + "\n"
         gitignore.write_text(prefix + "\n".join(missing) + "\n", encoding="utf-8", newline="\n")
+    attributes = path / ".gitattributes"
+    if not attributes.exists():  # Git for Windows would write other ends of lines than we do
+        attributes.write_text("* text=auto eol=lf\n", encoding="utf-8", newline="\n")
     return InitOutput(root=path.resolve(), created=created)

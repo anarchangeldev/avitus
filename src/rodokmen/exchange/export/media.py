@@ -29,6 +29,7 @@ from rodokmen.images import ops
 from rodokmen.locks import lock, open_folder, unlock
 from rodokmen.model.base import Frozen
 from rodokmen.model.text import ProjectPath
+from rodokmen.system import SYSTEM
 
 MEDIA: Final = "media"
 _FINDER: Final = ".DS_Store"  # macOS puts it into every folder somebody looks into
@@ -133,7 +134,7 @@ def _replace(target: Path, write: Callable[[BinaryIO], object], *, overwrite: bo
             full_sync(f.fileno())
         if target.exists() and not overwrite:  # it came while the export was being built
             raise file_exists(target)
-        os.replace(name, target)
+        SYSTEM.replace(name, target)
     finally:
         Path(name).unlink(missing_ok=True)
 

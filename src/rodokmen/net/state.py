@@ -90,7 +90,7 @@ def state_dir() -> Path | None:
 
 
 def preferred_dir() -> Path:
-    return Path(os.environ.get("RODOKMEN_BRAKE_STATE") or SYSTEM.cache_folder() / _FOLDER)
+    return Path(os.environ.get("RODOKMEN_BRAKE_STATE") or Path.home() / ".cache" / _FOLDER)
 
 
 def peek_state_dir() -> Path | None:
@@ -487,7 +487,7 @@ def _replace_file(path: Path, content: dict[str, object]) -> None:
     tmp = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
     try:
         tmp.write_text(json.dumps(content), encoding="utf-8")
-        os.replace(tmp, path)
+        SYSTEM.replace(tmp, path)
     except BaseException:
         tmp.unlink(missing_ok=True)
         raise

@@ -13,6 +13,7 @@ from rodokmen.errors import RodokmenError
 from rodokmen.git import git_output
 from rodokmen.locks import locked
 from rodokmen.model.ids import EntityId, parse_id
+from rodokmen.system import SYSTEM
 
 
 def id_state_dir(root: Path) -> Path:
@@ -73,7 +74,7 @@ class IdAllocator:
                 f.write(json.dumps(counters, sort_keys=True))
                 f.flush()
                 full_sync(f.fileno())
-            os.replace(tmp, counters_path)
+            SYSTEM.replace(tmp, counters_path)
             sync_dirs((self._dir,))  # the rename itself is durable: a crash cannot bring back a lower counter
         return n
 

@@ -11,7 +11,6 @@ and by how it is converted, a PDF by its content. One that is there is not made 
 
 import contextlib
 import hashlib
-import os
 import re
 import struct
 import subprocess
@@ -34,6 +33,7 @@ from rodokmen.model.enums import MediaKind, MediaSide, Restriction
 from rodokmen.project import Project
 from rodokmen.rules.privacy import is_withheld
 from rodokmen.site.model import MediaView, SiteProblem
+from rodokmen.system import SYSTEM
 from rodokmen.write.media_file import media_facts
 
 _SIDE: Final = 2400
@@ -211,7 +211,7 @@ def _write(out: Path, data: bytes) -> None:
     tmp = out.with_name(f".{out.name}.{uuid.uuid4().hex}.tmp")
     try:
         tmp.write_bytes(data)
-        os.replace(tmp, out)
+        SYSTEM.replace(tmp, out)
     finally:
         tmp.unlink(missing_ok=True)
 

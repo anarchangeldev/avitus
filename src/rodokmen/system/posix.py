@@ -30,9 +30,6 @@ class PosixSystem(System):
         aside.symlink_to(target)
         os.replace(aside, link)  # at once: the link always leads somewhere
 
-    def cache_folder(self) -> Path:
-        return Path.home() / ".cache"
-
     def send(self, process: subprocess.Popen[bytes], signum: int, *, group: bool) -> None:
         if group:
             os.killpg(process.pid, signum)

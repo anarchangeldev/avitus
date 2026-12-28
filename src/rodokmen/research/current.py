@@ -12,6 +12,7 @@ from pathlib import Path
 
 from rodokmen.errors import RodokmenError
 from rodokmen.model.ids import SearchId
+from rodokmen.system import SYSTEM
 
 CURRENT_PATH = ".rodokmen/current_search"
 SEARCH_ENV = "RODOKMEN_SEARCH"
@@ -76,7 +77,7 @@ def set_stored(path: Path, id: SearchId | None) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
     tmp.write_text(f"{id}\n", encoding="utf-8")
-    os.replace(tmp, path)  # the brake reads the file at any moment
+    SYSTEM.replace(tmp, path)  # the brake reads the file at any moment
 
 
 def _read(path: Path) -> SearchId | None:

@@ -197,6 +197,8 @@ Archivy dávají matriky na web zdarma a jejich servery nejsou nafukovací. Kdo 
 i s celou domácností.
 
 - Aplikace mezi dotazy sama čeká a po odmítnutí se na čas zastaví. Neobcházej to, ani jinou sítí.
+- **Obcházení nepodporujeme.** Chceme být k archivům uctiví. Technicky se brzdě vyhnout dá, třeba vlastním skriptem, ale
+  kdo to udělá, dělá to na vlastní odpovědnost. S takovým použitím nepomáháme a úpravy, které ho usnadňují, nepřijímáme.
 - Stahuj jen stránky, které opravdu čteš, nikdy celé knihy.
 - **Podmínky archivu platí i pro tebe.** Některé archivy stahování programem nebo použití umělé inteligence omezují. Ty se
   čtou jen v prohlížeči a jen když se tak rozhodneš. Co aplikace o kterém webu ví, vypíše

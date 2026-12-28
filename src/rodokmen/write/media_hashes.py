@@ -1,13 +1,13 @@
 """SHA-256 of the files of the project, remembered while a file does not change: `check` would read gigabytes."""
 
 import contextlib
-import os
 import uuid
 from pathlib import Path
 from typing import Final
 
 from pydantic import TypeAdapter, ValidationError
 
+from rodokmen.system import SYSTEM
 from rodokmen.write.media_file import sha256_of
 
 CACHE_PATH: Final = Path(".rodokmen", "media_hashes.json")
@@ -40,7 +40,7 @@ class MediaHashes:
         with contextlib.suppress(OSError):
             try:
                 tmp.write_bytes(_CACHE.dump_json(self._asked))
-                os.replace(tmp, path)
+                SYSTEM.replace(tmp, path)
             finally:
                 tmp.unlink(missing_ok=True)
 

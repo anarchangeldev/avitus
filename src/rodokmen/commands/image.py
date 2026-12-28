@@ -4,7 +4,6 @@
 No command writes entities: `crop` and `frame` return a `draft` finding that `rodokmen write` stores."""
 
 import hashlib
-import os
 import re
 import tempfile
 import unicodedata
@@ -25,6 +24,7 @@ from rodokmen.model.sources import Record
 from rodokmen.output import Output
 from rodokmen.project import find_config, load_project
 from rodokmen.storage.store import Store
+from rodokmen.system import SYSTEM
 from rodokmen.write.finding import Finding
 
 WEB_SIDE = 1800
@@ -302,7 +302,7 @@ def _install(moves: list[tuple[Path, Path]]) -> None:
         if target.is_dir():
             raise IsADirectoryError(f"{target} je složka")
     for prepared, target in moves:
-        os.replace(prepared, target)
+        SYSTEM.replace(prepared, target)
 
 
 def _root(start: Path) -> Path:

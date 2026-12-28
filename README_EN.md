@@ -179,6 +179,9 @@ sometimes with the whole household.
 
 - The application waits between requests and stops for a while after a refusal. Don't work around it, not even from another
   network.
+- **We don't support working around it.** We want to be respectful to the archives. The brake can be avoided technically,
+  for example by a script of your own, but whoever does so acts at their own risk. We don't help with such use and don't
+  accept changes that make it easier.
 - Download only the pages you really read, never whole books.
 - **An archive's terms apply to you too.** Some archives restrict downloads by programs or the use of artificial
   intelligence. Those are read only in a browser and only if you decide so. `avitus --text archive list` prints what the

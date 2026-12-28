@@ -7,9 +7,6 @@ import subprocess
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Final
-
-PYTHON: Final = "RODOKMEN_PYTHON"  # the variable with the path of this Python, for `System.launchers`
 
 
 class System(ABC):
@@ -43,9 +40,9 @@ class System(ABC):
     def point(self, link: Path, target: Path) -> None:
         """Make `link` lead to the folder `target`, given relative to the folder of the link; it may lead elsewhere."""
 
-    @abstractmethod
-    def cache_folder(self) -> Path:
-        """Where the user's programs keep what they can do without."""
+    def replace(self, source: Path | str, target: Path) -> None:
+        """Rename over a file that may exist, at once: a reader gets the old one or the new one."""
+        os.replace(source, target)
 
     # ------------------------------------------------------------ processes
 
@@ -71,8 +68,8 @@ class System(ABC):
         """The path as bash writes it."""
         return str(path)
 
-    def launchers(self, name: str, command: Sequence[str], alone: str = "") -> dict[str, str]:
+    def launchers(self, name: str, command: Sequence[str], alone: str = "") -> dict[str, bytes]:
         """Files, by their name, that start `command` wherever a shell looks for the program `name`; the argument
         `alone` goes in when there is no other. The first of the command is this Python."""
         default = f"[ $# -gt 0 ] || set -- {shlex.quote(alone)}\n" if alone else ""
-        return {name: f'#!/bin/sh\n{default}exec {shlex.join(command)} "$@"\n'}
+        return {name: f'#!/bin/sh\n{default}exec {shlex.join(command)} "$@"\n'.encode()}

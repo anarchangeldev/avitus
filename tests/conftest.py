@@ -30,6 +30,8 @@ else:
 sys.dont_write_bytecode = False
 sys.pycache_prefix = str(Path(__file__).parents[1] / ".pytest_cache" / "pyc")
 
+_NO_RIGHT_TO_LINK = 1314
+
 _REAL_BROWSER_CACHES = tuple(
     str(REAL_HOME / base / name)
     for base, names in (
@@ -67,6 +69,16 @@ def _reset_process() -> None:
     netlog.reset_process_state()
     cache.reset_store_count()
     rodokmen.net.reset_process_state()
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_runtest_makereport(call: pytest.CallInfo[None]) -> Generator[None, pytest.TestReport, pytest.TestReport]:
+    """Windows gives the right to make symbolic links only to an administrator or in the developer mode."""
+    report = yield
+    if call.excinfo is not None and getattr(call.excinfo.value, "winerror", None) == _NO_RIGHT_TO_LINK:
+        report.outcome = "skipped"
+        report.longrepr = (__file__, 0, "Skipped: no right to make symbolic links")
+    return report
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
