@@ -25,11 +25,13 @@ from rodokmen.model.enums import (
     RecordKind,
     Sex,
 )
+from rodokmen.model.family import Article, Note
 from rodokmen.model.ids import EntityId, FactId, PersonaId, PersonId, RecordId
 from rodokmen.model.kinds import EntityKind
 from rodokmen.model.refs import EvidenceRef
 from rodokmen.model.research import Reasoning
 from rodokmen.model.sources import Persona, Record
+from rodokmen.model.text import mark_targets
 from rodokmen.model.values import DateDetail, PlaceDetail, PlaceRef
 from rodokmen.project import Project
 from rodokmen.queries.facts import AnyFact, Conflict, conflicts, surest_fact, value_key
@@ -292,6 +294,56 @@ def _still_read(store: Store, misreading: Misreading) -> Iterator[RecordId | Per
         ]
         if any(_misread(misreading, text) for text in texts):
             yield persona.id
+
+
+def _misread_text(store: Store, _: Project) -> Iterator[ResearchWarning]:
+    """A rejected reading of a name or a place that is still in a name of a person, in the text of a record or in what
+    the family reads. K6 watches the personas; once they are corrected, nothing else would find these."""
+    for misreading in each(store, EntityKind.MISREADING, Misreading):
+        if misreading.field is MisreadingField.DATE:  # texts write dates in too many ways
+            continue
+        for id, texts in _told(store, misreading):
+            if any(_misread(misreading, text) for text in texts if text):
+                yield ResearchWarning(
+                    rule="misread_text",
+                    ids=(id, misreading.id),
+                    message=f"{id}: v textu zůstalo zamítnuté čtení „{misreading.reading}“, "
+                    f"správně „{misreading.correct}“ ({misreading.id})",
+                    hint=f"rodokmen edit {id}; píše-li text o omylu schválně, nech ho",
+                )
+
+
+def _told(store: Store, misreading: Misreading) -> Iterator[tuple[str, tuple[str | None, ...]]]:
+    """The texts the misreading may be in. With a scope only those that stand on its records or speak of its people:
+    elsewhere the same word can be right."""
+    records = {id for id in misreading.scope if isinstance(id, RecordId)}
+    personas = {p.id: p.record for p in _in_scope(store, misreading)} if misreading.scope else {}
+    records |= set(personas.values())
+    people = {
+        i.person
+        for i in each(store, EntityKind.IDENTIFICATION, Identification)
+        if i.persona in personas and i.state is IdentificationState.ACCEPTED
+    }
+    everywhere = not misreading.scope
+    subjects: set[str] = {*records, *personas, *people}
+
+    for record in each(store, EntityKind.RECORD, Record):
+        if everywhere or record.id in records:
+            transcript = record.transcript
+            read = (transcript.original, transcript.czech) if transcript is not None else ()
+            yield record.id, (record.title, record.summary, record.note, *read)
+    for fact in each(store, EntityKind.FACT, NameFact):
+        if fact.certainty is not Certainty.DISPROVED and (
+            everywhere or any(isinstance(e, EvidenceRef) and e.record in records for e in fact.evidence)
+        ):
+            yield fact.id, (fact.value.name.given, fact.value.name.surname)
+    for note in each(store, EntityKind.NOTE, Note):
+        if everywhere or subjects & {*note.about, *mark_targets(note.text)}:
+            yield note.id, (note.text,)
+    for article in each(store, EntityKind.ARTICLE, Article):
+        marked = mark_targets(f"{article.text}\n{article.teaser or ''}")
+        if everywhere or subjects & {*article.sources, *marked}:
+            yield article.id, (article.title, article.text, article.teaser)
 
 
 def _date_texts(when: GenDate | None) -> list[str]:
@@ -569,6 +621,7 @@ CONCLUSION_RULES: tuple[tuple[str, WarningRule], ...] = (
     ("K3", _k3),
     ("K4", _k4),
     ("K6", _k6),
+    ("misread_text", _misread_text),
     ("K7", _k7),
     ("K14", _k14),
     ("K15", _k15),
