@@ -1,9 +1,10 @@
-"""What people in the Czech lands lived through: wars, epidemics, famines, reforms. One calendar for everything.
+"""What people lived through: wars, epidemics, famines, reforms. One calendar for everything.
 
 The common events are data, `skill/reference/udalosti.toml`, so that Claude reads the same list; a project adds its own
 in `udalosti.toml` in its folder. Everybody takes what they want by the kind: the river and the journey of the website
-milestones, the card of a person curiosities too, the search all of it. What only helps the search never goes to the
-website. Only years that are not disputed belong there.
+milestones of the Czech lands and Slovakia, the card of a person curiosities too, those of the land where they lived
+that year (`queries.homes`), the search all of it. What only helps the search never goes to the website. Only years
+that are not disputed belong there.
 """
 
 import tomllib
@@ -23,7 +24,17 @@ from rodokmen.model.text import Url
 FILE: Final = "skill/reference/udalosti.toml"
 OWN_FILE: Final = "udalosti.toml"
 _CZECH: Final = "Česko"
-_LANDS: Final = {"Čechy": _CZECH, "Morava": _CZECH, "Slezsko": _CZECH, "Slovensko": "Slovensko"}
+_LANDS: Final = {
+    "Čechy": _CZECH,
+    "Morava": _CZECH,
+    "Slezsko": _CZECH,
+    "Slovensko": "Slovensko",
+    "Rakousko": "Rakousko",
+    "USA": "USA",
+}
+_HOME: Final = frozenset({_CZECH, "Slovensko"})  # what an event without lands is about
+_WORLD: Final = "svět"
+_ALSO_CALLED: Final = {"Spojené státy": "USA", "Spojené státy americké": "USA", "United States": "USA"}
 
 type Kind = Literal["milník", "zajímavost", "hledání"]
 type Affected = Literal[
@@ -39,7 +50,8 @@ class HistoricEvent(Frozen):
     short: str | None = None  # for the website, to stand after the year
     short_end: str | None = None  # the same for the last year, when the end is worth telling too
     weight: Annotated[int, Field(ge=1, le=3)] = 1  # the more, the sooner it is shown where there is little room
-    lands: tuple[Literal["Čechy", "Morava", "Slezsko", "Slovensko"], ...] = ()  # empty = all of them
+    # empty = Czechia and Slovakia, or wherever its regions are
+    lands: tuple[Literal["Čechy", "Morava", "Slezsko", "Slovensko", "Rakousko", "USA", "svět"], ...] = ()
     regions: tuple[str, ...] = ()  # villages, districts… as the places of the project call them; empty = the whole land
     only: str | None = None  # whom or what it concerned; the data do not say it of a person
     affects: tuple[Affected, ...] = ()
@@ -66,7 +78,10 @@ class HistoricEvent(Frozen):
 
     def in_land(self, land: str | None) -> bool:
         """`land` is a country of today; one nobody knows is taken for Czechia."""
-        return not self.lands or (land or _CZECH) in {_LANDS[x] for x in self.lands}
+        if _WORLD in self.lands or (self.regions and not self.lands):
+            return True
+        name = _ALSO_CALLED.get(land, land) if land else _CZECH
+        return name in ({_LANDS[x] for x in self.lands} or _HOME)
 
     def concerns(self, areas: Set[str], land: str | None) -> bool:
         """Whether somebody from these places lived through it. A group of people is not told from the data."""

@@ -2,6 +2,7 @@ from pathlib import Path
 
 from rodokmen.model.ids import PersonId
 from rodokmen.queries.calendar import OWN_FILE, HistoricEvent
+from rodokmen.queries.homes import Home, Homes
 from rodokmen.site.model import Edition
 from rodokmen.site.people import person_pages
 from rodokmen.site.times import lived_through, milestones
@@ -14,7 +15,8 @@ def event(start: int, short: str | None = None, **more: object) -> HistoricEvent
 
 
 def shown(events: list[HistoricEvent], *areas: str, land: str | None = "Česko") -> list[str]:
-    return [row.text for row in lived_through(events, 1800, 1850, set(areas), land)]
+    homes = Homes((Home(1800, land, frozenset(areas)),))
+    return [row.text for row in lived_through(events, 1800, 1850, homes)]
 
 
 def test_what_only_helps_the_search_never_goes_out() -> None:
@@ -37,6 +39,11 @@ def test_three_at_most_the_region_and_curiosities_first() -> None:
 def test_an_event_of_another_land_or_of_a_group_is_left_out() -> None:
     assert shown([event(1810, "tam", lands=["Slovensko"]), event(1811, "oni", only="Židé")]) == []
     assert shown([event(1810, "tam", lands=["Slovensko"])], land="Slovensko") == ["tam"]
+
+
+def test_a_milestone_of_a_far_land_stays_on_the_cards_of_its_people() -> None:
+    there = event(1810, "tam", kind="milník", lands=["USA"])
+    assert shown([there], land="USA") == ["tam"] and milestones([there]) == ()
 
 
 def test_a_long_milestone_tells_its_end_too() -> None:
