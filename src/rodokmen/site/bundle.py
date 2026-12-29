@@ -69,6 +69,9 @@ class Bundled(NamedTuple):
     review: tuple[SiteProblem, ...]  # what the check let through, for somebody to look at
 
 
+_FINDER_TRIES: Final = 3
+
+
 def bundle(project: Project, builds: Builds) -> Bundled:
     """The release of what was composed; `Unfit` when there is anything to stop it, before the build or after it."""
     if builds.problems:
@@ -87,6 +90,10 @@ def bundle(project: Project, builds: Builds) -> Bundled:
         excused = {edition: b.excused for edition, b in builds.editions.items()}
         namesakes = builds.editions[Edition.PREHLED].namesakes
         verdict = check_release(made, project, builds.watch, builds.exceptions, excused, namesakes)
+        for _ in range(_FINDER_TRIES):
+            if not verdict.problems or not drop_finder_files(made.path):
+                break  # what was found is not of Finder
+            verdict = check_release(made, project, builds.watch, builds.exceptions, excused, namesakes)
         review.extend(verdict.review)
         if verdict.problems:
             raise Unfit(verdict.problems, verdict.review)
@@ -153,6 +160,15 @@ def _forget_confidential(web: Path, part: ConfidentialPart | None) -> None:
                 file.unlink()
 
 
+def drop_finder_files(folder: Path) -> bool:
+    """Whether there were any. An open window of Finder leaves `.DS_Store` in any folder at any time, also while the
+    release is being checked, and the check refuses a file it does not know."""
+    seen = list(folder.rglob(".DS_Store"))
+    for file in seen:
+        file.unlink(missing_ok=True)
+    return bool(seen)
+
+
 def _compose(web: Path, folder: Path, content: Content, landscape: Path) -> ReleaseDir:
     folder.mkdir(parents=True)
     data: dict[Edition, Path] = {}
@@ -160,6 +176,7 @@ def _compose(web: Path, folder: Path, content: Content, landscape: Path) -> Rele
         data[edition] = folder.parent / f"{edition.value}.json"
         data[edition].write_text(of.data, encoding="utf-8", newline="\n")
     for edition, built in build_editions(web, data, landscape).items():
+        drop_finder_files(built)
         shutil.move(built, folder / edition.value)
         personal = folder / PERSONAL / edition.value
         personal.mkdir(parents=True)
