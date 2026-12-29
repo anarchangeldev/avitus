@@ -27,8 +27,10 @@ from rodokmen.model.enums import (
     SearchResult,
     Sex,
 )
+from rodokmen.model.family import Article
 from rodokmen.model.ids import (
     AnyId,
+    ArticleId,
     MisreadingId,
     PersonaId,
     PersonId,
@@ -41,7 +43,7 @@ from rodokmen.model.kinds import Entity, entity_key
 from rodokmen.model.lists import IdRedirect
 from rodokmen.model.refs import EvidenceRef
 from rodokmen.model.research import Reasoning
-from rodokmen.model.values import Attribution, DateDetail, PersonaName, PersonName, PlaceDetail, PlaceRef
+from rodokmen.model.values import Attribution, DateDetail, PersonaName, PersonName, PlaceDetail, PlaceRef, Transcript
 from rodokmen.rules.warnings import RULES, ResearchWarning, check_warnings
 from tests.factories import (
     attr,
@@ -704,6 +706,56 @@ def test_impossible_births(tmp_path: Path, mother: str, sex: Sex, one: str, othe
         parent_child("vz-000003", P, SIBLING, preferred=True),
     )
     assert bool(fired(tmp_path, "impossible_births", *es)) is fires
+
+
+# --- misread_text ---
+
+
+def story(text: str, *sources: str) -> Article:
+    return Article(
+        id=ArticleId("za-0001"),
+        title="Rod",
+        text=text,
+        order=1,
+        sources=tuple(RecordId(s) for s in sources),
+        attribution=attr(),
+    )
+
+
+def told(czech: str) -> tuple[Entity, ...]:
+    """`known()` whose record is translated as `czech`."""
+    return tuple(
+        evolve(e, transcript=Transcript(czech=czech)) if entity_key(e) == RECORD else e for e in written("Jan Nowak")
+    )
+
+
+@pytest.mark.parametrize("scope", [(), (RECORD,), (PERSONA,)])
+def test_misread_text_fires_in_every_layer_after_the_persona_is_corrected(
+    tmp_path: Path, scope: tuple[str, ...]
+) -> None:
+    name = name_fact("tv-000001", P)
+    name = evolve(name, value=NameValue(name=PersonName(kind=NameKind.BIRTH, given="Jan", surname="Nowal")))
+    texts = (name, note("po-0001", "Potomci Nowalů z {os-0001}."), story("Jan Nowal byl rybář.", RECORD))
+    es = (*told("Jan, syn Nowalův"), *texts, *misreading(*scope))
+
+    assert fired(tmp_path / "k6", "K6", *es) == []
+    assert {ids[0] for ids in fired(tmp_path / "text", "misread_text", *es)} == {
+        RECORD,
+        "tv-000001",
+        "po-0001",
+        "za-0001",
+    }
+
+
+def test_misread_text_quiet_where_the_scope_does_not_reach(tmp_path: Path) -> None:
+    es = (*told("Jan Nowak"), note("po-0001", "Jiný rod Nowalů."), story("Jan Nowal, soused."), *misreading(RECORD))
+    assert fired(tmp_path, "misread_text", *es) == []
+
+
+def test_misread_text_quiet_on_correct_texts_and_dates(tmp_path: Path) -> None:
+    assert fired(tmp_path / "name", "misread_text", *told("Jan Nowak"), *misreading(reading="Nowa")) == []
+    date = misreading(reading="1. 5. 1801", correct="7. 5. 1801", field=MisreadingField.DATE)
+    assert fired(tmp_path / "date", "misread_text", *told("narozen 1. 5. 1801"), *date) == []
 
 
 # --- superseded_basis ---
