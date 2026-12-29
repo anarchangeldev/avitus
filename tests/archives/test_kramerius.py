@@ -119,3 +119,52 @@ def test_only_search_is_offered() -> None:
         lambda: ADAPTER.link(ctx, "uuid:x", 0),
     ):
         assert error_of(call).code == "not_supported"
+
+
+VOLUME = "uuid:ed965480-9fd9-11e5-a7d7-005056827e52"
+
+
+def test_search_inside_one_volume_of_the_ndk() -> None:
+    fetcher = answering(SEARCH)
+
+    ADAPTER.search(context(fetcher), 'text_ocr:"Vymyslil"', {"volume": VOLUME})
+
+    (url,) = fetcher.urls
+    parts, query = urlsplit(url), parse_qs(urlsplit(url).query)
+    assert (parts.netloc, parts.path) == ("ndk.cz", "/search/api/v5.0/search")
+    assert query["fq"] == [f'root_pid:"{VOLUME}"']
+    assert query["q"] == ['(text_ocr:"Vymyslil") AND fedora.model:page']
+    # rows of an index: short excerpts and all of them
+    assert (query["hl.fragsize"], query["hl.snippets"], query["hl.method"]) == (["110"], ["40"], ["original"])
+
+
+def test_search_in_the_whole_ndk() -> None:
+    fetcher = answering(SEARCH)
+
+    ADAPTER.search(context(fetcher), "x", {"library": "ndk"})
+
+    query = parse_qs(urlsplit(fetcher.urls[0]).query)
+    assert urlsplit(fetcher.urls[0]).netloc == "ndk.cz" and "fq" not in query
+
+
+def test_excerpts_from_one_volume_are_not_cut_and_have_no_entities() -> None:
+    long = "řádek rejstříku " * 40
+    reply = SEARCH.replace("druhý úryvek", f"Vraný &gt; <em>Vrána</em> {long}")
+    assert reply != SEARCH
+
+    whole = ADAPTER.search(context(answering(reply)), "x", {"volume": VOLUME}).hits[0].note
+    short = ADAPTER.search(context(answering(reply)), "x", {}).hits[0].note
+
+    assert whole is not None and short is not None
+    assert "Vraný > Vrána" in whole and whole.count("řádek") == 40
+    assert short.count("řádek") < 40
+
+
+@pytest.mark.parametrize(
+    "options", [{"volume": 'x" OR *:*'}, {"library": "jina"}, {"library": "nkp", "volume": VOLUME}]
+)
+def test_wrong_volume_or_library_sends_nothing(options: dict[str, str]) -> None:
+    fetcher = FakeFetcher()
+
+    assert error_of(lambda: ADAPTER.search(context(fetcher), "x", options)).code == "usage"
+    assert fetcher.sent == []
