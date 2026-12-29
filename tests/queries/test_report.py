@@ -8,11 +8,12 @@ import pytest
 from typer.testing import Result
 
 from rodokmen.model.base import evolve
-from rodokmen.model.conclusions import EventValue
+from rodokmen.model.conclusions import CoupleEvent, EventValue
 from rodokmen.model.dates import YearRange
 from rodokmen.model.dates_cs import parse_cs
 from rodokmen.model.enums import (
     Certainty,
+    CoupleEventKind,
     FactKind,
     LifeStatus,
     PathMode,
@@ -26,9 +27,10 @@ from rodokmen.model.enums import (
 from rodokmen.model.ids import FactId, PersonId, ReasoningId, SourceId
 from rodokmen.model.kinds import Entity
 from rodokmen.model.research import Coverage, Reasoning, ResearchPath
-from rodokmen.model.values import SourceLocator
+from rodokmen.model.values import PersonName, PlaceRef, SourceLocator
 from tests.factories import (
     attr,
+    couple,
     evidence_chain,
     evidence_ref,
     fact,
@@ -37,6 +39,7 @@ from tests.factories import (
     parent_child,
     person,
     search,
+    write_entity,
 )
 from tests.project import make_project
 
@@ -151,6 +154,36 @@ def test_who_may_live_only_when_asked(cli: Cli, root: Path) -> None:
     out = json.loads(cli(["report", LIVING, "--living"]).stdout)
     assert "Eva Testovská" in out["text"] and out["living_included"]
     assert "Zeptat se Evy" in json.loads(cli(["report", SON, "--living"]).stdout)["text"]
+
+
+@pytest.mark.parametrize("more", [[], ["--branch"]])
+@pytest.mark.parametrize("known", [True, False])
+def test_a_wedding_with_somebody_who_may_live_is_left_out(cli: Cli, root: Path, known: bool, more: list[str]) -> None:
+    """Of the partner with a card, and of one known only by the name."""
+    wedding = CoupleEvent(
+        kind=CoupleEventKind.MARRIAGE,
+        date=parse_cs("16. 6. 1962"),
+        place=PlaceRef(original="Vraní Město"),
+        certainty=Certainty.FAMILY,
+        evidence=(evidence_ref(LIVING),),
+    )
+    widow = person("os-0004")
+    pair = (
+        couple("vz-000009", "os-0004", LIVING, events=(wedding,))
+        if known
+        else couple("vz-000009", "os-0004", partner_name=PersonName(given="Eva", surname="Jiná"), events=(wedding,))
+    )
+    for entity in (widow, *evidence_chain("os-0004"), _named(20, "os-0004", "Petr"),
+                   _event(21, "os-0004", FactKind.DEATH, "1989"), pair):  # fmt: skip
+        write_entity(root, entity)
+
+    out = json.loads(cli(["report", "os-0004", *more]).stdout)
+    assert "1962" not in out["text"] and "Vraní" not in out["text"]
+    assert "\n1. " in out["text"] and "\n2. " not in out["text"]  # the source of the death, not of the wedding
+    assert "- Sňatek" in out["text"] and out["left_out"] == 1
+
+    asked = json.loads(cli(["report", "os-0004", "--living", *more]).stdout)
+    assert "16. 6. 1962, Vraní Město" in asked["text"] and asked["left_out"] == 0
 
 
 def test_a_file_is_html_or_markdown_and_never_replaced_by_itself(cli: Cli, root: Path) -> None:

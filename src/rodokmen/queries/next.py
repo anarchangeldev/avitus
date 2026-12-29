@@ -1,5 +1,9 @@
 """Where to go next: the open paths of the leads being worked on, split by who they wait for."""
 
+from collections.abc import Mapping
+
+from pydantic import Field
+
 from rodokmen.labels import label
 from rodokmen.model.base import Frozen
 from rodokmen.model.enums import Effort, LeadState, PathMode, PathOwner, PathState
@@ -9,7 +13,7 @@ from rodokmen.output import Output
 from rodokmen.project import Project
 from rodokmen.queries.resolve import resolve_id
 from rodokmen.queries.tips import SHOWN, PersonTip, tips_of, tips_on_line
-from rodokmen.queries.views import Clipped, LeadRef, clip, lead_ref, person_ref
+from rodokmen.queries.views import Clipped, LeadRef, clip, lead_ref, marked_names, person_ref, with_names
 from rodokmen.rules.integrity import id_key
 from rodokmen.rules.warnings.base import find
 from rodokmen.storage.store import Store
@@ -35,10 +39,11 @@ class NextOutput(Output):
     ready: Clipped[NextPath]
     waiting: Clipped[NextPath]  # for the user or the family, or an answer to a letter
     tips: Clipped[PersonTip] = Clipped(items=())  # what no lead deals with yet
+    names: dict[str, str] = Field(default={}, exclude=True)  # of the persons marked in the texts, only for the text
 
     def as_text(self) -> str:
         sections = (("Na řadě:", self.ready), ("Čeká na jiné:", self.waiting))
-        blocks = [_section(title, lines) for title, lines in sections if lines.items or lines.more]
+        blocks = [_section(title, lines, self.names) for title, lines in sections if lines.items or lines.more]
         if self.tips.items:
             blocks += ["Zatím bez stopy (založí ji rodokmen next --take OSOBA:TIP):", *map(_tip_text, self.tips.items)]
             blocks += [f"… a {self.tips.more} další (--detail)"] if self.tips.more else []
@@ -61,7 +66,9 @@ def next_paths(store: Store, family: PersonId | None, limit: int | None) -> Next
     finished = {str(r[0]) for r in store.conn.execute("select id from search where result is not null")}
     ready = [_line(store, *p, finished) for p in paths if not _waits(p[2])]
     waiting = [_line(store, *p, finished) for p in paths if _waits(p[2])]
-    return NextOutput(ready=clip(ready, limit), waiting=clip(waiting, limit))
+    shown, others = clip(ready, limit), clip(waiting, limit)
+    texts = (text for line in (*shown.items, *others.items) for text in (line.lead.title, line.text))
+    return NextOutput(ready=shown, waiting=others, names=marked_names(store, texts))
 
 
 def next_tips(store: Store, project: Project, person: PersonId | None, *, detail: bool) -> Clipped[PersonTip]:
@@ -112,8 +119,8 @@ def _line(store: Store, lead: Lead, index: int, path: ResearchPath, finished: se
     )
 
 
-def _section(title: str, lines: Clipped[NextPath]) -> str:
-    out = [title, *(_text(line) for line in lines.items)]
+def _section(title: str, lines: Clipped[NextPath], names: Mapping[str, str]) -> str:
+    out = [title, *(with_names(_text(line), names) for line in lines.items)]
     if lines.more:
         out.append(f"… a {lines.more} další (--detail)")
     return "\n".join(out)

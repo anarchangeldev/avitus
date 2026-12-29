@@ -16,16 +16,24 @@ from rodokmen.labels import label
 from rodokmen.model.base import evolve
 from rodokmen.model.enums import QuestionState, RequestState
 from rodokmen.model.family import Contribution, FamilyQuestion
-from rodokmen.model.ids import PersonId
 from rodokmen.model.kinds import EntityKind
 from rodokmen.model.research import ArchiveRequest, Search
-from rodokmen.model.text import mark_targets, replace_marks
 from rodokmen.output import Output
 from rodokmen.project import Project
-from rodokmen.queries.facts import display_name
 from rodokmen.queries.next import NextPath, next_paths, open_leads
 from rodokmen.queries.resolve import resolve_id
-from rodokmen.queries.views import Clipped, LeadRef, SearchLine, ShortText, clip, cut, lead_ref, search_line
+from rodokmen.queries.views import (
+    Clipped,
+    LeadRef,
+    SearchLine,
+    ShortText,
+    clip,
+    cut,
+    lead_ref,
+    marked_names,
+    search_line,
+    with_names,
+)
 from rodokmen.research.current import SEARCH_ENV, current_path, env_search, stored_search
 from rodokmen.rules.warnings import check_warnings
 from rodokmen.rules.warnings.base import ReadOnce, column, each, find
@@ -69,7 +77,7 @@ class StatusOutput(Output):
         if self.note:
             lines.append(self.note)
         lines += _section("Otevřená hledání:", [_search(s) for s in self.open_searches.items], self.open_searches.more)
-        leads = [f"{x.id} ({label(x.state)}) {_named(x.title, self.names)}" for x in self.leads.items]
+        leads = [f"{x.id} ({label(x.state)}) {with_names(x.title, self.names)}" for x in self.leads.items]
         lines += _section("Stopy:", leads, self.leads.more)
         paths = [f"{p.lead.id}: {p.text}" for p in self.next.items]
         lines += _section("Na řadě:", paths, self.next.more)
@@ -117,23 +125,8 @@ def status(store: Store, project: Project, limit: int | None) -> StatusOutput:
             warnings=dict(Counter(w.rule for w in check_warnings(reads, project))),
             recent=recent,
             note=note,
-            names=_names(reads, [x.title for x in shown.items]),
+            names=marked_names(reads, [x.title for x in shown.items]),
         )
-
-
-def _names(store: Store, texts: list[str]) -> dict[str, str]:
-    """Of the persons marked in `texts`, by the ID as written; one that cannot be read is left out."""
-    found: dict[str, str] = {}
-    for id in (target for text in texts for target in mark_targets(text)):
-        with contextlib.suppress(RodokmenError):
-            if isinstance(now := resolve_id(store, id).id, PersonId):
-                found[id] = display_name(store, now)
-    return found
-
-
-def _named(text: str, names: dict[str, str]) -> str:
-    """The marks as words: their own text, else the name; what has neither stays an ID."""
-    return replace_marks(text, lambda id, own, _: own or names.get(id, str(id)))
 
 
 def _active_search(store: Store) -> tuple[SearchLine | None, str | None]:

@@ -9,7 +9,7 @@ from rodokmen.model.ids import PersonId, SearchId
 from rodokmen.model.kinds import Entity
 from rodokmen.model.research import Lead, ResearchPath
 from rodokmen.queries.next import NextOutput, NextPath, next_paths
-from tests.factories import lead, person, search, source
+from tests.factories import evidence_chain, lead, name_fact, person, search, source
 from tests.project import make_project, open_store
 
 
@@ -143,6 +143,13 @@ def test_clipped_and_czech_text(tmp_path: Path) -> None:
 def test_text_says_mode_and_effort_in_czech(tmp_path: Path) -> None:
     out = _next(tmp_path, _lead("st-0001", _path("first", Effort.SMALL, mode=PathMode.BROWSER)))
     assert "first (v prohlížeči, malá pracnost)" in out.as_text()
+
+
+def test_text_names_the_marked_persons(tmp_path: Path) -> None:
+    marked = evolve(_lead("st-0001", _path("Kdy zemřel {os-0001}")), title="Smrt {os-0001|otce}")
+    out = _next(tmp_path, *evidence_chain("os-0001"), person("os-0001"), name_fact("tv-000001", "os-0001"), marked)
+    assert "- st-0001 Smrt otce: Kdy zemřel Jan Testovský (" in out.as_text()
+    assert _texts(out.ready.items) == ["Kdy zemřel {os-0001}"]  # the data keep the mark
 
 
 def test_empty_text(tmp_path: Path) -> None:

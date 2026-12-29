@@ -13,6 +13,7 @@ from rodokmen import clock
 from rodokmen.model.base import evolve
 from rodokmen.model.conclusions import AttributeValue, EventValue, NameValue, Person
 from rodokmen.model.dates import GenDate, PartialDate, Period
+from rodokmen.model.dates_cs import parse_cs
 from rodokmen.model.enums import Certainty, DateModifier, DateQuality, FactKind, NameKind, SourceQuality
 from rodokmen.model.ids import FactId, PersonId, PlaceId, RecordId, SurnameId
 from rodokmen.model.kinds import Entity
@@ -385,6 +386,21 @@ def test_life_years_forms(opened: Opener) -> None:
     assert life_years(store, PersonId("os-0005")) == ""
 
 
+@pytest.mark.parametrize(
+    ("date", "years"),
+    [
+        ("vypočteno 1801", "* asi 1801"),
+        ("mezi 1801 a 1805", "* asi 1801"),
+        ("mezi 3. 2. 1801 a 5. 6. 1801", "* 1801"),  # the year is sure
+        ("asi před 1801", "* před 1801"),
+        ("po 1801", "* po 1801"),
+    ],
+)
+def test_a_year_says_how_sure_it_is(opened: Opener, date: str, years: str) -> None:
+    birth = fact(FactKind.BIRTH, "tv-000001", "os-0001", value=EventValue(date=parse_cs(date)))
+    assert life_years(opened(*known(), birth), P) == years
+
+
 def test_life_years_before_after_between_and_unread(opened: Opener) -> None:
     between = GenDate(
         original="1860-1862",
@@ -406,7 +422,7 @@ def test_life_years_before_after_between_and_unread(opened: Opener) -> None:
     )
     assert life_years(store, P) == "před 1801–1870"
     assert life_years(store, PersonId("os-0002")) == "† před 1870"
-    assert life_years(store, PersonId("os-0003")) == "1801–1860"
+    assert life_years(store, PersonId("os-0003")) == "po 1801–asi 1860"
     assert life_years(store, PersonId("os-0004")) == ""
 
 

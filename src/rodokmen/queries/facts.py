@@ -111,7 +111,8 @@ def shown_name(store: Store, person: Person, candidates: Sequence[AnyFact]) -> s
 
 
 def life_years(store: Store, person: PersonId) -> str:
-    """„1801–1870“, „* 1801“, „† 1870“ or „“, from the preferred birth and death; „před 1801“ for "before"."""
+    """„1801–1870“, „* 1801“, „† 1870“ or „“, from the preferred birth and death; a year that is not sure has one of
+    „asi“, „před“ and „po“ before it."""
     return years_text(preferred_fact(store, person, FactKind.BIRTH), preferred_fact(store, person, FactKind.DEATH))
 
 
@@ -193,12 +194,17 @@ def name_text(name: PersonName) -> str:
 
 
 def _year(fact: AnyFact | None) -> str | None:
-    """The year the date starts with, „asi“ for an approximate one and „před“ for "before"; None without an
-    interpreted date."""
+    """The year the date starts with, None without an interpreted date. One word at most stands before it, for those
+    who read the text again (`name_claims`, the website): „před“, „po“, or „asi“ for any other that is not sure."""
     date = fact.value.date if isinstance(fact, EventFact) else None
     if date is None or date.start is None:
         return None
-    year = str(date.start.year)  # the year of `bounds().earliest`, or of `latest` for "before"
-    if date.quality is DateQuality.ABOUT:
-        year = f"asi {year}"
-    return f"před {year}" if date.modifier is DateModifier.BEFORE else year
+    year = date.start.year  # the year of `bounds().earliest`, or of `latest` for "before"
+    match date.modifier:
+        case DateModifier.BEFORE:
+            return f"před {year}"
+        case DateModifier.AFTER:
+            return f"po {year}"
+        case _:
+            sure = date.quality is DateQuality.STATED and (date.end is None or date.end.year == year)
+            return str(year) if sure else f"asi {year}"

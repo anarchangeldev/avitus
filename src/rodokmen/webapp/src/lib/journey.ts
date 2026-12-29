@@ -210,15 +210,28 @@ export function stopOf(page: PersonPage, records: ReadonlyMap<string, RecordView
   };
 }
 
+interface KnownYear { word: '' | 'asi' | 'před' | 'po'; year: number }
+
+/** Narození a úmrtí z hotového řetězce let: „před 1801–1870“, „* asi 1855“, „1888–po 1945“, „† 1743“. */
+function yearsOf(years: string): { born: KnownYear | null; died: KnownYear | null } {
+  const read = (text = ''): KnownYear | null => {
+    const found = text.match(/^(?:(asi|před|po) )?(\d{4})$/);
+    return found && { word: (found[1] ?? '') as KnownYear['word'], year: Number(found[2]) };
+  };
+  if (years.startsWith('† ')) return { born: null, died: read(years.slice(2)) };
+  const [born, died] = years.replace(/^\* /, '').split('–');
+  return { born: read(born), died: read(died) };
+}
+
 /** Pro krátký výčet cesty stačí roky u jména; osobní soubor diváka nic víc nemá. */
 export function stopsFromSlots(slots: Slot[], approx: ReadonlySet<string> = new Set()): Map<string, Stop> {
   const stops = new Map<string, Stop>();
   for (const { person } of slots) {
     if (!person.id || person.living) continue;
-    const born = person.years.match(/^(asi |\* asi |\* )?(\d{4})/);
+    const { born } = yearsOf(person.years);
     stops.set(person.id, {
-      id: person.id, name: person.name, sex: 'U', years: person.years, year: born ? Number(born[2]) : null,
-      approx: approx.has(person.id) || (born?.[1]?.includes('asi') ?? false), born: null, died: null, places: NOWHERE, trade: '', signs: [], quote: null, picture: null,
+      id: person.id, name: person.name, sex: 'U', years: person.years, year: born?.year ?? null,
+      approx: approx.has(person.id) || !!born?.word, born: null, died: null, places: NOWHERE, trade: '', signs: [], quote: null, picture: null,
     });
   }
   return stops;
@@ -253,7 +266,7 @@ export function epochsBetween(history: Milestone[], later: number | null, earlie
 export interface Alive {
   stop: Stop;
   age: number;
-  approx: boolean;
+  about: '' | 'asi ' | 'nejméně ';
 }
 
 /** Kdo z předků v tom roce doloženě žil, od nejmladšího. Neznámé úmrtí se neodhaduje: rozhodne až později narozené
@@ -261,13 +274,18 @@ export interface Alive {
 export function aliveIn(year: number, slots: Slot[], stops: Stops): Alive[] {
   const lives = new Map(slots.flatMap((slot) => {
     const stop = slot.person.living || !slot.person.id ? undefined : stops.get(slot.person.id);
-    const [, about, born, died] = stop?.years.match(/^(asi )?(?:\* ?)?(\d{4})(?:–(\d{4}))?(?!\d)/) ?? [];
-    return stop && born ? [[slot.number, { stop, born: Number(born), died: Number(died) || null, approx: !!about }] as const] : [];
+    const { born, died } = yearsOf(stop?.years ?? '');
+    return stop && born ? [[slot.number, { stop, born, died }] as const] : [];
   }));
   const alive = new Map<string, Alive>();
-  for (const [number, { stop, born, died, approx }] of lives) {
-    const child = lives.get(number >> 1);
-    if (born < year && (died ? died > year : !!child && child.born > year)) alive.set(stop.id, { stop, age: year - born, approx });
+  for (const [number, { stop, born, died }] of lives) {
+    const child = lives.get(number >> 1)?.born;
+    const wasBorn = born.word !== 'po' && born.year < year;
+    const childCame = !!child && child.word !== 'před' && child.year > year;
+    const lived = died?.word === 'po' ? died.year >= year || childCame : died && died.word !== 'před' ? died.year > year : childCame;
+    if (wasBorn && lived) {
+      alive.set(stop.id, { stop, age: year - born.year, about: born.word === 'před' ? 'nejméně ' : born.word ? 'asi ' : '' });
+    }
   }
   return [...alive.values()].sort((a, b) => a.age - b.age);
 }

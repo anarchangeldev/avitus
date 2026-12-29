@@ -1,10 +1,12 @@
 """The lines and references listings are built from: what a command shows of an entity, with Czech texts."""
 
-from collections.abc import Sequence
+import contextlib
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Annotated
 
 from pydantic import AfterValidator
 
+from rodokmen.errors import RodokmenError
 from rodokmen.model.base import Frozen
 from rodokmen.model.common import Place
 from rodokmen.model.conclusions import AttributeValue, EventValue, NameFact
@@ -27,9 +29,10 @@ from rodokmen.model.ids import FactId, LeadId, NoteId, PersonaId, PersonId, Reas
 from rodokmen.model.refs import EvidenceRef
 from rodokmen.model.research import Lead, Reasoning, Search
 from rodokmen.model.sources import Persona
-from rodokmen.model.text import Timestamp
+from rodokmen.model.text import Timestamp, mark_targets, replace_marks
 from rodokmen.model.values import PlaceRef
 from rodokmen.queries.facts import NO_NAME, AnyFact, display_name, life_years, name_text
+from rodokmen.queries.resolve import resolve_id
 from rodokmen.storage.store import Store
 
 DEFAULT_LIMIT = 10
@@ -165,6 +168,21 @@ def _identification_state(store: Store, persona: PersonaId, person: PersonId | N
     if person is not None:  # a rejection says something about this pair only
         preference.append(IdentificationState.REJECTED)
     return next((s for s in preference if s in states), None)
+
+
+def marked_names(store: Store, texts: Iterable[str]) -> dict[str, str]:
+    """Of the persons marked in `texts`, by the ID as written; one that cannot be read is left out."""
+    found: dict[str, str] = {}
+    for id in (target for text in texts for target in mark_targets(text)):
+        with contextlib.suppress(RodokmenError):
+            if isinstance(now := resolve_id(store, id).id, PersonId):
+                found[id] = display_name(store, now)
+    return found
+
+
+def with_names(text: str, names: Mapping[str, str]) -> str:
+    """The marks as words: their own text, else the name; what has neither stays an ID."""
+    return replace_marks(text, lambda id, own, _: own or names.get(id, str(id)))
 
 
 def when_where(store: Store, date: GenDate | None, place: PlaceRef | None) -> str:

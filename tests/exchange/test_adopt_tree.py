@@ -43,7 +43,7 @@ from rodokmen.model.kinds import Entity, EntityKind
 from rodokmen.model.refs import EvidenceRef
 from rodokmen.model.values import PlaceRef
 from rodokmen.project import load_project
-from rodokmen.queries.facts import AnyFact, candidate_facts, preferred_fact
+from rodokmen.queries.facts import AnyFact, candidate_facts, conflicts, preferred_fact
 from rodokmen.storage import store as store_module
 from rodokmen.storage.store import Store, Transaction
 from rodokmen.write.apply import FindingResult, apply_finding
@@ -185,22 +185,26 @@ def test_another_place_is_another_fact(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    ("wording", "cited", "new"),
+    ("wording", "own_wording", "new"),
     [
-        ("Testov, okres Jinov", True, 0),
-        ("TESTOV", True, 0),
-        ("mlýn v obci Testov", True, 1),
-        ("Nový Testov, okres Jinov", True, 1),  # another village
-        ("Lhota, okres Testov", True, 1),
-        ("Jinov", True, 1),  # the tree says another place now
-        ("Testovice", True, 1),
-        ("Testov, okres Jinov", False, 1),  # a fact of ours, not what this record said
+        ("Testov, okres Jinov", None, 0),
+        ("Testov, okres Jinov", "in Testow", 0),
+        ("TESTOV", None, 0),
+        ("mlýn v obci Testov", None, 1),
+        ("Nový Testov, okres Jinov", None, 1),  # another village
+        ("Lhota, okres Testov", None, 1),
+        ("Jinov", None, 1),
+        ("Testovice", None, 1),
     ],
 )
-def test_a_fact_the_conversion_took_from_the_record(tmp_path: Path, wording: str, cited: bool, new: int) -> None:
-    """The conversion put the place into the register and kept no wording."""
+@pytest.mark.parametrize("cited", [True, False])
+def test_the_tree_names_our_place_in_words(
+    tmp_path: Path, wording: str, own_wording: str | None, new: int, cited: bool
+) -> None:
+    """Our place is in the register, the tree writes its name: also our own tree coming back from an export."""
+    where = evolve(IN_REGISTER, original=own_wording)
     converted = evolve(
-        fact(FactKind.BIRTH, "tv-000012", "os-0001", value=EventValue(date=parse_cs("1850"), place=IN_REGISTER)),
+        fact(FactKind.BIRTH, "tv-000012", "os-0001", value=EventValue(date=parse_cs("1850"), place=where)),
         evidence=(REF1 if cited else evidence_ref("os-0001"),),
     )
     entities = (
@@ -217,7 +221,9 @@ def test_a_fact_the_conversion_took_from_the_record(tmp_path: Path, wording: str
         assert r.skipped == (left_out if not new and "," in wording else ())
         assert len(facts(store, FactKind.BIRTH)) == 1 + new
         if not new:
-            assert store.get(converted.id) == converted
+            assert not conflicts(store, OS1)
+            evidence = converted.evidence if cited else (*converted.evidence, REF1)
+            assert store.get(converted.id) == evolve(converted, evidence=evidence)
 
 
 def test_a_disproved_value_does_not_come_back(tmp_path: Path) -> None:

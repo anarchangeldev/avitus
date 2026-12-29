@@ -142,10 +142,24 @@ test('who was alive: an unknown death is not guessed, only a later child proves 
   const stops = new Map([['os-1', '1900–1970'], ['os-2', '1870–1910'], ['os-3', '* 1872'], ['os-4', '* 1840'], ['os-5', 'asi 1845–1920'], ['os-6', '']]
     .map(([id, years]) => [id!, stopOf(page(id!, [], { years }), new Map(), [])]));
   const slots = [1, 2, 3, 4, 5, 6].map((number) => slot(number));
-  const at = (year: number) => aliveIn(year, slots, stops).map(({ stop, age, approx }) => `${stop.id} ${approx ? 'asi ' : ''}${age}`);
+  const at = (year: number) => aliveIn(year, slots, stops).map(({ stop, age, about }) => `${stop.id} ${about}${age}`);
   assert.deepEqual(at(1914), ['os-1 14', 'os-5 asi 69']);
   assert.deepEqual(at(1866), ['os-5 asi 21', 'os-4 26']);
   assert.deepEqual(at(1700), []);
+});
+
+test('who was alive: „před“ and „po“ prove what they can', () => {
+  const at = (years: string, year: number) =>
+    aliveIn(year, [slot(1)], new Map([['os-1', stopOf(page('os-1', [], { years }), new Map(), [])]])).map(({ age, about }) => `${about}${age}`)[0];
+  assert.equal(at('před 1905–1970', 1939), 'nejméně 34');
+  assert.equal(at('před 1905–1970', 1905), undefined);
+  assert.equal(at('po 1905–1970', 1939), undefined);
+  assert.equal(at('1888–po 1945', 1945), '57');
+  assert.equal(at('1888–po 1945', 1950), undefined);
+  assert.equal(at('1888–před 1945', 1939), undefined);
+  assert.equal(at('1888–asi 1945', 1939), '51');
+  assert.equal(at('* asi 1888', 1939), undefined);
+  assert.equal(at('† 1970', 1939), undefined);
 });
 
 test('the counter stands in a scene and runs between two', () => {
@@ -170,6 +184,8 @@ test('years of a slot are enough for a short list of the path', () => {
   assert.deepEqual(years('asi 1890–1966'), [1890, true]);
   assert.deepEqual(years('* 1865'), [1865, false]);
   assert.deepEqual(years('† před 1889'), [null, false]);
+  assert.deepEqual(years('před 1905–1970'), [1905, true]);
+  assert.deepEqual(years('* po 1905'), [1905, true]);
   assert.deepEqual(years(''), [null, false]);
   assert.equal(stopsFromSlots([slot(1, { person: { id: 'os-1', name: 'žijící', years: '', living: true } })]).size, 0);
 });

@@ -119,7 +119,7 @@ export interface LifeEvent {
 }
 
 const yearOf = (text: string): number | null => Number(text.match(/\b1\d{3}\b|\b20\d{2}\b/)?.[0]) || null;
-/** Rok narození z „1740–1820“ nebo „* 1703“; „asi“, „před“ ani samotné úmrtí nestačí. */
+/** Rok narození z „1740–1820“ nebo „* 1703“; „asi“, „před“, „po“ ani samotné úmrtí nestačí. */
 const bornIn = (years: string): number | null => Number(years.match(/^(?:\*\s*)?(\d{4})(?!\d)/)?.[1]) || null;
 
 /** Život po letech: narození, svatby, děti, úmrtí. Prázdný, když by neřekl víc než řádky faktů. */

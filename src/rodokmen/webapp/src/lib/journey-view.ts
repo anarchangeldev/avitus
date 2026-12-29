@@ -134,8 +134,8 @@ function aliveHtml(year: number, slots: Slot[], stops: Stops): string {
   const alive = aliveIn(year, slots, stops);
   if (!alive.length) return '';
   const more = alive.length - SHOWN;
-  return `<details><summary>Kdo z předků tehdy žil</summary><ul>${alive.slice(0, SHOWN).map(({ stop, age, approx }) =>
-    `<li><a href="${href.person(stop.id)}" data-os="${e(stop.id)}">${e(stop.name)}</a>, ${approx ? 'asi ' : ''}${years(age)}</li>`).join('')}${
+  return `<details><summary>Kdo z předků tehdy žil</summary><ul>${alive.slice(0, SHOWN).map(({ stop, age, about }) =>
+    `<li><a href="${href.person(stop.id)}" data-os="${e(stop.id)}">${e(stop.name)}</a>, ${about}${years(age)}</li>`).join('')}${
     more > 0 ? `<li>a další, známe jich ${alive.length}</li>` : ''}</ul></details>`;
 }
 

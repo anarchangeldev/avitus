@@ -136,7 +136,7 @@ class AdoptPlan:
             for f in facts
             if f.kind is claim.kind
             and not f.negated
-            and (_agree(f.value, claim.value) or self._is_taken_from(ref, f.value, f.evidence, claim.value))
+            and (_agree(f.value, claim.value) or self._names_our_place(f.value, claim.value))
         ]
         if same:
             found = min(same, key=lambda f: f.certainty is Certainty.DISPROVED)
@@ -199,7 +199,7 @@ class AdoptPlan:
         for value in events:
             known = [e for c in couples for e in c.events if e.kind is CoupleEventKind.MARRIAGE]
             same = next(
-                (e for e in known if _agree(e.value, value) or self._is_taken_from(ref, e.value, e.evidence, value)),
+                (e for e in known if _agree(e.value, value) or self._names_our_place(e.value, value)),
                 None,
             )
             if same is not None:
@@ -302,17 +302,14 @@ class AdoptPlan:
 
     # --- our data
 
-    def _is_taken_from(self, ref: EvidenceRef, ours: FactValue, evidence: _Evidence, theirs: FactValue) -> bool:
-        """Ours is what this very record says, only its place is in our register and the wording was not kept (so the
-        conversion writes it): the same day, and the record names our place:
-        the whole name before the first comma (`Testov, okres Jinov`)."""
+    def _names_our_place(self, ours: FactValue, theirs: FactValue) -> bool:
+        """The same day, and the tree writes the name of our place, the whole one before the first comma (`Testov, okres
+        Jinov`): so our own tree comes back from an export, and so the conversion of an old project left it."""
         if not (isinstance(ours, EventValue) and isinstance(theirs, EventValue)):
             return False
-        if ours.place is None or ours.place.place is None or ours.place.original is not None or theirs.place is None:
+        if ours.place is None or ours.place.place is None or theirs.place is None:
             return False
         if ours.date is None or _day(ours.date) != _day(theirs.date):
-            return False
-        if all(e.record != ref.record for e in (*evidence.known, *evidence.added)):
             return False
         village, _, _ = (theirs.place.original or "").partition(",")
         return _words(village) in self._names_of(ours.place.place)

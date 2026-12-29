@@ -40,7 +40,7 @@ from rodokmen.queries.resolve import resolve_id
 from rodokmen.queries.views import fact_line, when_where
 from rodokmen.rules.integrity import id_key
 from rodokmen.rules.living_names import NameWatch
-from rodokmen.rules.privacy import is_withheld
+from rodokmen.rules.privacy import LivingLimits, is_withheld, limits_of, named_partner_may_live
 from rodokmen.rules.warnings.base import each
 from rodokmen.storage.store import Store
 
@@ -69,7 +69,7 @@ class Report(Frozen):
     blocks: tuple[Block, ...]
     searches: int
     citations: int
-    left_out: int  # texts that speak of somebody who may be living
+    left_out: int  # texts and weddings of somebody who may be living
 
     def as_markdown(self) -> str:
         marks = {BlockKind.TITLE: "# ", BlockKind.SECTION: "## ", BlockKind.PART: "### ", BlockKind.TEXT: ""}
@@ -120,7 +120,7 @@ li {{ margin: .35rem 0; overflow-wrap: anywhere; }}
 
 def report(store: Store, project: Project, about: PersonId | SearchId, *, branch: bool, living: bool) -> Report:
     """About a person, with `branch` about all their known ancestors too, or about one search."""
-    writer = _Writer(store, NameWatch.of(store, project.config), living=living)
+    writer = _Writer(store, NameWatch.of(store, project.config), limits_of(project.config), living=living)
     if isinstance(about, SearchId):
         if branch:
             raise RodokmenError("usage", "--branch patří k osobě, ne k hledání.")
@@ -134,9 +134,10 @@ def report(store: Store, project: Project, about: PersonId | SearchId, *, branch
 
 
 class _Writer:
-    def __init__(self, store: Store, watch: NameWatch, *, living: bool) -> None:
+    def __init__(self, store: Store, watch: NameWatch, limits: LivingLimits, *, living: bool) -> None:
         self._store = store
         self._watch = watch
+        self._limits = limits
         self._living = living
         self._cited: dict[RecordId, int] = {}  # the numbers of the sources, in the order they are first used
         self._left_out = 0
@@ -210,10 +211,20 @@ class _Writer:
                 continue
             partner = next((p for p in couple.partners if p != person), None)
             whom = f" s: {self._name(partner)}" if partner else ""
+            if self._is_of_the_living(couple):  # neither the source: its title may say the day
+                self._left_out += 1
+                lines.append(f"Sňatek{whom} {_LEFT_OUT}")
+                continue
             when = when_where(self._store, wedding.date, wedding.place)
             text = f"Sňatek{whom}{f', {when}' if when else ''} ({label(wedding.certainty)})"
             lines.append(f"{text}{self._evidence(wedding.evidence)}")
         return lines
+
+    def _is_of_the_living(self, couple: Couple) -> bool:
+        """The wedding is a detail of a partner who may live, also of one we know only by the name."""
+        if any(self.hidden(p) for p in couple.partners):
+            return True
+        return not self._living and named_partner_may_live(self._store, couple, self._limits)
 
     def _reasons(self, people: Sequence[PersonId]) -> list[str]:
         ids = _about(self._store, people, EntityKind.REASONING)
