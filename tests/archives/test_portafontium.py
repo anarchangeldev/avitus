@@ -733,3 +733,22 @@ def test_link_of_another_file_is_refused(ctx: ArchiveContext, fake: FakeFetcher,
 
     assert err.value.code == "link_mismatch"
     assert "k snímku 2 (horni-vzorov-02_0020) se nepodařilo najít jeho odkaz" in err.value.message
+
+
+def test_scan_with_a_version_in_its_name_keeps_its_link(ctx: ArchiveContext, fake: FakeFetcher) -> None:
+    """„…_0020!1919.jp2“: the link has no such ending, yet it is the link of the scan."""
+    fake.on(BOOK, fixture("book.html").replace("_0020.jp2", "_0020!1919.jp2"))
+    PORTAL.volume(ctx, "horni-vzorov-02")
+
+    assert PORTAL.link(ctx, "horni-vzorov-02", 2) == f"{BASE}/iipimage/1002/horni-vzorov-02_0020"
+
+
+def test_version_in_the_name_hides_no_wrong_link(ctx: ArchiveContext, fake: FakeFetcher) -> None:
+    page = fixture("book.html").replace("_0020.jp2", "_0020!1919.jp2")
+    fake.on(BOOK, page.replace("1002/horni-vzorov-02_0020", "1002/horni-vzorov-02_0021"))
+    PORTAL.volume(ctx, "horni-vzorov-02")
+
+    with pytest.raises(RodokmenError) as err:
+        PORTAL.link(ctx, "horni-vzorov-02", 2)
+
+    assert err.value.code == "link_mismatch"

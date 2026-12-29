@@ -449,7 +449,8 @@ def _scan(address: _Address, page: str, frame: int) -> tuple[str, str]:
         )
     path, link = scans[frame - 1]
     stem = PurePosixPath(path).stem
-    if link is None or link.rsplit("/", 1)[-1] != stem:  # the link must carry the same file name as the scan
+    # the link must carry the same file name as the scan; only a version in it („…_1900-n!1919“) may be left out
+    if link is None or link.rsplit("/", 1)[-1] not in (stem, stem.partition("!")[0]):
         raise RodokmenError(
             "link_mismatch",
             f"{address.id}: k snímku {frame} ({stem}) se nepodařilo najít jeho odkaz – portál asi změnil stránku.",
