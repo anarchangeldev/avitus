@@ -259,8 +259,18 @@ Tree Builder program:
 avitus --text export gedcom --target ftb
 ```
 
-`avitus import gedcom dokumenty/strom.ged` loads a tree from elsewhere. It serves as a lead and does not count as
-evidence.
+**Do you have your own tree, for example on MyHeritage?** Export it to GEDCOM, save the file in the `dokumenty/` folder of
+a new project and say who you are in it:
+
+```sh
+avitus --text import gedcom dokumenty/strom.ged --own "Petr Vrána 1980"
+```
+
+It creates everybody in the tree with their parents, weddings and other facts, and makes you the root person. The facts
+count as told by the family until you prove them in the parish registers. Of people who may be living it takes only the
+name.
+
+The same command without `--own` loads somebody else's tree. It serves as a lead and does not count as evidence.
 
 ## Family website
 

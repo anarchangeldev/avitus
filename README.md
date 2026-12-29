@@ -273,7 +273,17 @@ vytvoří `pracovni/rodokmen.zip`, který načte třeba Gramps. O žijících a 
 avitus --text export gedcom --target ftb
 ```
 
-Strom odjinud načte `avitus import gedcom dokumenty/strom.ged`. Slouží jako vodítko, za doklad se nepovažuje.
+**Máš vlastní strom třeba na MyHeritage?** Vyexportuj ho do GEDCOM, soubor ulož do složky `dokumenty/` nového rodokmenu
+a napiš, kdo v něm jsi:
+
+```sh
+avitus --text import gedcom dokumenty/strom.ged --own "Petr Vrána 1980"
+```
+
+Založí všechny osoby i s rodiči, svatbami a údaji a z tebe udělá hlavní osobu. Údaje mají jistotu „od rodiny“, dokud je
+nedoložíš v matrikách. U lidí, kteří můžou žít, převezme jen jméno.
+
+Cizí strom načte stejný příkaz bez `--own`. Slouží jako vodítko, za doklad se nepovažuje.
 
 ## Rodinný web
 

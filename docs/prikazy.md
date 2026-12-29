@@ -239,14 +239,18 @@ Kontakty (e-mail, telefon, adresa) se neimportují ani neexportují.
 **Údaje žijících ven jen na výslovné přání toho, komu rodokmen patří.** Bez něj `--living` nikdy nepřidávej, ani když by se hodil;
 o žijících a nedávno zemřelých je pak v souboru jen „Žijící osoba“ / „Chráněná osoba“.
 
-- `rodokmen import gedcom SOUBOR.ged [--media SLOŽKA]` — strom jako pramen `zd-…`: zápisy a persony, žádné osoby ani
-  fakta; o žijících jen jméno a rok. U sňatku i věk obou, svědci a kmotři do poznámky (žijící bez jména), obrázky rodiny
-  jen když v ní nikdo nežije. Soubor i složka leží uvnitř projektu.
+- `rodokmen import gedcom SOUBOR.ged [--media SLOŽKA]` — strom jako pramen `zd-…`: zápisy a persony, osoby a
+  fakta zakládá jen `--own`; o žijících jen jméno a rok. U sňatku i věk obou, svědci a kmotři do poznámky (žijící
+  bez jména), obrázky rodiny jen když v ní nikdo nežije. Soubor i složka leží uvnitř projektu.
 - `rodokmen import ftb ZÁLOHA.ftb [--photos SLOŽKA]` — totéž ze zálohy Family Tree Builderu (rozbalený ZIP).
 - **volby importu** — `--title`, `--author` a `--held-by OS` (kdo z rodiny strom vede) popíšou nový pramen.
   Tentýž strom podruhé vždy se `--source ZD`, jinak vznikne jako druhý pramen; opakovaný import mění jen to, co se
   změnilo, a zmizelé osoby jen označí. `--force` pustí i neúplný soubor nebo strom, který nevypadá jako ten uložený;
   použij ho, jen když víš, proč ho import odmítl.
+- `--own "JMÉNO ROK"` (u obou importů) — vlastní strom do rodokmenu, kde ještě nikdo není: založí všechny osoby, převezme
+  jejich údaje, rodiče a páry s jistotou `family` a z toho, koho napíšeš, udělá hlavní osobu. Jméno stačí bez diakritiky,
+  rok narození rozliší jmenovce, místo jména jde i číslo ze stromu (`@I1@`). Dokud není jasné, kdo to je, nezapíše se nic.
+  Strom naimportovaný dřív bez téhle volby: totéž se `--source ZD`. Další verze stromu už bez `--own`, přes `compare`.
 - `rodokmen compare ZD [--margin N]` — navrhne, kdo ze stromu je kdo u nás. Návrhy projdi a rozhodni
   (`rodokmen identify ZT --accept|--reject --reason "…"`), pak ho pusť znovu: přijatí příbuzní pomůžou najít další.
 - `rodokmen adopt ZT` nebo `rodokmen adopt --source ZD --all` — z přijatých ztotožnění převezme údaje a vztahy; co už

@@ -1,4 +1,4 @@
-"""rodokmen import: a foreign family tree as a source."""
+"""rodokmen import: a family tree as a source; the user's own one also founds the people of an empty project."""
 
 import hashlib
 from collections.abc import Callable
@@ -8,6 +8,7 @@ from typing import Final
 from rodokmen import clock
 from rodokmen.errors import RodokmenError
 from rodokmen.exchange.importer import ImportOptions, ImportResult, TreeFormat, import_tree
+from rodokmen.exchange.own_tree import OwnTree, check_empty, find_owner, found_people, has_people
 from rodokmen.gedcom.dates import parse_age, parse_date
 from rodokmen.gedcom.ftb import UNREADABLE, read_ftb
 from rodokmen.gedcom.lines import parse
@@ -22,6 +23,8 @@ _FORMATS: Final[dict[GedcomVersion, TreeFormat]] = {GedcomVersion.V551: "gedcom-
 
 
 class ImportOutput(ImportResult):
+    own: OwnTree | None = None  # with --own
+
     def as_text(self) -> str:
         c = self.counts
         lines = [
@@ -31,6 +34,12 @@ class ImportOutput(ImportResult):
             f"Nové persony: {c.personas_new}, nová příjmení: {c.surnames_new}",
             f"Žijící a skrytí ve stromu (jen jméno, pohlaví a u žijících rok narození): {self.living_reduced}",
         ]
+        if self.own is not None:
+            lines += [
+                f"Založeno osob: {self.own.persons}, údajů {self.own.facts}, vztahů {self.own.relations}",
+                f"Hlavní osoba: {self.own.name} ({self.own.root})",
+                *(f"Nepřevzato {text}" for text in self.own.not_taken),
+            ]
         if self.dropped:
             lines.append(f"Vynecháno: {', '.join(f'{what} {n}×' for what, n in self.dropped.items())}")
         return "\n".join([*lines, *self.warnings])
@@ -44,6 +53,7 @@ def run_import_gedcom(
     title: str | None = None,
     author: str | None = None,
     held_by: str | None = None,
+    own: str | None = None,
     media: Path | None = None,
     force: bool = False,
 ) -> ImportOutput:
@@ -61,6 +71,7 @@ def run_import_gedcom(
         title=title,
         author=author,
         held_by=held_by,
+        own=own,
         media=media,
         force=force,
     )
@@ -74,6 +85,7 @@ def run_import_ftb(
     title: str | None = None,
     author: str | None = None,
     held_by: str | None = None,
+    own: str | None = None,
     photos: Path | None = None,
     force: bool = False,
 ) -> ImportOutput:
@@ -94,6 +106,7 @@ def run_import_ftb(
         title=title,
         author=author,
         held_by=held_by,
+        own=own,
         media=photos,
         force=force,
     )
@@ -111,9 +124,14 @@ def _import(
     title: str | None,
     author: str | None,
     held_by: str | None,
+    own: str | None,
     media: Path | None,
     force: bool,
 ) -> ImportOutput:
+    if own is not None and held_by is not None:
+        raise RodokmenError(
+            "usage", "--own a --held-by nejdou dohromady.", hint="vlastní strom vede ten, koho píšeš do --own"
+        )
     project = load_project(start)
     if media is not None and not (start / media).is_dir():
         raise RodokmenError("media_dir_missing", f"Složka {media} neexistuje.", "zadej složku se soubory stromu")
@@ -129,13 +147,27 @@ def _import(
         now=clock.now(),
     )
     with Store.open(project) as store:
+        owner = None
+        if own is not None:
+            check_empty(store)
+            owner = find_owner(tree, own)
         result = import_tree(store, tree, opts, sha256)
+        founded = None if owner is None else found_people(store, result.source, owner, opts.now)
+        nobody = () if has_people(store) else (_nobody_yet(result.source),)
     return ImportOutput(
         source=result.source,
         counts=result.counts,
         dropped=result.dropped,
         living_reduced=result.living_reduced,
-        warnings=(*warnings, *result.warnings),
+        warnings=(*warnings, *result.warnings, *nobody),
+        own=founded,
+    )
+
+
+def _nobody_yet(source: SourceId) -> str:
+    return (
+        "V rodokmenu zatím není žádná osoba. Je-li to tvůj vlastní strom, založí je stejný příkaz "
+        f'se --source {source} --own "tvoje jméno ve stromu".'
     )
 
 

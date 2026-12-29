@@ -7,7 +7,9 @@ import typer
 
 from rodokmen.cli_run import run
 
-import_app = typer.Typer(no_args_is_help=True, help="Import cizího rodokmenu jako pramene (vodítko, ne doklad).")
+import_app = typer.Typer(
+    no_args_is_help=True, help="Import rodokmenu z jiného programu jako pramene (vodítko, ne doklad)."
+)
 export_app = typer.Typer(no_args_is_help=True, help="Export pro jiné programy a služby.")
 
 
@@ -107,6 +109,15 @@ _TreeSource = Annotated[
 _TreeTitle = Annotated[str | None, typer.Option("--title", help="Název nového pramene.")]
 _TreeAuthor = Annotated[str | None, typer.Option("--author", help="Kdo strom sestavil.")]
 _TreeHolder = Annotated[str | None, typer.Option("--held-by", help="Kdo z rodiny strom vede (os-…).")]
+_TreeOwn = Annotated[
+    str | None,
+    typer.Option(
+        "--own",
+        metavar="JMÉNO",
+        help="Vlastní strom do prázdného rodokmenu: založí všechny jeho osoby. Napiš, kdo jsi ve stromu, "
+        'třeba "Petr Vrána 1980"; budeš hlavní osoba.',
+    ),
+]
 _TreeForce = Annotated[
     bool,
     typer.Option(
@@ -122,15 +133,24 @@ def import_gedcom(
     title: _TreeTitle = None,
     author: _TreeAuthor = None,
     held_by: _TreeHolder = None,
+    own: _TreeOwn = None,
     media: Annotated[Path | None, typer.Option("--media", help="Složka se soubory stromu uvnitř projektu.")] = None,
     force: _TreeForce = False,
 ) -> None:
-    """Importuje strom GEDCOM (5.5.1 i 7): zápisy a persony, žádné osoby ani fakta; o žijících jen jméno a rok."""
+    """Importuje strom GEDCOM (5.5.1 i 7): zápisy a persony, o žijících jen jméno a rok. Osoby založí jen --own."""
     from rodokmen.commands.import_tree import run_import_gedcom
 
     run(
         lambda: run_import_gedcom(
-            Path.cwd(), file, source=source, title=title, author=author, held_by=held_by, media=media, force=force
+            Path.cwd(),
+            file,
+            source=source,
+            title=title,
+            author=author,
+            held_by=held_by,
+            own=own,
+            media=media,
+            force=force,
         )
     )
 
@@ -142,6 +162,7 @@ def import_ftb(
     title: _TreeTitle = None,
     author: _TreeAuthor = None,
     held_by: _TreeHolder = None,
+    own: _TreeOwn = None,
     photos: Annotated[Path | None, typer.Option("--photos", help="Složka Photos/ zálohy uvnitř projektu.")] = None,
     force: _TreeForce = False,
 ) -> None:
@@ -150,6 +171,14 @@ def import_ftb(
 
     run(
         lambda: run_import_ftb(
-            Path.cwd(), file, source=source, title=title, author=author, held_by=held_by, photos=photos, force=force
+            Path.cwd(),
+            file,
+            source=source,
+            title=title,
+            author=author,
+            held_by=held_by,
+            own=own,
+            photos=photos,
+            force=force,
         )
     )

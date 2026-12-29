@@ -42,7 +42,7 @@ def test_cli_import_json(cli: Cli, project: Project) -> None:
     r = cli(["import", "gedcom", "strom.ged", *options])
     assert r.exit_code == 0, r.stdout
     out = json.loads(r.stdout)
-    assert out.keys() == {"source", "counts", "dropped", "living_reduced", "warnings"}
+    assert out.keys() == {"source", "counts", "dropped", "living_reduced", "warnings", "own"}
     assert (out["source"], out["living_reduced"], out["counts"]["records_new"]) == ("zd-0001", 2, 21)
     (run,) = json.loads((project.root / "data" / "source" / "zd-0001.json").read_text())["imports"]
     assert (run["file"], run["format"]) == ("dokumenty/strom.ged", "gedcom-5.5.1")

@@ -3,6 +3,11 @@
 Cizí strom je **vodítko, nikdy doklad**. Datum a číslo domu tě dovedou na stránku matriky, ale jména vždy ověř v zápisu.
 Strom, který vede rodina sama, má jistotu `family`, stromy z internetu `foreign_tree`.
 
+## Vlastní strom do prázdného rodokmenu
+Uživatel si strom vedl sám (MyHeritage, Gramps…) a v rodokmenu ještě nikdo není: `rodokmen import gedcom dokumenty/strom.ged
+--own "Jméno Příjmení rok"` založí všechny osoby i s údaji (`family`) a hlavní osobou je ten, koho napíšeš. `compare` ani
+`adopt` pak netřeba. Když jich jménu odpovídá víc, příkaz je vypíše a nic nezapíše. Potom doklady hledej v matrikách.
+
 ## Import
 1. Soubor dej do `dokumenty/`. `rodokmen import gedcom dokumenty/strom.ged --title "…"`, nebo ze zálohy Family Tree Builderu
    (rozbalený ZIP) `rodokmen import ftb dokumenty/zaloha/strom.ftb --photos dokumenty/zaloha/Photos`. Vede-li strom někdo
