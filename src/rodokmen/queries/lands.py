@@ -15,7 +15,7 @@ def land_of(store: Store, id: PlaceId, below: frozenset[PlaceId] = frozenset()) 
         return place.current_name
     if place.coords and place.coords.label:  # „Lhota, okres Kolín, Česko“
         last = place.coords.label.rsplit(", ", 1)[-1]
-        if not (last.startswith("okres ") or last.endswith(" kraj")):  # written by hand, without the country
+        if last[:1].isupper() and not last.endswith(" kraj"):  # one written by hand may end with a district or a note
             return last
     return next((land for p in place.parents if (land := land_of(store, p.place, below | {id}))), None)
 

@@ -57,8 +57,8 @@ GitHub runs the same for every pull request. The tests don't touch the network, 
 
 - Messages, help and guides are in Czech, names in the code and comments in English.
 - One pull request solves one thing and says why it is needed.
-- The author takes a finished pull request over, tries it out and releases it with the next version. On GitHub it is therefore
-  closed without merging, even though the change is in Avitus.
+- The author tries a finished pull request out, merges it and releases it with the next version. When only a part fits, the
+  author says what to change, or takes that part over with credit to you and closes the pull request with an explanation.
 - Only commands write to `data/`. Always discuss a change of the data format in an issue first.
 - List whatever you took from elsewhere in [NOTICE.md](NOTICE.md), with its license.
 - Did Claude or another AI help you? That's fine, say so and read the change yourself before you send it.

@@ -16,18 +16,37 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  kontroly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pyright
+      - run: uv run pyright --pythonplatform Windows src
+
   testy:
-    name: ${{ matrix.os }}
+    name: ${{ matrix.os }} ${{ matrix.cast }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        # macOS runners are scarce: a push that waits for one in vain would show as a failure
-        os: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest", "windows-latest", "macos-latest"]') }}
+        # Every part has other files of the tests, together they have all of them; Windows is several times slower.
+        include:
+          - { os: ubuntu-latest, cast: 1, casti: 2 }
+          - { os: ubuntu-latest, cast: 2, casti: 2 }
+          - { os: windows-latest, cast: 1, casti: 5 }
+          - { os: windows-latest, cast: 2, casti: 5 }
+          - { os: windows-latest, cast: 3, casti: 5 }
+          - { os: windows-latest, cast: 4, casti: 5 }
+          - { os: windows-latest, cast: 5, casti: 5 }
     env:
       PYTHONUTF8: "1"
-    steps:
+    steps: &kroky
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
       - uses: actions/setup-node@v5
@@ -38,19 +57,30 @@ jobs:
       - run: uv sync --locked
       - run: npm ci
         working-directory: src/rodokmen/webapp
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run pyright
-        if: runner.os != 'Windows'  # the tests use what only POSIX has
-      - run: uv run pyright --pythonplatform Windows src
       - name: pytest
         shell: bash
         env:
           COLUMNS: "400"
         run: |
-          uv run pytest -q -n auto --tb=line -rfE > vystup.txt 2>&1 && kod=0 || kod=$?
+          soubory=$(ls -S $(git ls-files tests | grep '/test_[^/]*[.]py$') | awk 'NR % ${{ matrix.casti }} == ${{ matrix.cast }} % ${{ matrix.casti }}')
+          uv run pytest -q -n auto --tb=line -rfE $soubory > vystup.txt 2>&1 && kod=0 || kod=$?
           cat vystup.txt
           [ $kod -eq 0 ] || uv run python .github/chyby.py vystup.txt
           exit $kod
       - run: npm test
+        if: matrix.cast == 1
         working-directory: src/rodokmen/webapp
+
+  macos:
+    # macOS runners are scarce: a push that waits for one in vain would show as a failure
+    if: github.event_name != 'push'
+    name: macos-latest
+    runs-on: macos-latest
+    timeout-minutes: 40
+    strategy:
+      matrix:
+        include:
+          - { cast: 1, casti: 1 }
+    env:
+      PYTHONUTF8: "1"
+    steps: *kroky

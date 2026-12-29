@@ -56,8 +56,8 @@ Totéž pustí GitHub u každého pull requestu. Testy na síť nesahají, odpov
 
 - Hlášky, nápověda a návody jsou česky, názvy v kódu a komentáře anglicky.
 - Jeden pull request řeší jednu věc a říká, proč je potřeba.
-- Hotový pull request si autor převezme k sobě, vyzkouší a vydá s další verzí. Na GitHubu se proto zavře bez sloučení, i když
-  změna v Avitu je.
+- Hotový pull request si autor vyzkouší u sebe, sloučí ho a vydá s další verzí. Když se hodí jen část, napíše, co upravit,
+  nebo tu část převezme sám, uvede tě u ní a pull request s vysvětlením zavře.
 - Do `data/` zapisují jen příkazy. Změnu formátu dat vždycky nejdřív proberme v issue.
 - Co jsi převzal(a) odjinud, uveď i s licencí v [NOTICE.md](NOTICE.md).
 - Pomáhal ti Claude nebo jiná umělá inteligence? V pořádku, napiš to a změnu si před odesláním sám(sama) projdi.

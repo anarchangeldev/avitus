@@ -108,6 +108,11 @@ def test_the_era_follows_the_person(tmp_path: Path, emigrated: bool) -> None:
     assert "Velká hospodářská krize" in titles
 
 
+def test_the_first_world_war_was_not_only_in_the_lands_the_calendar_knows() -> None:
+    [war] = [e for e in calendar() if e.title == "První světová válka"]
+    assert Homes((home(1869, CZECH), home(1916, "Maďarsko"))).lived_through(war, 1914)
+
+
 def test_the_common_calendar_tells_america_its_own() -> None:
     american = [e for e in calendar() if e.lands == ("USA",)]
     assert len(american) > 8 and all(e.sources for e in american)
@@ -115,7 +120,12 @@ def test_the_common_calendar_tells_america_its_own() -> None:
 
 @pytest.mark.parametrize(
     ("label", "land"),
-    [("Lhota, okres Kolín, Česko", "Česko"), ("Lhota, okres Kolín", None), ("Lhota, Plzeňský kraj", None)],
+    [
+        ("Lhota, okres Kolín, Česko", "Česko"),
+        ("Lhota, okres Kolín", None),
+        ("Lhota, Plzeňský kraj", None),
+        ("Lhota čp. 5 (souřadnice z mapy, heslo Horní dvůr)", None),
+    ],
 )
 def test_a_district_is_no_land(tmp_path: Path, label: str, land: str | None) -> None:
     with Store.open(make_project(tmp_path, town("mi-0901", "Lhota", label))) as store, store.read():

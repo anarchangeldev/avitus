@@ -2,12 +2,14 @@
 
 import contextlib
 from collections.abc import Generator
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Final
+from unittest import mock
 
 from rodokmen.model.config import ProjectConfig
 from rodokmen.model.kinds import Entity, EntityKind, entity_key, kind_of
 from rodokmen.project import CONFIG_FILE, Project, config_toml, init_project, load_project
+from rodokmen.storage import store as store_module
 from rodokmen.storage.store import Store
 from tests.clone import clone
 
@@ -54,10 +56,26 @@ def _write(tmp_path: Path, entities: tuple[Entity, ...], config: ProjectConfig |
     for e in entities:
         if unique.setdefault((kind_of(e), entity_key(e)), e) != e:
             raise ValueError(f"dvě různé entity s ID {entity_key(e)}")
-    with open_store(project) as store, store.transaction() as tx:
+    plainly = mock.patch.object(store_module, "commit_files", _write_plainly)
+    with plainly, open_store(project) as store, store.transaction() as tx:
         for e in unique.values():
             tx.put(e)
     return project
+
+
+def _write_plainly(
+    root: Path,
+    writes: tuple[tuple[PurePosixPath, bytes], ...],
+    deletes: tuple[PurePosixPath, ...],
+    *,
+    keep_journal: bool = False,
+) -> None:
+    """`commit_files` without the journal: nothing reads a project that is only being made, and three file operations
+    in place of one took a good part of the suite, above all on Windows."""
+    for folder in {(root / rel).parent for rel, _ in writes}:
+        folder.mkdir(parents=True, exist_ok=True)
+    for rel, data in writes:
+        (root / rel).write_bytes(data)
 
 
 @contextlib.contextmanager

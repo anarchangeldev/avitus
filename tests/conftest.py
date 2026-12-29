@@ -1,4 +1,5 @@
 import contextlib
+import functools
 import os
 import shutil
 import sqlite3
@@ -8,6 +9,7 @@ from collections.abc import Callable, Generator
 from pathlib import Path
 
 import pytest
+import typer.testing
 from typer.testing import CliRunner, Result
 
 import rodokmen.net
@@ -61,6 +63,10 @@ def _connect_without_waiting(path: Path, timeout_s: float) -> sqlite3.Connection
     with contextlib.suppress(sqlite3.DatabaseError):  # not an index at all: the code under test has to find that out
         conn.execute("pragma synchronous = off")
     return conn
+
+
+# The runner put all the commands together again for every single call; the application does it once.
+typer.testing._get_command = functools.cache(typer.testing._get_command)  # pyright: ignore
 
 
 def _reset_process() -> None:

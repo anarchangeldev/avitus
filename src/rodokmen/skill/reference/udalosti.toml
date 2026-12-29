@@ -796,7 +796,7 @@ title = "První světová válka"
 kind = "milník"
 short = "začíná první světová válka"
 weight = 3
-lands = ["Čechy", "Morava", "Slezsko", "Slovensko", "Rakousko"]
+lands = ["svět"]
 
 [[events]]
 start = 1917
