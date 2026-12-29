@@ -17,6 +17,7 @@ from rodokmen.model.family import Article, Note, SiteText
 from rodokmen.model.ids import ArticleId, MediaId, RecordId, RelationshipId
 from rodokmen.model.text import mark_targets
 from rodokmen.queries.calendar import calendar
+from rodokmen.queries.homes import Homes
 from rodokmen.site.model import (
     ANONYMOUS,
     ArticlePage,
@@ -162,7 +163,7 @@ class _Builder(ResearchSample):
         born, died = (parse_cs(x).start if x else None for x in (PEOPLE[n].born, PEOPLE[n].died))
         if born is None or died is None:
             return ()
-        return lived_through(calendar(), born.year, died.year, set(), None)
+        return lived_through(calendar(), born.year, died.year, Homes(()))
 
     def source(self, n: int, certainty: Certainty) -> SourceLabel:
         """The record of birth stands for every fact of the person."""

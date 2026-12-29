@@ -1,6 +1,6 @@
 # Kalendář dějin: co kdy lidé v českých zemích a na Slovensku prožili a co to udělalo se zápisy.
-# Je jeden pro všechno. Řeka a Cesta časem si berou milníky, karta člověka milníky i zajímavosti z jeho let a kraje,
-# Claude a příkazy (`rodokmen person era`, `parents`, `house`) všechno. Jen roky, o kterých není spor.
+# Je jeden pro všechno. Řeka a Cesta časem si berou milníky, karta člověka milníky i zajímavosti z jeho let a ze země,
+# kde tehdy žil, Claude a příkazy (`rodokmen person era`, `parents`, `house`) všechno. Jen roky, o kterých není spor.
 # Vlastní události rodiny nebo obce patří do souboru `udalosti.toml` ve složce projektu, ve stejném tvaru.
 #
 # start, end   první a poslední rok (bez end = jeden rok)
@@ -8,7 +8,8 @@
 # short        text na web, malým písmenem, v přítomném čase; u druhu hledání není
 # short_end    totéž pro poslední rok, když stojí za zmínku i konec
 # weight       1 až 3; čím víc, tím spíš se ukáže, když je místa málo
-# lands        země, kde to platilo; bez lands = všude
+# lands        země, kde to platilo; bez lands = Česko a Slovensko (u události s regions tam, kde ta oblast leží),
+#              "svět" = všude. Milníky jiných zemí jsou jen na kartách lidí, kteří tam žili, ne v řece a v Cestě
 # regions      menší oblast: obec, okres nebo kraj přesně jako u míst v rodokmenu; bez regions = celá země
 # only         koho nebo čeho se to týkalo; výpis doby osoby takovou událost vynechá, protože to o ní nevíme
 # affects      co to v pátrání mění: domy, zápis, jména, datum, fary, úmrtí, víra, stěhování, prameny
@@ -182,6 +183,7 @@ title = "Marie Terezie nastupuje na trůn"
 kind = "milník"
 short = "na trůn nastupuje Marie Terezie"
 weight = 2
+lands = ["Čechy", "Morava", "Slezsko", "Slovensko", "Rakousko"]
 
 [[events]]
 start = 1756
@@ -640,6 +642,16 @@ sources = [
 ]
 
 [[events]]
+start = 1861
+end = 1865
+title = "Americká občanská válka"
+kind = "milník"
+short = "začíná americká občanská válka"
+weight = 3
+lands = ["USA"]
+sources = ["https://en.wikipedia.org/wiki/American_Civil_War"]
+
+[[events]]
 start = 1866
 end = 1867
 title = "Prusko-rakouská válka (bitva u Hradce Králové) a cholera"
@@ -661,6 +673,7 @@ start = 1868
 title = "Všeobecná branná povinnost"
 kind = "zajímavost"
 short = "zavádí se všeobecná branná povinnost"
+lands = ["Čechy", "Morava", "Slezsko", "Slovensko", "Rakousko"]
 
 [[events]]
 start = 1868
@@ -694,10 +707,21 @@ regions = ["Plzeň", "okres Plzeň-město", "okres Plzeň-sever", "okres Plzeň-
 sources = ["https://cs.wikipedia.org/wiki/Emil_Škoda"]
 
 [[events]]
+start = 1871
+title = "Velký požár Chicaga"
+kind = "zajímavost"
+short = "velký požár ničí Chicago"
+weight = 2
+lands = ["USA"]
+regions = ["Chicago", "Cook County"]
+sources = ["https://en.wikipedia.org/wiki/Great_Chicago_Fire"]
+
+[[events]]
 start = 1873
 title = "Krach na vídeňské burze a hospodářská krize"
 kind = "zajímavost"
 short = "krach na burze a hospodářská krize"
+lands = ["Čechy", "Morava", "Slezsko", "Slovensko", "Rakousko"]
 
 [[events]]
 start = 1874
@@ -723,6 +747,25 @@ kind = "milník"
 short = "otevírá se Národní divadlo"
 
 [[events]]
+start = 1892
+title = "Otevření přistěhovalecké stanice Ellis Island"
+kind = "zajímavost"
+short = "v New Yorku se otevírá přistěhovalecká stanice Ellis Island"
+weight = 2
+lands = ["USA"]
+sources = ["https://en.wikipedia.org/wiki/Ellis_Island"]
+
+[[events]]
+start = 1893
+title = "Světová výstava v Chicagu"
+kind = "zajímavost"
+short = "v Chicagu se koná světová výstava"
+weight = 2
+lands = ["USA"]
+regions = ["Chicago", "Cook County"]
+sources = ["https://en.wikipedia.org/wiki/World%27s_Columbian_Exposition"]
+
+[[events]]
 start = 1895
 title = "Státní matriky na Slovensku"
 kind = "hledání"
@@ -737,12 +780,32 @@ sources = [
 ]
 
 [[events]]
+start = 1906
+title = "Zemětřesení v San Francisku"
+kind = "zajímavost"
+short = "zemětřesení a požár ničí San Francisco"
+weight = 2
+lands = ["USA"]
+regions = ["San Francisco"]
+sources = ["https://en.wikipedia.org/wiki/1906_San_Francisco_earthquake"]
+
+[[events]]
 start = 1914
 end = 1918
 title = "První světová válka"
 kind = "milník"
 short = "začíná první světová válka"
 weight = 3
+lands = ["Čechy", "Morava", "Slezsko", "Slovensko", "Rakousko"]
+
+[[events]]
+start = 1917
+title = "Spojené státy vstupují do první světové války"
+kind = "milník"
+short = "Spojené státy vstupují do první světové války"
+weight = 3
+lands = ["USA"]
+sources = ["https://en.wikipedia.org/wiki/American_entry_into_World_War_I"]
 
 [[events]]
 start = 1918
@@ -758,6 +821,7 @@ title = "Španělská chřipka"
 kind = "zajímavost"
 short = "zemí prochází španělská chřipka"
 weight = 2
+lands = ["svět"]
 
 [[events]]
 start = 1918
@@ -777,12 +841,41 @@ sources = [
 ]
 
 [[events]]
+start = 1920
+end = 1933
+title = "Prohibice"
+kind = "zajímavost"
+short = "začíná prohibice, prodej alkoholu je zakázaný"
+weight = 2
+lands = ["USA"]
+sources = ["https://en.wikipedia.org/wiki/Prohibition_in_the_United_States"]
+
+[[events]]
+start = 1920
+title = "Volební právo žen v celých Spojených státech"
+kind = "zajímavost"
+short = "ženy získávají volební právo v celých Spojených státech"
+weight = 1
+lands = ["USA"]
+sources = ["https://en.wikipedia.org/wiki/Nineteenth_Amendment_to_the_United_States_Constitution"]
+
+[[events]]
+start = 1924
+title = "Přistěhovalecké kvóty"
+kind = "zajímavost"
+short = "nové kvóty omezují přistěhovalectví"
+weight = 2
+lands = ["USA"]
+sources = ["https://en.wikipedia.org/wiki/Immigration_Act_of_1924"]
+
+[[events]]
 start = 1929
 end = 1934
 title = "Velká hospodářská krize"
 kind = "zajímavost"
 short = "přichází velká hospodářská krize"
 weight = 2
+lands = ["svět"]
 
 [[events]]
 start = 1938
@@ -814,6 +907,15 @@ sources = [
   "https://www.bcak.cz/publikace/k-organizaci-politicke-spravy/",
   "https://cs.wikipedia.org/wiki/Matrika",
 ]
+
+[[events]]
+start = 1941
+title = "Útok na Pearl Harbor a vstup do druhé světové války"
+kind = "milník"
+short = "útok na Pearl Harbor, Spojené státy vstupují do války"
+weight = 3
+lands = ["USA"]
+sources = ["https://en.wikipedia.org/wiki/Attack_on_Pearl_Harbor"]
 
 [[events]]
 start = 1945
@@ -865,6 +967,16 @@ sources = [
 ]
 
 [[events]]
+start = 1950
+end = 1953
+title = "Korejská válka"
+kind = "zajímavost"
+short = "začíná korejská válka"
+weight = 1
+lands = ["USA"]
+sources = ["https://en.wikipedia.org/wiki/Korean_War"]
+
+[[events]]
 start = 1953
 title = "Měnová reforma: lidé přišli o úspory"
 kind = "zajímavost"
@@ -872,11 +984,29 @@ short = "měnová reforma, lidé přišli o úspory"
 weight = 2
 
 [[events]]
+start = 1963
+title = "Vražda prezidenta Kennedyho"
+kind = "milník"
+short = "vražda prezidenta Kennedyho"
+weight = 2
+lands = ["USA"]
+sources = ["https://en.wikipedia.org/wiki/Assassination_of_John_F._Kennedy"]
+
+[[events]]
 start = 1968
 title = "Pražské jaro a srpnová okupace"
 kind = "milník"
 short = "okupace Československa"
 weight = 2
+
+[[events]]
+start = 1969
+title = "Přistání Apolla 11 na Měsíci"
+kind = "milník"
+short = "američtí astronauti přistávají na Měsíci"
+weight = 3
+lands = ["USA"]
+sources = ["https://en.wikipedia.org/wiki/Apollo_11"]
 
 [[events]]
 start = 1989
@@ -890,3 +1020,12 @@ start = 1993
 title = "Rozdělení Československa"
 kind = "milník"
 short = "rozdělení Československa"
+
+[[events]]
+start = 2001
+title = "Útoky z 11. září"
+kind = "milník"
+short = "teroristické útoky 11. září"
+weight = 2
+lands = ["USA"]
+sources = ["https://en.wikipedia.org/wiki/September_11_attacks"]
