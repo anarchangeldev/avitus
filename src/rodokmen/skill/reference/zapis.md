@@ -95,6 +95,16 @@ podle pramene, do `stems` nic.
 
 Má-li osoba údaj už od rodiny, nový fakt zapiš bez `preferred` a pak `rodokmen prefer tv-…`; starý zůstane jako rozpor.
 
+## Opravené čtení
+```json
+{"drafts": [
+  {"kind": "reasoning", "key": "@proc", "data": {"kind": "conclusion", "state": "valid", "text": "Tři pozdější zápisy mají jasně Král."}},
+  {"kind": "misreading", "data": {"reading": "Krel", "correct": "Král", "field": "surname", "scope": ["ci-000012"], "proof": "@proc"}}
+]}
+```
+`field`: `surname`, `given`, `place`, `date`, `other`. Prázdný `scope` platí pro celý rodokmen, jinak jen pro zápisy (`ci-…`), persony (`vy-…`)
+a texty o jejich lidech. Hledá se od začátku slova: mění-li se jméno skloňováním (Havel, Havla), zadej kmen. Pak oprav, co vypíše `check`.
+
 ## Datum
 `original` doslova a rozklad: `{"original": "asi 1921", "quality": "about", "start": {"year": 1921}}`.
 Datum narození **vypočtené z věku** má skutečnou rezervu ±2 roky i u věku na měsíce: nezužuj podle něj hledání.

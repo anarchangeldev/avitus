@@ -5,7 +5,7 @@ checked = 2026-12-24
 [sources]
 matriky = [
   { id = "aron", name = "SOA Zámrsk (ARON)", url = "https://aron.vychodoceskearchivy.cz", holds = "východní Čechy; i sčítání, kroniky, část gruntovních knih", access = "příkaz", guide = "archivy/aron.md", checked = 2026-12-19 },
-  { id = "portafontium", name = "SOA Plzeň (Porta fontium)", url = "https://www.portafontium.eu", holds = "západní Čechy; i kroniky, fotografie a téměř všechny gruntovní knihy", access = "příkaz", guide = "archivy/portafontium.md", checked = 2026-12-19 },
+  { id = "portafontium", name = "SOA Plzeň (Porta fontium)", url = "https://www.portafontium.eu", holds = "západní Čechy; i sčítání, civilní matriky, kroniky, fotografie a téměř všechny gruntovní knihy", access = "příkaz", guide = "archivy/portafontium.md", checked = 2026-12-19 },
   { id = "soal", name = "SOA v Litoměřicích", url = "https://digi.soalitomerice.cz/digitalnibadatelna/", holds = "severní Čechy", access = "příkaz", guide = "archivy/soal.md", care = "knihu najdi v prohlížeči, snímky příkazem", checked = 2026-12-19 },
   { id = "ebadatelna", name = "SOA Praha (eBadatelna)", url = "https://ebadatelna.soapraha.cz", holds = "střední Čechy; i kroniky a část gruntovních knih", guide = "archivy/ebadatelna.md", checked = 2026-11-13 },
   { id = "trebon", name = "SOA Třeboň", url = "https://digi.ceskearchivy.cz", holds = "jižní Čechy; i sčítání, kroniky a gruntovní knihy", guide = "archivy/trebon.md", checked = 2026-11-02 },
@@ -22,7 +22,7 @@ matriky = [
   { id = "soupis1651", lands = ["Česko"], name = "Soupis poddaných podle víry 1651", url = "https://www.nacr.cz/vyzkum-publikace-odborne-akce/publikace/e-knihy", holds = "Čechy, celé rodiny s věkem podle panství, edice v PDF", care = "svazky po krajích; některá panství a obce chybí, nenalezené jméno tam nic nedokazuje; text z pdftotext převeď z latin1 do cp1250, pak jde hledat i s diakritikou", checked = 2026-12-24 },
 ]
 noviny = [
-  { id = "kramerius", lands = ["Česko"], name = "Kramerius", url = "https://www.digitalniknihovna.cz", holds = "české noviny, adresáře, ročenky, školní zprávy, berní rula, místní dějiny", access = "příkaz", guide = "archivy/kramerius.md" },
+  { id = "kramerius", lands = ["Česko"], name = "Kramerius", url = "https://www.digitalniknihovna.cz", holds = "české noviny, adresáře, ročenky, školní zprávy, místní dějiny; text zamčených svazků NDK (berní rula)", access = "příkaz", guide = "archivy/kramerius.md" },
   { id = "anno", name = "ANNO", url = "https://anno.onb.ac.at", holds = "rakouské noviny 1700–1950, seznamy ztrát 1914–1919", access = "příkaz", guide = "archivy/anno.md", checked = 2026-12-19 },
   { id = "genteam", name = "GenTeam", url = "https://www.genteam.at", holds = "rejstříky: parte z pražských, brněnských a vídeňských novin, vídeňské matriky, měšťané Prešpurku", care = "zdarma, po registraci uživatele" },
   { id = "dikda", name = "DIKDA", url = "https://dikda.snk.sk", holds = "slovenské noviny a knihy", care = "při ověření byla odstávka, obsah neověřený", checked = false },

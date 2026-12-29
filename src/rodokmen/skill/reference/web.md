@@ -8,6 +8,9 @@ Web se skládá z dat, ručně se nepíše. Má dvě vydání: `prehled` (bez ž
 4. `rodokmen web preview --level vse --as os-…` ukáže web jen na tomhle počítači. Pusť ho na pozadí, dej uživateli vypsanou
    adresu a nakonec ho ukonči. `--level prehled` ukáže, co uvidí ostatní.
 
+**Korektura před zveřejněním:** pomocník bez znalosti výzkumu přečte sestavený web a porovná ho s daty. Hledá zastaralé věty,
+špatné příbuzenské stupně a slova, kterým laik nerozumí (výminkář, podruh, značky * × †).
+
 **Nález v textu** znamená jméno nebo údaj člověka, který může žít. Nejlíp ho nahraď značkou `{os-…}`. Jde-li o jmenovce, dej do
 `web_exceptions.toml` blok, který nález vypíše, a doplň `reason`; platí jen pro ten jeden text.
 
