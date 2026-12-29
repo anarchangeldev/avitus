@@ -233,7 +233,7 @@ class NameOwners:
             return True
         last, word = known.surname[-1], surname[-1]
         return all(
-            fits(known.person.sex, name, last.form, (said, word), last.said[word])
+            fits(known.person.sex, name, last.form, (said, word), last.said.get(word, Gender.ANY))
             for said, (name, _) in zip(given, known.given, strict=True)
         )
 

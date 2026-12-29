@@ -177,3 +177,10 @@ def test_people_of_a_record(kind: RecordKind, role: PersonaRole, when: str, age:
     assert ages(person("os-0001"), written, link, records=[of_day]) == {"os-0001": age}
     maybe = evolve(link, state=IdentificationState.PROPOSED)
     assert ages(person("os-0001"), written, maybe, records=[of_day], private=["os-0001"]) == {"os-0001": Age.PRIVATE}
+
+
+def test_a_living_woman_with_the_surname_of_a_man_is_still_watched_for() -> None:
+    """A clerk writes „Milada Dolánek“: the form is none of hers, only its stem is."""
+    owners = NameOwners([named("os-0001", Age.PRIVATE, "Milada Dolánková", sex=Sex.F)])
+
+    assert [c.person.id for c in owners.claims("Křest Milada Dolánek 1919").living] == ["os-0001"]
