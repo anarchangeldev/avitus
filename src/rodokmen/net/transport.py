@@ -6,6 +6,8 @@ It does not brake, cache or log anything; only `rodokmen.net.client.Client` may 
 import http.client
 import re
 import ssl
+import subprocess
+import sys
 import threading
 import urllib.error
 import urllib.request
@@ -98,6 +100,22 @@ def chain_link(name: str) -> str:
     return resources.files("rodokmen.net").joinpath("certs", name).read_text(encoding="ascii")
 
 
+def system_roots() -> str:
+    """PEM of the roots macOS itself trusts. Python reads /etc/ssl/cert.pem there, which lacks some of them (HARICA of
+    Porta fontium), though the system and its browsers know them. Empty elsewhere and when the tool fails: the
+    certificate is then refused as before."""
+    if sys.platform != "darwin":
+        return ""
+    keychain = "/System/Library/Keychains/SystemRootCertificates.keychain"
+    try:
+        done = subprocess.run(
+            ["/usr/bin/security", "find-certificate", "-a", "-p", keychain], capture_output=True, timeout=20, check=True
+        )
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return done.stdout.decode("ascii", "ignore")
+
+
 class UrllibTransport:
     """Transport over urllib. An HTTP error status is a Response, a redirect too."""
 
@@ -173,6 +191,8 @@ def _build_opener(extra_ca: str | None, connect_s: float) -> urllib.request.Open
         # PARTIAL_CHAIN it does not become a trust anchor and the check still has to end at a system root.
         context.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN
         context.load_verify_locations(cadata=chain_link(extra_ca))
+        if roots := system_roots():
+            context.load_verify_locations(cadata=roots)
     opener = urllib.request.OpenerDirector()
     opener.add_handler(_HttpHandler(connect_s))
     opener.add_handler(_HttpsHandler(connect_s, context))
