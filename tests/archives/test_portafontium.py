@@ -752,3 +752,157 @@ def test_version_in_the_name_hides_no_wrong_link(ctx: ArchiveContext, fake: Fake
         PORTAL.link(ctx, "horni-vzorov-02", 2)
 
     assert err.value.code == "link_mismatch"
+
+
+# --- other churches, registers of offices ----------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("category", "query", "path"),
+    [
+        ("ceskoslovenska", "Horní Vzorov", "cirkev-ceskoslovenska/horni-vzorov-ceskoslovenska"),
+        ("ceskoslovenska", "horni-vzorov-ceskoslovenska", "cirkev-ceskoslovenska/horni-vzorov-ceskoslovenska"),
+        ("okresni-urad", "Vzorov", "okresni-urad/vzorov-okresni-urad"),
+        ("evangelicka", "Vzorov", "cirkev-evangelicka/vzorov"),
+    ],
+)
+def test_books_of_another_category(
+    ctx: ArchiveContext, fake: FakeFetcher, category: str, query: str, path: str
+) -> None:
+    fake.on(f"{BASE}/contents/register/soap-pn/{path}", fixture("parish_page2.html"))
+
+    result = PORTAL.search(ctx, query, {"by": "parish", "category": category})
+
+    assert [hit.id for hit in result.hits] == ["horni-vzorov-41"]
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"by": "parish", "category": "neznama"},
+        {"by": "place", "category": "okresni-urad"},
+        {"by": "chronicle"},
+        {"by": "chronicle", "archive": "../x"},
+        {"by": "census", "district": "soap-pn/1921"},
+        {"by": "place", "district": "soap-pn/1921/okres-vzorov"},
+    ],
+)
+def test_wrong_options_send_nothing(ctx: ArchiveContext, fake: FakeFetcher, options: dict[str, str]) -> None:
+    with pytest.raises(RodokmenError) as err:
+        PORTAL.search(ctx, "Vzorov", options)
+
+    assert err.value.code == "usage"
+    assert fake.sent == []
+
+
+# --- chronicles ------------------------------------------------------------------------------------------------------
+
+CHRONICLES = f"{BASE}/contents/chronicle/soap-ro/horni-vzorov"
+CHRONICLE = "chronicle/soap-ro/00099-obec-vzorov-1916"
+
+
+def test_chronicles_of_a_village(ctx: ArchiveContext, fake: FakeFetcher) -> None:
+    fake.on(CHRONICLES, fixture("chronicles.html"))
+
+    result = PORTAL.search(ctx, "Horní Vzorov", {"by": "chronicle", "archive": "soap-ro"})
+
+    school, village = result.hits
+    assert (school.id, school.title) == ("chronicle/soap-ro/00386-skola-vzorov-1825-1869", "Kniha cti obecné školy")
+    assert (school.places, school.years, school.kinds) == ("Horní Vzorov", "1825–1869", None)
+    assert (village.id, village.note) == (CHRONICLE, "Zápisy z války")
+    assert result.complete
+
+
+def test_village_without_chronicles(ctx: ArchiveContext, fake: FakeFetcher) -> None:
+    fake.on(CHRONICLES, 404)
+
+    result = PORTAL.search(ctx, "Horní Vzorov", {"by": "chronicle", "archive": "soap-ro"})
+
+    assert (result.hits, result.complete) == ((), False)
+
+
+@pytest.mark.parametrize("id", [CHRONICLE, f"{BASE}/{CHRONICLE}"])
+def test_chronicle_is_a_volume(ctx: ArchiveContext, fake: FakeFetcher, id: str) -> None:
+    fake.on(f"{BASE}/{CHRONICLE}", fixture("chronicle.html"))
+
+    book = PORTAL.volume(ctx, id)
+
+    assert (book.id, book.url) == (CHRONICLE, f"{BASE}/{CHRONICLE}")
+    assert (book.title, book.years, book.frames) == ("Kronika obce Vzorov", "1916", 1)
+    assert (book.source_kind, book.archive) == (SourceKind.DOCUMENT, "Rokycany (státní archiv)")
+    assert PORTAL.link(ctx, id, 1) == f"{BASE}/iipimage/3001/soap-ro_00099_obec-vzorov-1916_0010"
+
+
+# --- census ----------------------------------------------------------------------------------------------------------
+
+DISTRICT = "soap-pn/1921/okres-vzorov"
+HOUSE = "census/soap-pn/1921/vzorov/cp011"
+
+
+def test_census_without_a_district_lists_districts(ctx: ArchiveContext, fake: FakeFetcher) -> None:
+    fake.on(f"{BASE}/contents/census", fixture("census.html"))
+
+    result = PORTAL.search(ctx, "vzorov", {"by": "census"})
+
+    assert [(hit.id, hit.title, hit.years) for hit in result.hits] == [
+        ("census/soap-pn/1880/okres-vzorov", "soudní okres Vzorov (Gerichtsbezirk Musterau)", "1880"),
+        ("census/soap-pn/1921/okres-vzorov", "soudní okres Vzorov (Gerichtsbezirk Musterau)", "1921"),
+    ]
+    assert "--opt district=" in result.notes[0]
+
+
+@pytest.mark.parametrize(
+    ("query", "found"),
+    [
+        ("Dolní Lhota", ["census/soap-pn/1921/dolni-lhota", "census/soap-pn/1921/dolni-lhota-mlyny"]),
+        ("lhota", ["census/soap-pn/1921/dolni-lhota", "census/soap-pn/1921/dolni-lhota-mlyny"]),
+        ("Niederlhota", ["census/soap-pn/1921/dolni-lhota"]),
+        ("Nikde", []),
+    ],
+)
+def test_villages_of_a_census_district(ctx: ArchiveContext, fake: FakeFetcher, query: str, found: list[str]) -> None:
+    fake.on(f"{BASE}/census/{DISTRICT}", fixture("census_district.html"))
+
+    result = PORTAL.search(ctx, query, {"by": "census", "district": DISTRICT})
+
+    assert [hit.id for hit in result.hits] == found
+    if found:
+        assert (result.hits[0].title, result.hits[0].note) == ("Dolní Lhota (Niederlhota)", "47 domů")
+
+
+def test_district_page_that_changed_is_no_negative_result(ctx: ArchiveContext, fake: FakeFetcher) -> None:
+    fake.on(f"{BASE}/census/{DISTRICT}", "<html><body>Údržba</body></html>")
+
+    with pytest.raises(RodokmenError) as err:
+        PORTAL.search(ctx, "Vzorov", {"by": "census", "district": DISTRICT})
+
+    assert err.value.code == "unexpected_answer"
+
+
+def test_house_of_a_census_is_a_volume(ctx: ArchiveContext, fake: FakeFetcher) -> None:
+    fake.on(f"{BASE}/{HOUSE}", fixture("census_house.html"))
+
+    house = PORTAL.volume(ctx, HOUSE)
+
+    assert (house.id, house.title, house.years) == (HOUSE, "Census 1921 Vzorov (Musterau), Nr. 11", "1921")
+    assert (house.source_kind, house.archive, house.frames) == (SourceKind.CENSUS, "SOA Plzeň", 1)
+    assert house.covers is not None
+
+
+def test_missing_house_of_a_census(ctx: ArchiveContext, fake: FakeFetcher) -> None:
+    fake.on(f"{BASE}/{HOUSE}", 404)
+
+    with pytest.raises(RodokmenError) as err:
+        PORTAL.volume(ctx, HOUSE)
+
+    assert err.value.code == "not_found"
+    assert err.value.hint is not None and "cp008" in err.value.hint
+
+
+@pytest.mark.parametrize("id", ["census/soap-pn/1921/vzorov", "census/a/b/c/d/e", "chronicle/soap-ro"])
+def test_incomplete_census_or_chronicle_sends_nothing(ctx: ArchiveContext, fake: FakeFetcher, id: str) -> None:
+    with pytest.raises(RodokmenError) as err:
+        PORTAL.volume(ctx, id)
+
+    assert err.value.code == "usage"
+    assert fake.sent == []
