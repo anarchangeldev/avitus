@@ -39,7 +39,7 @@
 `udalosti.toml`: kdy a kde se měnily matriky, čísla domů, jména, víra nebo hranice a co z toho plyne pro hledání.
 Události života jedné osoby i s radou vypíše `rodokmen person era os-…`. Vybírá je podle toho, kde člověk v tom roce žil: zemi
 bere z údajů s rokem a místem a ze svateb. U vystěhovalce proto zapiš `emigration` s rokem a u obce v cizině polohu, jejíž
-popisek končí zemí (`…, USA`). Než dva zápisy přes takový rok spojíš nebo rozpojíš, podívej se tam.
+popisek končí zemí (`…, USA`). Bez roku odchodu ukáže události obou zemí. Než dva zápisy přes takový rok spojíš nebo rozpojíš, podívej se tam.
 Událost jedné obce nebo rodiny (požár, stavba továrny) zapiš s pramenem do `udalosti.toml` ve složce projektu, tvar je
 v hlavičce společného souboru. **Událost bez `lands` a `regions` platí jen pro Česko a Slovensko**; jinde ji ukáže až země
 v `lands`, všude `lands = ["svět"]`. Na web jdou milníky a zajímavosti, `hledání` nikdy.

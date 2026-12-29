@@ -1,7 +1,7 @@
 """Where a person lived in which year, as far as the dated facts and weddings tell; computed, nothing is stored.
 
 Between two places in different lands nobody knows when they moved, unless the emigration is recorded: such a year
-belongs to both, and an event is then theirs only if both lands lived through it.
+belongs to both, and so do the events of either: one too many does less harm than one missing.
 """
 
 from collections.abc import Iterable, Iterator
@@ -63,10 +63,11 @@ class Homes:
         return before.union(after, *(h.areas for h in self._undated))
 
     def lived_through(self, event: HistoricEvent, first: int, last: int | None = None) -> bool:
-        """Whether in some of the years the event was where they surely lived."""
+        """Whether in some of the years the event was where they lived, or may have lived."""
         return any(
-            all(event.concerns(self.areas_at(year), land) for land in self.lands_at(year))
+            event.concerns(self.areas_at(year), land)
             for year in range(first, (last or first) + 1)
+            for land in self.lands_at(year)
         )
 
 

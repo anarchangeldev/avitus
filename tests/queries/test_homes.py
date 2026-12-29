@@ -55,10 +55,10 @@ def test_an_emigrant_by_the_year() -> None:
     assert homes.lands_at(1920) == {AMERICA}
 
 
-def test_between_two_lands_only_what_both_lived_through() -> None:
+def test_between_two_lands_what_either_lived_through() -> None:
     homes = Homes((home(1870, CZECH), home(1960, AMERICA)))
     assert homes.lands_at(1950) == {CZECH, AMERICA}
-    assert lived(homes, HERE, THERE, WORLD) == [False, False, True]
+    assert lived(homes, HERE, THERE, WORLD) == [True, True, True]
 
 
 def test_who_left_nobody_knows_where_has_no_events_of_home() -> None:
@@ -102,9 +102,9 @@ def test_the_era_follows_the_person(tmp_path: Path, emigrated: bool) -> None:
     )
     with Store.open(project) as store, store.read():
         titles = {e.title for e in era(store, project, PersonId("os-0001")).events}
-    assert ("Otevření Národního divadla" in titles) is emigrated
-    assert "Vznik Československa" not in titles
-    assert ("Spojené státy vstupují do první světové války" in titles) is emigrated
+    assert "Otevření Národního divadla" in titles
+    assert ("Vznik Československa" in titles) is not emigrated  # nobody knows when they moved: rather told than missing
+    assert "Spojené státy vstupují do první světové války" in titles
     assert "Velká hospodářská krize" in titles
 
 
