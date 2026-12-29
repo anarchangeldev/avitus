@@ -12,13 +12,15 @@ from pydantic import AwareDatetime, JsonValue
 
 from rodokmen.errors import RodokmenError
 from rodokmen.exchange.adopt import adopt_source
-from rodokmen.exchange.foreign import foreign
+from rodokmen.exchange.foreign import as_json, foreign
 from rodokmen.exchange.persona_life import is_sign_of_death, persona_may_live
 from rodokmen.exchange.stored_tree import StoredTree
 from rodokmen.gedcom.tree import GedIndividual, GedTree
 from rodokmen.model.base import Frozen
 from rodokmen.model.enums import (
     Certainty,
+    DetailKind,
+    FactKind,
     IdentificationState,
     LifeStatus,
     PersonaRole,
@@ -29,8 +31,9 @@ from rodokmen.model.enums import (
 from rodokmen.model.ids import Agent, PersonId, RecordId, SourceId
 from rodokmen.model.kinds import EntityKind
 from rodokmen.model.sources import Persona
-from rodokmen.model.values import SexDetail
+from rodokmen.model.values import DateDetail, SexDetail
 from rodokmen.project import load_project, set_root_person
+from rodokmen.queries.facts import candidate_facts
 from rodokmen.rules.privacy import LivingLimits, limits_of
 from rodokmen.storage.store import Store
 from rodokmen.text_norm import normalize
@@ -128,11 +131,14 @@ def found_people(store: Store, source: SourceId, owner: str, now: AwareDatetime)
             f"{err.message} Osoby už jsou založené, chybí jen jejich údaje.",
             hint=f"{err.hint or 'oprav příčinu'}; pak rodokmen adopt --source {source} --all",
         ) from err
+    births = tuple(_missing_births(store, {r: PersonId(created[_key(r)]) for r in individuals}, individuals))
+    if births:
+        apply_finding(store, Finding(drafts=births), _CLAUDE, now)
     return OwnTree(
         root=root,
         name=name,
         persons=len(individuals),
-        facts=taken.facts_new,
+        facts=taken.facts_new + len(births),
         relations=taken.relations_new,
         not_taken=tuple(f"{f.identification}: {f.reason}" for f in taken.failed),
     )
@@ -144,6 +150,28 @@ def _person_drafts(individuals: dict[RecordId, Persona], limits: LivingLimits) -
         data: dict[str, JsonValue] = {"sex": sex.value, "life": _life(persona, limits).value}
         yield Draft(kind=EntityKind.PERSON, key=_key(record), data=data)
         yield _identification(persona, record, "osoba založená z vlastního stromu")
+
+
+def _missing_births(
+    store: Store, people: dict[RecordId, PersonId], individuals: dict[RecordId, Persona]
+) -> Iterator[Draft]:
+    """The year of birth of the living. Nothing about them is taken over from a tree, but the user's own tree is where
+    the user keeps it; the tree has no more than the year stored, and the website does not show it."""
+    for record, person in people.items():
+        persona = individuals[record]
+        born = next(
+            (d.value for d in persona.details if isinstance(d, DateDetail) and d.kind is DetailKind.BIRTH_DATE), None
+        )
+        if born is None or candidate_facts(store, person, FactKind.BIRTH):
+            continue
+        data: dict[str, JsonValue] = {
+            "kind": FactKind.BIRTH.value,
+            "person": str(person),
+            "value": {"date": as_json(born)},
+            "certainty": Certainty.FAMILY.value,
+            "evidence": [{"record": str(record), "persona": str(persona.id)}],
+        }
+        yield Draft(kind=EntityKind.FACT, data=data)
 
 
 def _partner_drafts(tree: StoredTree, individuals: dict[RecordId, Persona]) -> Iterator[Draft]:

@@ -8,6 +8,11 @@ Uživatel si strom vedl sám (MyHeritage, Gramps…) a v rodokmenu ještě nikdo
 --own "Jméno Příjmení rok"` založí všechny osoby i s údaji (`family`) a hlavní osobou je ten, koho napíšeš. `compare` ani
 `adopt` pak netřeba. Když jich jménu odpovídá víc, příkaz je vypíše a nic nezapíše. Potom doklady hledej v matrikách.
 
+## Projekt původního skillu
+Má-li uživatel projekt skillu Jindřicha Šaršona (`data/osoby.py`), založ vedle nový rodokmen a v něm
+`rodokmen import skill SLOŽKA`; starý se nemění. Výpis s uživatelem projdi: `moved` musí sedět, `lost` vyřeš. Údaje, které
+neprokazuje přiřazený zápis, jsou `probable`, i když byla osoba `doc`; doklady k nim přidávej ze zápisů, které u ní jsou.
+
 ## Import
 1. Soubor dej do `dokumenty/`. `rodokmen import gedcom dokumenty/strom.ged --title "…"`, nebo ze zálohy Family Tree Builderu
    (rozbalený ZIP) `rodokmen import ftb dokumenty/zaloha/strom.ftb --photos dokumenty/zaloha/Photos`. Vede-li strom někdo

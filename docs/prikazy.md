@@ -99,7 +99,7 @@ Aplikace data nikdy necommituje do gitu; git jen čte a instaluje hooky.
   nejvýš 3 km od jejích souřadnic; je-li číslo ve víc částech města, nevybere se nic. Fakta se nemění, web si dům najde
   podle obce a čísla. `coords.source` `ruian` znamená odhad (dnešní dům téhož čísla), `manual` dům ověřený na staré
   mapě. Domy lidí, kteří mohou žít, ani údaje od roku `privacy_born_from` se nehledají a na webu se přesně neukážou.
-- `rodokmen import gedcom|ftb`, `compare`, `adopt`, `export gedcom` — cizí stromy, GEDCOM a MyHeritage, viz níže.
+- `rodokmen import gedcom|ftb|skill`, `compare`, `adopt`, `export gedcom` — cizí stromy, GEDCOM a MyHeritage, viz níže.
 - `rodokmen web data|build|preview|deploy|contributions` — rodinný web: kontrola, sestavení, náhled, nasazení a příspěvky, viz níže.
 
 ## Výzkum a nález
@@ -251,6 +251,10 @@ o žijících a nedávno zemřelých je pak v souboru jen „Žijící osoba“ 
   jejich údaje, rodiče a páry s jistotou `family` a z toho, koho napíšeš, udělá hlavní osobu. Jméno stačí bez diakritiky,
   rok narození rozliší jmenovce, místo jména jde i číslo ze stromu (`@I1@`). Dokud není jasné, kdo to je, nezapíše se nic.
   Strom naimportovaný dřív bez téhle volby: totéž se `--source ZD`. Další verze stromu už bez `--own`, přes `compare`.
+  U žijících převezme jen jméno a rok narození.
+- `rodokmen import skill SLOŽKA` — celý projekt původního skillu do prázdného rodokmenu: osoby, zápisy s výřezy a přepisy,
+  deník, otázky, příběhy, mapa. Starou složku jen čte, kopie souborů dá do `dokumenty/stary-projekt/` a vypíše, kolik čeho
+  bylo a kolik je (`moved`), co není jako dřív (`lost`) a co zůstalo (`left`). Postup: [prechod-ze-skillu.md](prechod-ze-skillu.md).
 - `rodokmen compare ZD [--margin N]` — navrhne, kdo ze stromu je kdo u nás. Návrhy projdi a rozhodni
   (`rodokmen identify ZT --accept|--reject --reason "…"`), pak ho pusť znovu: přijatí příbuzní pomůžou najít další.
 - `rodokmen adopt ZT` nebo `rodokmen adopt --source ZD --all` — z přijatých ztotožnění převezme údaje a vztahy; co už

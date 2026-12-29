@@ -268,7 +268,10 @@ avitus --text import gedcom dokumenty/strom.ged --own "Petr Vrána 1980"
 
 It creates everybody in the tree with their parents, weddings and other facts, and makes you the root person. The facts
 count as told by the family until you prove them in the parish registers. Of people who may be living it takes only the
-name.
+name and the year of birth.
+
+**Do you keep your tree with the skill by Jindřich Šaršon?** Avitus takes over the whole project with its records, crops, diary
+and stories: [how to switch](docs/switching-from-the-skill.md).
 
 The same command without `--own` loads somebody else's tree. It serves as a lead and does not count as evidence.
 

@@ -281,7 +281,10 @@ avitus --text import gedcom dokumenty/strom.ged --own "Petr Vrána 1980"
 ```
 
 Založí všechny osoby i s rodiči, svatbami a údaji a z tebe udělá hlavní osobu. Údaje mají jistotu „od rodiny“, dokud je
-nedoložíš v matrikách. U lidí, kteří můžou žít, převezme jen jméno.
+nedoložíš v matrikách. U lidí, kteří můžou žít, převezme jen jméno a rok narození.
+
+**Vedeš rodokmen se skillem Jindřicha Šaršona?** Avitus převezme celý projekt i se zápisy, výřezy, deníkem a příběhy:
+[návod na přechod](docs/prechod-ze-skillu.md).
 
 Cizí strom načte stejný příkaz bez `--own`. Slouží jako vodítko, za doklad se nepovažuje.
 

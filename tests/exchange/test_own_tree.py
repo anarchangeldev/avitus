@@ -77,14 +77,14 @@ def test_one_command_founds_everybody(cli: Cli, project: Project) -> None:
         assert store.integrity() == ()
         found = people(store)
         assert found.keys() == {
-            "Petr Vrána ?",  # may live: only the name is taken over
+            "Petr Vrána 1980",  # may live: only the name is taken over
             "Karel Vrána 1921",
             "Marie Králová 1925",
             "Petr Vrána 1890",
             "Anna Malá ?",
             "Josefa Dušková 1892",
         }
-        me = found["Petr Vrána ?"].id
+        me = found["Petr Vrána 1980"].id
         parents = [p for p in store.iter(EntityKind.PARENT_CHILD) if isinstance(p, ParentChild)]
         assert {(p.parent, p.child) for p in parents} == {
             (found["Karel Vrána 1921"].id, me),
@@ -119,7 +119,7 @@ def test_who_may_live_stays_private(cli: Cli, project: Project) -> None:
         found = people(store)
         limits = limits_of(project.config)
         private = {name for name, p in found.items() if is_private_in(store, p, limits)}
-        assert private == {"Petr Vrána ?", "Anna Malá ?"}
+        assert private == {"Petr Vrána 1980", "Anna Malá ?"}
         assert found["Anna Malá ?"].life is LifeStatus.UNKNOWN
         assert found["Karel Vrána 1921"].life is LifeStatus.DECEASED
 

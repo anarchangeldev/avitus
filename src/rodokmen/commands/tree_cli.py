@@ -182,3 +182,13 @@ def import_ftb(
             force=force,
         )
     )
+
+
+@import_app.command("skill")
+def import_skill(
+    folder: Annotated[Path, typer.Argument(metavar="SLOŽKA", help="Složka starého projektu (ta s data/osoby.py).")],
+) -> None:
+    """Přenese celý projekt původního skillu rodokmen do prázdného rodokmenu; starý jen čte."""
+    from rodokmen.commands.import_skill import run_import_skill
+
+    run(lambda: run_import_skill(Path.cwd(), folder))
