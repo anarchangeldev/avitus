@@ -46,7 +46,11 @@ Tvar (asi 800–1500 slov):
 - Kapitoly od nejstaršího předka k dnešku. Nadpis = člověk nebo role a roky („Krejčí z Dolan (asi 1756–1812)“).
 - 1–3 krátké odstavce: kde žil, čím se živil, svatba, děti, něco lidského. Citace ze zápisu v uvozovkách.
 - Názvy obcí v podobě, kterou rodina používá.
-- Co nevíme, napiš jako otázku nebo domněnku. Nic nevymýšlej kvůli plynulosti.
+- Co nevíme, napiš jako otázku nebo domněnku. Nic nevymýšlej kvůli plynulosti. **Ani kulisy:** krajina, stavby, počasí
+  a příbuzenství („svědek nejspíš jeho bratr“) jen z pramene nebo od rodiny.
+- Hotový text projdi větu po větě: ke každému faktu ukaž zápis. Totéž u vět převzatých odjinud. Pak ho dej zkontrolovat
+  pomocníkovi, který ho nepsal.
+- Události ve vsi (válka, povodeň, epidemie, škola) dá **obecní a školní kronika**, u Porta fontium příkazem.
 - Dnešek jen jmény a vztahy žijících.
 
 Citlivé věci z posledních sta let jen se souhlasem (`soukromi.md`). O smrti s úctou.

@@ -17,6 +17,8 @@
 4. Kam to jde: vlastní web za přihlášením, nebo cizí služba, která údaje dostane taky?
 Teprve pak web nebo export, a jen na výslovný pokyn. `--living` a `--with-restricted` jen když o ně uživatel sám řekne.
 
+**Cizí obrázky:** vlastní a rodinné fotky ano, panoramata a výřezy z map (Mapy.cz, Google) ne, mají autora.
+
 ## Placené a cizí služby (MyHeritage, Ancestry, Geni…)
 - Přihlášení, platby a předplatné řeší jen uživatel. Připomeň, kdy končí zkušební verze.
 - **Žádné hromadné procházení ani stahování**, vede k zablokování účtu. Raději export GEDCOM nebo jednotlivé stránky, které

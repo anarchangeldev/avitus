@@ -29,7 +29,9 @@ nebo **druhopis**, bývá online a dá aspoň datum a dům. Narození zhruba po 
    **Druhopisy** (pro děkanát nebo úřad, „T“ svazky v ZA Opava) mívají N, O a Z jednoho roku u sebe; hodí se, když originál chybí
    nebo je nečitelný.
 3. **Rejstřík, pak kniha.** Nejdřív **souhrnný rejstřík** přes víc desetiletí nebo **samostatný svazek**, dovede rychle až do
-   17. století. Bývá podle **německého pravopisu**: O a V hledej i pod W (Otava = Wotawa, Vávra = Wawra).
+   17. století. Bývá podle **německého pravopisu**: O a V hledej i pod W (Otava = Wotawa, Vávra = Wawra), J pod G (Jelínek = Gelinek), Š pod S a Sch (Šimek = Schimek).
+   **Ověř, že písmeno v rejstříku vůbec je** (bývají vynechaná celá, třeba T–W), a čti i horní řádky stránky. Odkazuje-li
+   rejstřík na stranu, kde zápis není, je údaj doložený jen rejstříkem.
    **Posun mezi stranou a snímkem nedomýšlej:** přečti „Pag./fol.“ na 2–3 snímcích a dopočítej, v knize se mění
    (`rodokmen image folio 14=5r 31=13v 52=24r 20r`, pro strany `--pagina`; z knihy, kterou už známe,
    `rodokmen image folio 200 --source zd-… --kind birth`). Starší rejstříky ukazují o 1–4 strany vedle, u **přefoliovaných** knih
@@ -39,12 +41,14 @@ nebo **druhopis**, bývá online a dá aspoň datum a dům. Narození zhruba po 
    Knihy svázané z **ročních výtahů** (Extractus, Consignatio, 18. stol.) nemusí jít po sobě a ročníky chybí; rok bývá jen v nadpisu.
    **Nejisté datum:** nejdřív všechny možné roky v domovské farnosti, teprve pak okolní fary (skutečná chyba: „9?“ přečteno
    jako 97, sňatek byl doma o pět let dřív).
+   **Rok nemusí končit tam, kde oddíl:** „Continuatio in pagina 145“ vede o desítky snímků dál, za jinou ves.
 5. **Přečti celý zápis** i okolí (dvojčata, další děti stejných rodičů).
 6. **Sňatek byl obvykle ve farnosti nevěsty**, pak zkus ženichovu. Ve křtu dítěte bývá (Praha ~1880–1890) připsané datum
    a místo sňatku rodičů, ověř ho v oddaných.
 7. **Chybí v katolické matrice? Zkus evangelickou nebo židovskou.** Evangelické sbory (a. v. i h. v.) od 1781, jeden pro desítky
    obcí; v ARONu signatury „R …“, časté na Rychnovsku a Opočensku. Do roku asi 1849 zapisoval nekatolíky i katolický farář.
-   1920–1945 i **civilní matriky** lidí bez vyznání u okresních úřadů (`archivy/trebon.md`).
+   **Po roce 1920 lidé z církve hromadně vystupovali.** U poznámky „bez vyznání“, „odpadl“ nebo když křty a úmrtí náhle mizí, zkus
+   **civilní matriky** okresních úřadů (1920–1949) a matriky **Církve československé** (`archivy/portafontium.md`, `archivy/trebon.md`).
    **Smíšená manželství:** od 1868 synové po otci a dcery po matce, nedohodli-li se rodiče jinak; dřív při katolickém otci všechny děti katolické.
 
 ## Knihy řazené po vsích (časté 1784–1900, všechny archivy)
@@ -71,7 +75,8 @@ Je-li v přepisu „[…]“ zhruba každé páté slovo nebo nečteš jména a 
    `image verify`) po 3–5 řádcích, v prohlížeči až po přiblížení. Řádek písma pod ~25 px nečti, obrázek pořiď znovu v plném rozlišení.
 2. **Kontrast:** vybledlé písmo, šedý mikrofilm, propiska 1945–1949, hnědý inkoust na šedém papíře:
    `rodokmen image crop … --contrast`. Bez něj **neprohlašuj stránku za prázdnou**. Na web dej kontrastní výřez a poznamenej to.
-3. **Písmo a jazyk:** kurent nebo latinka; nejisté písmeno porovnej se stejným od téže ruky.
+3. **Písmo a jazyk:** kurent nebo latinka; nejisté písmeno porovnej se stejným od téže ruky v jistém slově (K × B u příjmení
+   rozhodlo K v „Kateřina“). Nejisté jméno nebo místo ověř v jiném zápisu téže osoby, než na něm něco postavíš.
 4. **Kontext:** vsi panství, rejstřík knihy, sousední zápisy, u gruntovní knihy předchozí a další zápis téhož gruntu.
 Když to nejde, řekni, co jsi přečetl, **proč zbytek ne** a **co pomůže** (plné rozlišení, obec, hledané jméno).
 
@@ -176,6 +181,11 @@ Druhá osa je, kdo to věděl: `information` u persony je `primary`, když údaj
 `secondary`, když je z doslechu (rok narození v úmrtním zápisu).
 
 ## Typické pasti (ze skutečného výzkumu)
+- **„R. l.“ a „Kř. l.“ s datem** na okraji křtu znamená vydaný rodný nebo křestní list, ne úmrtí.
+- **Příjmení rodu se mohlo úředně změnit**. „Vide …“ v rejstříku nebo na okraji ukáže starší
+  podobu; starší generace hledej pod ní.
+- **Věk na náhrobku** bývá o rok i víc vedle. Není-li úmrtí v tom roce, projdi okolní.
+- Kdo zemřel v nemocnici, je v matrice města s nemocnicí, ne doma.
 - Písař spletl jméno dědečka: rozhodne více zápisů téže rodiny.
 - Dítě pokřtěné jinak, než jak ho rodina volala, třeba po zemřelém sourozenci. V rejstříku hledej **všechny děti rodičů**
   (podle příjmení a domu). Křestní jméno opravené v matrice bývá v rejstříku v původní podobě.
