@@ -4,6 +4,7 @@ import errno
 import hashlib
 import socket
 import ssl
+import sys
 import time
 from collections.abc import Generator
 from datetime import date
@@ -193,6 +194,20 @@ def test_link_is_not_an_anchor(tls_server: ArchiveServer, monkeypatch: pytest.Mo
     monkeypatch.setattr(transport, "chain_link", fixture_link)  # the test root is not trusted here
     with pytest.raises(ssl.SSLCertVerificationError):
         tls_send(tls_server, "intermediate.pem")
+
+
+def test_root_only_the_system_knows(tls_server: ArchiveServer, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Asked for only at a site with a missing link."""
+    monkeypatch.setattr(transport, "chain_link", fixture_link)
+    monkeypatch.setattr(transport, "system_roots", lambda: fixture_link("root.pem"))
+    assert tls_send(tls_server, "intermediate.pem").status == 200
+    with pytest.raises(ssl.SSLCertVerificationError):
+        tls_send(tls_server, None)
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="klíčenka je jen na macOS")
+def test_system_roots_of_macos() -> None:
+    assert "BEGIN CERTIFICATE" in transport.system_roots()
 
 
 def test_packaged_certificates() -> None:
