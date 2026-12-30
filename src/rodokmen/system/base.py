@@ -38,6 +38,10 @@ class System(ABC):
     @abstractmethod
     def free_lock(self, fd: int, at: int) -> None: ...
 
+    def local_data(self) -> Path | None:
+        """Where programs keep their data of the user, when it is not a folder in the home one."""
+        return None
+
     @abstractmethod
     def point(self, link: Path, target: Path) -> None:
         """Make `link` lead to the folder `target`, given relative to the folder of the link; it may lead elsewhere."""

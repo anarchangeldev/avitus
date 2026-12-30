@@ -1,7 +1,7 @@
 """State of the brake, shared with the old `tools/slusne.py`: same folder, file names, JSON keys and locks.
 
 Both brakes run over the same files at once, so nothing here may change on its own: a slot or a stop written by one
-of them has to hold for the other."""
+of them has to hold for the other. On Windows the old one has a folder of its own, see `StateStore.skill`."""
 
 import contextlib
 import json
@@ -91,6 +91,13 @@ def state_dir() -> Path | None:
 
 def preferred_dir() -> Path:
     return Path(os.environ.get("RODOKMEN_BRAKE_STATE") or Path.home() / ".cache" / _FOLDER)
+
+
+def _skill_dir() -> Path | None:
+    """The folder of the old brake, where it is another one and the old brake has run."""
+    local = SYSTEM.local_data()
+    folder = local / _FOLDER if local else None
+    return folder if folder is not None and folder != preferred_dir() and folder.is_dir() else None
 
 
 def peek_state_dir() -> Path | None:
@@ -187,16 +194,18 @@ class StateHandle:
 class StateStore:
     """One JSON file per key in `folder`; without a folder the memory of the process.
 
-    `shared`: the folder of the other processes, when this one cannot write there. It is only read, for their stops."""
+    `shared`: the folder of the other processes, when this one cannot write there. It is only read, for their stops.
+    `skill`: the folder of the old brake, when it has another one. The stops hold in both, the pace in each alone."""
 
-    def __init__(self, folder: Path | None, shared: Path | None = None) -> None:
+    def __init__(self, folder: Path | None, shared: Path | None = None, skill: Path | None = None) -> None:
         self.folder = folder
         self.shared = shared if shared != folder else None
+        self.skill = StateStore(skill) if skill else None
 
     @classmethod
     def default(cls) -> "StateStore":
         """The state all processes on this computer share, as far as this one may write it."""
-        return cls(state_dir(), preferred_dir())
+        return cls(state_dir(), preferred_dir(), _skill_dir())
 
     @contextlib.contextmanager
     def locked(self, key: str) -> Generator[StateHandle]:
@@ -350,6 +359,19 @@ class StateStore:
             return _load(self.shared / f"{_file_name(key)}.json")
         except OSError:
             return BrakeState()
+
+    def read_skill(self, key: str) -> BrakeState:
+        """State of the old brake; empty when it has no folder of its own or cannot be read."""
+        try:
+            return self.skill.read(key) if self.skill else BrakeState()
+        except OSError:
+            return BrakeState()
+
+    def tell_skill(self, key: str, change: Callable[[BrakeState], BrakeState]) -> None:
+        """Change the state of the old brake. It may fail: here the stop holds anyway."""
+        if self.skill is not None:
+            with contextlib.suppress(OSError), self.skill.locked(key) as h:
+                h.save(change(h.state))
 
     def check_shared(self, key: str) -> None:
         """Raise the OSError that read_shared() swallows: the state may hold a stop which we cannot see."""

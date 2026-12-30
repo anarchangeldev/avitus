@@ -470,3 +470,15 @@ def test_fallback_to_memory_without_any_temp_folder(tmp_path: Path, monkeypatch:
     monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(_not_a_folder(tmp_path)))
     monkeypatch.setattr(tempfile, "gettempdir", no_temp)
     assert state_dir() is None
+
+
+def test_the_folder_of_the_original_skill(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """On Windows it keeps the state in the local data of the user; without the skill there is nothing to share."""
+    monkeypatch.setattr(type(SYSTEM), "local_data", lambda self: tmp_path)  # pyright: ignore
+    assert StateStore.default().skill is None
+    (tmp_path / "rodokmen_slusne").mkdir()
+    found = StateStore.default().skill
+    assert found is not None and found.folder == tmp_path / "rodokmen_slusne"
+    monkeypatch.setenv("RODOKMEN_BRAKE_STATE", str(tmp_path / "rodokmen_slusne"))
+    reset_process_state()
+    assert StateStore.default().skill is None

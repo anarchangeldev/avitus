@@ -207,6 +207,21 @@ procedure = 'reference/archivy/mza.md'
 checked = 2026-11-03
 
 [[sites]]
+suffix = 'digibadatelna.plzen.eu'
+name = 'Archiv města Plzně (Digitální badatelna)'
+access = 'browser'
+message = 'Archiv města Plzně (digibadatelna.plzen.eu) při otevření ověřuje, že nejsi robot – skripty nepoužívej. Čti v prohlížeči, ověření dělá uživatel (reference/archivy/plzen.md). Neobcházej to (jiný User-Agent, nástroj, hlavičky).'
+procedure = 'reference/archivy/plzen.md'
+checked = 2026-12-29
+
+[[sites]]
+suffix = 'digiarchiv.plzen.eu'
+name = 'Archiv města Plzně (starší Digitální archiv)'
+access = 'browser'
+procedure = 'reference/archivy/plzen.md'
+checked = 2026-12-29
+
+[[sites]]
 suffix = 'digi.ahmp.cz'
 name = 'AHMP (Archivní katalog)'
 access = 'browser'

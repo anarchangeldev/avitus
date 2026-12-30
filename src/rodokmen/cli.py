@@ -51,8 +51,19 @@ app.add_typer(image_app, name="image")
 app.add_typer(media_app, name="media")
 
 
+def _show_version(asked: bool) -> None:
+    if asked:
+        print(f"avitus {rodokmen.__version__}")
+        raise typer.Exit
+
+
 @app.callback()
-def _options(text: Annotated[bool, typer.Option("--text", help="Výstup pro člověka místo JSON.")] = False) -> None:
+def _options(
+    text: Annotated[bool, typer.Option("--text", help="Výstup pro člověka místo JSON.")] = False,
+    version: Annotated[
+        bool, typer.Option("--version", help="Verze aplikace.", is_eager=True, callback=_show_version)
+    ] = False,
+) -> None:
     state["text"] = text
 
 

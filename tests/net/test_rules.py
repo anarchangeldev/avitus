@@ -152,9 +152,14 @@ AHMP = (
     "z mezipaměti prohlížeče (rodokmen cache from-chrome) – reference/archivy/ahmp.md. Neobcházej to (jiný "
     "User-Agent, nástroj, hlavičky)."
 )
+PLZEN = (
+    "Archiv města Plzně (digibadatelna.plzen.eu) při otevření ověřuje, že nejsi robot – skripty nepoužívej. Čti "
+    "v prohlížeči, ověření dělá uživatel (reference/archivy/plzen.md). Neobcházej to (jiný User-Agent, nástroj, "
+    "hlavičky)."
+)  # not in slusne.py
 GUIDES = {  # the files of the skill the rules send to: `reference/archivy/<name>.md`
     "ahmp", "anno", "aron", "ebadatelna", "familysearch", "geneteka", "kramerius", "matricula", "mza", "nacr",
-    "portafontium", "soal", "trebon", "zaopava",
+    "plzen", "portafontium", "soal", "trebon", "zaopava",
 }  # fmt: skip
 
 
@@ -195,6 +200,7 @@ def test_toml_matches_slusne_constants(rules: Rules) -> None:
         "archives.cz": (None, OPAVA),
         "digi.ahmp.cz": (None, AHMP),
         "digi-images.ahmp.cz": (None, AHMP),
+        "digibadatelna.plzen.eu": (None, PLZEN),
     }
     assert {s.suffix for s in rules.sites if s.image_403_stops} == {"soalitomerice.cz"}  # soal_zoomify.py
     assert rules.free == (

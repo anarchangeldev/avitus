@@ -15,6 +15,11 @@ from tests.factories import person
 from tests.project import make_project
 
 
+def test_version_as_other_programs_have_it(cli: Callable[[list[str]], Result]) -> None:
+    r = cli(["--version"])
+    assert (r.exit_code, r.stdout) == (0, f"avitus {rodokmen.__version__}\n")
+
+
 def test_version_is_json(cli: Callable[[list[str]], Result]) -> None:
     r = cli(["version"])
     assert r.exit_code == 0

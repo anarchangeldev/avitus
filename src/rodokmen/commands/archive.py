@@ -41,6 +41,7 @@ from rodokmen.net.online import is_online
 from rodokmen.net.rules import Rules, SiteRule, split_address
 from rodokmen.output import Output
 from rodokmen.project import Project
+from rodokmen.sources import load_signpost
 from rodokmen.storage.store import Store
 from rodokmen.write.finding import Draft, Finding
 
@@ -507,10 +508,11 @@ def open_archive(start: Path, portal: str, clock: Clock | None, transport: Trans
 
 
 def _find(portal: str, rules: Rules) -> tuple[SiteRule, Adapter | None]:
-    """By the name of the adapter, or by the site or an address on it."""
+    """By the name of the adapter, by the one in the list of sources, or by the site or an address on it."""
     named = ADAPTERS.get(portal)
+    listed = next((source.url for source in load_signpost().sources if source.id == portal), portal)
     try:
-        host = named.site if named else split_address(portal).hostname or ""
+        host = named.site if named else split_address(listed).hostname or ""
     except ValueError:
         host = ""
     rule = _rule_of(host, rules)

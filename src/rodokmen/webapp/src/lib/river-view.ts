@@ -194,13 +194,16 @@ export async function showRiver(
     ctx.globalAlpha = 1;
     ctx.fillStyle = paper;
     ctx.fillRect(0, 0, width, height);
-    drawYears();
     for (const p of all) Object.assign(p, screenOf(p));
+    const { names, heads } = layLabels();
+    drawYears();
+    drawHistory(camera.k < 0.35 ? names : [...names, ...heads]); // zdálky jsou lidé jen tečky
     drawStreams();
     if (way) drawWay(way.path, way.from);
     if (year !== null) drawNow(year);
     for (const p of all) if (p.sx > -40 && p.sx < width + 40 && p.sy > -40 && p.sy < height + 40) drawPerson(p);
-    drawYearNames(drawLabels());
+    drawLabels(names);
+    drawYearNames(names.filter((name) => name.alpha > 0.5));
   }
   const screenOf = (p: Point) => { const { x, y } = toScreen(camera, p.wx, p.wy); return { sx: x, sy: y }; };
   const lineY = (at: number) => at * YEAR * camera.v + camera.y;
@@ -215,19 +218,21 @@ export async function showRiver(
       ctx.fillStyle = mix(paper, ink, 0.05);
       ctx.fillRect(0, top, view.width, step * YEAR * camera.v);
     }
+  }
+  /** Co se kdy stalo, jen kde to nekryje jméno ani člověka. */
+  function drawHistory(taken: Bounds[]): void {
     if (phone.matches && (camera.k < 0.35 || lit)) return; // na telefonu by překážely
+    const font = `italic 13px ${SERIF}`, right = view.width - edges().right + 4;
+    const events = river.history.filter(({ year: at }) => at >= first).map(({ year: at, text }) => {
+      const y = lineY(at), line = `${at} ${text}`;
+      return { line, y, left: right - measure(line, font), right, top: y - 8, bottom: y + 8, shy: true };
+    });
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ctx.font = `italic 13px ${SERIF}`;
+    ctx.font = font;
     ctx.fillStyle = muted;
     ctx.globalAlpha = 0.65;
-    let last = -Infinity;
-    for (const { year: at, text } of river.history) {
-      const y = lineY(at);
-      if (at < first || y - last < 16) continue;
-      last = y;
-      ctx.fillText(`${at} ${text}`, view.width - edges().right + 4, y);
-    }
+    for (const { line, y } of placeLabels(events, taken)) ctx.fillText(line, right, y);
     ctx.globalAlpha = 1;
   }
   /** Letopočet ustoupí jménu, které zrovna svítí. */
@@ -241,7 +246,7 @@ export async function showRiver(
     ctx.globalAlpha = 1;
     for (let at = Math.ceil((first - 20) / step) * step; at <= today; at += step) {
       const y = lineY(at);
-      if (y < 8 || y > view.height - 8 || names.some((name) => name.left < 44 && name.top < y + 8 && name.bottom > y - 8)) continue;
+      if (y < 8 || y > view.height - 8 || names.some((name) => name.left < 40 && name.top < y + 8 && name.bottom > y - 8)) continue;
       ctx.font = `${at % 100 ? '13px' : 'bold 15px'} ${SERIF}`;
       ctx.fillStyle = at % 100 ? muted : ink;
       ctx.strokeText(String(at), 8, y);
@@ -374,7 +379,8 @@ export async function showRiver(
     ctx.fillText(initials(p), p.sx, p.sy + r * 0.05);
   }
 
-  function drawLabels() {
+  /** Která jména se vejdou a kam, a kde stojí lidé. */
+  function layLabels(): { names: Label[]; heads: Bounds[] } {
     const { k } = camera;
     const labels: Label[] = [];
     const inside = (p: Point) => p.sx > -60 && p.sx < view.width + 60 && p.sy > -30 && p.sy < view.height + 30;
@@ -422,10 +428,12 @@ export async function showRiver(
       const rest = all.filter((p) => !chosen.includes(p) && inside(p) && (k > 0.2 || lit?.has(p.id)));
       for (const p of rest.sort((a, b) => rank(a) - rank(b))) label(p, text(p), size);
     }
+    return { names: placeLabels(labels.filter((one) => one.alpha > 0.1), heads), heads };
+  }
+  function drawLabels(placed: Label[]): void {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.lineJoin = 'round';
-    const placed = placeLabels(labels.filter((one) => one.alpha > 0.1), heads);
     for (const { lines, x, top, size: height, font, color, alpha } of placed) {
       ctx.font = font;
       lines.forEach((one, i) => {
@@ -439,7 +447,6 @@ export async function showRiver(
         ctx.fillText(one, x, y);
       });
     }
-    return lit ? placed.filter((one) => one.alpha > 0.5) : [];
   }
 
   // --- výběr a karta ------------------------------------------------------------------------------------------------

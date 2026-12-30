@@ -806,6 +806,9 @@ def test_batch_of_another_portal_or_without_a_place(
         ("https://www.mza.cz/actapublica/x", "MZA od 2. 11. 2026 nepovoluje"),
         ("actapublica.eu", "není web MZA"),
         ("familysearch.org", "FamilySearch"),  # no message in the rules
+        ("ebadatelna", "SOA Praha"),  # as the list of sources calls it
+        ("digiarchiv.plzen.eu", "Archiv města Plzně"),
+        ("digibadatelna.plzen.eu", "Archiv města Plzně"),
     ],
 )
 def test_browser_portal_is_refused_without_a_request(

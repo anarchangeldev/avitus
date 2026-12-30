@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import type { SiteData, Tree } from '../generated/site-data';
 import {
-  candidates, chosenParents, defaultState, isAlternative, optionCount, optionText, stateFromParams, stateToParams,
+  candidates, chosenParents, defaultState, isAlternative, optionCount, optionText, startPosition, stateFromParams, stateToParams,
   switchCandidate, topolaGraph, treeData, type TreeData, type TreeNode, uncertainPersons,
 } from './tree.ts';
 
@@ -186,4 +186,11 @@ test('a living mother who is not the main candidate is found by the address in h
   const choice = switchCandidate(data, {}, 'dite', 'matka');
   assert.deepEqual(chosenParents(data, choice).get('dite'), { M: 'otec', F: 'matka' });
   assert.deepEqual(stateFromParams(new URLSearchParams('kand=dite:matka'), data).choice, choice);
+});
+
+test('the oldest generation is not cut off when it can be seen together with the start', () => {
+  assert.equal(startPosition(240, 100, 480), 240, 'everything is seen already');
+  assert.equal(startPosition(240, 290, 480), 306);
+  assert.equal(startPosition(240, 900, 480), 240, 'too tall: the start stays in the middle');
+  assert.equal(startPosition(72, 20, 480), 72);
 });

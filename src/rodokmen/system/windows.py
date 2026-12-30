@@ -44,6 +44,11 @@ class WindowsSystem(System):
         os.lseek(fd, at, os.SEEK_SET)
         msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
 
+    def local_data(self) -> Path | None:
+        """Not for what the application shares: the Claude application has a copy of its own of this folder."""
+        folder = os.environ.get("LOCALAPPDATA")
+        return Path(folder) if folder else None
+
     def point(self, link: Path, target: Path) -> None:
         """A junction: a symbolic link needs a right that people do not have. One cannot replace another at once."""
         if link.is_junction():

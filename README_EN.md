@@ -164,6 +164,13 @@ already. If Claude gets stuck on one of them, install it by hand as in step 1.
 
 Type the commands of the next parts into PowerShell, they are the same.
 
+When you pass the output on in Windows PowerShell 5.1 (`| Select-String`, `>`), Czech letters break. Run this in the
+window first:
+
+```powershell
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+```
+
 Two things do not work on Windows yet: converting HEIC photos from an iPhone for the website (save them as JPEG), and
 saving images of the Prague City Archives and the Opava archive straight from Chrome (Claude reads them from a
 screenshot there).

@@ -10,6 +10,7 @@ matriky = [
   { id = "ebadatelna", name = "SOA Praha (eBadatelna)", url = "https://ebadatelna.soapraha.cz", holds = "střední Čechy; i kroniky a část gruntovních knih", guide = "archivy/ebadatelna.md", checked = 2026-11-13 },
   { id = "trebon", name = "SOA Třeboň", url = "https://digi.ceskearchivy.cz", holds = "jižní Čechy; i sčítání, kroniky a gruntovní knihy", guide = "archivy/trebon.md", checked = 2026-11-02 },
   { id = "ahmp", name = "Archiv hl. m. Prahy", url = "https://digi.ahmp.cz", holds = "Praha; i kroniky čtvrtí", guide = "archivy/ahmp.md", checked = 2026-11-24 },
+  { id = "plzen", name = "Archiv města Plzně", url = "https://digibadatelna.plzen.eu", holds = "město Plzeň: listiny, rukopisy, kroniky, fotografie", guide = "archivy/plzen.md", care = "co je v nové badatelně, jsme neověřili; matriky Plzně má Porta fontium", checked = false },
   { id = "mza", name = "MZA Brno", url = "https://www.mza.cz/actapublica", holds = "jižní Morava, část Vysočiny; sčítání na /scitacioperaty", guide = "archivy/mza.md", checked = 2026-11-03 },
   { id = "zaopava", name = "ZA Opava", url = "https://digi.archives.cz/da/", holds = "severní Morava, Slezsko, Olomoucko, Litovelsko; i kroniky a gruntovní knihy", guide = "archivy/zaopava.md", checked = 2026-11-24 },
   { id = "hbma", name = "Národní archiv, židovské matriky", url = "https://vademecum.nacr.cz", holds = "fond HBMa, celé Česko", care = "web běží, cesta k matrikám neověřená; badatelna.eu archivu nepatří", checked = false },

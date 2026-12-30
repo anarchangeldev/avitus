@@ -157,6 +157,12 @@ Když se Claude u některého z nich zasekne, nainstaluj ho ručně podle kroku 
 
 Příkazy v dalších částech piš do PowerShellu, jsou stejné.
 
+Když ve Windows PowerShellu 5.1 předáš výstup dál (`| Select-String`, `>`), rozbije se čeština. V tom okně předem spusť:
+
+```powershell
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+```
+
 Na Windows zatím nejdou dvě věci: převést na web fotky HEIC z iPhonu (ulož je jako JPEG) a uložit přímo z Chromu snímky
 Archivu hl. m. Prahy a Zemského archivu v Opavě (Claude je tam čte ze snímku obrazovky).
 

@@ -8,8 +8,8 @@ import { alignGenerations } from './align.ts';
 import { certaintyLabel, escapeHtml as esc, fold, href } from './format.ts';
 import { urlFor } from './people.ts';
 import {
-  candidates, chosenParents, defaultState, isAlternative, optionCount, optionText, personMap, stateFromParams,
-  stateToParams, switchCandidate, topolaGraph, treeData, type TreeData, type TreeNode, type TreeState,
+  candidates, chosenParents, defaultState, isAlternative, optionCount, optionText, personMap, startPosition,
+  stateFromParams, stateToParams, switchCandidate, topolaGraph, treeData, type TreeData, type TreeNode, type TreeState,
   uncertainPersons,
 } from './tree.ts';
 import { fillRelations, getPersonal } from './viewer.ts';
@@ -188,8 +188,11 @@ export async function showTree(
     const { width, height } = svgElement.getBoundingClientRect();
     if (!point || !width) return fit();
     const k = width < 700 ? 1.1 : 1; // na mobilu větší, ať je jméno čitelné bez přibližování
-    const y = state.mode === 'potomci' && state.orient === 'dolu' ? height * 0.15 : height / 2;
-    const x = state.mode === 'potomci' && state.orient === 'doprava' ? width * 0.15 : width / 2;
+    const bounds = (find('#tree-chart') as unknown as SVGGraphicsElement).getBBox();
+    const share = state.mode === 'potomci' ? 0.15 : 0.5;
+    const right = state.orient === 'doprava';
+    const x = right ? startPosition(width * share, k * (point.x - bounds.x), width) : width / 2;
+    const y = right ? height / 2 : startPosition(height * share, k * (point.y - bounds.y), height);
     svg.call(zoom.transform, d3.zoomIdentity.translate(x - k * point.x, y - k * point.y).scale(k));
   }
 

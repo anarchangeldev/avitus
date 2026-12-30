@@ -356,3 +356,10 @@ export function optionCount(group: Partial<Record<ParentSex, unknown[]>> = {}): 
 
 /** „2 možnosti“, „5 možností“. */
 export const optionText = (n: number) => `${n} ${n >= 2 && n <= 4 ? 'možnosti' : 'možností'}`;
+
+/** Kam na obrazovce posadit výchozí osobu (px od začátku ve směru generací), aby nejstarší generaci neuřízl okraj.
+ *  `wanted` = kde by stála jinak, `ahead` = kolik px stromu je před jejím středem. Nevejde-li se to, zůstane `wanted`. */
+export function startPosition(wanted: number, ahead: number, size: number): number {
+  const needed = ahead + 16;
+  return needed > wanted && needed <= size - 60 ? needed : wanted;
+}

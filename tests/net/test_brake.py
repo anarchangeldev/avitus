@@ -765,6 +765,7 @@ def test_status(brake: Brake, clock: FakeClock, tmp_path: Path) -> None:
         "archives.cz",
         "digi.ahmp.cz",
         "digi-images.ahmp.cz",
+        "digibadatelna.plzen.eu",
     }
     assert status.stopped == (
         StoppedSite(
@@ -1039,3 +1040,60 @@ def test_daily_limit_without_a_folder_and_with_a_damaged_file(
     in_memory = StateStore(None, tmp_path)  # sees what the others have counted
     assert not in_memory.add_view("mza.cz", "2026-12-20", 1)
     assert in_memory.add_view("mza.cz", "2026-12-20", 2) and in_memory.views("mza.cz", "2026-12-20") == 2
+
+
+# --- the original skill on Windows keeps its state in another folder ---
+
+
+@pytest.fixture
+def skill(tmp_path: Path) -> StateStore:
+    (tmp_path / "skill").mkdir()
+    return StateStore(tmp_path / "skill")
+
+
+@pytest.fixture
+def beside(rules: Rules, tmp_path: Path, skill: StateStore, clock: FakeClock, err: io.StringIO) -> Brake:
+    (tmp_path / "own").mkdir()
+    return Brake(rules, StateStore(tmp_path / "own", skill=skill.folder), clock, err)
+
+
+def test_a_stop_of_the_original_skill_holds(beside: Brake, skill: StateStore, clock: FakeClock) -> None:
+    put(skill, "portafontium.eu", BrakeState(stop=START + 1800, reason="HTTP 429", order=1))
+    with pytest.raises(Stopped) as stopped:
+        beside.wait("www.portafontium.eu", image=False)
+    assert "HTTP 429" in stopped.value.message
+    assert [s.site for s in beside.status().stopped] == ["portafontium.eu"]
+    clock.sleep(1801)
+    beside.wait("www.portafontium.eu", image=False)
+    assert beside.status().stopped == ()
+
+
+def test_a_stop_is_told_to_the_original_skill(beside: Brake, skill: StateStore) -> None:
+    put(skill, "portafontium.eu", BrakeState(next_request=START + 5, downloaded=7))
+    refuse(beside, "www.portafontium.eu")
+    told = stored(skill, "portafontium.eu")
+    assert (told.stop, told.reason, told.order) == (START + 1800, "HTTP 429", 1)
+    assert (told.next_request, told.downloaded) == (START + 5, 7)  # what is its own stays
+
+
+def test_a_longer_stop_of_the_original_skill_is_kept(beside: Brake, skill: StateStore, tmp_path: Path) -> None:
+    put(skill, "portafontium.eu", BrakeState(stop=START + 9000, reason="HTTP 403"))
+    refuse(beside, "www.portafontium.eu")
+    assert stored(skill, "portafontium.eu").stop == START + 9000
+
+
+def test_unblocking_holds_for_both(beside: Brake, skill: StateStore) -> None:
+    refuse(beside, "www.portafontium.eu")
+    assert beside.unblock("portafontium.eu") == ["portafontium.eu"]
+    assert stored(skill, "portafontium.eu").stop is None and stored(skill, "portafontium.eu").refusals == ()
+    put(skill, "portafontium.eu", BrakeState(stop=START + 1800))
+    assert beside.unblock(None) == ["portafontium.eu"]
+    beside.wait("www.portafontium.eu", image=False)
+
+
+def test_a_skill_that_cannot_be_written_stops_nothing_here(rules: Rules, tmp_path: Path, clock: FakeClock) -> None:
+    (tmp_path / "own").mkdir()
+    gone = Brake(rules, StateStore(tmp_path / "own", skill=tmp_path / "nowhere"), clock, io.StringIO())
+    gone.wait("www.portafontium.eu", image=False)
+    refuse(gone, "www.portafontium.eu")
+    assert not (tmp_path / "nowhere").exists()

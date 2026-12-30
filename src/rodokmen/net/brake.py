@@ -268,9 +268,11 @@ class Brake:
             self._raise_stopped(key, stopped)
 
     def _stop_elsewhere(self, key: str) -> BrakeState | None:
-        """A running stop which our own state does not hold: an unsaved one, or one that we can only read."""
-        shared = self._store.read_shared(key)
-        return self._unsaved_stop(key) or (shared if _is_stopped(shared, self._clock.now()) else None)
+        """A running stop which our own state does not hold: an unsaved one, one that we can only read, or one of
+        the original skill."""
+        now = self._clock.now()
+        others = (self._store.read_shared(key), self._store.read_skill(key))
+        return self._unsaved_stop(key) or next((state for state in others if _is_stopped(state, now)), None)
 
     def _unsaved_stop(self, key: str) -> BrakeState | None:
         with _lock:
@@ -367,6 +369,7 @@ class Brake:
                     _unsaved_stops[group.key] = state
                 self._print(f"slusne: Stopku se nepodařilo zapsat ({_reason(exc)}), ostatní procesy o ní nevědí.")
             state = unsaved or state
+        self._store.tell_skill(group.key, lambda known: _with_stop(known, state))
         self._raise_stopped(group.key, state)
 
     def _refused(self, state: BrakeState, reason: str, group: SiteGroup) -> BrakeState:
@@ -398,10 +401,18 @@ class Brake:
             try:
                 with self._store.locked(key) as h:
                     if h.state.stop:
-                        h.save(evolve(h.state, stop=None, refusals=h.state.refusals[:-1]))
+                        h.save(_unblocked(h.state))
                         unblocked.add(key)
             except OSError as exc:  # the other sites do not wait for this one
                 problems.append(f"{key} ({_reason(exc)})")
+        skill = self._store.skill.keys() if self._store.skill else []
+        for key in skill if names is None else sorted(names.intersection(skill)):
+            if self._store.read_skill(key).stop:
+                self._store.tell_skill(key, _unblocked)
+                if self._store.read_skill(key).stop:
+                    problems.append(f"{key} (stopka původního skillu)")
+                else:
+                    unblocked.add(key)
         shared = self._store.shared_keys()
         for key in shared if names is None else sorted(names.intersection(shared)):
             if _is_stopped(self._store.read_shared(key), self._clock.now()):
@@ -420,7 +431,7 @@ class Brake:
     def status(self) -> BrakeStatus:
         now, own, shared = self._clock.now(), self._store.keys(), self._store.shared_keys()
         with _lock:
-            keys = sorted({*own, *shared, *_unsaved_stops})
+            keys = sorted({*own, *shared, *(self._store.skill.keys() if self._store.skill else ()), *_unsaved_stops})
         stopped: list[StoppedSite] = []
         recent: list[RecentSite] = []
         unreadable: list[UnreadableSite] = []
@@ -586,6 +597,17 @@ class Brake:
     def _print(self, message: str) -> None:
         with contextlib.suppress(OSError, ValueError):  # a closed stderr must not replace the Stopped that follows
             print(message, file=sys.stderr if self._err is None else self._err)
+
+
+def _with_stop(state: BrakeState, stopped: BrakeState) -> BrakeState:
+    """`state` with the stop of `stopped`, unless its own is longer."""
+    if (state.stop or 0) >= (stopped.stop or 0):
+        return state
+    return evolve(state, **{name: getattr(stopped, name) for name in ("stop", "reason", "when", "refusals", "order")})
+
+
+def _unblocked(state: BrakeState) -> BrakeState:
+    return evolve(state, stop=None, refusals=state.refusals[:-1])
 
 
 def _is_stopped(state: BrakeState, now: float) -> bool:
